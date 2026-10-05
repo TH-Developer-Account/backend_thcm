@@ -32,6 +32,7 @@
       "@guest/*": ["./src/modules/guest/*"],
       "@vendor-onboarding/*": ["./src/modules/vendor-onboarding/*"],
       "@medi-claim/*": ["./src/modules/medi-claim/*"],
+      "@accessRequest/*": ["./src/modules/accessRequest/*"],
       "@dia/*": ["./src/modules/dia/*"]
     }
   },

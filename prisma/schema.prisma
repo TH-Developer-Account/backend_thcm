@@ -104,6 +104,7 @@ enum WorkflowSubjectType {
   EVENT_PROPOSAL
   VENDOR_ONBOARDING
   MEDICAL_CLAIM
+  ACCESS_REQUEST
 }
 
 enum NotificationType {
@@ -191,6 +192,7 @@ model User {
   activityLogs   ActivityLog[]
   importExportLogs ImportExportLog[]
   businessPartnerContact BusinessPartnerContact[]
+  accessRequests    AccessRequest[]    @relation("AccessRequestRequester")
 
   created_at DateTime @default(now()) @db.Timestamp(6)
   updated_at DateTime @default(now()) @db.Timestamp(6)
@@ -252,6 +254,7 @@ model Workspace {
   workflows         WorkflowInstance[]
   importExportLogs  ImportExportLog[]
   notifications Notification[]
+  accessRequests    AccessRequest[]
 
   created_at DateTime @default(now()) @db.Timestamp(6)
   updated_at DateTime @default(now()) @db.Timestamp(6)
@@ -1313,6 +1316,69 @@ model BusinessPartnerContact {
   @@index([userId])
 }
 
+// ─────────────────────────────────────────────
+// ACCESS REQUEST
+//
+// Unified replacement for the SAP "Create User" / "Maintain User" forms.
+// One model covers all three request categories (ERP, NON_ERP, IMAC) —
+// category-specific fields live in `details` (Json) rather than as typed
+// columns, since the field set differs per category and IMAC's fields are
+// still expected to change. Only `category` is indexed/filterable at the
+// column level; everything else is queried by reading `details`.
+//
+// category/employeeType are plain strings, not Prisma enums, so adding a
+// new value never requires a migration — validated in
+// access-request.helper.ts against ACCESS_REQUEST_CATEGORIES/EMPLOYEE_TYPES.
+//
+// applicant* fields describe the PERSON access is being requested for —
+// common to all three categories (hence real columns, not `details`), and
+// deliberately separate from requesterId: the requester (logged-in user)
+// often files on someone else's behalf (e.g. an agency/non-employee
+// contact), so the two can differ. applicantDepartment is a plain string,
+// same reasoning as category/employeeType, and is the key the (future)
+// workflow template's dynamic-approver stage resolves against
+// DEPARTMENT_APPROVER_MAP in access-request.constants.ts.
+//
+// ACCESS_REQUEST is now a WorkflowSubjectType member, so lifecycle events
+// (creation, future approve/reject/clarify) are recorded in ActivityLog the
+// same way as EVENT_PROPOSAL/VENDOR_ONBOARDING/MEDICAL_CLAIM — via the
+// generic subjectType + subjectId pair, no direct FK needed. Full workflow
+// assignment (WorkflowInstance, templateMatchResolvers entry, etc.) is
+// still deferred pending the template/approver-resolution discussion.
+// ─────────────────────────────────────────────
 
+model AccessRequest {
+  id              String   @id @default(uuid())
+  referenceNumber String   @unique
+  workspaceId     String
+  requesterId     String
+  category        String   // "ERP" | "NON_ERP" | "IMAC" | future — see ACCESS_REQUEST_CATEGORIES
+  employeeType    String   // "EMPLOYEE" | "NON_EMPLOYEE" — see EMPLOYEE_TYPES
+  description     String
+  status          String   @default("PENDING")
+  details         Json     // category-specific payload, shape enforced in access-request.helper.ts
 
+  // ── Applicant details (common to every category) ──
+  applicantFirstName    String
+  applicantMiddleName   String?
+  applicantLastName     String
+  applicantDesignation  String
+  applicantEmployeeId   String?
+  applicantAgencyName   String?
+  applicantLocation     String?
+  applicantDepartment   String  
+  applicantTelOffice    String?
+  applicantMobileNumber String
+  applicantEmail        String
 
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+  requester User      @relation("AccessRequestRequester", fields: [requesterId], references: [id])
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([workspaceId, status])
+  @@index([requesterId])
+  @@index([category])
+  @@index([applicantDepartment])
+}

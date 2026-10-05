@@ -33,6 +33,7 @@ import healthRouter from "@kernel/health/health.routes";
 import errorHandler from "@shared/middleware/error.middleware";
 import ApiError from "@shared/utils/apiError";
 import { startJobs } from "@shared/jobs/scheduler";
+import accessRequestRoutes from "@modules/accessRequest/access-request.routes";
 
 const corsOptions = {
   origin: process.env.FRONTEND_URL, // frontend URL
@@ -73,6 +74,7 @@ app.use("/api/v1/medi-claim", mediClaimRoutes);
 app.use("/api/v1/pdf", pdfRoutes);
 app.use("/api/v1/guest", guestRoutes);
 app.use("/api/v1/business-partner", bpRoutes);
+app.use("/api/v1/access-request", accessRequestRoutes);
 app.use("/api/v1/apps", appRoutes);
 
 // Scheduler
