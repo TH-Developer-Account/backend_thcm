@@ -27,11 +27,24 @@ import type {
  * arrives as a string) but leaves semantic validation (e.g. "sort must be
  * one of: relevance, title, price, stock, newest") to THCM itself rather
  * than duplicating THCM's own validation rules here.
+ *
+ * The one exception to "thin pass-through" is `tag`: this endpoint only
+ * ever shows CRF souvenirs, so the tag filter is hardcoded to
+ * MAP_PRODUCTS_TAG below and is never read from the request — a client
+ * can't widen what it sees by sending its own `tag` query param. (The
+ * Handouts catalog has its own endpoint — handoutShop.controller.ts — with
+ * its own, division-based tag gating; the two were deliberately split
+ * rather than sharing one endpoint with a client-supplied "which module is
+ * this for" flag, so neither can influence the other's visibility rules.)
  */
 
 const MAX_PAGE_SIZE = 100; // mirrors THCM Get Stock's own page cap
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_STOCK_CHECK_SKUS = 100; // mirrors thcmShopClient.getStock's own cap
+
+// The only tag CRF's souvenir catalog is ever allowed to show — enforced
+// here, not accepted from the client. See file header above.
+const MAP_PRODUCTS_TAG = "Map_products";
 
 const SORT_VALUES: ThcmListStockSort[] = [
   "relevance",
@@ -68,11 +81,12 @@ const parseOrder = (value: unknown): ThcmListStockOrder | undefined =>
     : undefined;
 
 // GET /crf-shop/catalog
-// Query: limit?, after?, before?, q?, category?, vendor?, tag?, color?,
+// Query: limit?, after?, before?, q?, category?, vendor?, color?,
 //        size?, minPrice?, maxPrice?, inStock?, sort?, order?, fresh?
 //
 // `after`/`before` are forwarded exactly as the frontend received them from
-// a previous call's pageInfo — never generated or edited here.
+// a previous call's pageInfo — never generated or edited here. `tag` is
+// deliberately not in this list — see file header.
 export const getCrfShopCatalog = async (
   req: Request,
   res: Response,
@@ -100,7 +114,7 @@ export const getCrfShopCatalog = async (
       q: parseOptionalString(req.query.q),
       category: parseOptionalString(req.query.category),
       vendor: parseOptionalString(req.query.vendor),
-      tag: parseOptionalString(req.query.tag),
+      tag: MAP_PRODUCTS_TAG,
       color: parseOptionalString(req.query.color),
       size: parseOptionalString(req.query.size),
       minPrice: parseOptionalNumber(req.query.minPrice),

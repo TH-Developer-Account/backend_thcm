@@ -30,6 +30,7 @@ import {
   postHandoutCannotFulfil,
   postHandoutDeliver,
 } from "./handouts.controller";
+import { getHandoutShopCatalog } from "./handoutShop.controller";
 import { HANDOUT_APP, HANDOUT_MODULE } from "./handoutStatus.constants";
 
 const router = Router();
@@ -50,11 +51,21 @@ router.get(
 );
 
 // NOTE: must be registered before GET "/:id" below — Express would
-// otherwise match "/approval-workflow" as the :id param.
+// otherwise match "/approval-workflow" (and "/catalog") as the :id param.
 router.get(
   "/approval-workflow",
   authorize(HANDOUT_APP, HANDOUT_MODULE, "read"),
   asyncHandler(getHandoutApprovalWorkflowMeta),
+);
+
+// Catalog browsing for the New Handout Request form — tag-based visibility
+// is resolved and enforced entirely server-side (see
+// handoutShop.controller.ts / handoutShopTags.helper.ts), never by a
+// client-supplied filter.
+router.get(
+  "/catalog",
+  authorize(HANDOUT_APP, HANDOUT_MODULE, "read"),
+  asyncHandler(getHandoutShopCatalog),
 );
 
 router.get(
