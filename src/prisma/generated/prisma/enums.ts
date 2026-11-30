@@ -74,7 +74,8 @@ export type WorkflowType = (typeof WorkflowType)[keyof typeof WorkflowType]
 
 export const AccessTokenSubjectType = {
   VENDOR_ONBOARDING: 'VENDOR_ONBOARDING',
-  MEDICAL_CLAIM: 'MEDICAL_CLAIM'
+  MEDICAL_CLAIM: 'MEDICAL_CLAIM',
+  CPP_REQUEST: 'CPP_REQUEST'
 } as const
 
 export type AccessTokenSubjectType = (typeof AccessTokenSubjectType)[keyof typeof AccessTokenSubjectType]
@@ -131,6 +132,15 @@ export const ImportExportType = {
 export type ImportExportType = (typeof ImportExportType)[keyof typeof ImportExportType]
 
 
+export const TemplateLifecycleStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type TemplateLifecycleStatus = (typeof TemplateLifecycleStatus)[keyof typeof TemplateLifecycleStatus]
+
+
 export const ImportExportStatus = {
   PENDING: 'PENDING',
   PROCESSING: 'PROCESSING',
@@ -145,10 +155,83 @@ export const WorkflowSubjectType = {
   EVENT_PROPOSAL: 'EVENT_PROPOSAL',
   VENDOR_ONBOARDING: 'VENDOR_ONBOARDING',
   MEDICAL_CLAIM: 'MEDICAL_CLAIM',
+  DEALER_AUDIT_INSTANCE: 'DEALER_AUDIT_INSTANCE',
+  FACTORY_AUDIT_INSTANCE: 'FACTORY_AUDIT_INSTANCE',
+  CPP_REQUEST: 'CPP_REQUEST',
   HANDOUT_REQUEST: 'HANDOUT_REQUEST'
 } as const
 
 export type WorkflowSubjectType = (typeof WorkflowSubjectType)[keyof typeof WorkflowSubjectType]
+
+
+export const EvidenceSubjectType = {
+  DEALER_ITEM_RESPONSE: 'DEALER_ITEM_RESPONSE',
+  FACTORY_AUDIT_RESPONSE: 'FACTORY_AUDIT_RESPONSE'
+} as const
+
+export type EvidenceSubjectType = (typeof EvidenceSubjectType)[keyof typeof EvidenceSubjectType]
+
+
+export const ChecklistItemCategory = {
+  INFRA: 'INFRA',
+  PROCESS: 'PROCESS'
+} as const
+
+export type ChecklistItemCategory = (typeof ChecklistItemCategory)[keyof typeof ChecklistItemCategory]
+
+
+export const DealerReviewStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  CLARIFICATION_REQUESTED: 'CLARIFICATION_REQUESTED'
+} as const
+
+export type DealerReviewStatus = (typeof DealerReviewStatus)[keyof typeof DealerReviewStatus]
+
+
+export const AuditorRole = {
+  QUALITY: 'QUALITY',
+  SCM: 'SCM',
+  PE: 'PE'
+} as const
+
+export type AuditorRole = (typeof AuditorRole)[keyof typeof AuditorRole]
+
+
+export const PartCategory = {
+  S: 'S',
+  C: 'C',
+  A: 'A',
+  GENERAL: 'GENERAL'
+} as const
+
+export type PartCategory = (typeof PartCategory)[keyof typeof PartCategory]
+
+
+export const EvaluationState = {
+  NEW: 'NEW',
+  REAUDIT: 'REAUDIT'
+} as const
+
+export type EvaluationState = (typeof EvaluationState)[keyof typeof EvaluationState]
+
+
+export const RoundTriggerReason = {
+  INITIAL: 'INITIAL',
+  FAILED_REAUDIT: 'FAILED_REAUDIT',
+  REMARKS_SUBAUDIT: 'REMARKS_SUBAUDIT'
+} as const
+
+export type RoundTriggerReason = (typeof RoundTriggerReason)[keyof typeof RoundTriggerReason]
+
+
+export const AssignmentStatus = {
+  ASSIGNED: 'ASSIGNED',
+  SUBMITTED: 'SUBMITTED',
+  REASSIGNED: 'REASSIGNED'
+} as const
+
+export type AssignmentStatus = (typeof AssignmentStatus)[keyof typeof AssignmentStatus]
 
 
 export const NotificationType = {
