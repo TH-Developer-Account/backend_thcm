@@ -5,6 +5,7 @@ import multer from "multer";
 import asyncHandler from "@shared/middleware/async.middleware";
 import { authorize, requireAuth } from "@kernel/auth/auth.middleware";
 
+import { requireCppListingAccess, requireCppView } from "./cpp.access";
 import {
 	CPP_APP_KEY,
 	CPP_MATRIX_MODULE,
@@ -44,12 +45,16 @@ const upload = multer({
 	limits: { fileSize: CPP_MAX_FILE_SIZE, files: 1 },
 });
 
-/* Approval matrix (admin). Registered BEFORE "/:id" so "approval-matrix" is
- * never read as a request id. */
+/* Public links from the approved mail: no login, the VIEW_PDF token is the check. */
+router.get("/public/pdf/:token", asyncHandler(redirectToCppPdf));
+router.get("/public/text/:token", asyncHandler(downloadCppTextByToken));
+
+/* Approval matrix (admin only, reading included). Registered BEFORE "/:id" so
+ * "approval-matrix" is never read as a request id. */
 router.get(
 	"/approval-matrix",
 	requireAuth,
-	authorize(CPP_APP_KEY, CPP_MATRIX_MODULE, "read"),
+	authorize(CPP_APP_KEY, CPP_MATRIX_MODULE, "write"),
 	asyncHandler(getApprovalMatrix),
 );
 router.put(
@@ -79,14 +84,9 @@ router.get(
 router.get(
 	"/approval-matrix/chains",
 	requireAuth,
-	authorize(CPP_APP_KEY, CPP_MATRIX_MODULE, "read"),
+	authorize(CPP_APP_KEY, CPP_MATRIX_MODULE, "write"),
 	asyncHandler(getApprovalChains),
 );
-
-/* Public PDF view (no login). The token comes from the approved mail, like the
- * vendor onboarding /public/pdf/:token route. */
-router.get("/public/pdf/:token", asyncHandler(redirectToCppPdf));
-router.get("/public/text/:token", asyncHandler(downloadCppTextByToken));
 
 /* Requests */
 // Above "/:id" so "part-summary-template" is not read as a request id.
@@ -100,6 +100,7 @@ router.get(
 	"/",
 	requireAuth,
 	authorize(CPP_APP_KEY, CPP_MODULE, "read"),
+	requireCppListingAccess,
 	asyncHandler(listCppRequests),
 );
 router.post(
@@ -113,6 +114,7 @@ router.get(
 	"/:id",
 	requireAuth,
 	authorize(CPP_APP_KEY, CPP_MODULE, "read"),
+	requireCppView,
 	asyncHandler(getCppRequestById),
 );
 router.put(
@@ -128,7 +130,7 @@ router.delete(
 	asyncHandler(deleteCppDraft),
 );
 
-/* Approval */
+/* Approval (submit / resubmit / preview: the service allows only the proposer) */
 router.get(
 	"/:id/approval-preview",
 	requireAuth,
@@ -147,8 +149,7 @@ router.post(
 	authorize(CPP_APP_KEY, CPP_MODULE, "write"),
 	asyncHandler(resubmitCppRequest),
 );
-
-/* TCS closes the request once the SAP update is done (the handler checks who may; "read" so TCS users without write access can close). */
+// TCS or an approver of the request; the controller checks which.
 router.post(
 	"/:id/close",
 	requireAuth,
@@ -161,12 +162,14 @@ router.get(
 	"/:id/export/excel",
 	requireAuth,
 	authorize(CPP_APP_KEY, CPP_MODULE, "read"),
+	requireCppView,
 	asyncHandler(downloadCppExcel),
 );
 router.get(
 	"/:id/export/text",
 	requireAuth,
 	authorize(CPP_APP_KEY, CPP_MODULE, "read"),
+	requireCppView,
 	asyncHandler(downloadCppText),
 );
 

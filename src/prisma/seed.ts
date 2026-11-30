@@ -5,6 +5,7 @@ import {
 	VENDOR_ONBOARDING,
 	MEDICAL_CLAIM,
 	EVENT_PLANNING_CALENDAR,
+	CONTRACT_PRICE_PROCUREMENT,
 	branchData,
 	eventNameData,
 	regionData,
@@ -69,6 +70,9 @@ async function main() {
 	await prisma.vendorOnboarding.deleteMany();
 	await prisma.medicalClaim.deleteMany();
 	await prisma.medicalClaimBill.deleteMany();
+	await prisma.cppAttachment.deleteMany();
+	await prisma.cppRequest.deleteMany();
+	await prisma.cppSlotAssignment.deleteMany();
 	await prisma.approval.deleteMany();
 	await prisma.stageInstance.deleteMany();
 	await prisma.workflowInstance.deleteMany();
@@ -121,7 +125,7 @@ async function main() {
 	console.log("✅ Workspace created:", workspace.name);
 
 	// ─────────────────────────────────────────────────────────────────────────
-	// STEP 3: APPS — only MAP and Vendor Onboarding
+	// STEP 3: APPS — MAP, Vendor Onboarding, Medical Claim and CPP
 	// ─────────────────────────────────────────────────────────────────────────
 
 	const mapApp = await prisma.app.create({
@@ -135,14 +139,19 @@ async function main() {
 		data: { key: "MEDICAL_CLAIM", name: MEDICAL_CLAIM },
 	});
 
+	const cppApp = await prisma.app.create({
+		data: { key: "CPP", name: CONTRACT_PRICE_PROCUREMENT },
+	});
+
 	await prisma.workspaceApp.createMany({
 		data: [
 			{ workspaceId: workspace.id, appId: mapApp.id },
 			{ workspaceId: workspace.id, appId: vendorApp.id },
 			{ workspaceId: workspace.id, appId: mediclaimApp.id },
+			{ workspaceId: workspace.id, appId: cppApp.id },
 		],
 	});
-	console.log("✅ Apps enabled: MAP, Vendor Onboarding");
+	console.log("✅ Apps enabled: MAP, Vendor Onboarding, Medical Claim, CPP");
 
 	await prisma.module.create({
 		data: { key: "EPC", name: EVENT_PLANNING_CALENDAR, appId: mapApp.id },
@@ -169,7 +178,18 @@ async function main() {
 		},
 	});
 
-	console.log("✅ Modules created for MAP and Vendor Onboarding");
+	await prisma.module.createMany({
+		data: [
+			{ key: "CPP_REQUEST", name: "CPP Requests", appId: cppApp.id },
+			{
+				key: "CPP_APPROVAL_MATRIX",
+				name: "CPP Approval Matrix",
+				appId: cppApp.id,
+			},
+		],
+	});
+
+	console.log("✅ Modules created for every app");
 
 	await createSampleProfiles(workspace.id);
 	console.log("✅ Sample Viewer / Editor profiles created for every app");

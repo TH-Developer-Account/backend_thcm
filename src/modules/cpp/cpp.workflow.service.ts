@@ -43,6 +43,7 @@ import {
 	completenessProblems,
 	rowsToSlotMap,
 	summaryPlantProblems,
+	assertFound,
 } from "./cpp.helper";
 import { readStoredPartSummary } from "./cpp.sheet";
 import {
@@ -58,6 +59,7 @@ import {
 	splitByPhase,
 	templateKey,
 } from "./cpp.workflow";
+import { fullName, unique } from "./cpp.utils";
 
 type Ctx = { workspaceId: string; appId: string; actorId: string };
 
@@ -72,7 +74,13 @@ type StageDef = {
 /** A template stage as a request will use it. */
 export type EffectiveStage = StageDef & { phase: Phase };
 
-const unique = (ids: string[]) => [...new Set(ids)];
+/** User ids as workflow approvers (all internal users). */
+const toApprovers = (userIds: string[]): StageDef["approvers"] =>
+	unique(userIds).map((userId) => ({ userId, isExternalApprover: false }));
+
+/** Stored approver rows without their database columns. */
+const copyApprovers = (rows: StageDef["approvers"]): StageDef["approvers"] =>
+	rows.map((a) => ({ userId: a.userId, isExternalApprover: a.isExternalApprover }));
 
 const toStageDefs = (stages: PlanStage[]): StageDef[] =>
 	stages.map((stage) => ({
@@ -80,22 +88,26 @@ const toStageDefs = (stages: PlanStage[]): StageDef[] =>
 		stageOrder: stage.stageOrder,
 		strategy: stage.strategy,
 		minApprovals: stage.minApprovals ?? null,
-		approvers: unique(stage.approverIds).map((userId) => ({
-			userId,
-			isExternalApprover: false,
-		})),
+		approvers: toApprovers(stage.approverIds),
 	}));
 
-/** The app row is created by the seed; every CPP call needs its id. */
-const getCppAppId = async (): Promise<string> => {
+/** The app row is created by the seed. Null when it has not been. */
+const findCppAppId = async (): Promise<string | null> => {
 	const app = await prisma.app.findFirst({
 		where: { key: CPP_APP_KEY },
 		select: { id: true },
 	});
-	if (!app)
-		throw new ApiError(500, "CPP app is not set up (seed the app first)");
-	return app.id;
+	return app?.id ?? null;
 };
+
+const getCppAppId = async (): Promise<string> => {
+	const appId = await findCppAppId();
+	if (!appId) throw new ApiError(500, "CPP app is not set up (seed the app first)");
+	return appId;
+};
+
+const loadSlotMap = async (workspaceId: string): Promise<SlotMap> =>
+	rowsToSlotMap(await prisma.cppSlotAssignment.findMany({ where: { workspaceId } }));
 
 /* ============================== templates ============================== */
 
@@ -123,12 +135,22 @@ const effectiveStages = (
 		stageOrder: offset + stage.stageOrder,
 		strategy: stage.strategy as StageDef["strategy"],
 		minApprovals: stage.minApprovals ?? null,
-		approvers: stage.approvers.map((a) => ({
-			userId: a.userId,
-			isExternalApprover: a.isExternalApprover,
-		})),
+		approvers: copyApprovers(stage.approvers),
 		phase,
 	}));
+
+/** The one managed template of this shape in a workspace. */
+const templateWhere = (
+	ctx: { workspaceId: string; appId: string },
+	phase: Phase,
+	hash: string,
+) => ({
+	workspaceId: ctx.workspaceId,
+	appId: ctx.appId,
+	metaData_1: phase,
+	metaData_2: hash,
+	metaData_3: CPP_TEMPLATE_TAG,
+});
 
 const sendNotifications = async (list: ReconcileNotification[]) => {
 	for (const n of list)
@@ -155,13 +177,7 @@ const findOrCreate = async (
 	prisma.$transaction(async (tx) => {
 		await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`cpp-template:${ctx.workspaceId}:${entry.key}`}))`;
 		const current = await tx.workflowTemplate.findFirst({
-			where: {
-				workspaceId: ctx.workspaceId,
-				appId: ctx.appId,
-				metaData_1: entry.phase,
-				metaData_2: entry.hash,
-				metaData_3: CPP_TEMPLATE_TAG,
-			},
+			where: templateWhere(ctx, entry.phase, entry.hash),
 			include: templateInclude,
 		});
 		if (current) return { template: current, created: false };
@@ -261,13 +277,7 @@ const previewStagesForPlan = async (
 		const entry = catalog.get(templateKey(phase, parts[phase]));
 		const template = entry
 			? await prisma.workflowTemplate.findFirst({
-					where: {
-						workspaceId: ctx.workspaceId,
-						appId: ctx.appId,
-						metaData_1: phase,
-						metaData_2: entry.hash,
-						metaData_3: CPP_TEMPLATE_TAG,
-					},
+					where: templateWhere(ctx, phase, entry.hash),
 					include: templateInclude,
 				})
 			: null;
@@ -316,17 +326,14 @@ const swapSeatChanges = (
 		const added = now.filter((id) => !was.includes(id));
 		const touched = seats.length > 0 && (removed.length > 0 || added.length > 0);
 
-		let approvers = stage.approvers.map((a) => ({
-			userId: a.userId,
-			isExternalApprover: a.isExternalApprover,
-		}));
+		let approvers = copyApprovers(stage.approvers);
 		let strategy = stage.strategy as StageDef["strategy"];
 
 		if (touched) {
 			const kept = approvers.filter((a) => !removed.includes(a.userId));
-			const fresh = added
-				.filter((id) => !kept.some((a) => a.userId === id))
-				.map((userId) => ({ userId, isExternalApprover: false }));
+			const fresh = toApprovers(
+				added.filter((id) => !kept.some((a) => a.userId === id)),
+			);
 			approvers = [...kept, ...fresh];
 			// One person = they must approve; several = any one of them (a committee stays SOME).
 			if (strategy === "ALL" && approvers.length > 1) strategy = "ANY";
@@ -360,24 +367,18 @@ const runSync = async (args: {
 		errors: [],
 	};
 
-	const app = await prisma.app.findFirst({
-		where: { key: CPP_APP_KEY },
-		select: { id: true },
-	});
-	if (!app) {
+	const appId = await findCppAppId();
+	if (!appId) {
 		report.errors.push("The CPP app is not set up, so no templates were created.");
 		return report;
 	}
 	const ctx: Ctx = {
 		workspaceId: args.workspaceId,
 		actorId: args.actorId,
-		appId: app.id,
+		appId,
 	};
 
-	const rows = await prisma.cppSlotAssignment.findMany({
-		where: { workspaceId: ctx.workspaceId },
-	});
-	const after = rowsToSlotMap(rows);
+	const after = await loadSlotMap(ctx.workspaceId);
 	const catalog = getTemplateCatalog();
 
 	const managed = await prisma.workflowTemplate.findMany({
@@ -475,15 +476,14 @@ const loadOwnRequest = async (
 	rule: { verb: "submit" | "resubmit"; status: string; wrongStatus: string },
 ) => {
 	const request = await prisma.cppRequest.findUnique({ where: { id: args.id } });
-	if (!request || request.workspaceId !== args.workspaceId)
-		throw new ApiError(404, "CPP request not found");
-	if (request.initiatedById !== args.userId)
+	const found = assertFound(request, args.workspaceId);
+	if (found.initiatedById !== args.userId)
 		throw new ApiError(
 			403,
 			`Only the person who created this request can ${rule.verb} it`,
 		);
-	if (request.status !== rule.status) throw new ApiError(409, rule.wrongStatus);
-	return request;
+	if (found.status !== rule.status) throw new ApiError(409, rule.wrongStatus);
+	return found;
 };
 type RequestRow = Awaited<ReturnType<typeof loadOwnRequest>>;
 
@@ -507,12 +507,8 @@ const allProblems = async (request: RequestRow): Promise<string[]> => {
 	];
 };
 
-const planFor = async (request: RequestRow) => {
-	const rows = await prisma.cppSlotAssignment.findMany({
-		where: { workspaceId: request.workspaceId },
-	});
-	return buildCppApprovalPlan(planInputOf(request, rowsToSlotMap(rows)));
-};
+const planFor = async (request: RequestRow) =>
+	buildCppApprovalPlan(planInputOf(request, await loadSlotMap(request.workspaceId)));
 
 const stageInput = (stages: EffectiveStage[]) =>
 	stages.map((s) => ({
@@ -532,17 +528,7 @@ const stageSummary = (stages: EffectiveStage[]) =>
 
 /** The plan's own stages, as a request would use them when no template is available. */
 const planStagesAsEffective = (plan: PlanOk): EffectiveStage[] =>
-	plan.stages.map((s) => ({
-		name: s.name,
-		stageOrder: s.stageOrder,
-		strategy: s.strategy,
-		minApprovals: s.minApprovals ?? null,
-		approvers: unique(s.approverIds).map((userId) => ({
-			userId,
-			isExternalApprover: false,
-		})),
-		phase: s.phase,
-	}));
+	plan.stages.map((s) => ({ ...toStageDefs([s])[0], phase: s.phase }));
 
 /**
  * Creates the stages of one iteration, starts the first and writes the audit entry.
@@ -622,7 +608,7 @@ const describePlan = async (plan: PlanOk, stages: EffectiveStage[]) => {
 			u.id,
 			{
 				id: u.id,
-				name: `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim(),
+				name: fullName(u),
 				email: u.email,
 			},
 		]),
@@ -664,15 +650,9 @@ export const previewCppApproval = async (caller: Caller) => {
 	const plan = await planFor(request);
 	if (plan.ok === false) return { ok: false as const, problems: plan.problems };
 
-	const app = await prisma.app.findFirst({
-		where: { key: CPP_APP_KEY },
-		select: { id: true },
-	});
-	const stages = app
-		? await previewStagesForPlan(plan, {
-				workspaceId: caller.workspaceId,
-				appId: app.id,
-			})
+	const appId = await findCppAppId();
+	const stages = appId
+		? await previewStagesForPlan(plan, { workspaceId: caller.workspaceId, appId })
 		: planStagesAsEffective(plan);
 	return { ok: true as const, ...(await describePlan(plan, stages)) };
 };

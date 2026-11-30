@@ -359,6 +359,21 @@ export const CPP_CONDITIONS_DEF: ConditionDef[] = [
 export const getConditionDef = (code: string): ConditionDef | undefined =>
 	CPP_CONDITIONS_DEF.find((def) => def.code === code);
 
+/** The band grid a block uses (a Spares block without its own grid uses the Main one). */
+export const gridOf = (def: ConditionDef, block: CppBlock) =>
+	block === "SPARES" && def.spareGrid ? def.spareGrid : def.grid;
+
+/** Rule id of the band at `index` of that grid, e.g. "FTR-M-01". */
+export const ruleIdOf = (def: ConditionDef, block: CppBlock, index: number): string =>
+	`${def.ruleIdPrefix}-${block === "SPARES" ? "S" : "M"}-${String(index + 1).padStart(2, "0")}`;
+
+/** Which request column the condition's amount bands read, and its words. */
+export const AMOUNT_BASIS = {
+	ANNUALISED_VALUE: { column: "annualisedValue", label: "annualised value" },
+	ANNUALISED_IMPACT: { column: "annualisedImpact", label: "annualised impact" },
+	ACTUAL_IMPACT: { column: "actualImpact", label: "actual impact" },
+} as const;
+
 /* ---------------------- combination resolution ------------------------ */
 
 export type CombinationResult =
@@ -445,11 +460,8 @@ export const resolveCombination = (input: {
 	const useSpareBlock = isSpare && def.hasSpareBlock;
 
 	const block: CppBlock = useSpareBlock ? "SPARES" : "MAIN";
-	const grid = useSpareBlock && def.spareGrid ? def.spareGrid : def.grid;
-	const letter = useSpareBlock ? "S" : "M";
-	const ruleIds = grid.map(
-		(_, i) => `${def.ruleIdPrefix}-${letter}-${String(i + 1).padStart(2, "0")}`,
-	);
+	const grid = gridOf(def, block);
+	const ruleIds = grid.map((_, i) => ruleIdOf(def, block, i));
 
 	const notes = categoryNotes(def, category);
 	if (useSpareBlock) notes.push("N_SPARES_EXTRA_STAGES");
@@ -563,19 +575,10 @@ export type CppChain = CppChainRaw & {
 const bandLabels = (): Map<string, string> => {
 	const map = new Map<string, string>();
 	for (const def of CPP_CONDITIONS_DEF) {
-		def.grid.forEach((cell, index) => {
-			map.set(
-				`${def.ruleIdPrefix}-M-${String(index + 1).padStart(2, "0")}`,
-				cell.label,
-			);
-		});
-		const spare = def.spareGrid ?? def.grid;
-		if (def.hasSpareBlock)
-			spare.forEach((cell, index) => {
-				map.set(
-					`${def.ruleIdPrefix}-S-${String(index + 1).padStart(2, "0")}`,
-					cell.label,
-				);
+		const blocks: CppBlock[] = def.hasSpareBlock ? ["MAIN", "SPARES"] : ["MAIN"];
+		for (const block of blocks)
+			gridOf(def, block).forEach((cell, index) => {
+				map.set(ruleIdOf(def, block, index), cell.label);
 			});
 	}
 	return map;

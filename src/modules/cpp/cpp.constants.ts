@@ -66,6 +66,10 @@ export const PLANT_CODE_BY_NAME: Record<string, string> = {
 };
 /* ───────────────────────────────────────────────────────────────────────────── */
 
+/** Plant rows of the Financial Impact box and the form. Same keys as the frontend CppPlant. */
+export const CPP_IMPACT_PLANTS = ["KGP", "DWD", "SPARE"] as const;
+export type ImpactRow = (typeof CPP_IMPACT_PLANTS)[number];
+
 /** SAP plant codes from "Applicable Plant(s)" in the CPP format (Master Data rows). */
 export const CPP_LOCATION_CODES = Object.values(PLANT_CODE_BY_NAME);
 

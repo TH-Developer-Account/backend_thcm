@@ -23,7 +23,7 @@ import ApiError from "@shared/utils/apiError";
 import { activeWorkflowInclude } from "@shared/utils/contants";
 import { notifyGuestOfClarification } from "@medi-claim/mediclaim.helper";
 import { runEventProposalFinalApprovalHooks } from "@map/crf/services/crfOrder.services";
-import { notifyCppApproved } from "@cpp/cpp.helper";
+import { notifyCppApproved } from "@cpp/cpp.mail";
 // NOTE: path alias guessed by analogy with the CRF import directly above —
 // handoutsDecision.services.ts's own imports are all relative (there is no
 // existing cross-module import of this file to copy an alias from). Adjust

@@ -1,256 +1,479 @@
-<html lang="en">
+{{! cpp-approved: to the TCS role of the CPP approval matrix, proposer in CC.
+     Data: recipientName, referenceNo, category, plant, condition, supplierName, supplierCode,
+     proposerName, approvedOn, files[{name, description, sha256}], hasChecksums, problems[],
+     pdfViewUrl, me11Url, changeInfoUrl, dashboardUrl, logoUrl (optional). }}
+<html
+	lang="en"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:v="urn:schemas-microsoft-com:vml"
+	xmlns:o="urn:schemas-microsoft-com:office:office"
+>
 	<head>
-		<meta charset="UTF-8" />
+		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="color-scheme" content="light" />
+		<meta name="supported-color-schemes" content="light" />
+		<meta
+			name="format-detection"
+			content="telephone=no, date=no, address=no, email=no"
+		/>
 		<title>CPP {{referenceNo}} approved</title>
+		<!--[if mso]>
+<noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+<style>table, td, div, p, a { font-family: Arial, Helvetica, sans-serif !important; }</style>
+<![endif]-->
+		<style>
+			body,
+			table,
+			td,
+			a {
+				-webkit-text-size-adjust: 100%;
+				-ms-text-size-adjust: 100%;
+			}
+			table,
+			td {
+				mso-table-lspace: 0pt;
+				mso-table-rspace: 0pt;
+			}
+			body {
+				margin: 0;
+				padding: 0;
+				width: 100% !important;
+				background-color: #f3f4f6;
+			}
+			a[x-apple-data-detectors] {
+				color: inherit !important;
+				text-decoration: none !important;
+			}
+			/* Layout is fluid by default (100% width, 16px padding, full-width button). Media queries only refine it. */
+			@media only screen and (max-width: 600px) {
+				.kv-label,
+				.kv-value {
+					display: block !important;
+					width: 100% !important;
+					box-sizing: border-box !important;
+				}
+				.kv-label {
+					padding-bottom: 2px !important;
+					border-bottom: 0 !important;
+				}
+				.kv-value {
+					border-top: 0 !important;
+					padding-top: 0 !important;
+				}
+				.btn-cell {
+					display: block !important;
+					width: 100% !important;
+					padding-left: 0 !important;
+					padding-right: 0 !important;
+					box-sizing: border-box !important;
+				}
+			}
+			@media only screen and (min-width: 601px) {
+				.outer {
+					padding: 16px 8px !important;
+				}
+				.pad {
+					padding-left: 24px !important;
+					padding-right: 24px !important;
+				}
+			}
+		</style>
 	</head>
-	<!--
-	cpp-approved — sent to the TCS users of the CPP approval matrix when a CPP
-	request is fully approved. The proposer is in CC.
-	Data: recipientName, referenceNo, category, plant, condition, supplierName,
-	supplierCode, proposerName, approvedOn, files[{name, description, sha256}],
-	hasChecksums, problems[], dashboardUrl.
--->
-	<body
-		style="margin:0; padding:0; background-color:#f4f5f7; font-family:Arial, Helvetica, sans-serif; color:#1f2937;"
-	>
+	<body style="margin:0; padding:0; background-color:#f3f4f6;">
+		<div
+			style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#f3f4f6;"
+		>
+			CPP
+			{{referenceNo}}
+			is approved and ready for SAP
+			upload&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
+		</div>
 		<table
 			role="presentation"
 			width="100%"
-			cellspacing="0"
 			cellpadding="0"
-			border="0"
-			style="background-color:#f4f5f7;"
+			cellspacing="0"
+			style="background-color:#f3f4f6;"
 		>
-			<tr>
-				<td align="center" style="padding:24px 12px;">
+			<tr><td align="center" class="outer" style="padding:0;">
+					<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" align="center"><tr><td><![endif]-->
 					<table
 						role="presentation"
-						width="600"
-						cellspacing="0"
+						width="100%"
 						cellpadding="0"
-						border="0"
-						style="width:600px; max-width:600px; background-color:#ffffff; border:1px solid #e5e7eb; border-radius:8px;"
+						cellspacing="0"
+						class="container"
+						style="width:100%; max-width:600px; background-color:#ffffff; border:1px solid #e5e7eb; border-radius:4px;"
 					>
-
-						<!-- Header -->
+						<!-- Logo & branding -->
 						<tr>
 							<td
-								style="padding:18px 24px; background-color:#ea580c; border-radius:8px 8px 0 0;"
+								class="pad"
+								style="padding:6px 16px; border-bottom:1px solid #e5e7eb; font-family:Arial,Helvetica,sans-serif;"
 							>
-								<span
-									style="font-size:18px; font-weight:bold; color:#ffffff; letter-spacing:0.5px;"
-								>TATA HITACHI</span>
-								<span
-									style="display:block; font-size:12px; color:#ffedd5; margin-top:2px;"
-								>Contract Price Procurement (CPP)</span>
+								{{#if logoUrl}}
+									<img
+										src="{{logoUrl}}"
+										width="120"
+										alt="Tata Hitachi Construction Machinery"
+										style="display:block; border:0; width:120px; max-width:100%; height:auto; font-size:16px; font-weight:bold; color:#000000;"
+									/>
+								{{else}}
+									<table role="presentation" cellpadding="0" cellspacing="0"><tr
+										>
+											<td style="padding-right:10px;">
+												<table
+													role="presentation"
+													cellpadding="0"
+													cellspacing="0"
+												><tr>
+														<td
+															width="32"
+															height="32"
+															align="center"
+															style="width:32px; height:32px; background-color:#f36f21; border-radius:4px; color:#ffffff; font-size:13px; font-weight:bold; font-family:Arial,Helvetica,sans-serif;"
+														>TH</td>
+													</tr></table>
+											</td>
+											<td
+												style="color:#000000; font-size:16px; line-height:20px; font-weight:bold; font-family:Arial,Helvetica,sans-serif;"
+											>Tata Hitachi Construction Machinery</td>
+										</tr></table>
+								{{/if}}
 							</td>
 						</tr>
-
-						<!-- Title -->
+						<!-- Content -->
 						<tr>
-							<td style="padding:24px 24px 8px 24px;">
+							<td
+								class="pad"
+								style="padding:16px; font-family:Arial,Helvetica,sans-serif; color:#000000;"
+							>
 								<p
-									style="margin:0 0 6px 0; font-size:13px; color:#16a34a; font-weight:bold; text-transform:uppercase; letter-spacing:0.5px;"
-								>Approved</p>
-								<h1
-									style="margin:0; font-size:20px; line-height:28px; color:#111827;"
-								>CPP request {{referenceNo}} is ready for SAP upload</h1>
-							</td>
-						</tr>
-
-						<!-- Body -->
-						<tr>
-							<td
-								style="padding:8px 24px 0 24px; font-size:14px; line-height:22px;"
-							>
-								<p style="margin:0 0 12px 0;">Dear {{recipientName}},</p>
-								<p style="margin:0 0 16px 0;">
-									The CPP request below has completed all approvals. The
-									approved price approval PDF and the two SAP upload files are
-									attached. Please complete the SAP upload and close the request
-									in the app.
-								</p>
-							</td>
-						</tr>
-
-						<!-- Request details -->
-						<tr>
-							<td style="padding:0 24px;">
+									style="margin:0 0 8px 0; font-size:14px; line-height:21px; color:#000000;"
+								>Dear {{recipientName}},</p>
+								<p
+									style="margin:0 0 16px 0; font-size:14px; line-height:21px; color:#000000;"
+								>The CPP request below has completed all approvals and is ready
+									for SAP upload. Please complete the upload and close the
+									request in the app.</p>
 								<table
 									role="presentation"
 									width="100%"
-									cellspacing="0"
 									cellpadding="0"
-									border="0"
-									style="border:1px solid #e5e7eb; border-radius:6px; font-size:13px;"
+									cellspacing="0"
+									style="width:100%; border-collapse:collapse; border:1px solid #e5e7eb; font-size:13px; line-height:19px; font-family:Arial,Helvetica,sans-serif;"
 								>
 									<tr>
 										<td
-											style="padding:8px 12px; width:42%; background-color:#f9fafb; color:#6b7280; border-bottom:1px solid #e5e7eb;"
-										>Approval reference</td>
+											class="kv-label"
+											width="34%"
+											valign="top"
+											style="width:34%; padding:10px 12px; background-color:#f9fafb; color:#000000; font-weight:bold; vertical-align:top;"
+										>Reference No.</td>
 										<td
-											style="padding:8px 12px; font-weight:bold; border-bottom:1px solid #e5e7eb;"
-										>{{referenceNo}}</td>
+											class="kv-value"
+											width="66%"
+											valign="top"
+											style="width:66%; padding:10px 12px; color:#000000; vertical-align:top; word-break:break-word;"
+										><strong>{{referenceNo}}</strong></td>
 									</tr>
 									<tr>
 										<td
-											style="padding:8px 12px; background-color:#f9fafb; color:#6b7280; border-bottom:1px solid #e5e7eb;"
-										>Approved on</td>
+											class="kv-label"
+											width="34%"
+											valign="top"
+											style="width:34%; padding:10px 12px; background-color:#f9fafb; border-top:1px solid #e5e7eb; color:#000000; font-weight:bold; vertical-align:top;"
+										>Approved On</td>
 										<td
-											style="padding:8px 12px; border-bottom:1px solid #e5e7eb;"
+											class="kv-value"
+											width="66%"
+											valign="top"
+											style="width:66%; padding:10px 12px; border-top:1px solid #e5e7eb; color:#000000; vertical-align:top; word-break:break-word;"
 										>{{approvedOn}}</td>
 									</tr>
 									<tr>
 										<td
-											style="padding:8px 12px; background-color:#f9fafb; color:#6b7280; border-bottom:1px solid #e5e7eb;"
+											class="kv-label"
+											width="34%"
+											valign="top"
+											style="width:34%; padding:10px 12px; background-color:#f9fafb; border-top:1px solid #e5e7eb; color:#000000; font-weight:bold; vertical-align:top;"
 										>Supplier</td>
 										<td
-											style="padding:8px 12px; border-bottom:1px solid #e5e7eb;"
+											class="kv-value"
+											width="66%"
+											valign="top"
+											style="width:66%; padding:10px 12px; border-top:1px solid #e5e7eb; color:#000000; vertical-align:top; word-break:break-word;"
 										>{{supplierName}}{{#if supplierCode}}
 												({{supplierCode}}){{/if}}</td>
 									</tr>
 									<tr>
 										<td
-											style="padding:8px 12px; background-color:#f9fafb; color:#6b7280; border-bottom:1px solid #e5e7eb;"
+											class="kv-label"
+											width="34%"
+											valign="top"
+											style="width:34%; padding:10px 12px; background-color:#f9fafb; border-top:1px solid #e5e7eb; color:#000000; font-weight:bold; vertical-align:top;"
 										>Category / Plant</td>
 										<td
-											style="padding:8px 12px; border-bottom:1px solid #e5e7eb;"
+											class="kv-value"
+											width="66%"
+											valign="top"
+											style="width:66%; padding:10px 12px; border-top:1px solid #e5e7eb; color:#000000; vertical-align:top; word-break:break-word;"
 										>{{category}} / {{plant}}</td>
 									</tr>
 									<tr>
 										<td
-											style="padding:8px 12px; background-color:#f9fafb; color:#6b7280; border-bottom:1px solid #e5e7eb;"
+											class="kv-label"
+											width="34%"
+											valign="top"
+											style="width:34%; padding:10px 12px; background-color:#f9fafb; border-top:1px solid #e5e7eb; color:#000000; font-weight:bold; vertical-align:top;"
 										>Condition</td>
 										<td
-											style="padding:8px 12px; border-bottom:1px solid #e5e7eb;"
+											class="kv-value"
+											width="66%"
+											valign="top"
+											style="width:66%; padding:10px 12px; border-top:1px solid #e5e7eb; color:#000000; vertical-align:top; word-break:break-word;"
 										>{{condition}}</td>
 									</tr>
 									<tr>
 										<td
-											style="padding:8px 12px; background-color:#f9fafb; color:#6b7280;"
-										>Proposed by</td>
-										<td style="padding:8px 12px;">{{proposerName}}</td>
+											class="kv-label"
+											width="34%"
+											valign="top"
+											style="width:34%; padding:10px 12px; background-color:#f9fafb; border-top:1px solid #e5e7eb; color:#000000; font-weight:bold; vertical-align:top;"
+										>Proposed By</td>
+										<td
+											class="kv-value"
+											width="66%"
+											valign="top"
+											style="width:66%; padding:10px 12px; border-top:1px solid #e5e7eb; color:#000000; vertical-align:top; word-break:break-word;"
+										>{{proposerName}}</td>
+									</tr>
+									<tr>
+										<td
+											class="kv-label"
+											width="34%"
+											valign="top"
+											style="width:34%; padding:10px 12px; background-color:#f9fafb; border-top:1px solid #e5e7eb; color:#000000; font-weight:bold; vertical-align:top;"
+										>Status</td>
+										<td
+											class="kv-value"
+											width="66%"
+											valign="top"
+											style="width:66%; padding:10px 12px; border-top:1px solid #e5e7eb; color:#000000; vertical-align:top; word-break:break-word;"
+										><table
+												role="presentation"
+												cellpadding="0"
+												cellspacing="0"
+											><tr><td
+														style="padding:2px 8px; background-color:#dcfce7; border:1px solid #16a34a; border-radius:3px; color:#000000; font-size:12px; line-height:18px; font-weight:bold; white-space:nowrap;"
+													>Approved</td></tr></table></td>
 									</tr>
 								</table>
-							</td>
-						</tr>
 
-						<!-- Attachments -->
-						<tr>
-							<td style="padding:20px 24px 0 24px;">
 								<p
-									style="margin:0 0 8px 0; font-size:14px; font-weight:bold; color:#111827;"
-								>Attached files</p>
+									style="margin:20px 0 8px 0; font-size:14px; line-height:21px; font-weight:bold; color:#000000;"
+								>Attached Files</p>
 								<table
 									role="presentation"
 									width="100%"
-									cellspacing="0"
 									cellpadding="0"
-									border="0"
-									style="border:1px solid #e5e7eb; border-radius:6px; font-size:13px;"
+									cellspacing="0"
+									style="width:100%; border-collapse:collapse; border:1px solid #e5e7eb; font-size:13px; line-height:19px; font-family:Arial,Helvetica,sans-serif;"
 								>
 									{{#each files}}
 										<tr>
 											<td
-												style="padding:8px 12px; border-bottom:1px solid #e5e7eb;"
+												style="padding:10px 12px; border-bottom:1px solid #e5e7eb; color:#000000; word-break:break-word;"
 											>
-												<span
-													style="font-weight:bold; color:#111827;"
-												>{{this.name}}</span><br />
-												<span style="color:#6b7280;">{{this.description}}</span>
-												{{#if this.sha256}}
-													<br /><span
-														style="font-family:'Courier New', Courier, monospace; font-size:11px; color:#6b7280; word-break:break-all;"
-													>SHA-256: {{this.sha256}}</span>
-												{{/if}}
+												<strong>{{this.name}}</strong><br />
+												<span style="color:#4b5563;">{{this.description}}</span>
+												{{#if this.sha256}}<br /><span
+														style="font-family:'Courier New',Courier,monospace; font-size:11px; line-height:17px; color:#4b5563; word-break:break-all;"
+													>SHA-256: {{this.sha256}}</span>{{/if}}
 											</td>
 										</tr>
 									{{else}}
-										<tr>
-											<td style="padding:8px 12px; color:#6b7280;">No files
-												could be attached. Download them from the CPP request.</td>
-										</tr>
+										<tr><td style="padding:10px 12px; color:#4b5563;">No files
+												could be attached. Download them from the CPP request.</td></tr>
 									{{/each}}
 								</table>
 								{{#if hasChecksums}}
 									<p
-										style="margin:8px 0 0 0; font-size:12px; line-height:18px; color:#6b7280;"
-									>
-										The SHA-256 value is the fingerprint of each text file as it
-										was generated. If a file's fingerprint no longer matches, it
-										has been changed after it left the system.
-									</p>
+										style="margin:8px 0 0 0; font-size:11px; line-height:17px; color:#4b5563;"
+									>The SHA-256 value is the fingerprint of each text file as
+										generated. If it no longer matches, the file was changed
+										after it left the system.</p>
 								{{/if}}
-							</td>
-						</tr>
 
-						{{#if problems.length}}
-							<!-- Problems -->
-							<tr>
-								<td style="padding:16px 24px 0 24px;">
+								{{#if problems.length}}
 									<table
 										role="presentation"
 										width="100%"
-										cellspacing="0"
 										cellpadding="0"
-										border="0"
-										style="background-color:#fef3c7; border:1px solid #fcd34d; border-radius:6px; font-size:13px;"
-									>
-										<tr>
-											<td style="padding:10px 12px; color:#92400e;">
+										cellspacing="0"
+										style="width:100%; margin-top:16px;"
+									><tr>
+											<td
+												style="padding:10px 12px; background-color:#fff3d6; border:1px solid #f3a000; border-radius:3px; font-size:13px; line-height:19px; color:#000000;"
+											>
 												{{#each problems}}<p
-														style="margin:0 0 4px 0;"
+														style="margin:2px 0;"
 													>{{this}}</p>{{/each}}
 											</td>
-										</tr>
-									</table>
-								</td>
-							</tr>
-						{{/if}}
+										</tr></table>
+								{{/if}}
 
-						<!-- Button -->
-						<tr>
-							<td align="left" style="padding:24px;">
-								{{#if pdfViewUrl}}
-									<a
-										href="{{pdfViewUrl}}"
-										style="display:inline-block; padding:10px 20px; background-color:#ea580c; color:#ffffff; font-size:14px; font-weight:bold; text-decoration:none; border-radius:6px;"
-									>Download PDF</a>
-									&nbsp;
-								{{/if}}
-								{{#if me11Url}}
-									<a
-										href="{{me11Url}}"
-										style="display:inline-block; padding:10px 20px; background-color:#ffffff; color:#ea580c; font-size:14px; font-weight:bold; text-decoration:none; border-radius:6px; border:1px solid #ea580c;"
-									>Download ZINFOUPDATE_ME11</a>
-									&nbsp;
-								{{/if}}
-								{{#if changeInfoUrl}}
-									<a
-										href="{{changeInfoUrl}}"
-										style="display:inline-block; padding:10px 20px; background-color:#ffffff; color:#ea580c; font-size:14px; font-weight:bold; text-decoration:none; border-radius:6px; border:1px solid #ea580c;"
-									>Download ZCHANGEINFO</a>
-								{{/if}}
-								<a
-									href="{{dashboardUrl}}"
-									style="display:inline-block; padding:10px 20px; background-color:#ffffff; color:#ea580c; font-size:14px; font-weight:bold; text-decoration:none; border-radius:6px; border:1px solid #ea580c;"
-								>Open the CPP request</a>
+								<!-- Buttons: two per row on desktop, stacked on mobile -->
+								<table
+									role="presentation"
+									width="100%"
+									cellpadding="0"
+									cellspacing="0"
+									style="width:100%; margin-top:20px;"
+								>
+									<tr>
+										<td
+											class="btn-cell"
+											width="50%"
+											valign="top"
+											style="width:50%; padding:0 5px 10px 0;"
+										>
+											{{#if pdfViewUrl}}
+												<table
+													role="presentation"
+													width="100%"
+													cellpadding="0"
+													cellspacing="0"
+													style="width:100%; border-collapse:separate;"
+												><tr>
+														<td
+															align="center"
+															bgcolor="#f36f21"
+															style="background-color:#f36f21; border:1px solid #f36f21; border-radius:4px;"
+														>
+															<a
+																href="{{pdfViewUrl}}"
+																target="_blank"
+																rel="noopener noreferrer"
+																style="display:block; padding:0 8px; color:#ffffff; font-family:Arial,Helvetica,sans-serif; font-size:13px; font-weight:bold; line-height:42px; text-align:center; text-decoration:none;"
+															>View / Download PDF</a>
+														</td>
+													</tr></table>
+											{{/if}}
+										</td>
+										<td
+											class="btn-cell"
+											width="50%"
+											valign="top"
+											style="width:50%; padding:0 0 10px 5px;"
+										>
+											{{#if dashboardUrl}}
+												<table
+													role="presentation"
+													width="100%"
+													cellpadding="0"
+													cellspacing="0"
+													style="width:100%; border-collapse:separate;"
+												><tr>
+														<td
+															align="center"
+															bgcolor="#ffffff"
+															style="background-color:#ffffff; border:1px solid #f36f21; border-radius:4px;"
+														>
+															<a
+																href="{{dashboardUrl}}"
+																target="_blank"
+																rel="noopener noreferrer"
+																style="display:block; padding:0 8px; color:#f36f21; font-family:Arial,Helvetica,sans-serif; font-size:13px; font-weight:bold; line-height:42px; text-align:center; text-decoration:none;"
+															>Open CPP Request</a>
+														</td>
+													</tr></table>
+											{{/if}}
+										</td>
+									</tr>
+									<tr>
+										<td
+											class="btn-cell"
+											width="50%"
+											valign="top"
+											style="width:50%; padding:0 5px 10px 0;"
+										>
+											{{#if me11Url}}
+												<table
+													role="presentation"
+													width="100%"
+													cellpadding="0"
+													cellspacing="0"
+													style="width:100%; border-collapse:separate;"
+												><tr>
+														<td
+															align="center"
+															bgcolor="#ffffff"
+															style="background-color:#ffffff; border:1px solid #f36f21; border-radius:4px;"
+														>
+															<a
+																href="{{me11Url}}"
+																target="_blank"
+																rel="noopener noreferrer"
+																style="display:block; padding:0 8px; color:#f36f21; font-family:Arial,Helvetica,sans-serif; font-size:13px; font-weight:bold; line-height:42px; text-align:center; text-decoration:none;"
+															>Download ZINFOUPDATE_ME11</a>
+														</td>
+													</tr></table>
+											{{/if}}
+										</td>
+										<td
+											class="btn-cell"
+											width="50%"
+											valign="top"
+											style="width:50%; padding:0 0 10px 5px;"
+										>
+											{{#if changeInfoUrl}}
+												<table
+													role="presentation"
+													width="100%"
+													cellpadding="0"
+													cellspacing="0"
+													style="width:100%; border-collapse:separate;"
+												><tr>
+														<td
+															align="center"
+															bgcolor="#ffffff"
+															style="background-color:#ffffff; border:1px solid #f36f21; border-radius:4px;"
+														>
+															<a
+																href="{{changeInfoUrl}}"
+																target="_blank"
+																rel="noopener noreferrer"
+																style="display:block; padding:0 8px; color:#f36f21; font-family:Arial,Helvetica,sans-serif; font-size:13px; font-weight:bold; line-height:42px; text-align:center; text-decoration:none;"
+															>Download ZCHANGEINFO</a>
+														</td>
+													</tr></table>
+											{{/if}}
+										</td>
+									</tr>
+								</table>
+								<p
+									style="margin:6px 0 0 0; font-size:11px; line-height:17px; color:#4b5563;"
+								>The download links work without signing in, so share this email
+									only with people who need these files.</p>
 							</td>
 						</tr>
-
 						<!-- Footer -->
 						<tr>
 							<td
-								style="padding:16px 24px; border-top:1px solid #e5e7eb; font-size:12px; line-height:18px; color:#9ca3af;"
+								class="pad"
+								style="padding:12px 16px; border-top:1px solid #e5e7eb; background-color:#fafafa; font-family:Arial,Helvetica,sans-serif;"
 							>
-								This is an automated message from the THCM CPP module. Please do
-								not reply to this email.
+								<p
+									style="margin:0; font-size:11px; line-height:17px; color:#000000;"
+								>This is an automated message. Please do not reply.</p>
 							</td>
 						</tr>
 					</table>
-				</td>
-			</tr>
+					<!--[if mso]></td></tr></table><![endif]-->
+				</td></tr>
 		</table>
 	</body>
 </html>

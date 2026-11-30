@@ -31,7 +31,11 @@ import {
 	getChain,
 	getConditionDef,
 	resolveCombination,
+	AMOUNT_BASIS,
+	gridOf,
+	ruleIdOf,
 } from "./cpp.rules";
+import { toNumberOrNull, unique } from "./cpp.utils";
 
 /* ===================================== PLAN ===================================== */
 
@@ -133,21 +137,9 @@ export const bandKey = (band: Band): string => `${band.gt ?? ""}_${band.lte ?? "
 const inBand = (value: number, band: Band): boolean =>
 	(band.gt === undefined || value > band.gt) && (band.lte === undefined || value <= band.lte);
 
-const num = (value: string | null): number | null => {
-	if (value === null || value === "") return null;
-	const n = Number(value);
-	return Number.isFinite(n) ? n : null;
-};
-
-/** Which column the condition's amount bands read. */
+/** The value of the column the condition's amount bands read. */
 const amountOf = (def: ConditionDef, input: PlanInput): number | null =>
-	num(
-		def.amountBasis === "ANNUALISED_VALUE"
-			? input.annualisedValue
-			: def.amountBasis === "ANNUALISED_IMPACT"
-				? input.annualisedImpact
-				: input.actualImpact,
-	);
+	toNumberOrNull(input[AMOUNT_BASIS[def.amountBasis].column]);
 
 /**
  * Picks the band (rule id). Picked ranges win; otherwise the request's numbers
@@ -158,10 +150,9 @@ export function pickRule(
 	block: CppBlock,
 	def: ConditionDef,
 ): { ruleId: string; label: string; level: string } | { problem: string } {
-	const grid = block === "SPARES" && def.spareGrid ? def.spareGrid : def.grid;
-	const letter = block === "SPARES" ? "S" : "M";
+	const grid = gridOf(def, block);
 	const ruleOf = (index: number) => ({
-		ruleId: `${def.ruleIdPrefix}-${letter}-${String(index + 1).padStart(2, "0")}`,
+		ruleId: ruleIdOf(def, block, index),
 		label: grid[index].label,
 		level: grid[index].level,
 	});
@@ -195,9 +186,9 @@ export function pickRule(
 		return { problem: "The approval amount is missing or zero, so no approval band applies." };
 
 	let part: number | null = null;
-	if (def.partBasis === "PART_VALUE") part = num(input.maxPartValue);
+	if (def.partBasis === "PART_VALUE") part = toNumberOrNull(input.maxPartValue);
 	if (def.partBasis === "VARIATION_PCT") {
-		const pct = num(input.maxVariationPct);
+		const pct = toNumberOrNull(input.maxVariationPct);
 		part = pct === null ? null : Math.abs(pct);
 	}
 	if (def.partBasis && part === null)
@@ -231,8 +222,6 @@ const usersFor = (slots: SlotMap, roleKey: string, plantSlot: string | null) => 
 	}
 	return { users: slots.get(slotKey(roleKey, "ALL")) ?? [], scope: "ALL", missingPlant: false };
 };
-
-const unique = (ids: string[]) => [...new Set(ids)];
 
 /** Role keys a step really uses for this category (variant swap, DOMP skip, Import NON HCM reroute). */
 const effectiveRoles = (
@@ -322,6 +311,18 @@ export function buildStagesForRule(args: {
 			continue;
 		}
 
+		const addStage = (strategy: PlanStage["strategy"], minApprovals?: number) =>
+			stages.push({
+				name: label,
+				stageOrder: stages.length + 1,
+				strategy,
+				...(minApprovals === undefined ? {} : { minApprovals }),
+				approverIds: users,
+				phase: step.stage,
+				roleKeys: roles,
+				slots: seats,
+			});
+
 		if (step.kind === "COMMITTEE") {
 			const required = step.required ?? 3;
 			if (users.length < required)
@@ -329,31 +330,14 @@ export function buildStagesForRule(args: {
 					step.stage,
 					`${label}: needs ${required} different people but only ${users.length} are assigned. Assign at least ${required} different committee members.`,
 				);
-			stages.push({
-				name: label,
-				stageOrder: stages.length + 1,
-				strategy: "SOME",
-				minApprovals: required,
-				approverIds: users,
-				phase: step.stage,
-				roleKeys: roles,
-				slots: seats,
-			});
+			addStage("SOME", required);
 			continue;
 		}
 
 		if (step.mode === "ANY_ONE") {
 			if (users.length === 0)
 				addProblem(step.stage, `${label}: nobody is assigned to ${roles.join(" / ")}.`);
-			stages.push({
-				name: label,
-				stageOrder: stages.length + 1,
-				strategy: "ANY",
-				approverIds: users,
-				phase: step.stage,
-				roleKeys: roles,
-				slots: seats,
-			});
+			addStage("ANY");
 			continue;
 		}
 
@@ -363,15 +347,7 @@ export function buildStagesForRule(args: {
 			const scope = perRole[0]?.scope ?? "ALL";
 			addProblem(step.stage, `${label}: nobody is assigned to ${roles.join(" / ")} (${scope}).`);
 		}
-		stages.push({
-			name: label,
-			stageOrder: stages.length + 1,
-			strategy: users.length > 1 ? "ANY" : "ALL",
-			approverIds: users,
-			phase: step.stage,
-			roleKeys: roles,
-			slots: seats,
-		});
+		addStage(users.length > 1 ? "ANY" : "ALL");
 	}
 
 	const feeding = usersFor(slots, chain.priceFeeding.roleKey, plantSlot);
@@ -630,7 +606,7 @@ export const getTemplateCatalog = (): Map<string, CatalogEntry> => {
 			for (const plant of CPP_PLANTS) {
 				const combo = resolveCombination({ category, plant, condition: def.code });
 				if (combo.ok === false) continue;
-				const grid = combo.block === "SPARES" && def.spareGrid ? def.spareGrid : def.grid;
+				const grid = gridOf(def, combo.block);
 
 				combo.ruleIds.forEach((ruleId, index) => {
 					const built = buildStagesForRule({

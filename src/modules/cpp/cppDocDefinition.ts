@@ -1,7 +1,6 @@
 import type {
 	Content,
 	ContentCanvas,
-	StyleDictionary,
 	Style,
 	TableCell,
 	TDocumentDefinitions,
@@ -19,6 +18,8 @@ import {
 	type TextRow,
 } from "./cppAssembler";
 import type { CppPirRow, CppSummaryLine, CppSummaryRow } from "./cpp.sheet";
+import { PLANT_CODE_BY_NAME } from "./cpp.constants";
+import { pad2 } from "./cpp.utils";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CPP — DOC DEFINITION (A4 landscape)
@@ -83,7 +84,6 @@ const OUTER_LAYOUT = {
 	paddingBottom: () => 0,
 };
 
-const STYLES: StyleDictionary = {};
 
 const DEFAULT_STYLE: Style = {
 	font: "Helvetica",
@@ -105,7 +105,6 @@ const tw = (widths: number[]): number[] =>
 
 const NONE: [boolean, boolean, boolean, boolean] = [false, false, false, false];
 
-const pad2 = (n: number) => String(n).padStart(2, "0");
 
 const dmy = (d: Date | null | undefined, sep = "-"): string =>
 	d
@@ -325,23 +324,22 @@ function labelWithTick(
 	} as TableCell;
 }
 
+/** NO_PAD_LAYOUT with a little breathing room around the text. */
+const TEXT_PAD_LAYOUT = {
+	...NO_PAD_LAYOUT,
+	paddingLeft: () => 2,
+	paddingRight: () => 2,
+	paddingTop: () => 1.6,
+	paddingBottom: () => 1.6,
+};
+
 const grey = (title: string, width: number, fs = 6.5): Content => ({
 	table: {
 		widths: tw([width]),
 		body: [[c(title, { fs, fill: GREY_BAR, border: NONE })]],
 	},
-	layout: NO_PAD_LAYOUT_WITH_TEXT_PAD(),
+	layout: TEXT_PAD_LAYOUT,
 });
-
-function NO_PAD_LAYOUT_WITH_TEXT_PAD() {
-	return {
-		...NO_PAD_LAYOUT,
-		paddingLeft: () => 2,
-		paddingRight: () => 2,
-		paddingTop: () => 1.6,
-		paddingBottom: () => 1.6,
-	};
-}
 
 const italicNote = (t: string, topMargin = 0): Content => ({
 	text: t,
@@ -971,13 +969,7 @@ function otherDataBlock(d: CppPdfData): Col {
 const COL_L = 137;
 
 function leftColumnTop(d: CppPdfData): Col {
-	const plantRows: Array<[string, string]> = [
-		["DWD", "1006"],
-		["KGP", "3006"],
-		["KGP WH", "8445"],
-		["DWD WH", "8580"],
-		["NGP", "8400"],
-	];
+	const plantRows = Object.entries(PLANT_CODE_BY_NAME);
 	// Applicable = the plant / warehouse rows saved on the Master data tab (as on
 	// the view). Requests saved before that use the plant names of step 1.
 	const codes = new Set(d.applicableCodes);
@@ -1194,7 +1186,7 @@ function justificationBlock(d: CppPdfData): Col {
 						],
 					],
 				},
-				layout: NO_PAD_LAYOUT_WITH_TEXT_PAD(),
+				layout: TEXT_PAD_LAYOUT,
 			},
 			{
 				table: {
@@ -1302,7 +1294,7 @@ function initiatedByBlock(d: CppPdfData): Col {
 						[c("Initiated By :", { fs: 6.5, fill: GREY_BAR, border: NONE })],
 					],
 				},
-				layout: NO_PAD_LAYOUT_WITH_TEXT_PAD(),
+				layout: TEXT_PAD_LAYOUT,
 			},
 			{
 				columns: [
@@ -1940,96 +1932,64 @@ function approvalStatusText(row: CppWorkflowRow): string {
 	return statusLabel(approval);
 }
 
-function workflowTable(d: CppPdfData): Content {
-	// # | Workflow | Stage | Approver | Designation | Email | Status | Acted on
-	const widths = [22, 78, 200, 120, 112, 140, 62, 64]; // = 798
-	const body: TableCell[][] = [
-		[
-			ah("#"),
-			ah("Workflow"),
-			ah("Stage"),
-			ah("Approver"),
-			ah("Designation"),
-			ah("Email"),
-			ah("Status"),
-			ah("Acted on"),
-		],
-	];
-	if (d.workflowRows.length === 0) {
-		body.push([
-			...spanned(
-				widths.length,
-				ac("No approval workflow has started for this request yet.", {
-					italics: true,
-					color: SOFT_TEXT,
-					align: "center",
-				}),
-			),
-		]);
-	} else {
-		let lastStage = -1;
-		d.workflowRows.forEach((r) => {
-			const firstOfStage = r.stageOrder !== lastStage;
-			lastStage = r.stageOrder;
-			// The stage is printed once; its other approvers follow on plain rows.
-			body.push([
-				ac(firstOfStage ? String(r.stageOrder) : "", { align: "center" }),
-				ac(firstOfStage ? PHASE_LABEL[r.phase] : ""),
-				ac(firstOfStage ? r.stageName : "", { bold: firstOfStage }),
-				ac(r.approver),
-				ac(r.designation),
-				ac(r.email),
-				ac(approvalStatusText(r), { align: "center" }),
-				ac(istDateTime(r.actedAt), { align: "center" }),
-			]);
-		});
-	}
+/** A full-width list with a repeating header row, or one note when there is nothing. */
+function listTable(
+	widths: number[],
+	headers: string[],
+	rows: TableCell[][],
+	emptyText: string,
+): Content {
+	const empty = spanned(
+		widths.length,
+		ac(emptyText, { italics: true, color: SOFT_TEXT, align: "center" }),
+	);
+	const body: TableCell[][] = [headers.map(ah), ...(rows.length ? rows : [empty])];
 	return {
 		table: { headerRows: 1, dontBreakRows: true, widths: tw6(widths), body },
 		layout: TABLE_LAYOUT,
 	};
 }
 
+function workflowTable(d: CppPdfData): Content {
+	let lastStage = -1;
+	const rows = d.workflowRows.map((r) => {
+		const firstOfStage = r.stageOrder !== lastStage;
+		lastStage = r.stageOrder;
+		// The stage is printed once; its other approvers follow on plain rows.
+		return [
+			ac(firstOfStage ? String(r.stageOrder) : "", { align: "center" }),
+			ac(firstOfStage ? PHASE_LABEL[r.phase] : ""),
+			ac(firstOfStage ? r.stageName : "", { bold: firstOfStage }),
+			ac(r.approver),
+			ac(r.designation),
+			ac(r.email),
+			ac(approvalStatusText(r), { align: "center" }),
+			ac(istDateTime(r.actedAt), { align: "center" }),
+		];
+	});
+	return listTable(
+		[22, 78, 200, 120, 112, 140, 62, 64], // = 798
+		["#", "Workflow", "Stage", "Approver", "Designation", "Email", "Status", "Acted on"],
+		rows,
+		"No approval workflow has started for this request yet.",
+	);
+}
+
 function auditTable(d: CppPdfData): Content {
-	// # | Date & time | Action | By | Stage | Remarks
-	const widths = [22, 80, 130, 130, 180, 256]; // = 798
-	const body: TableCell[][] = [
-		[
-			ah("#"),
-			ah("Date & time (IST)"),
-			ah("Action"),
-			ah("By"),
-			ah("Stage"),
-			ah("Remarks"),
-		],
-	];
-	if (d.auditTrail.length === 0) {
-		body.push([
-			...spanned(
-				widths.length,
-				ac("No activity recorded yet.", {
-					italics: true,
-					color: SOFT_TEXT,
-					align: "center",
-				}),
-			),
-		]);
-	} else {
-		d.auditTrail.forEach((r, i) => {
-			body.push([
-				ac(String(i + 1), { align: "center" }),
-				ac(istDateTime(r.at), { align: "center" }),
-				ac(r.action),
-				ac(r.by),
-				ac(r.stage),
-				ac(r.remarks),
-			]);
-		});
-	}
-	return {
-		table: { headerRows: 1, dontBreakRows: true, widths: tw6(widths), body },
-		layout: TABLE_LAYOUT,
-	};
+	const rows = d.auditTrail.map((r, i) => [
+		ac(String(i + 1), { align: "center" }),
+		ac(istDateTime(r.at), { align: "center" }),
+		ac(r.action),
+		ac(r.by),
+		ac(r.stage),
+		ac(r.remarks),
+	]);
+	return listTable(
+		[22, 80, 130, 130, 180, 256], // = 798
+		["#", "Date & time (IST)", "Action", "By", "Stage", "Remarks"],
+		rows,
+		"No activity recorded yet.",
+	);
 }
 
 function workflowAndAudit(d: CppPdfData): Content[] {
@@ -2066,7 +2026,7 @@ export function buildCppDocDefinition(data: CppPdfData): TDocumentDefinitions {
 			PAGE_MARGIN_X,
 			PAGE_MARGIN_BOTTOM,
 		],
-		styles: STYLES,
+		styles: {},
 		defaultStyle: DEFAULT_STYLE,
 		...(LOGO_DATA_URI ? { images: { logo: LOGO_DATA_URI } } : {}),
 		info: {

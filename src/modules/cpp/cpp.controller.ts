@@ -56,7 +56,7 @@ import {
 	buildCppWhere,
 	computeCoverage,
 	fileExtension,
-	fullName,
+	assertFound,
 	generateCppReferenceNumber,
 	isCppApprovalTab,
 	newCoverageErrors,
@@ -72,7 +72,7 @@ import {
 	toCppListItem,
 } from "./cpp.helper";
 import { CPP_CHAINS, chainProblems, roleUsage } from "./cpp.rules";
-import { buildPartSummaryTemplate, parsePartSummary } from "./cpp.sheet";
+import { buildPartSummaryBuffer, parsePartSummary } from "./cpp.sheet";
 import {
 	previewCppApproval as previewApproval,
 	resubmitCppRequest as resubmitApproval,
@@ -81,6 +81,7 @@ import {
 	type TemplateSyncReport,
 } from "./cpp.workflow.service";
 import { Prisma } from "../../prisma/generated/prisma/client";
+import { fullName } from "./cpp.utils";
 
 const XLSX_MIME =
 	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -103,9 +104,10 @@ const loadOwnedRequest = async (
 	userId: string,
 	workspaceId: string,
 ) => {
-	const request = await prisma.cppRequest.findUnique({ where: { id } });
-	if (!request || request.workspaceId !== workspaceId)
-		throw new ApiError(404, "CPP request not found");
+	const request = assertFound(
+		await prisma.cppRequest.findUnique({ where: { id } }),
+		workspaceId,
+	);
 	if (request.initiatedById !== userId)
 		throw new ApiError(403, "You do not have access to this CPP request");
 	return request;
@@ -126,6 +128,13 @@ const withSignedUrls = async <T extends { s3Key: string }>(
 		})),
 	);
 
+const PERSON_SELECT = {
+	id: true,
+	first_name: true,
+	last_name: true,
+	email: true,
+} as const;
+
 const personOf = (u: {
 	id: string;
 	first_name: string | null;
@@ -135,16 +144,17 @@ const personOf = (u: {
 
 /** The request as the screens read it. 404 when it is not in the caller's workspace. */
 const loadDetail = async (id: string, workspaceId: string) => {
-	const row = await prisma.cppRequest.findUnique({
-		where: { id },
-		include: { attachments: { orderBy: { uploadedAt: "asc" } } },
-	});
-	if (!row || row.workspaceId !== workspaceId)
-		throw new ApiError(404, "CPP request not found");
+	const row = assertFound(
+		await prisma.cppRequest.findUnique({
+			where: { id },
+			include: { attachments: { orderBy: { uploadedAt: "asc" } } },
+		}),
+		workspaceId,
+	);
 	// The proposer, for "Proposed By" on the document (the request has no relation to User).
 	const initiator = await prisma.user.findUnique({
 		where: { id: row.initiatedById },
-		select: { id: true, first_name: true, last_name: true, email: true },
+		select: PERSON_SELECT,
 	});
 	return toCppDetail(
 		row,
@@ -153,14 +163,40 @@ const loadDetail = async (id: string, workspaceId: string) => {
 	);
 };
 
-/** Sends a text file as a download. */
-const sendTextFile = (res: Response, file: CppTextFile) => {
+/** Sends a generated file as a download. */
+const sendDownload = (
+	res: Response,
+	contentType: string,
+	fileName: string,
+	body: string | Buffer,
+) => {
 	res
 		.status(200)
-		.setHeader("Content-Type", "text/plain; charset=utf-8")
-		.setHeader("Content-Disposition", `attachment; filename="${file.fileName}"`)
-		.send(file.content);
+		.setHeader("Content-Type", contentType)
+		.setHeader("Content-Disposition", `attachment; filename="${fileName}"`)
+		.send(body);
 };
+
+const sendTextFile = (res: Response, file: CppTextFile) =>
+	sendDownload(res, "text/plain; charset=utf-8", file.fileName, file.content);
+
+/** One audit entry, written in the caller's transaction. */
+const logAction = (
+	tx: Prisma.TransactionClient,
+	subjectId: string,
+	actorId: string,
+	action: string,
+	metadata?: Prisma.InputJsonObject,
+) =>
+	tx.activityLog.create({
+		data: {
+			subjectType: CPP_LOG_SUBJECT.REQUEST,
+			subjectId,
+			actorId,
+			action,
+			...(metadata ? { metadata } : {}),
+		},
+	});
 
 /* ================================ requests ================================ */
 
@@ -179,14 +215,7 @@ export const createCppRequest = async (req: Request, res: Response) => {
 				status: CPP_STATUS.DRAFT,
 			},
 		});
-		await tx.activityLog.create({
-			data: {
-				subjectType: CPP_LOG_SUBJECT.REQUEST,
-				subjectId: row.id,
-				actorId: userId,
-				action: "CPP_DRAFT_CREATED",
-			},
-		});
+		await logAction(tx, row.id, userId, "CPP_DRAFT_CREATED");
 		return row;
 	});
 
@@ -308,14 +337,7 @@ export const deleteCppDraft = async (req: Request, res: Response) => {
 	await prisma.$transaction(async (tx) => {
 		await tx.cppAttachment.deleteMany({ where: { requestId: id } });
 		await tx.cppRequest.delete({ where: { id } });
-		await tx.activityLog.create({
-			data: {
-				subjectType: CPP_LOG_SUBJECT.REQUEST,
-				subjectId: id,
-				actorId: userId,
-				action: "CPP_DRAFT_DELETED",
-			},
-		});
+		await logAction(tx, id, userId, "CPP_DRAFT_DELETED");
 	});
 
 	// After the commit: a failed S3 delete only leaves an orphan file, never a broken row.
@@ -332,12 +354,13 @@ export const closeCppRequest = async (req: Request, res: Response) => {
 	const { userId, workspaceId } = callerOf(req);
 	const id = idOf(req);
 
-	const request = await prisma.cppRequest.findUnique({
-		where: { id },
-		select: { workspaceId: true, status: true },
-	});
-	if (!request || request.workspaceId !== workspaceId)
-		throw new ApiError(404, "CPP request not found");
+	const request = assertFound(
+		await prisma.cppRequest.findUnique({
+			where: { id },
+			select: { workspaceId: true, status: true },
+		}),
+		workspaceId,
+	);
 	// After the last approval the request waits in PRICE_FEEDING; closing is allowed from
 	// there and moves it to COMPLETED.
 	if (request.status !== CPP_STATUS.PRICE_FEEDING)
@@ -368,14 +391,7 @@ export const closeCppRequest = async (req: Request, res: Response) => {
 			where: { id },
 			data: { status: CPP_STATUS.COMPLETED, updated_at: new Date() },
 		});
-		await tx.activityLog.create({
-			data: {
-				subjectType: CPP_LOG_SUBJECT.REQUEST,
-				subjectId: id,
-				actorId: userId,
-				action: "CPP_CLOSED",
-			},
-		});
+		await logAction(tx, id, userId, "CPP_CLOSED");
 	});
 
 	res.status(200).json({
@@ -390,14 +406,12 @@ export const closeCppRequest = async (req: Request, res: Response) => {
 // GET /cpp/part-summary-template — the blank summary sheet in the expected format.
 export const getPartSummaryTemplate = async (req: Request, res: Response) => {
 	callerOf(req);
-	res
-		.status(200)
-		.setHeader("Content-Type", XLSX_MIME)
-		.setHeader(
-			"Content-Disposition",
-			'attachment; filename="CPP_price-changes_template.xlsx"',
-		)
-		.send(await buildPartSummaryTemplate());
+	sendDownload(
+		res,
+		XLSX_MIME,
+		"CPP_price-changes_template.xlsx",
+		await buildPartSummaryBuffer([]),
+	);
 };
 
 // POST /cpp/:id/attachments  (multipart: file, type) — one file per type; replaces.
@@ -536,11 +550,7 @@ export const resubmitCppRequest = async (req: Request, res: Response) => {
 export const downloadCppExcel = async (req: Request, res: Response) => {
 	const { workspaceId } = callerOf(req);
 	const { fileName, buffer } = await exportCppExcel(idOf(req), workspaceId);
-	res
-		.status(200)
-		.setHeader("Content-Type", XLSX_MIME)
-		.setHeader("Content-Disposition", `attachment; filename="${fileName}"`)
-		.send(buffer);
+	sendDownload(res, XLSX_MIME, fileName, buffer);
 };
 
 // GET /cpp/:id/export/text?file=me11|changeinfo — ZINFOUPDATE_ME11 (default) or ZCHANGEINFO.
@@ -575,7 +585,7 @@ const loadPeople = async (ids: string[]): Promise<Map<string, CppPerson>> => {
 	if (ids.length === 0) return new Map();
 	const users = await prisma.user.findMany({
 		where: { id: { in: ids } },
-		select: { id: true, first_name: true, last_name: true, email: true },
+		select: PERSON_SELECT,
 	});
 	return new Map(users.map((u) => [u.id, personOf(u)]));
 };
@@ -698,15 +708,7 @@ export const saveApprovalMatrix = async (req: Request, res: Response) => {
 					})),
 				});
 		}
-		await tx.activityLog.create({
-			data: {
-				subjectType: CPP_LOG_SUBJECT.REQUEST,
-				subjectId: workspaceId,
-				actorId: userId,
-				action: "CPP_MATRIX_UPDATED",
-				metadata: { target: CPP_MATRIX_LOG_TARGET },
-			},
-		});
+		await logAction(tx, workspaceId, userId, "CPP_MATRIX_UPDATED", { target: CPP_MATRIX_LOG_TARGET });
 	});
 
 	const templates = await refreshTemplates(workspaceId, userId, before);
@@ -750,15 +752,7 @@ export const replaceMatrixUser = async (req: Request, res: Response) => {
 			});
 		if (plan.deletes.length)
 			await tx.cppSlotAssignment.deleteMany({ where: { id: { in: plan.deletes } } });
-		await tx.activityLog.create({
-			data: {
-				subjectType: CPP_LOG_SUBJECT.REQUEST,
-				subjectId: workspaceId,
-				actorId: userId,
-				action: "CPP_MATRIX_USER_REPLACED",
-				metadata: { target: CPP_MATRIX_LOG_TARGET },
-			},
-		});
+		await logAction(tx, workspaceId, userId, "CPP_MATRIX_USER_REPLACED", { target: CPP_MATRIX_LOG_TARGET });
 	});
 
 	// The new person is swapped into the templates too, and requests still waiting move to them.
@@ -786,7 +780,7 @@ export const searchMatrixUsers = async (req: Request, res: Response) => {
 				? { OR: [{ first_name: contains }, { last_name: contains }, { email: contains }] }
 				: {}),
 		},
-		select: { id: true, first_name: true, last_name: true, email: true },
+		select: PERSON_SELECT,
 		orderBy: [{ first_name: "asc" }, { last_name: "asc" }],
 		take: 25,
 	});

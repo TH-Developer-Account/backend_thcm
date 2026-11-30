@@ -2,7 +2,7 @@
 //
 //   Summary sheet (part info) — the file the proposer uploads in Purchasing details
 //     buildPartSummaryWorkbook(rows?)  the sheet in the expected format (locked headers)
-//     buildPartSummaryTemplate()       the blank sheet as a .xlsx buffer
+//     buildPartSummaryBuffer(rows)     the sheet as a .xlsx buffer ([] = blank template)
 //     parsePartSummary(buffer)         reads the part rows; throws ApiError 422 with a
 //                                      message the proposer can act on
 //     readStoredPartSummary(parsed)    the rows saved on the attachment (parsedData)
@@ -19,6 +19,7 @@ import ExcelJS from "exceljs";
 import * as XLSX from "xlsx";
 
 import ApiError from "@shared/utils/apiError";
+import { asObject, finiteOrNull, pad2, textOf } from "./cpp.utils";
 
 /* ── shared cell parsers ──────────────────────────────────────────────────── */
 
@@ -37,7 +38,6 @@ const text = (value: unknown): string =>
 		? ""
 		: String(value).replace(/\s+/g, " ").trim();
 
-const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /** null = blank, undefined = not a number. Strips ₹, commas, spaces and a trailing %. */
 const toNumber = (value: unknown): number | null | undefined => {
@@ -83,11 +83,6 @@ const dateText = (value: unknown): string => {
 	if (dmy) return `${pad2(Number(dmy[1]))}.${pad2(Number(dmy[2]))}.${dmy[3]}`;
 	return s;
 };
-
-const asRecord = (value: unknown): Record<string, unknown> =>
-	value && typeof value === "object" && !Array.isArray(value)
-		? (value as Record<string, unknown>)
-		: {};
 
 const readFirstSheetGrid = (buffer: Buffer, blankrows: boolean): Grid => {
 	const wb = XLSX.read(buffer, { type: "buffer", cellDates: false });
@@ -224,12 +219,7 @@ export const buildPartSummaryWorkbook = async (
 };
 
 /** Blank sheet in the expected format, as a .xlsx buffer. */
-export const buildPartSummaryTemplate = async (): Promise<Buffer> => {
-	const wb = await buildPartSummaryWorkbook();
-	return Buffer.from(await wb.xlsx.writeBuffer());
-};
-
-/** The given rows in the template layout, as a .xlsx buffer (the Excel export). */
+/** The given rows in the template layout, as a .xlsx buffer. No rows = the blank template. */
 export const buildPartSummaryBuffer = async (
 	rows: PartSummaryRow[],
 ): Promise<Buffer> => {
@@ -351,7 +341,7 @@ export const parsePartSummary = (buffer: Buffer): PartSummaryData => {
  * One reader for the detail response, the submit check, the exports and the PDF.
  */
 export const readStoredPartSummary = (parsed: unknown): PartSummaryRow[] => {
-	const rows = asRecord(parsed).rows;
+	const rows = asObject(parsed).rows;
 	return Array.isArray(rows) ? (rows as PartSummaryRow[]) : [];
 };
 
@@ -384,11 +374,6 @@ export interface CppSummaryHeading {
 }
 
 export type CppSummaryLine = CppSummaryRow | CppSummaryHeading;
-
-const finiteOrNull = (value: unknown): number | null =>
-	typeof value === "number" && Number.isFinite(value) ? value : null;
-const textOf = (value: unknown): string =>
-	value === null || value === undefined ? "" : String(value);
 
 /** Saved summary-sheet rows -> the typed part lines the PDF prints. */
 export const storedSummaryLines = (parsed: unknown): CppSummaryRow[] =>

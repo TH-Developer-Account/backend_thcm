@@ -19,7 +19,9 @@ import { issueAccessToken } from "@shared/services/accessToken.services";
 
 import { CPP_SUBJECT_TYPE, CPP_TCS_ROLE_KEY } from "./cpp.constants";
 import { buildCppTextAttachments, renderCppPdf } from "./cpp.export.service";
-import { fullName, recommendedSupplierOf, safeFileName, str } from "./cpp.helper";
+import { recommendedSupplierOf, safeFileName } from "./cpp.helper";
+import { errorText, fullName, str } from "./cpp.utils";
+import { getConditionDef } from "./cpp.rules";
 
 const TEMPLATE_NAME = "cpp-approved";
 
@@ -35,9 +37,6 @@ type MailFile = { name: string; description: string; sha256?: string };
 
 const sha256 = (content: string | Buffer) =>
 	createHash("sha256").update(content).digest("hex");
-
-const errorText = (error: unknown) =>
-	error instanceof Error ? error.message : String(error);
 
 const istDate = (date: Date) =>
 	new Intl.DateTimeFormat("en-IN", {
@@ -81,7 +80,9 @@ export const sendCppApprovedMail = async (requestId: string): Promise<void> => {
 			},
 		});
 		if (!cpp) {
-			logger.error(`[CppMail] CPP ${requestId} not found; approved mail skipped`);
+			logger.error(
+				`[CppMail] CPP ${requestId} not found; approved mail skipped`,
+			);
 			return;
 		}
 
@@ -122,7 +123,9 @@ export const sendCppApprovedMail = async (requestId: string): Promise<void> => {
 			logger.error(
 				`[CppMail] PDF for ${cpp.referenceNumber} failed: ${errorText(error)}`,
 			);
-			problems.push("The PDF could not be generated. Download it from the CPP request.");
+			problems.push(
+				"The PDF could not be generated. Download it from the CPP request.",
+			);
 		}
 
 		try {
@@ -145,7 +148,9 @@ export const sendCppApprovedMail = async (requestId: string): Promise<void> => {
 			logger.error(
 				`[CppMail] Text files for ${cpp.referenceNumber} failed: ${errorText(error)}`,
 			);
-			problems.push(`The SAP text files could not be generated: ${errorText(error)}`);
+			problems.push(
+				`The SAP text files could not be generated: ${errorText(error)}`,
+			);
 		}
 
 		// Long-lived view token, same as the vendor onboarding mail: the TCS team opens
@@ -165,11 +170,19 @@ export const sendCppApprovedMail = async (requestId: string): Promise<void> => {
 			templateName: TEMPLATE_NAME,
 			templateData: {
 				recipientName:
-					recipients.length === 1 ? fullName(recipients[0]) || "TCS team" : "TCS team",
+					recipients.length === 1
+						? fullName(recipients[0]) || "TCS team"
+						: "TCS team",
 				referenceNo: cpp.referenceNumber,
 				category: cpp.category ?? "",
 				plant: cpp.plant ?? "",
-				condition: cpp.condition ?? "",
+				condition:
+					getConditionDef(cpp.condition ?? "")?.sheet.replace(
+						/^\d+\s*\.\s*/,
+						"",
+					) ??
+					cpp.condition ??
+					"",
 				supplierName: supplier.name,
 				supplierCode: supplier.code,
 				proposerName: proposer ? fullName(proposer) : "",

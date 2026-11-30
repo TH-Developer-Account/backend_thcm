@@ -1,5 +1,5 @@
-// cpp.helper.ts — CPP logic: no req/res, no Prisma client, no S3. All pure
-// except the one mail re-export below. Unit tested on its own (cpp.spec.ts).
+// cpp.helper.ts — CPP logic: no req/res, no Prisma client, no S3. All pure.
+// Unit tested on its own (cpp.spec.ts). Value readers live in cpp.utils.ts.
 //
 //   sections        validate / merge / read the per-tab JSON sections
 //   section readers the few values other files read out of the sections
@@ -20,6 +20,7 @@ import {
 	CPP_APPLICABLE_PLANTS,
 	CPP_DEFAULT_PAGE_SIZE,
 	CPP_EFFECTS,
+	CPP_IMPACT_PLANTS,
 	CPP_LISTING_SORT_FIELDS,
 	CPP_LOCATION_CODES,
 	CPP_MAX_PAGE_SIZE,
@@ -41,36 +42,10 @@ import {
 	getConditionDef,
 	resolveCombination,
 	roleUsage,
+	AMOUNT_BASIS,
 } from "./cpp.rules";
 import { readStoredPartSummary, type PartSummaryRow } from "./cpp.sheet";
-
-// The approved mail lives in cpp.mail.ts. Re-exported so the kernel final-approval
-// hook (workflowSubject.helper.ts) keeps working whether it imports the mail
-// function from cpp.helper or from cpp.mail. Same as before the refactor.
-export { notifyCppApproved, sendCppApprovedMail } from "./cpp.mail";
-
-type Json = Record<string, unknown>;
-
-/* ===== small readers (shared by every CPP file) ===== */
-
-export const isObject = (v: unknown): v is Json =>
-	typeof v === "object" && v !== null && !Array.isArray(v);
-
-/** Plain object or {}. */
-export const asObject = (value: unknown): Json => (isObject(value) ? value : {});
-
-/** Trimmed text of a string / number / boolean; "" for anything else. */
-export const str = (value: unknown): string =>
-	typeof value === "string"
-		? value.trim()
-		: typeof value === "number" || typeof value === "boolean"
-			? String(value)
-			: "";
-
-export const fullName = (u: {
-	first_name: string | null;
-	last_name: string | null;
-}): string => [u.first_name, u.last_name].filter(Boolean).join(" ").trim();
+import { type Json, asObject, isObject, str } from "./cpp.utils";
 
 const has = (obj: Json, key: string) =>
 	Object.prototype.hasOwnProperty.call(obj, key);
@@ -137,9 +112,6 @@ const supplier = obj({
 	manual: { t: "bool" },
 });
 
-/** Plant rows of the Financial Impact box. Same keys as the frontend CppPlant. */
-export const CPP_FINANCIAL_PLANTS = ["KGP", "DWD", "SPARE"] as const;
-
 /** "Volumes Taken For Calculation": a / b for actual, c for annualised. */
 const volume = obj({ received: decimal, remaining: decimal, annual: decimal });
 
@@ -152,7 +124,7 @@ const financialRow = obj({
 });
 
 /** Mandatory Check List answers (CPP_CHECKLIST on the frontend). */
-const MANDATORY_CHECKLIST = [
+export const MANDATORY_CHECKLIST = [
 	"annualisedImpact",
 	"modelImpact",
 	"zbc",
@@ -178,7 +150,11 @@ const SPECS: Record<CppSectionKey, Spec> = {
 		}),
 	}),
 	purchasing: obj({
-		suppliers: obj({ existing: supplier, other: supplier, recommended: supplier }),
+		suppliers: obj({
+			existing: supplier,
+			other: supplier,
+			recommended: supplier,
+		}),
 		approvalValues: obj({
 			partValue: decimal,
 			variationPct: decimal,
@@ -253,7 +229,11 @@ const SPECS: Record<CppSectionKey, Spec> = {
 	other: obj({
 		remarks: text(2000),
 		// Mandatory Check List: Yes / No / NA per row.
-		checklist: obj(Object.fromEntries(MANDATORY_CHECKLIST.map((key) => [key, checklistAnswer]))),
+		checklist: obj(
+			Object.fromEntries(
+				MANDATORY_CHECKLIST.map((key) => [key, checklistAnswer]),
+			),
+		),
 		// "Price in Other Plant Location (if any)".
 		plantPrices: tableRows(CPP_MAX_TABLE_ROWS, {
 			plant: text(20),
@@ -267,10 +247,14 @@ const clean = (value: unknown, spec: Spec, path: string): unknown => {
 	switch (spec.t) {
 		case "text": {
 			if (value === undefined || value === null) return "";
-			if (typeof value !== "string") throw new ApiError(400, `${path} must be text`);
+			if (typeof value !== "string")
+				throw new ApiError(400, `${path} must be text`);
 			const out = value.trim();
 			if (out.length > spec.max)
-				throw new ApiError(400, `${path} is too long (max ${spec.max} characters)`);
+				throw new ApiError(
+					400,
+					`${path} is too long (max ${spec.max} characters)`,
+				);
 			return out;
 		}
 		case "date": {
@@ -300,11 +284,19 @@ const clean = (value: unknown, spec: Spec, path: string): unknown => {
 		}
 		case "list": {
 			if (value === undefined || value === null) return [];
-			if (!Array.isArray(value)) throw new ApiError(400, `${path} must be a list`);
+			if (!Array.isArray(value))
+				throw new ApiError(400, `${path} must be a list`);
 			if (value.length > spec.max)
-				throw new ApiError(400, `${path} has too many entries (max ${spec.max})`);
+				throw new ApiError(
+					400,
+					`${path} has too many entries (max ${spec.max})`,
+				);
 			const items = value.map((item) => {
-				if (typeof item !== "string" || item.trim() === "" || item.length > spec.item)
+				if (
+					typeof item !== "string" ||
+					item.trim() === "" ||
+					item.length > spec.item
+				)
 					throw new ApiError(400, `${path} contains an invalid value`);
 				if (spec.allowed && !spec.allowed.includes(item))
 					throw new ApiError(400, `${path} has an invalid value "${item}"`);
@@ -314,12 +306,14 @@ const clean = (value: unknown, spec: Spec, path: string): unknown => {
 		}
 		case "rows": {
 			if (value === undefined || value === null) return [];
-			if (!Array.isArray(value)) throw new ApiError(400, `${path} must be a list`);
+			if (!Array.isArray(value))
+				throw new ApiError(400, `${path} must be a list`);
 			if (value.length > spec.max)
 				throw new ApiError(400, `${path} has too many rows (max ${spec.max})`);
 			const rowSpec = obj(spec.fields);
 			return value.map((row, index) => {
-				if (!isObject(row)) throw new ApiError(400, `${path}[${index}] must be an object`);
+				if (!isObject(row))
+					throw new ApiError(400, `${path}[${index}] must be an object`);
 				return clean(row, rowSpec, `${path}[${index}]`);
 			});
 		}
@@ -341,7 +335,8 @@ const clean = (value: unknown, spec: Spec, path: string): unknown => {
 export const sanitizeSection = (key: CppSectionKey, data: unknown): Json =>
 	clean(data, SPECS[key], `sections.${key}`) as Json;
 
-export const defaultSectionData = (key: CppSectionKey) => sanitizeSection(key, {});
+export const defaultSectionData = (key: CppSectionKey) =>
+	sanitizeSection(key, {});
 
 export type CppSection = { key: CppSectionKey; label: string; data: Json };
 type SectionMap = Partial<Record<CppSectionKey, Json>>;
@@ -352,7 +347,8 @@ export const parseIncomingSections = (value: unknown): SectionMap => {
 		throw new ApiError(400, "sections must be a list of { key, data }");
 	const out: SectionMap = {};
 	for (const entry of value) {
-		if (!isObject(entry)) throw new ApiError(400, "Every section must be an object");
+		if (!isObject(entry))
+			throw new ApiError(400, "Every section must be an object");
 		const key = entry.key as CppSectionKey;
 		if (!(CPP_SECTION_KEYS as readonly string[]).includes(key))
 			throw new ApiError(400, `Unknown section "${String(entry.key)}"`);
@@ -396,25 +392,57 @@ export const toSectionList = (map: SectionMap): CppSection[] =>
 export const sectionDataOf = (sections: unknown, key: CppSectionKey): Json =>
 	readStoredSections(sections)[key] ?? {};
 
-/** Purchasing → suppliers.recommended (name + vendor code). */
-export const recommendedSupplierOf = (sections: unknown): { name: string; code: string } => {
-	const recommended = asObject(asObject(sectionDataOf(sections, "purchasing").suppliers).recommended);
-	return { name: str(recommended.name), code: str(recommended.code) };
+/** A stored supplier object → name + vendor code. */
+export const supplierFrom = (
+	value: unknown,
+): { name: string; code: string } => {
+	const supplier = asObject(value);
+	return { name: str(supplier.name), code: str(supplier.code) };
 };
 
-export type MasterPlant = { code: string; purchasingGroup: string; taxCode: string };
+/** Purchasing → suppliers.recommended (name + vendor code). */
+export const recommendedSupplierOf = (sections: unknown) =>
+	supplierFrom(
+		asObject(sectionDataOf(sections, "purchasing").suppliers).recommended,
+	);
 
-/** Master Data → plantDetails rows (what the SAP text files need per plant). */
-export const masterPlantsOf = (sections: unknown): MasterPlant[] => {
-	const rows = sectionDataOf(sections, "master").plantDetails;
+export type MasterPlant = {
+	code: string;
+	name: string;
+	group: string;
+	incoTerms: string;
+	purchasingGroup: string;
+	taxCode: string;
+	storeLocation: string;
+	pfPct: string;
+};
+
+/** Rows of a Master Data section's plantDetails (only applicable rows are saved). */
+export const plantRowsOf = (master: unknown): MasterPlant[] => {
+	const rows = asObject(master).plantDetails;
 	return (Array.isArray(rows) ? rows : []).map((p) => {
 		const r = asObject(p);
-		return { code: str(r.code), purchasingGroup: str(r.purchasingGroup), taxCode: str(r.taxCode) };
+		return {
+			code: str(r.code),
+			name: str(r.name),
+			group: str(r.group),
+			incoTerms: str(r.incoTerms),
+			purchasingGroup: str(r.purchasingGroup),
+			taxCode: str(r.taxCode),
+			storeLocation: str(r.storeLocation),
+			pfPct: str(r.pfPct),
+		};
 	});
 };
 
+/** Master Data → plantDetails rows (what the SAP text files need per plant). */
+export const masterPlantsOf = (sections: unknown): MasterPlant[] =>
+	plantRowsOf(sectionDataOf(sections, "master"));
+
 /** Ranges picked in Purchasing details, "" when not picked (older requests route on numbers). */
-export const approvalBandsOf = (sections: unknown): { partBand: string; amountBand: string } => {
+export const approvalBandsOf = (
+	sections: unknown,
+): { partBand: string; amountBand: string } => {
 	const values = asObject(sectionDataOf(sections, "purchasing").approvalValues);
 	return { partBand: str(values.partBand), amountBand: str(values.amountBand) };
 };
@@ -446,7 +474,8 @@ const getCppReferenceDateParts = (date: Date): Record<string, string> => {
 
 export function generateCppReferenceNumber(): string {
 	const now = new Date();
-	const { day, month, year, hour, minute, second } = getCppReferenceDateParts(now);
+	const { day, month, year, hour, minute, second } =
+		getCppReferenceDateParts(now);
 	const ms = String(now.getMilliseconds()).padStart(3, "0");
 	return `WS${day}${month}${year}${hour}${minute}${second}${ms}`;
 }
@@ -469,7 +498,10 @@ const parseOneOf = <T extends readonly string[]>(
 	allowed: T,
 ): T[number] | null => {
 	if (value === null || value === "") return null;
-	if (typeof value !== "string" || !(allowed as readonly string[]).includes(value))
+	if (
+		typeof value !== "string" ||
+		!(allowed as readonly string[]).includes(value)
+	)
 		throw new ApiError(400, `${field} must be one of: ${allowed.join(", ")}`);
 	return value as T[number];
 };
@@ -478,9 +510,13 @@ const parseOneOf = <T extends readonly string[]>(
 export const parseDecimal = (value: unknown, field: string): string | null => {
 	if (value === null || value === undefined || value === "") return null;
 	const raw =
-		typeof value === "number" ? String(value) : String(value).replace(/[,\s₹]/g, "");
-	if (!/^-?\d+(\.\d+)?$/.test(raw)) throw new ApiError(400, `${field} must be a number`);
-	if (Math.abs(Number(raw)) > 99_999_999_999_999) throw new ApiError(400, `${field} is too large`);
+		typeof value === "number"
+			? String(value)
+			: String(value).replace(/[,\s₹]/g, "");
+	if (!/^-?\d+(\.\d+)?$/.test(raw))
+		throw new ApiError(400, `${field} must be a number`);
+	if (Math.abs(Number(raw)) > 99_999_999_999_999)
+		throw new ApiError(400, `${field} is too large`);
 	return raw;
 };
 
@@ -502,32 +538,51 @@ export function buildCppData(
 	bodyInput: unknown,
 	stored?: CppStoredRequest,
 ): Prisma.CppRequestUncheckedUpdateManyInput {
-	if (!isObject(bodyInput)) throw new ApiError(400, "Request body must be a JSON object");
+	if (!isObject(bodyInput))
+		throw new ApiError(400, "Request body must be a JSON object");
 	const body = bodyInput;
 	const data: Prisma.CppRequestUncheckedUpdateManyInput = {};
 
-	if (has(body, "category")) data.category = parseOneOf(body.category, "category", CPP_CATEGORIES);
-	if (has(body, "plant")) data.plant = parseOneOf(body.plant, "plant", CPP_PLANTS);
+	if (has(body, "category"))
+		data.category = parseOneOf(body.category, "category", CPP_CATEGORIES);
+	if (has(body, "plant"))
+		data.plant = parseOneOf(body.plant, "plant", CPP_PLANTS);
 	if (has(body, "condition"))
-		data.condition = parseOneOf(body.condition, "condition", CPP_CONDITION_CODES);
+		data.condition = parseOneOf(
+			body.condition,
+			"condition",
+			CPP_CONDITION_CODES,
+		);
 
 	/* routing combination — checked against what the row WILL contain */
-	const category = (has(body, "category") ? data.category : stored?.category) as string | null;
-	const plant = (has(body, "plant") ? data.plant : stored?.plant) as string | null;
-	const condition = (has(body, "condition") ? data.condition : stored?.condition) as string | null;
+	const category = (
+		has(body, "category") ? data.category : stored?.category
+	) as string | null;
+	const plant = (has(body, "plant") ? data.plant : stored?.plant) as
+		| string
+		| null;
+	const condition = (
+		has(body, "condition") ? data.condition : stored?.condition
+	) as string | null;
 	assertValidCombination({ category, plant, condition });
 
 	/* sections — merged by key so one tab never wipes another */
 	const sections = readStoredSections(stored?.sections);
-	const incoming = has(body, "sections") ? parseIncomingSections(body.sections) : {};
-	for (const key of Object.keys(incoming) as CppSectionKey[]) sections[key] = incoming[key];
+	const incoming = has(body, "sections")
+		? parseIncomingSections(body.sections)
+		: {};
+	for (const key of Object.keys(incoming) as CppSectionKey[])
+		sections[key] = incoming[key];
 	const sectionsTouched = Object.keys(incoming).length > 0;
-	if (sectionsTouched) data.sections = toSectionList(sections) as unknown as Prisma.InputJsonValue;
+	if (sectionsTouched)
+		data.sections = toSectionList(sections) as unknown as Prisma.InputJsonValue;
 
 	/* derived columns (search + routing) */
 	if (sectionsTouched) {
 		const basic = sections.basic ?? {};
-		const recommended = asObject(asObject((sections.purchasing ?? {}).suppliers).recommended);
+		const recommended = asObject(
+			asObject((sections.purchasing ?? {}).suppliers).recommended,
+		);
 		data.reasonCode = strOrNull(basic.reason);
 		data.supplierName = strOrNull(recommended.name);
 		data.supplierCode = strOrNull(recommended.code);
@@ -535,16 +590,18 @@ export function buildCppData(
 	if (has(body, "category") || has(body, "plant"))
 		data.isSpare = category === "SPARES" || plant === "Spares";
 	if (sectionsTouched || has(body, "condition")) {
-		const values = asObject((sections.purchasing ?? {}).approvalValues) as Record<
-			string,
-			string | null
-		>;
+		const values = asObject(
+			(sections.purchasing ?? {}).approvalValues,
+		) as Record<string, string | null>;
 		// The financial table wins over a typed amount, so the band always
 		// matches the financial impact the approvers see.
 		const fromTable = financialAmount(condition, sections.financial);
 		Object.assign(
 			data,
-			deriveBandColumns(condition, fromTable === null ? values : { ...values, amount: fromTable }),
+			deriveBandColumns(
+				condition,
+				fromTable === null ? values : { ...values, amount: fromTable },
+			),
 		);
 	}
 	return data;
@@ -560,7 +617,11 @@ export function assertValidCombination(input: {
 	// Early drafts are partial: only check once category and condition are both set.
 	if (!category || !condition) return;
 	// Plant may still be empty; a neutral plant tests the category/condition pair.
-	const result = resolveCombination({ category, plant: plant ?? "KGP", condition });
+	const result = resolveCombination({
+		category,
+		plant: plant ?? "KGP",
+		condition,
+	});
 	if (result.ok === false) throw new ApiError(400, result.reason);
 }
 
@@ -570,13 +631,17 @@ export function assertValidCombination(input: {
  * totals are price decreases; bands are absolute (Q5). null = the table has no
  * value in that column (old requests fall back to approvalValues.amount).
  */
-export function financialAmount(condition: string | null, financial: unknown): string | null {
+export function financialAmount(
+	condition: string | null,
+	financial: unknown,
+): string | null {
 	const def = condition ? getConditionDef(condition) : undefined;
 	if (!def || !isObject(financial) || !isObject(financial.plants)) return null;
-	const key = def.amountBasis === "ACTUAL_IMPACT" ? "actualInr" : "annualisedInr";
+	const key =
+		def.amountBasis === "ACTUAL_IMPACT" ? "actualInr" : "annualisedInr";
 	let found = false;
 	let sum = 0;
-	for (const plant of CPP_FINANCIAL_PLANTS) {
+	for (const plant of CPP_IMPACT_PLANTS) {
 		const row = (financial.plants as Json)[plant];
 		if (!isObject(row)) continue;
 		const raw = row[key];
@@ -604,15 +669,35 @@ export function deriveBandColumns(
 		actualImpact: null,
 	};
 	if (!def) return out;
-	const num = (value: string | null | undefined, field: string) => parseDecimal(value ?? null, field);
-	if (def.partBasis === "PART_VALUE") out.maxPartValue = num(values.partValue, "approvalValues.partValue");
+	const num = (value: string | null | undefined, field: string) =>
+		parseDecimal(value ?? null, field);
+	if (def.partBasis === "PART_VALUE")
+		out.maxPartValue = num(values.partValue, "approvalValues.partValue");
 	if (def.partBasis === "VARIATION_PCT")
-		out.maxVariationPct = num(values.variationPct, "approvalValues.variationPct");
-	const amount = num(values.amount, "approvalValues.amount");
-	if (def.amountBasis === "ANNUALISED_VALUE") out.annualisedValue = amount;
-	if (def.amountBasis === "ANNUALISED_IMPACT") out.annualisedImpact = amount;
-	if (def.amountBasis === "ACTUAL_IMPACT") out.actualImpact = amount;
+		out.maxVariationPct = num(
+			values.variationPct,
+			"approvalValues.variationPct",
+		);
+	out[AMOUNT_BASIS[def.amountBasis].column] = num(
+		values.amount,
+		"approvalValues.amount",
+	);
 	return out;
+}
+
+/* ===== access ===== */
+
+/**
+ * The row, or 404 when it is missing or in another workspace (404 hides other people's ids).
+ * Leave `workspaceId` out only for the public link, where the token names the request.
+ */
+export function assertFound<T extends { workspaceId: string }>(
+	row: T | null | undefined,
+	workspaceId?: string,
+): T {
+	if (!row || (workspaceId !== undefined && row.workspaceId !== workspaceId))
+		throw new ApiError(404, "CPP request not found");
+	return row;
 }
 
 /* ===== submit checks ===== */
@@ -634,12 +719,6 @@ export type CppRoutingRow = {
 
 const ROUTING = "It decides the approval workflow.";
 
-const AMOUNT_LABEL = {
-	ANNUALISED_VALUE: "annualised value",
-	ANNUALISED_IMPACT: "annualised impact",
-	ACTUAL_IMPACT: "actual impact",
-} as const;
-
 /** Works for Prisma Decimal, number, string or null. */
 const positive = (value: unknown): boolean => {
 	if (value === null || value === undefined || value === "") return false;
@@ -659,27 +738,38 @@ export function completenessProblems(request: CppRoutingRow): string[] {
 	if (!str(basic.justification)) problems.push("Justification is required.");
 
 	const recommended = recommendedSupplierOf(request.sections);
-	if (!recommended.name) problems.push("The recommended supplier name is required.");
+	if (!recommended.name)
+		problems.push("The recommended supplier name is required.");
 	// The SAP text files (ZINFOUPDATE_ME11 / ZCHANGEINFO) print it as the Vendor Code.
-	if (!recommended.code) problems.push("The recommended supplier's vendor code is required.");
+	if (!recommended.code)
+		problems.push("The recommended supplier's vendor code is required.");
 
 	// Band values: the picked range, or (older requests) the derived number columns.
-	const def = request.condition ? getConditionDef(request.condition) : undefined;
+	const def = request.condition
+		? getConditionDef(request.condition)
+		: undefined;
 	if (def) {
 		const bands = approvalBandsOf(request.sections);
-		if (def.partBasis === "PART_VALUE" && !bands.partBand && !positive(request.maxPartValue))
-			problems.push(`Select the highest value per part range on Purchasing details. ${ROUTING}`);
-		if (def.partBasis === "VARIATION_PCT" && !bands.partBand && !positive(request.maxVariationPct))
-			problems.push(`Select the highest price variation % range on Purchasing details. ${ROUTING}`);
-		const amount =
-			def.amountBasis === "ANNUALISED_VALUE"
-				? request.annualisedValue
-				: def.amountBasis === "ANNUALISED_IMPACT"
-					? request.annualisedImpact
-					: request.actualImpact;
-		if (!bands.amountBand && !positive(amount))
+		if (
+			def.partBasis === "PART_VALUE" &&
+			!bands.partBand &&
+			!positive(request.maxPartValue)
+		)
 			problems.push(
-				`Select the ${AMOUNT_LABEL[def.amountBasis]} range on Purchasing details. ${ROUTING}`,
+				`Select the highest value per part range on Purchasing details. ${ROUTING}`,
+			);
+		if (
+			def.partBasis === "VARIATION_PCT" &&
+			!bands.partBand &&
+			!positive(request.maxVariationPct)
+		)
+			problems.push(
+				`Select the highest price variation % range on Purchasing details. ${ROUTING}`,
+			);
+		const { column, label } = AMOUNT_BASIS[def.amountBasis];
+		if (!bands.amountBand && !positive(request[column]))
+			problems.push(
+				`Select the ${label} range on Purchasing details. ${ROUTING}`,
 			);
 	}
 	return problems;
@@ -690,8 +780,12 @@ export function completenessProblems(request: CppRoutingRow): string[] {
  * purchasing group and a tax code, or the TCS text files cannot be exported.
  * Checked at submit so the proposer finds out now, not after approval.
  */
-export function summaryPlantProblems(rows: PartSummaryRow[], sections: unknown): string[] {
-	if (rows.length === 0) return ["Upload the summary sheet (part info) before submitting."];
+export function summaryPlantProblems(
+	rows: PartSummaryRow[],
+	sections: unknown,
+): string[] {
+	if (rows.length === 0)
+		return ["Upload the summary sheet (part info) before submitting."];
 
 	const plants = masterPlantsOf(sections);
 	const unknownNames = new Set<string>();
@@ -707,7 +801,8 @@ export function summaryPlantProblems(rows: PartSummaryRow[], sections: unknown):
 		}
 		const plant = plants.find((p) => p.code === code);
 		if (!plant) notSelected.add(`${raw} (${code})`);
-		else if (!plant.purchasingGroup || !plant.taxCode) incomplete.add(`${raw} (${code})`);
+		else if (!plant.purchasingGroup || !plant.taxCode)
+			incomplete.add(`${raw} (${code})`);
 	}
 
 	const problems: string[] = [];
@@ -728,7 +823,9 @@ export function summaryPlantProblems(rows: PartSummaryRow[], sections: unknown):
 
 /* ===== responses ===== */
 
-type RequestRow = Prisma.CppRequestGetPayload<{ include: { attachments: true } }>;
+type RequestRow = Prisma.CppRequestGetPayload<{
+	include: { attachments: true };
+}>;
 type ListRow = Prisma.CppRequestGetPayload<Record<string, never>>;
 
 export const toCppListItem = (row: ListRow) => ({
@@ -754,7 +851,9 @@ export const toCppListItem = (row: ListRow) => ({
 	initiatedById: row.initiatedById,
 });
 
-export type CppAttachmentWithUrl = RequestRow["attachments"][number] & { url: string | null };
+export type CppAttachmentWithUrl = RequestRow["attachments"][number] & {
+	url: string | null;
+};
 
 export const toCppAttachment = (a: CppAttachmentWithUrl) => ({
 	id: a.id,
@@ -764,11 +863,19 @@ export const toCppAttachment = (a: CppAttachmentWithUrl) => ({
 	url: a.url ?? undefined,
 	// Rows read from the summary sheet at upload; only reported for that slot.
 	...(a.type === "partSummary"
-		? { partRowCount: readStoredPartSummary((a as { parsedData?: unknown }).parsedData).length }
+		? {
+				partRowCount: readStoredPartSummary(
+					(a as { parsedData?: unknown }).parsedData,
+				).length,
+			}
 		: {}),
 });
 
-export type CppPerson = { id: string; name: string | null; email: string | null };
+export type CppPerson = {
+	id: string;
+	name: string | null;
+	email: string | null;
+};
 
 export const toCppDetail = (
 	row: RequestRow,
@@ -786,8 +893,11 @@ export const toCppDetail = (
 	 * Used by the CPP document's part table and the part pickers in Purchasing details.
 	 */
 	parts: readStoredPartSummary(
-		(attachments.find((a) => a.type === "partSummary") as { parsedData?: unknown } | undefined)
-			?.parsedData,
+		(
+			attachments.find((a) => a.type === "partSummary") as
+				| { parsedData?: unknown }
+				| undefined
+		)?.parsedData,
 	),
 });
 
@@ -804,42 +914,65 @@ export function resolveCppPendingOn(
 	status: string,
 	workflowBasedPendingOn: PendingOn | undefined,
 ): PendingOn {
-	if (status === CPP_STATUS.DRAFT || status === CPP_STATUS.CLARIFICATION_REQUESTED)
+	if (
+		status === CPP_STATUS.DRAFT ||
+		status === CPP_STATUS.CLARIFICATION_REQUESTED
+	)
 		return { role: "PROPOSER" };
-	if (status === CPP_STATUS.COMPLETED) return { role: "NONE", outcome: "APPROVED" };
+	if (status === CPP_STATUS.COMPLETED)
+		return { role: "NONE", outcome: "APPROVED" };
 	return workflowBasedPendingOn ?? { role: "PROPOSER" };
 }
 
 /* ===== listing ===== */
 
-export type CppListingTab = "myRequests" | "drafts" | "pendingOnMe" | "approvedByMe";
+export type CppListingTab =
+	| "myRequests"
+	| "drafts"
+	| "pendingOnMe"
+	| "approvedByMe"
+	| "all";
 
 const CPP_LISTING_TABS: readonly CppListingTab[] = [
 	"myRequests",
 	"drafts",
 	"pendingOnMe",
 	"approvedByMe",
+	"all",
 ];
 
 /** The two tabs that list other people's requests because I am an approver on them. */
-export const isCppApprovalTab = (tab: CppListingTab): tab is "pendingOnMe" | "approvedByMe" =>
+export const isCppApprovalTab = (
+	tab: CppListingTab,
+): tab is "pendingOnMe" | "approvedByMe" =>
 	tab === "pendingOnMe" || tab === "approvedByMe";
 
 export function parseCppListingParams(query: Record<string, unknown>) {
-	const pageIndex = Math.max(0, Number.parseInt(String(query.page_index ?? "0"), 10) || 0);
-	const requested = Number.parseInt(String(query.page_size ?? CPP_DEFAULT_PAGE_SIZE), 10);
+	const pageIndex = Math.max(
+		0,
+		Number.parseInt(String(query.page_index ?? "0"), 10) || 0,
+	);
+	const requested = Number.parseInt(
+		String(query.page_size ?? CPP_DEFAULT_PAGE_SIZE),
+		10,
+	);
 	const pageSize = Math.min(
 		CPP_MAX_PAGE_SIZE,
-		Number.isFinite(requested) && requested > 0 ? requested : CPP_DEFAULT_PAGE_SIZE,
+		Number.isFinite(requested) && requested > 0
+			? requested
+			: CPP_DEFAULT_PAGE_SIZE,
 	);
-	const tab: CppListingTab = (CPP_LISTING_TABS as readonly unknown[]).includes(query.tab)
+	const tab: CppListingTab = (CPP_LISTING_TABS as readonly unknown[]).includes(
+		query.tab,
+	)
 		? (query.tab as CppListingTab)
 		: "myRequests";
 	return {
 		tab,
 		pageIndex,
 		pageSize,
-		search: typeof query.search === "string" ? query.search.trim().slice(0, 100) : "",
+		search:
+			typeof query.search === "string" ? query.search.trim().slice(0, 100) : "",
 		status: typeof query.status === "string" ? query.status : undefined,
 	};
 }
@@ -853,9 +986,13 @@ export function buildCppWhere(
 ): Prisma.CppRequestWhereInput {
 	const approvalTab = isCppApprovalTab(params.tab);
 	// Approver tabs show other people's requests; my own tabs show only mine.
+	// Approver tabs show other people's requests; "all" (admin, checked in
+	// cpp.access.ts) shows the whole workspace; my own tabs show only mine.
 	const where: Prisma.CppRequestWhereInput = approvalTab
 		? { workspaceId, id: { in: approvalSubjectIds } }
-		: { workspaceId, initiatedById: userId };
+		: params.tab === "all"
+			? { workspaceId }
+			: { workspaceId, initiatedById: userId };
 
 	if (approvalTab) {
 		// A draft has no workflow, so it can never appear here; nothing else to filter.
@@ -886,7 +1023,9 @@ export function resolveCppOrderBy(
 	sortBy: unknown,
 	sortOrder: unknown,
 ): Prisma.CppRequestOrderByWithRelationInput {
-	const field = (CPP_LISTING_SORT_FIELDS as readonly string[]).includes(String(sortBy))
+	const field = (CPP_LISTING_SORT_FIELDS as readonly string[]).includes(
+		String(sortBy),
+	)
 		? String(sortBy)
 		: "updated_at";
 	return { [field]: sortOrder === "asc" ? "asc" : "desc" };
@@ -933,7 +1072,8 @@ export function computeCoverage(slots: SlotMap): CoverageIssue[] {
 		(slots.get(slotKey(roleKey, scope)) ?? []).length > 0;
 
 	for (const role of ASSIGNABLE_ROLES) {
-		if (role.observer || role.recipient || COMMITTEE_KEYS.includes(role.key)) continue;
+		if (role.observer || role.recipient || COMMITTEE_KEYS.includes(role.key))
+			continue;
 		const used = usage.get(role.key) ?? 0;
 		if (used === 0) continue;
 		for (const scope of scopesForRole(role)) {
@@ -950,7 +1090,9 @@ export function computeCoverage(slots: SlotMap): CoverageIssue[] {
 		}
 	}
 
-	const filledCommittee = COMMITTEE_KEYS.filter((key) => filled(key, "ALL")).length;
+	const filledCommittee = COMMITTEE_KEYS.filter((key) =>
+		filled(key, "ALL"),
+	).length;
 	if (filledCommittee < COMMITTEE_MIN)
 		issues.push({
 			roleKey: "COMMITTEE_1",
@@ -971,21 +1113,28 @@ export function computeCoverage(slots: SlotMap): CoverageIssue[] {
 			roleKey: CPP_TCS_ROLE_KEY,
 			scope: "ALL",
 			severity: "warning",
-			message: "Nobody is assigned to TCS, so no mail is sent when a CPP request is approved.",
+			message:
+				"Nobody is assigned to TCS, so no mail is sent when a CPP request is approved.",
 		});
 	return issues;
 }
 
-const issueId = (issue: CoverageIssue) => `${issue.roleKey}:${issue.scope}:${issue.severity}`;
+const issueId = (issue: CoverageIssue) =>
+	`${issue.roleKey}:${issue.scope}:${issue.severity}`;
 
 /** Errors that exist after a change but not before it — those block the save. */
-export function newCoverageErrors(before: SlotMap, after: SlotMap): CoverageIssue[] {
+export function newCoverageErrors(
+	before: SlotMap,
+	after: SlotMap,
+): CoverageIssue[] {
 	const existing = new Set(
 		computeCoverage(before)
 			.filter((i) => i.severity === "error")
 			.map(issueId),
 	);
-	return computeCoverage(after).filter((i) => i.severity === "error" && !existing.has(issueId(i)));
+	return computeCoverage(after).filter(
+		(i) => i.severity === "error" && !existing.has(issueId(i)),
+	);
 }
 
 export type SlotUpdate = { roleKey: string; scope: string; userIds: string[] };
@@ -998,14 +1147,28 @@ export function parseSlotUpdates(value: unknown): SlotUpdate[] {
 	const seen = new Set<string>();
 	return value.map((entry, index) => {
 		const item = entry as Partial<SlotUpdate> | null;
-		if (!item || typeof item !== "object") throw new Error(`assignments[${index}] must be an object`);
+		if (!item || typeof item !== "object")
+			throw new Error(`assignments[${index}] must be an object`);
 		const { roleKey, scope, userIds } = item;
-		if (typeof roleKey !== "string" || typeof scope !== "string" || !isValidSlot(roleKey, scope))
+		if (
+			typeof roleKey !== "string" ||
+			typeof scope !== "string" ||
+			!isValidSlot(roleKey, scope)
+		)
 			throw new Error(`assignments[${index}] is not a valid role / scope`);
-		if (!(CPP_SLOT_SCOPES as readonly string[]).includes(scope)) throw new Error(`Unknown scope ${scope}`);
-		if (!Array.isArray(userIds) || userIds.some((id) => typeof id !== "string" || !id))
-			throw new Error(`assignments[${index}].userIds must be a list of user ids`);
-		if (userIds.length > 50) throw new Error(`${getRole(roleKey)?.label ?? roleKey} has too many people`);
+		if (!(CPP_SLOT_SCOPES as readonly string[]).includes(scope))
+			throw new Error(`Unknown scope ${scope}`);
+		if (
+			!Array.isArray(userIds) ||
+			userIds.some((id) => typeof id !== "string" || !id)
+		)
+			throw new Error(
+				`assignments[${index}].userIds must be a list of user ids`,
+			);
+		if (userIds.length > 50)
+			throw new Error(
+				`${getRole(roleKey)?.label ?? roleKey} has too many people`,
+			);
 		const key = slotKey(roleKey, scope);
 		if (seen.has(key)) throw new Error(`Slot ${key} was sent twice`);
 		seen.add(key);
@@ -1013,26 +1176,44 @@ export function parseSlotUpdates(value: unknown): SlotUpdate[] {
 	});
 }
 
-export type AssignmentRow = { id: string; roleKey: string; scope: string; userId: string };
+export type AssignmentRow = {
+	id: string;
+	roleKey: string;
+	scope: string;
+	userId: string;
+};
 
 /**
  * "Replace user everywhere": rows held by `fromUserId` move to `toUserId`.
  * Where `toUserId` already sits in the same slot the old row is deleted instead
  * (the unique key would otherwise be violated).
  */
-export function planReplaceUser(rows: AssignmentRow[], fromUserId: string, toUserId: string) {
+export function planReplaceUser(
+	rows: AssignmentRow[],
+	fromUserId: string,
+	toUserId: string,
+) {
 	const toSlots = new Set(
-		rows.filter((r) => r.userId === toUserId).map((r) => slotKey(r.roleKey, r.scope)),
+		rows
+			.filter((r) => r.userId === toUserId)
+			.map((r) => slotKey(r.roleKey, r.scope)),
 	);
 	const updates: string[] = [];
 	const deletes: string[] = [];
 	for (const row of rows.filter((r) => r.userId === fromUserId))
-		(toSlots.has(slotKey(row.roleKey, row.scope)) ? deletes : updates).push(row.id);
+		(toSlots.has(slotKey(row.roleKey, row.scope)) ? deletes : updates).push(
+			row.id,
+		);
 	return { updates, deletes };
 }
 
 export const rowsToSlotMap = (
-	rows: Array<{ roleKey: string; scope: string; userId: string; position?: number }>,
+	rows: Array<{
+		roleKey: string;
+		scope: string;
+		userId: string;
+		position?: number;
+	}>,
 ): SlotMap => {
 	const map: SlotMap = new Map();
 	[...rows]

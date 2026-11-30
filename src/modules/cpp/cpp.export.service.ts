@@ -24,6 +24,7 @@ import {
 	purchaseOrgForPlant,
 } from "./cpp.constants";
 import {
+	assertFound,
 	masterPlantsOf,
 	recommendedSupplierOf,
 	safeFileName,
@@ -143,10 +144,9 @@ const loadRequest = async (
 			},
 		},
 	});
-	if (!request || (workspaceId && request.workspaceId !== workspaceId))
-		throw new ApiError(404, "CPP request not found");
+	const found = assertFound(request, workspaceId || undefined);
 
-	const summary = request.attachments.find((a) => a.type === "partSummary");
+	const summary = found.attachments.find((a) => a.type === "partSummary");
 	const rows = readStoredPartSummary(summary?.parsedData);
 	if (rows.length === 0)
 		throw new ApiError(
@@ -157,7 +157,7 @@ const loadRequest = async (
 	// The purchasing Excel is only needed for the supplier code on the text files.
 	// If it cannot be read, the recommended supplier from the request is used.
 	let pirHeader: CppPirHeader | null = null;
-	const purchasing = request.attachments.find((a) => a.type === "purchasingFile");
+	const purchasing = found.attachments.find((a) => a.type === "purchasingFile");
 	if (purchasing) {
 		try {
 			const buffer = await downloadFromS3(purchasing.s3Key);
@@ -169,8 +169,8 @@ const loadRequest = async (
 	}
 
 	return {
-		reference: request.referenceNumber,
-		sections: request.sections,
+		reference: found.referenceNumber,
+		sections: found.sections,
 		pirHeader,
 		rows,
 	};

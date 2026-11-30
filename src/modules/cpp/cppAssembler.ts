@@ -9,16 +9,29 @@ import logger from "@shared/utils/logger";
 import {
 	CPP_MAX_PARSE_BYTES,
 	CPP_SUBJECT_TYPE,
+	CPP_IMPACT_PLANTS,
+	type ImpactRow,
+	PLANT_CODE_BY_NAME,
 	plantCodeOf,
 } from "./cpp.constants";
-import { asObject, sectionDataOf } from "./cpp.helper";
+import {
+	type MANDATORY_CHECKLIST,
+	type MasterPlant,
+	plantRowsOf,
+	sectionDataOf,
+	supplierFrom,
+} from "./cpp.helper";
 import {
 	EMPTY_PART_ROWS,
 	parseCppPartRows,
+	storedSummaryLines,
 	summariseImpact,
 	type CppPartRows,
 	type CppSummaryRow,
 } from "./cpp.sheet";
+import { asObject, errorText, fullName, textOf, toNumberOrNull } from "./cpp.utils";
+
+export type { ImpactRow };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CPP — PDF DATA ASSEMBLER
@@ -196,28 +209,11 @@ export interface CppPdfData {
 
 /* --------------------------------- helpers -------------------------------- */
 
-const str = (v: unknown): string =>
-	v === null || v === undefined ? "" : String(v).trim();
+/** Any stored value as trimmed text. */
+const str = (v: unknown): string => textOf(v).trim();
 
 const strList = (v: unknown): string[] =>
 	Array.isArray(v) ? v.map(str).filter(Boolean) : [];
-
-const num = (v: unknown): number | null => {
-	if (v === null || v === undefined || v === "") return null;
-	const n = Number(v);
-	return Number.isFinite(n) ? n : null;
-};
-
-const supplierOf = (v: unknown): CppPdfSupplier => {
-	const s = asObject(v);
-	return { name: str(s.name), code: str(s.code) };
-};
-
-const numOrNull = (value: unknown): number | null =>
-	typeof value === "number" && Number.isFinite(value) ? value : null;
-
-const textOf = (value: unknown): string =>
-	value === null || value === undefined ? "" : String(value);
 
 /** "2026-11-26" -> Date at local midnight; null when blank or invalid. */
 const isoDate = (value: unknown): Date | null => {
@@ -237,37 +233,8 @@ const textRows = (value: unknown, keys: string[]): TextRow[] =>
 		})
 		.filter((row) => Object.values(row).some(Boolean));
 
-/** Parsed summary-sheet rows (cpp.partSummary.ts) -> the part lines the PDF reads. */
-function summaryRowsOf(parsed: unknown): CppSummaryRow[] {
-	const rows = asObject(parsed).rows;
-	if (!Array.isArray(rows)) return [];
-	return rows.map((r) => {
-		const row = asObject(r);
-		return {
-			kind: "part" as const,
-			slNo: numOrNull(row.slNo),
-			plant: textOf(row.plant),
-			model: textOf(row.model),
-			partNo: textOf(row.partNo),
-			description: textOf(row.description),
-			uom: textOf(row.uom),
-			existingPrice: numOrNull(row.existingPrice),
-			newPrice: numOrNull(row.newPrice),
-			difference: numOrNull(row.difference),
-			currentPo: textOf(row.currentPo),
-			effectiveDate: textOf(row.effectiveDate),
-			rcvdQty: numOrNull(row.rcvdQty),
-			actualImpact: numOrNull(row.actualImpact),
-			abpVol: numOrNull(row.abpVol),
-			qtyPerMc: numOrNull(row.qtyPerMc),
-			annualisedImpact: numOrNull(row.annualisedImpact),
-			pctChange: numOrNull(row.pctChange),
-		};
-	});
-}
-
 /* Mandatory Check List: the answer the proposer saved (other.checklist). */
-const CHECKLIST: Array<{ label: string; key: string }> = [
+const CHECKLIST: Array<{ label: string; key: (typeof MANDATORY_CHECKLIST)[number] }> = [
 	{ label: "1) Annualized Impact Cal.", key: "annualisedImpact" },
 	{ label: "2) Model wise Impact Cal.", key: "modelImpact" },
 	{ label: "3) ZBC Calculation", key: "zbc" },
@@ -278,8 +245,6 @@ const CHECKLIST: Array<{ label: string; key: string }> = [
 ];
 
 /* ---- Financial Impact rows: the form shows KGP, DWD and SPARE ---- */
-export type ImpactRow = "KGP" | "DWD" | "SPARE";
-const IMPACT_ROWS: ImpactRow[] = ["KGP", "DWD", "SPARE"];
 export interface PlantImpact {
 	actual: number | null;
 	annual: number | null;
@@ -287,57 +252,31 @@ export interface PlantImpact {
 	annualPct: number | null;
 }
 
-/** Summary-sheet plant -> form row. 3006 = KGP, 1006 = DWD, every other plant is spares. */
+/** Summary-sheet plant -> form row. KGP and DWD plant codes map to their row, every other plant is spares. */
 const impactRowOf = (plant: string): ImpactRow | null => {
 	const code = plantCodeOf(plant);
 	if (!code) return null;
-	if (code === "3006") return "KGP";
-	if (code === "1006") return "DWD";
+	if (code === PLANT_CODE_BY_NAME.KGP) return "KGP";
+	if (code === PLANT_CODE_BY_NAME.DWD) return "DWD";
 	return "SPARE";
 };
 
 /** Summary-sheet rows summed per form row. Percentages are fractions here. */
-function impactByPlantOf(
-	rows: CppSummaryRow[],
-): Record<ImpactRow, PlantImpact> {
-	const acc: Record<
-		ImpactRow,
-		{
-			actual: number | null;
-			annual: number | null;
-			actualBase: number;
-			annualBase: number;
-		}
-	> = {
-		KGP: { actual: null, annual: null, actualBase: 0, annualBase: 0 },
-		DWD: { actual: null, annual: null, actualBase: 0, annualBase: 0 },
-		SPARE: { actual: null, annual: null, actualBase: 0, annualBase: 0 },
-	};
-	for (const r of rows) {
-		const key = impactRowOf(r.plant);
-		if (!key) continue;
-		const slot = acc[key];
-		if (r.actualImpact !== null)
-			slot.actual = (slot.actual ?? 0) + r.actualImpact;
-		if (r.annualisedImpact !== null)
-			slot.annual = (slot.annual ?? 0) + r.annualisedImpact;
-		if (r.existingPrice !== null) {
-			slot.actualBase += r.existingPrice * (r.rcvdQty ?? 0);
-			slot.annualBase += r.existingPrice * (r.abpVol ?? 0) * (r.qtyPerMc ?? 0);
-		}
-	}
-	const pct = (value: number | null, base: number) =>
-		value !== null && base ? value / base : null;
+function impactByPlantOf(rows: CppSummaryRow[]): Record<ImpactRow, PlantImpact> {
 	const out = {} as Record<ImpactRow, PlantImpact>;
-	IMPACT_ROWS.forEach((k) => {
-		const s = acc[k];
-		out[k] = {
-			actual: s.actual,
-			annual: s.annual,
-			actualPct: pct(s.actual, s.actualBase),
-			annualPct: pct(s.annual, s.annualBase),
+	for (const key of CPP_IMPACT_PLANTS) {
+		const mine = rows.filter((r) => impactRowOf(r.plant) === key);
+		const sums = summariseImpact(mine);
+		// A plant with no value at all prints blank, not 0.
+		const hasActual = mine.some((r) => r.actualImpact !== null);
+		const hasAnnual = mine.some((r) => r.annualisedImpact !== null);
+		out[key] = {
+			actual: hasActual ? sums.actual : null,
+			annual: hasAnnual ? sums.annual : null,
+			actualPct: hasActual ? sums.actualPct : null,
+			annualPct: hasAnnual ? sums.annualPct : null,
 		};
-	});
+	}
 	return out;
 }
 
@@ -358,23 +297,23 @@ function financialOf(
 	const plants = asObject(section.plants);
 	const typed = {} as Record<ImpactRow, FinancialRow>;
 	let anyTyped = false;
-	IMPACT_ROWS.forEach((key) => {
+	CPP_IMPACT_PLANTS.forEach((key) => {
 		const r = asObject(plants[key]);
 		typed[key] = {
-			actual: num(r.actualInr),
-			actualPct: num(r.actualPct),
-			annual: num(r.annualisedInr),
-			annualPct: num(r.annualisedPct),
+			actual: toNumberOrNull(r.actualInr),
+			actualPct: toNumberOrNull(r.actualPct),
+			annual: toNumberOrNull(r.annualisedInr),
+			annualPct: toNumberOrNull(r.annualisedPct),
 		};
 		if (Object.values(typed[key]).some((v) => v !== null)) anyTyped = true;
 	});
-	const totalActualPct = num(section.totalActualPct);
-	const totalAnnualPct = num(section.totalAnnualisedPct);
+	const totalActualPct = toNumberOrNull(section.totalActualPct);
+	const totalAnnualPct = toNumberOrNull(section.totalAnnualisedPct);
 
 	const rows = anyTyped
 		? typed
 		: (Object.fromEntries(
-				IMPACT_ROWS.map((key) => [
+				CPP_IMPACT_PLANTS.map((key) => [
 					key,
 					{
 						actual: fromSheet[key].actual,
@@ -386,7 +325,7 @@ function financialOf(
 			) as Record<ImpactRow, FinancialRow>);
 
 	const sumOf = (pick: (r: FinancialRow) => number | null) => {
-		const values = IMPACT_ROWS.map((k) => pick(rows[k])).filter(
+		const values = CPP_IMPACT_PLANTS.map((k) => pick(rows[k])).filter(
 			(v): v is number => v !== null,
 		);
 		return values.length ? values.reduce((a, b) => a + b, 0) : null;
@@ -403,39 +342,10 @@ function financialOf(
 	};
 }
 
-/* ---- per-plant master data (Master Data tab). Only applicable rows are saved. ---- */
-type LocationRow = {
-	code: string;
-	name: string;
-	group: string;
-	incoTerms: string;
-	purchasingGroup: string;
-	taxCode: string;
-	storeLocation: string;
-	pfPct: string;
-};
-
-function locationRows(master: Record<string, unknown>): LocationRow[] {
-	const list = Array.isArray(master.plantDetails) ? master.plantDetails : [];
-	return list.map((p) => {
-		const r = asObject(p);
-		return {
-			code: str(r.code),
-			name: str(r.name),
-			group: str(r.group),
-			incoTerms: str(r.incoTerms),
-			purchasingGroup: str(r.purchasingGroup),
-			taxCode: str(r.taxCode),
-			storeLocation: str(r.storeLocation),
-			pfPct: str(r.pfPct),
-		};
-	});
-}
-
 /** One value when every row agrees ("BA"); otherwise "DWD: D07  KGP: T01". */
 function perPlantText(
-	rows: LocationRow[],
-	pick: (r: LocationRow) => string,
+	rows: MasterPlant[],
+	pick: (r: MasterPlant) => string,
 	fallback = "",
 ): string {
 	const values = rows
@@ -510,9 +420,6 @@ export function bucketForStage(stageName: string | null): Bucket {
 	if (name.startsWith("approver")) return "approvedBy";
 	return "skip";
 }
-
-const fullName = (u: { first_name: string | null; last_name: string | null }) =>
-	`${u.first_name ?? ""} ${u.last_name ?? ""}`.trim();
 
 const toSigner = (a: StageRow["approvals"][number]): CppSigner => ({
 	name: fullName(a.approver),
@@ -809,7 +716,7 @@ export async function assembleCppPdfData(id: string): Promise<CppPdfData> {
 	let parts: CppPartRows = EMPTY_PART_ROWS;
 	let partsFileName: string | null = null;
 	const summaryFile = request.attachments.find((a) => a.type === "partSummary");
-	const summaryRows = summaryRowsOf(summaryFile?.parsedData);
+	const summaryRows = storedSummaryLines(summaryFile?.parsedData);
 	const purchasingFile = request.attachments.find(
 		(a) => a.type === "purchasingFile",
 	);
@@ -826,7 +733,7 @@ export async function assembleCppPdfData(id: string): Promise<CppPdfData> {
 		} catch (error) {
 			logger.warn(
 				`CPP PDF: could not read purchasing file for ${request.referenceNumber}: ${
-					error instanceof Error ? error.message : String(error)
+					errorText(error)
 				}`,
 			);
 		}
@@ -839,23 +746,23 @@ export async function assembleCppPdfData(id: string): Promise<CppPdfData> {
 	        percentages); the request's own totals fill in otherwise ---- */
 	const fromFile = summariseImpact(parts.summary);
 	const impact = {
-		actual: fromFile.actual ?? num(request.actualImpact),
+		actual: fromFile.actual ?? toNumberOrNull(request.actualImpact),
 		annual:
 			fromFile.annual ??
-			num(request.annualisedImpact) ??
-			num(request.annualisedValue),
+			toNumberOrNull(request.annualisedImpact) ??
+			toNumberOrNull(request.annualisedValue),
 		actualPct: fromFile.actualPct,
 		annualPct: fromFile.annualPct,
 	};
 	const financial = financialOf(
 		sectionDataOf(request.sections, "financial"),
-		num(asObject(purchasing.approvalValues).amount),
+		toNumberOrNull(asObject(purchasing.approvalValues).amount),
 		impactByPlantOf(partLines),
 		impact,
 	);
 
 	/* ---- master data: only applicable rows are saved (cpp.mapper.ts) ---- */
-	const locations = locationRows(master);
+	const locations = plantRowsOf(master);
 	const plantLocations = locations.filter((r) => r.group === "PLANT");
 	const spareLocations = locations.filter((r) => r.group === "SPARE");
 
@@ -923,10 +830,10 @@ export async function assembleCppPdfData(id: string): Promise<CppPdfData> {
 		applicableCodes: locations.map((r) => r.code).filter(Boolean),
 
 		suppliers: {
-			existing: supplierOf(suppliers.existing),
-			other: supplierOf(suppliers.other),
-			recommended: supplierOf(suppliers.recommended).name
-				? supplierOf(suppliers.recommended)
+			existing: supplierFrom(suppliers.existing),
+			other: supplierFrom(suppliers.other),
+			recommended: supplierFrom(suppliers.recommended).name
+				? supplierFrom(suppliers.recommended)
 				: { name: str(request.supplierName), code: str(request.supplierCode) },
 		},
 		master: {
