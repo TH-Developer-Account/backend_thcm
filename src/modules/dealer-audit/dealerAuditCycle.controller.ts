@@ -33,14 +33,15 @@ export const listReviewerOptions = async (
 };
 
 // GET /dealer-audit/options/dealers
+// GET /dealer-audit/options/dealers
 export const listDealerOptions = async (
-	_req: Request,
+	req: Request,
 	res: Response,
 	next: NextFunction,
 ) => {
 	try {
-		const dealers = await cycleService.listDealerOptions();
-		res.status(200).json({ success: true, data: dealers });
+		const result = await cycleService.listDealerOptions(req.query);
+		res.status(200).json({ success: true, ...result });
 	} catch (error) {
 		next(error);
 	}
