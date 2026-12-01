@@ -28,10 +28,20 @@ export type AggregateBudgetMaster = {
 
 export type BudgetMasterAvgAggregateOutputType = {
   value: runtime.Decimal | null
+  sapTotalAmount: runtime.Decimal | null
+  sapCommittedAmount: runtime.Decimal | null
+  sapAllocatedAmount: runtime.Decimal | null
+  sapAvailableAmount: runtime.Decimal | null
+  mapCommittedAmount: runtime.Decimal | null
 }
 
 export type BudgetMasterSumAggregateOutputType = {
   value: runtime.Decimal | null
+  sapTotalAmount: runtime.Decimal | null
+  sapCommittedAmount: runtime.Decimal | null
+  sapAllocatedAmount: runtime.Decimal | null
+  sapAvailableAmount: runtime.Decimal | null
+  mapCommittedAmount: runtime.Decimal | null
 }
 
 export type BudgetMasterMinAggregateOutputType = {
@@ -40,6 +50,15 @@ export type BudgetMasterMinAggregateOutputType = {
   code: string | null
   id_desc: string | null
   value: runtime.Decimal | null
+  budgetType: string | null
+  zoneId: string | null
+  verticalId: string | null
+  isActive: boolean | null
+  sapTotalAmount: runtime.Decimal | null
+  sapCommittedAmount: runtime.Decimal | null
+  sapAllocatedAmount: runtime.Decimal | null
+  sapAvailableAmount: runtime.Decimal | null
+  mapCommittedAmount: runtime.Decimal | null
   created_at: Date | null
   updated_at: Date | null
 }
@@ -50,6 +69,15 @@ export type BudgetMasterMaxAggregateOutputType = {
   code: string | null
   id_desc: string | null
   value: runtime.Decimal | null
+  budgetType: string | null
+  zoneId: string | null
+  verticalId: string | null
+  isActive: boolean | null
+  sapTotalAmount: runtime.Decimal | null
+  sapCommittedAmount: runtime.Decimal | null
+  sapAllocatedAmount: runtime.Decimal | null
+  sapAvailableAmount: runtime.Decimal | null
+  mapCommittedAmount: runtime.Decimal | null
   created_at: Date | null
   updated_at: Date | null
 }
@@ -60,6 +88,15 @@ export type BudgetMasterCountAggregateOutputType = {
   code: number
   id_desc: number
   value: number
+  budgetType: number
+  zoneId: number
+  verticalId: number
+  isActive: number
+  sapTotalAmount: number
+  sapCommittedAmount: number
+  sapAllocatedAmount: number
+  sapAvailableAmount: number
+  mapCommittedAmount: number
   created_at: number
   updated_at: number
   _all: number
@@ -68,10 +105,20 @@ export type BudgetMasterCountAggregateOutputType = {
 
 export type BudgetMasterAvgAggregateInputType = {
   value?: true
+  sapTotalAmount?: true
+  sapCommittedAmount?: true
+  sapAllocatedAmount?: true
+  sapAvailableAmount?: true
+  mapCommittedAmount?: true
 }
 
 export type BudgetMasterSumAggregateInputType = {
   value?: true
+  sapTotalAmount?: true
+  sapCommittedAmount?: true
+  sapAllocatedAmount?: true
+  sapAvailableAmount?: true
+  mapCommittedAmount?: true
 }
 
 export type BudgetMasterMinAggregateInputType = {
@@ -80,6 +127,15 @@ export type BudgetMasterMinAggregateInputType = {
   code?: true
   id_desc?: true
   value?: true
+  budgetType?: true
+  zoneId?: true
+  verticalId?: true
+  isActive?: true
+  sapTotalAmount?: true
+  sapCommittedAmount?: true
+  sapAllocatedAmount?: true
+  sapAvailableAmount?: true
+  mapCommittedAmount?: true
   created_at?: true
   updated_at?: true
 }
@@ -90,6 +146,15 @@ export type BudgetMasterMaxAggregateInputType = {
   code?: true
   id_desc?: true
   value?: true
+  budgetType?: true
+  zoneId?: true
+  verticalId?: true
+  isActive?: true
+  sapTotalAmount?: true
+  sapCommittedAmount?: true
+  sapAllocatedAmount?: true
+  sapAvailableAmount?: true
+  mapCommittedAmount?: true
   created_at?: true
   updated_at?: true
 }
@@ -100,6 +165,15 @@ export type BudgetMasterCountAggregateInputType = {
   code?: true
   id_desc?: true
   value?: true
+  budgetType?: true
+  zoneId?: true
+  verticalId?: true
+  isActive?: true
+  sapTotalAmount?: true
+  sapCommittedAmount?: true
+  sapAllocatedAmount?: true
+  sapAvailableAmount?: true
+  mapCommittedAmount?: true
   created_at?: true
   updated_at?: true
   _all?: true
@@ -197,6 +271,15 @@ export type BudgetMasterGroupByOutputType = {
   code: string
   id_desc: string
   value: runtime.Decimal
+  budgetType: string | null
+  zoneId: string | null
+  verticalId: string | null
+  isActive: boolean
+  sapTotalAmount: runtime.Decimal
+  sapCommittedAmount: runtime.Decimal
+  sapAllocatedAmount: runtime.Decimal
+  sapAvailableAmount: runtime.Decimal
+  mapCommittedAmount: runtime.Decimal
   created_at: Date
   updated_at: Date
   _count: BudgetMasterCountAggregateOutputType | null
@@ -230,9 +313,22 @@ export type BudgetMasterWhereInput = {
   code?: Prisma.StringFilter<"BudgetMaster"> | string
   id_desc?: Prisma.StringFilter<"BudgetMaster"> | string
   value?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.StringNullableFilter<"BudgetMaster"> | string | null
+  zoneId?: Prisma.StringNullableFilter<"BudgetMaster"> | string | null
+  verticalId?: Prisma.StringNullableFilter<"BudgetMaster"> | string | null
+  isActive?: Prisma.BoolFilter<"BudgetMaster"> | boolean
+  sapTotalAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Prisma.DateTimeFilter<"BudgetMaster"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"BudgetMaster"> | Date | string
+  zone?: Prisma.XOR<Prisma.ZoneNullableScalarRelationFilter, Prisma.ZoneWhereInput> | null
+  vertical?: Prisma.XOR<Prisma.VerticalNullableScalarRelationFilter, Prisma.VerticalWhereInput> | null
   event_proposals?: Prisma.EventProposalListRelationFilter
+  handout_requests?: Prisma.HandoutRequestListRelationFilter
+  budgetTransactions?: Prisma.BudgetTransactionListRelationFilter
 }
 
 export type BudgetMasterOrderByWithRelationInput = {
@@ -241,9 +337,22 @@ export type BudgetMasterOrderByWithRelationInput = {
   code?: Prisma.SortOrder
   id_desc?: Prisma.SortOrder
   value?: Prisma.SortOrder
+  budgetType?: Prisma.SortOrderInput | Prisma.SortOrder
+  zoneId?: Prisma.SortOrderInput | Prisma.SortOrder
+  verticalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  sapTotalAmount?: Prisma.SortOrder
+  sapCommittedAmount?: Prisma.SortOrder
+  sapAllocatedAmount?: Prisma.SortOrder
+  sapAvailableAmount?: Prisma.SortOrder
+  mapCommittedAmount?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
+  zone?: Prisma.ZoneOrderByWithRelationInput
+  vertical?: Prisma.VerticalOrderByWithRelationInput
   event_proposals?: Prisma.EventProposalOrderByRelationAggregateInput
+  handout_requests?: Prisma.HandoutRequestOrderByRelationAggregateInput
+  budgetTransactions?: Prisma.BudgetTransactionOrderByRelationAggregateInput
 }
 
 export type BudgetMasterWhereUniqueInput = Prisma.AtLeast<{
@@ -255,9 +364,22 @@ export type BudgetMasterWhereUniqueInput = Prisma.AtLeast<{
   code?: Prisma.StringFilter<"BudgetMaster"> | string
   id_desc?: Prisma.StringFilter<"BudgetMaster"> | string
   value?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.StringNullableFilter<"BudgetMaster"> | string | null
+  zoneId?: Prisma.StringNullableFilter<"BudgetMaster"> | string | null
+  verticalId?: Prisma.StringNullableFilter<"BudgetMaster"> | string | null
+  isActive?: Prisma.BoolFilter<"BudgetMaster"> | boolean
+  sapTotalAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Prisma.DateTimeFilter<"BudgetMaster"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"BudgetMaster"> | Date | string
+  zone?: Prisma.XOR<Prisma.ZoneNullableScalarRelationFilter, Prisma.ZoneWhereInput> | null
+  vertical?: Prisma.XOR<Prisma.VerticalNullableScalarRelationFilter, Prisma.VerticalWhereInput> | null
   event_proposals?: Prisma.EventProposalListRelationFilter
+  handout_requests?: Prisma.HandoutRequestListRelationFilter
+  budgetTransactions?: Prisma.BudgetTransactionListRelationFilter
 }, "id">
 
 export type BudgetMasterOrderByWithAggregationInput = {
@@ -266,6 +388,15 @@ export type BudgetMasterOrderByWithAggregationInput = {
   code?: Prisma.SortOrder
   id_desc?: Prisma.SortOrder
   value?: Prisma.SortOrder
+  budgetType?: Prisma.SortOrderInput | Prisma.SortOrder
+  zoneId?: Prisma.SortOrderInput | Prisma.SortOrder
+  verticalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  sapTotalAmount?: Prisma.SortOrder
+  sapCommittedAmount?: Prisma.SortOrder
+  sapAllocatedAmount?: Prisma.SortOrder
+  sapAvailableAmount?: Prisma.SortOrder
+  mapCommittedAmount?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   _count?: Prisma.BudgetMasterCountOrderByAggregateInput
@@ -284,6 +415,15 @@ export type BudgetMasterScalarWhereWithAggregatesInput = {
   code?: Prisma.StringWithAggregatesFilter<"BudgetMaster"> | string
   id_desc?: Prisma.StringWithAggregatesFilter<"BudgetMaster"> | string
   value?: Prisma.DecimalWithAggregatesFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.StringNullableWithAggregatesFilter<"BudgetMaster"> | string | null
+  zoneId?: Prisma.StringNullableWithAggregatesFilter<"BudgetMaster"> | string | null
+  verticalId?: Prisma.StringNullableWithAggregatesFilter<"BudgetMaster"> | string | null
+  isActive?: Prisma.BoolWithAggregatesFilter<"BudgetMaster"> | boolean
+  sapTotalAmount?: Prisma.DecimalWithAggregatesFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalWithAggregatesFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalWithAggregatesFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalWithAggregatesFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalWithAggregatesFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Prisma.DateTimeWithAggregatesFilter<"BudgetMaster"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"BudgetMaster"> | Date | string
 }
@@ -294,9 +434,20 @@ export type BudgetMasterCreateInput = {
   code: string
   id_desc: string
   value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Date | string
   updated_at?: Date | string
+  zone?: Prisma.ZoneCreateNestedOneWithoutBudgetsInput
+  vertical?: Prisma.VerticalCreateNestedOneWithoutBudgetsInput
   event_proposals?: Prisma.EventProposalCreateNestedManyWithoutBudget_masterInput
+  handout_requests?: Prisma.HandoutRequestCreateNestedManyWithoutBudgetMasterInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutBudgetMasterInput
 }
 
 export type BudgetMasterUncheckedCreateInput = {
@@ -305,9 +456,20 @@ export type BudgetMasterUncheckedCreateInput = {
   code: string
   id_desc: string
   value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  zoneId?: string | null
+  verticalId?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Date | string
   updated_at?: Date | string
   event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutBudget_masterInput
+  handout_requests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutBudgetMasterInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutBudgetMasterInput
 }
 
 export type BudgetMasterUpdateInput = {
@@ -316,9 +478,20 @@ export type BudgetMasterUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   id_desc?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  zone?: Prisma.ZoneUpdateOneWithoutBudgetsNestedInput
+  vertical?: Prisma.VerticalUpdateOneWithoutBudgetsNestedInput
   event_proposals?: Prisma.EventProposalUpdateManyWithoutBudget_masterNestedInput
+  handout_requests?: Prisma.HandoutRequestUpdateManyWithoutBudgetMasterNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutBudgetMasterNestedInput
 }
 
 export type BudgetMasterUncheckedUpdateInput = {
@@ -327,9 +500,20 @@ export type BudgetMasterUncheckedUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   id_desc?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutBudget_masterNestedInput
+  handout_requests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutBudgetMasterNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutBudgetMasterNestedInput
 }
 
 export type BudgetMasterCreateManyInput = {
@@ -338,6 +522,15 @@ export type BudgetMasterCreateManyInput = {
   code: string
   id_desc: string
   value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  zoneId?: string | null
+  verticalId?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Date | string
   updated_at?: Date | string
 }
@@ -348,6 +541,13 @@ export type BudgetMasterUpdateManyMutationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   id_desc?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -358,6 +558,15 @@ export type BudgetMasterUncheckedUpdateManyInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   id_desc?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -367,18 +576,42 @@ export type BudgetMasterScalarRelationFilter = {
   isNot?: Prisma.BudgetMasterWhereInput
 }
 
+export type BudgetMasterListRelationFilter = {
+  every?: Prisma.BudgetMasterWhereInput
+  some?: Prisma.BudgetMasterWhereInput
+  none?: Prisma.BudgetMasterWhereInput
+}
+
+export type BudgetMasterOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
 export type BudgetMasterCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   fiscal_year?: Prisma.SortOrder
   code?: Prisma.SortOrder
   id_desc?: Prisma.SortOrder
   value?: Prisma.SortOrder
+  budgetType?: Prisma.SortOrder
+  zoneId?: Prisma.SortOrder
+  verticalId?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  sapTotalAmount?: Prisma.SortOrder
+  sapCommittedAmount?: Prisma.SortOrder
+  sapAllocatedAmount?: Prisma.SortOrder
+  sapAvailableAmount?: Prisma.SortOrder
+  mapCommittedAmount?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
 
 export type BudgetMasterAvgOrderByAggregateInput = {
   value?: Prisma.SortOrder
+  sapTotalAmount?: Prisma.SortOrder
+  sapCommittedAmount?: Prisma.SortOrder
+  sapAllocatedAmount?: Prisma.SortOrder
+  sapAvailableAmount?: Prisma.SortOrder
+  mapCommittedAmount?: Prisma.SortOrder
 }
 
 export type BudgetMasterMaxOrderByAggregateInput = {
@@ -387,6 +620,15 @@ export type BudgetMasterMaxOrderByAggregateInput = {
   code?: Prisma.SortOrder
   id_desc?: Prisma.SortOrder
   value?: Prisma.SortOrder
+  budgetType?: Prisma.SortOrder
+  zoneId?: Prisma.SortOrder
+  verticalId?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  sapTotalAmount?: Prisma.SortOrder
+  sapCommittedAmount?: Prisma.SortOrder
+  sapAllocatedAmount?: Prisma.SortOrder
+  sapAvailableAmount?: Prisma.SortOrder
+  mapCommittedAmount?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
@@ -397,12 +639,31 @@ export type BudgetMasterMinOrderByAggregateInput = {
   code?: Prisma.SortOrder
   id_desc?: Prisma.SortOrder
   value?: Prisma.SortOrder
+  budgetType?: Prisma.SortOrder
+  zoneId?: Prisma.SortOrder
+  verticalId?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  sapTotalAmount?: Prisma.SortOrder
+  sapCommittedAmount?: Prisma.SortOrder
+  sapAllocatedAmount?: Prisma.SortOrder
+  sapAvailableAmount?: Prisma.SortOrder
+  mapCommittedAmount?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
 
 export type BudgetMasterSumOrderByAggregateInput = {
   value?: Prisma.SortOrder
+  sapTotalAmount?: Prisma.SortOrder
+  sapCommittedAmount?: Prisma.SortOrder
+  sapAllocatedAmount?: Prisma.SortOrder
+  sapAvailableAmount?: Prisma.SortOrder
+  mapCommittedAmount?: Prisma.SortOrder
+}
+
+export type BudgetMasterNullableScalarRelationFilter = {
+  is?: Prisma.BudgetMasterWhereInput | null
+  isNot?: Prisma.BudgetMasterWhereInput | null
 }
 
 export type BudgetMasterCreateNestedOneWithoutEvent_proposalsInput = {
@@ -419,6 +680,90 @@ export type BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BudgetMasterUpdateToOneWithWhereWithoutEvent_proposalsInput, Prisma.BudgetMasterUpdateWithoutEvent_proposalsInput>, Prisma.BudgetMasterUncheckedUpdateWithoutEvent_proposalsInput>
 }
 
+export type BudgetMasterCreateNestedManyWithoutVerticalInput = {
+  create?: Prisma.XOR<Prisma.BudgetMasterCreateWithoutVerticalInput, Prisma.BudgetMasterUncheckedCreateWithoutVerticalInput> | Prisma.BudgetMasterCreateWithoutVerticalInput[] | Prisma.BudgetMasterUncheckedCreateWithoutVerticalInput[]
+  connectOrCreate?: Prisma.BudgetMasterCreateOrConnectWithoutVerticalInput | Prisma.BudgetMasterCreateOrConnectWithoutVerticalInput[]
+  createMany?: Prisma.BudgetMasterCreateManyVerticalInputEnvelope
+  connect?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+}
+
+export type BudgetMasterUncheckedCreateNestedManyWithoutVerticalInput = {
+  create?: Prisma.XOR<Prisma.BudgetMasterCreateWithoutVerticalInput, Prisma.BudgetMasterUncheckedCreateWithoutVerticalInput> | Prisma.BudgetMasterCreateWithoutVerticalInput[] | Prisma.BudgetMasterUncheckedCreateWithoutVerticalInput[]
+  connectOrCreate?: Prisma.BudgetMasterCreateOrConnectWithoutVerticalInput | Prisma.BudgetMasterCreateOrConnectWithoutVerticalInput[]
+  createMany?: Prisma.BudgetMasterCreateManyVerticalInputEnvelope
+  connect?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+}
+
+export type BudgetMasterUpdateManyWithoutVerticalNestedInput = {
+  create?: Prisma.XOR<Prisma.BudgetMasterCreateWithoutVerticalInput, Prisma.BudgetMasterUncheckedCreateWithoutVerticalInput> | Prisma.BudgetMasterCreateWithoutVerticalInput[] | Prisma.BudgetMasterUncheckedCreateWithoutVerticalInput[]
+  connectOrCreate?: Prisma.BudgetMasterCreateOrConnectWithoutVerticalInput | Prisma.BudgetMasterCreateOrConnectWithoutVerticalInput[]
+  upsert?: Prisma.BudgetMasterUpsertWithWhereUniqueWithoutVerticalInput | Prisma.BudgetMasterUpsertWithWhereUniqueWithoutVerticalInput[]
+  createMany?: Prisma.BudgetMasterCreateManyVerticalInputEnvelope
+  set?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  disconnect?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  delete?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  connect?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  update?: Prisma.BudgetMasterUpdateWithWhereUniqueWithoutVerticalInput | Prisma.BudgetMasterUpdateWithWhereUniqueWithoutVerticalInput[]
+  updateMany?: Prisma.BudgetMasterUpdateManyWithWhereWithoutVerticalInput | Prisma.BudgetMasterUpdateManyWithWhereWithoutVerticalInput[]
+  deleteMany?: Prisma.BudgetMasterScalarWhereInput | Prisma.BudgetMasterScalarWhereInput[]
+}
+
+export type BudgetMasterUncheckedUpdateManyWithoutVerticalNestedInput = {
+  create?: Prisma.XOR<Prisma.BudgetMasterCreateWithoutVerticalInput, Prisma.BudgetMasterUncheckedCreateWithoutVerticalInput> | Prisma.BudgetMasterCreateWithoutVerticalInput[] | Prisma.BudgetMasterUncheckedCreateWithoutVerticalInput[]
+  connectOrCreate?: Prisma.BudgetMasterCreateOrConnectWithoutVerticalInput | Prisma.BudgetMasterCreateOrConnectWithoutVerticalInput[]
+  upsert?: Prisma.BudgetMasterUpsertWithWhereUniqueWithoutVerticalInput | Prisma.BudgetMasterUpsertWithWhereUniqueWithoutVerticalInput[]
+  createMany?: Prisma.BudgetMasterCreateManyVerticalInputEnvelope
+  set?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  disconnect?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  delete?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  connect?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  update?: Prisma.BudgetMasterUpdateWithWhereUniqueWithoutVerticalInput | Prisma.BudgetMasterUpdateWithWhereUniqueWithoutVerticalInput[]
+  updateMany?: Prisma.BudgetMasterUpdateManyWithWhereWithoutVerticalInput | Prisma.BudgetMasterUpdateManyWithWhereWithoutVerticalInput[]
+  deleteMany?: Prisma.BudgetMasterScalarWhereInput | Prisma.BudgetMasterScalarWhereInput[]
+}
+
+export type BudgetMasterCreateNestedManyWithoutZoneInput = {
+  create?: Prisma.XOR<Prisma.BudgetMasterCreateWithoutZoneInput, Prisma.BudgetMasterUncheckedCreateWithoutZoneInput> | Prisma.BudgetMasterCreateWithoutZoneInput[] | Prisma.BudgetMasterUncheckedCreateWithoutZoneInput[]
+  connectOrCreate?: Prisma.BudgetMasterCreateOrConnectWithoutZoneInput | Prisma.BudgetMasterCreateOrConnectWithoutZoneInput[]
+  createMany?: Prisma.BudgetMasterCreateManyZoneInputEnvelope
+  connect?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+}
+
+export type BudgetMasterUncheckedCreateNestedManyWithoutZoneInput = {
+  create?: Prisma.XOR<Prisma.BudgetMasterCreateWithoutZoneInput, Prisma.BudgetMasterUncheckedCreateWithoutZoneInput> | Prisma.BudgetMasterCreateWithoutZoneInput[] | Prisma.BudgetMasterUncheckedCreateWithoutZoneInput[]
+  connectOrCreate?: Prisma.BudgetMasterCreateOrConnectWithoutZoneInput | Prisma.BudgetMasterCreateOrConnectWithoutZoneInput[]
+  createMany?: Prisma.BudgetMasterCreateManyZoneInputEnvelope
+  connect?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+}
+
+export type BudgetMasterUpdateManyWithoutZoneNestedInput = {
+  create?: Prisma.XOR<Prisma.BudgetMasterCreateWithoutZoneInput, Prisma.BudgetMasterUncheckedCreateWithoutZoneInput> | Prisma.BudgetMasterCreateWithoutZoneInput[] | Prisma.BudgetMasterUncheckedCreateWithoutZoneInput[]
+  connectOrCreate?: Prisma.BudgetMasterCreateOrConnectWithoutZoneInput | Prisma.BudgetMasterCreateOrConnectWithoutZoneInput[]
+  upsert?: Prisma.BudgetMasterUpsertWithWhereUniqueWithoutZoneInput | Prisma.BudgetMasterUpsertWithWhereUniqueWithoutZoneInput[]
+  createMany?: Prisma.BudgetMasterCreateManyZoneInputEnvelope
+  set?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  disconnect?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  delete?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  connect?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  update?: Prisma.BudgetMasterUpdateWithWhereUniqueWithoutZoneInput | Prisma.BudgetMasterUpdateWithWhereUniqueWithoutZoneInput[]
+  updateMany?: Prisma.BudgetMasterUpdateManyWithWhereWithoutZoneInput | Prisma.BudgetMasterUpdateManyWithWhereWithoutZoneInput[]
+  deleteMany?: Prisma.BudgetMasterScalarWhereInput | Prisma.BudgetMasterScalarWhereInput[]
+}
+
+export type BudgetMasterUncheckedUpdateManyWithoutZoneNestedInput = {
+  create?: Prisma.XOR<Prisma.BudgetMasterCreateWithoutZoneInput, Prisma.BudgetMasterUncheckedCreateWithoutZoneInput> | Prisma.BudgetMasterCreateWithoutZoneInput[] | Prisma.BudgetMasterUncheckedCreateWithoutZoneInput[]
+  connectOrCreate?: Prisma.BudgetMasterCreateOrConnectWithoutZoneInput | Prisma.BudgetMasterCreateOrConnectWithoutZoneInput[]
+  upsert?: Prisma.BudgetMasterUpsertWithWhereUniqueWithoutZoneInput | Prisma.BudgetMasterUpsertWithWhereUniqueWithoutZoneInput[]
+  createMany?: Prisma.BudgetMasterCreateManyZoneInputEnvelope
+  set?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  disconnect?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  delete?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  connect?: Prisma.BudgetMasterWhereUniqueInput | Prisma.BudgetMasterWhereUniqueInput[]
+  update?: Prisma.BudgetMasterUpdateWithWhereUniqueWithoutZoneInput | Prisma.BudgetMasterUpdateWithWhereUniqueWithoutZoneInput[]
+  updateMany?: Prisma.BudgetMasterUpdateManyWithWhereWithoutZoneInput | Prisma.BudgetMasterUpdateManyWithWhereWithoutZoneInput[]
+  deleteMany?: Prisma.BudgetMasterScalarWhereInput | Prisma.BudgetMasterScalarWhereInput[]
+}
+
 export type DecimalFieldUpdateOperationsInput = {
   set?: runtime.Decimal | runtime.DecimalJsLike | number | string
   increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -427,14 +772,55 @@ export type DecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
+export type BudgetMasterCreateNestedOneWithoutBudgetTransactionsInput = {
+  create?: Prisma.XOR<Prisma.BudgetMasterCreateWithoutBudgetTransactionsInput, Prisma.BudgetMasterUncheckedCreateWithoutBudgetTransactionsInput>
+  connectOrCreate?: Prisma.BudgetMasterCreateOrConnectWithoutBudgetTransactionsInput
+  connect?: Prisma.BudgetMasterWhereUniqueInput
+}
+
+export type BudgetMasterUpdateOneRequiredWithoutBudgetTransactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.BudgetMasterCreateWithoutBudgetTransactionsInput, Prisma.BudgetMasterUncheckedCreateWithoutBudgetTransactionsInput>
+  connectOrCreate?: Prisma.BudgetMasterCreateOrConnectWithoutBudgetTransactionsInput
+  upsert?: Prisma.BudgetMasterUpsertWithoutBudgetTransactionsInput
+  connect?: Prisma.BudgetMasterWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BudgetMasterUpdateToOneWithWhereWithoutBudgetTransactionsInput, Prisma.BudgetMasterUpdateWithoutBudgetTransactionsInput>, Prisma.BudgetMasterUncheckedUpdateWithoutBudgetTransactionsInput>
+}
+
+export type BudgetMasterCreateNestedOneWithoutHandout_requestsInput = {
+  create?: Prisma.XOR<Prisma.BudgetMasterCreateWithoutHandout_requestsInput, Prisma.BudgetMasterUncheckedCreateWithoutHandout_requestsInput>
+  connectOrCreate?: Prisma.BudgetMasterCreateOrConnectWithoutHandout_requestsInput
+  connect?: Prisma.BudgetMasterWhereUniqueInput
+}
+
+export type BudgetMasterUpdateOneWithoutHandout_requestsNestedInput = {
+  create?: Prisma.XOR<Prisma.BudgetMasterCreateWithoutHandout_requestsInput, Prisma.BudgetMasterUncheckedCreateWithoutHandout_requestsInput>
+  connectOrCreate?: Prisma.BudgetMasterCreateOrConnectWithoutHandout_requestsInput
+  upsert?: Prisma.BudgetMasterUpsertWithoutHandout_requestsInput
+  disconnect?: Prisma.BudgetMasterWhereInput | boolean
+  delete?: Prisma.BudgetMasterWhereInput | boolean
+  connect?: Prisma.BudgetMasterWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BudgetMasterUpdateToOneWithWhereWithoutHandout_requestsInput, Prisma.BudgetMasterUpdateWithoutHandout_requestsInput>, Prisma.BudgetMasterUncheckedUpdateWithoutHandout_requestsInput>
+}
+
 export type BudgetMasterCreateWithoutEvent_proposalsInput = {
   id?: string
   fiscal_year: string
   code: string
   id_desc: string
   value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Date | string
   updated_at?: Date | string
+  zone?: Prisma.ZoneCreateNestedOneWithoutBudgetsInput
+  vertical?: Prisma.VerticalCreateNestedOneWithoutBudgetsInput
+  handout_requests?: Prisma.HandoutRequestCreateNestedManyWithoutBudgetMasterInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutBudgetMasterInput
 }
 
 export type BudgetMasterUncheckedCreateWithoutEvent_proposalsInput = {
@@ -443,8 +829,19 @@ export type BudgetMasterUncheckedCreateWithoutEvent_proposalsInput = {
   code: string
   id_desc: string
   value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  zoneId?: string | null
+  verticalId?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Date | string
   updated_at?: Date | string
+  handout_requests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutBudgetMasterInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutBudgetMasterInput
 }
 
 export type BudgetMasterCreateOrConnectWithoutEvent_proposalsInput = {
@@ -469,8 +866,19 @@ export type BudgetMasterUpdateWithoutEvent_proposalsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   id_desc?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  zone?: Prisma.ZoneUpdateOneWithoutBudgetsNestedInput
+  vertical?: Prisma.VerticalUpdateOneWithoutBudgetsNestedInput
+  handout_requests?: Prisma.HandoutRequestUpdateManyWithoutBudgetMasterNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutBudgetMasterNestedInput
 }
 
 export type BudgetMasterUncheckedUpdateWithoutEvent_proposalsInput = {
@@ -479,6 +887,531 @@ export type BudgetMasterUncheckedUpdateWithoutEvent_proposalsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   id_desc?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  handout_requests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutBudgetMasterNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutBudgetMasterNestedInput
+}
+
+export type BudgetMasterCreateWithoutVerticalInput = {
+  id?: string
+  fiscal_year: string
+  code: string
+  id_desc: string
+  value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Date | string
+  updated_at?: Date | string
+  zone?: Prisma.ZoneCreateNestedOneWithoutBudgetsInput
+  event_proposals?: Prisma.EventProposalCreateNestedManyWithoutBudget_masterInput
+  handout_requests?: Prisma.HandoutRequestCreateNestedManyWithoutBudgetMasterInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutBudgetMasterInput
+}
+
+export type BudgetMasterUncheckedCreateWithoutVerticalInput = {
+  id?: string
+  fiscal_year: string
+  code: string
+  id_desc: string
+  value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  zoneId?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Date | string
+  updated_at?: Date | string
+  event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutBudget_masterInput
+  handout_requests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutBudgetMasterInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutBudgetMasterInput
+}
+
+export type BudgetMasterCreateOrConnectWithoutVerticalInput = {
+  where: Prisma.BudgetMasterWhereUniqueInput
+  create: Prisma.XOR<Prisma.BudgetMasterCreateWithoutVerticalInput, Prisma.BudgetMasterUncheckedCreateWithoutVerticalInput>
+}
+
+export type BudgetMasterCreateManyVerticalInputEnvelope = {
+  data: Prisma.BudgetMasterCreateManyVerticalInput | Prisma.BudgetMasterCreateManyVerticalInput[]
+  skipDuplicates?: boolean
+}
+
+export type BudgetMasterUpsertWithWhereUniqueWithoutVerticalInput = {
+  where: Prisma.BudgetMasterWhereUniqueInput
+  update: Prisma.XOR<Prisma.BudgetMasterUpdateWithoutVerticalInput, Prisma.BudgetMasterUncheckedUpdateWithoutVerticalInput>
+  create: Prisma.XOR<Prisma.BudgetMasterCreateWithoutVerticalInput, Prisma.BudgetMasterUncheckedCreateWithoutVerticalInput>
+}
+
+export type BudgetMasterUpdateWithWhereUniqueWithoutVerticalInput = {
+  where: Prisma.BudgetMasterWhereUniqueInput
+  data: Prisma.XOR<Prisma.BudgetMasterUpdateWithoutVerticalInput, Prisma.BudgetMasterUncheckedUpdateWithoutVerticalInput>
+}
+
+export type BudgetMasterUpdateManyWithWhereWithoutVerticalInput = {
+  where: Prisma.BudgetMasterScalarWhereInput
+  data: Prisma.XOR<Prisma.BudgetMasterUpdateManyMutationInput, Prisma.BudgetMasterUncheckedUpdateManyWithoutVerticalInput>
+}
+
+export type BudgetMasterScalarWhereInput = {
+  AND?: Prisma.BudgetMasterScalarWhereInput | Prisma.BudgetMasterScalarWhereInput[]
+  OR?: Prisma.BudgetMasterScalarWhereInput[]
+  NOT?: Prisma.BudgetMasterScalarWhereInput | Prisma.BudgetMasterScalarWhereInput[]
+  id?: Prisma.StringFilter<"BudgetMaster"> | string
+  fiscal_year?: Prisma.StringFilter<"BudgetMaster"> | string
+  code?: Prisma.StringFilter<"BudgetMaster"> | string
+  id_desc?: Prisma.StringFilter<"BudgetMaster"> | string
+  value?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.StringNullableFilter<"BudgetMaster"> | string | null
+  zoneId?: Prisma.StringNullableFilter<"BudgetMaster"> | string | null
+  verticalId?: Prisma.StringNullableFilter<"BudgetMaster"> | string | null
+  isActive?: Prisma.BoolFilter<"BudgetMaster"> | boolean
+  sapTotalAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFilter<"BudgetMaster"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Prisma.DateTimeFilter<"BudgetMaster"> | Date | string
+  updated_at?: Prisma.DateTimeFilter<"BudgetMaster"> | Date | string
+}
+
+export type BudgetMasterCreateWithoutZoneInput = {
+  id?: string
+  fiscal_year: string
+  code: string
+  id_desc: string
+  value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Date | string
+  updated_at?: Date | string
+  vertical?: Prisma.VerticalCreateNestedOneWithoutBudgetsInput
+  event_proposals?: Prisma.EventProposalCreateNestedManyWithoutBudget_masterInput
+  handout_requests?: Prisma.HandoutRequestCreateNestedManyWithoutBudgetMasterInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutBudgetMasterInput
+}
+
+export type BudgetMasterUncheckedCreateWithoutZoneInput = {
+  id?: string
+  fiscal_year: string
+  code: string
+  id_desc: string
+  value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  verticalId?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Date | string
+  updated_at?: Date | string
+  event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutBudget_masterInput
+  handout_requests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutBudgetMasterInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutBudgetMasterInput
+}
+
+export type BudgetMasterCreateOrConnectWithoutZoneInput = {
+  where: Prisma.BudgetMasterWhereUniqueInput
+  create: Prisma.XOR<Prisma.BudgetMasterCreateWithoutZoneInput, Prisma.BudgetMasterUncheckedCreateWithoutZoneInput>
+}
+
+export type BudgetMasterCreateManyZoneInputEnvelope = {
+  data: Prisma.BudgetMasterCreateManyZoneInput | Prisma.BudgetMasterCreateManyZoneInput[]
+  skipDuplicates?: boolean
+}
+
+export type BudgetMasterUpsertWithWhereUniqueWithoutZoneInput = {
+  where: Prisma.BudgetMasterWhereUniqueInput
+  update: Prisma.XOR<Prisma.BudgetMasterUpdateWithoutZoneInput, Prisma.BudgetMasterUncheckedUpdateWithoutZoneInput>
+  create: Prisma.XOR<Prisma.BudgetMasterCreateWithoutZoneInput, Prisma.BudgetMasterUncheckedCreateWithoutZoneInput>
+}
+
+export type BudgetMasterUpdateWithWhereUniqueWithoutZoneInput = {
+  where: Prisma.BudgetMasterWhereUniqueInput
+  data: Prisma.XOR<Prisma.BudgetMasterUpdateWithoutZoneInput, Prisma.BudgetMasterUncheckedUpdateWithoutZoneInput>
+}
+
+export type BudgetMasterUpdateManyWithWhereWithoutZoneInput = {
+  where: Prisma.BudgetMasterScalarWhereInput
+  data: Prisma.XOR<Prisma.BudgetMasterUpdateManyMutationInput, Prisma.BudgetMasterUncheckedUpdateManyWithoutZoneInput>
+}
+
+export type BudgetMasterCreateWithoutBudgetTransactionsInput = {
+  id?: string
+  fiscal_year: string
+  code: string
+  id_desc: string
+  value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Date | string
+  updated_at?: Date | string
+  zone?: Prisma.ZoneCreateNestedOneWithoutBudgetsInput
+  vertical?: Prisma.VerticalCreateNestedOneWithoutBudgetsInput
+  event_proposals?: Prisma.EventProposalCreateNestedManyWithoutBudget_masterInput
+  handout_requests?: Prisma.HandoutRequestCreateNestedManyWithoutBudgetMasterInput
+}
+
+export type BudgetMasterUncheckedCreateWithoutBudgetTransactionsInput = {
+  id?: string
+  fiscal_year: string
+  code: string
+  id_desc: string
+  value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  zoneId?: string | null
+  verticalId?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Date | string
+  updated_at?: Date | string
+  event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutBudget_masterInput
+  handout_requests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutBudgetMasterInput
+}
+
+export type BudgetMasterCreateOrConnectWithoutBudgetTransactionsInput = {
+  where: Prisma.BudgetMasterWhereUniqueInput
+  create: Prisma.XOR<Prisma.BudgetMasterCreateWithoutBudgetTransactionsInput, Prisma.BudgetMasterUncheckedCreateWithoutBudgetTransactionsInput>
+}
+
+export type BudgetMasterUpsertWithoutBudgetTransactionsInput = {
+  update: Prisma.XOR<Prisma.BudgetMasterUpdateWithoutBudgetTransactionsInput, Prisma.BudgetMasterUncheckedUpdateWithoutBudgetTransactionsInput>
+  create: Prisma.XOR<Prisma.BudgetMasterCreateWithoutBudgetTransactionsInput, Prisma.BudgetMasterUncheckedCreateWithoutBudgetTransactionsInput>
+  where?: Prisma.BudgetMasterWhereInput
+}
+
+export type BudgetMasterUpdateToOneWithWhereWithoutBudgetTransactionsInput = {
+  where?: Prisma.BudgetMasterWhereInput
+  data: Prisma.XOR<Prisma.BudgetMasterUpdateWithoutBudgetTransactionsInput, Prisma.BudgetMasterUncheckedUpdateWithoutBudgetTransactionsInput>
+}
+
+export type BudgetMasterUpdateWithoutBudgetTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fiscal_year?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  id_desc?: Prisma.StringFieldUpdateOperationsInput | string
+  value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  zone?: Prisma.ZoneUpdateOneWithoutBudgetsNestedInput
+  vertical?: Prisma.VerticalUpdateOneWithoutBudgetsNestedInput
+  event_proposals?: Prisma.EventProposalUpdateManyWithoutBudget_masterNestedInput
+  handout_requests?: Prisma.HandoutRequestUpdateManyWithoutBudgetMasterNestedInput
+}
+
+export type BudgetMasterUncheckedUpdateWithoutBudgetTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fiscal_year?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  id_desc?: Prisma.StringFieldUpdateOperationsInput | string
+  value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutBudget_masterNestedInput
+  handout_requests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutBudgetMasterNestedInput
+}
+
+export type BudgetMasterCreateWithoutHandout_requestsInput = {
+  id?: string
+  fiscal_year: string
+  code: string
+  id_desc: string
+  value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Date | string
+  updated_at?: Date | string
+  zone?: Prisma.ZoneCreateNestedOneWithoutBudgetsInput
+  vertical?: Prisma.VerticalCreateNestedOneWithoutBudgetsInput
+  event_proposals?: Prisma.EventProposalCreateNestedManyWithoutBudget_masterInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutBudgetMasterInput
+}
+
+export type BudgetMasterUncheckedCreateWithoutHandout_requestsInput = {
+  id?: string
+  fiscal_year: string
+  code: string
+  id_desc: string
+  value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  zoneId?: string | null
+  verticalId?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Date | string
+  updated_at?: Date | string
+  event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutBudget_masterInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutBudgetMasterInput
+}
+
+export type BudgetMasterCreateOrConnectWithoutHandout_requestsInput = {
+  where: Prisma.BudgetMasterWhereUniqueInput
+  create: Prisma.XOR<Prisma.BudgetMasterCreateWithoutHandout_requestsInput, Prisma.BudgetMasterUncheckedCreateWithoutHandout_requestsInput>
+}
+
+export type BudgetMasterUpsertWithoutHandout_requestsInput = {
+  update: Prisma.XOR<Prisma.BudgetMasterUpdateWithoutHandout_requestsInput, Prisma.BudgetMasterUncheckedUpdateWithoutHandout_requestsInput>
+  create: Prisma.XOR<Prisma.BudgetMasterCreateWithoutHandout_requestsInput, Prisma.BudgetMasterUncheckedCreateWithoutHandout_requestsInput>
+  where?: Prisma.BudgetMasterWhereInput
+}
+
+export type BudgetMasterUpdateToOneWithWhereWithoutHandout_requestsInput = {
+  where?: Prisma.BudgetMasterWhereInput
+  data: Prisma.XOR<Prisma.BudgetMasterUpdateWithoutHandout_requestsInput, Prisma.BudgetMasterUncheckedUpdateWithoutHandout_requestsInput>
+}
+
+export type BudgetMasterUpdateWithoutHandout_requestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fiscal_year?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  id_desc?: Prisma.StringFieldUpdateOperationsInput | string
+  value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  zone?: Prisma.ZoneUpdateOneWithoutBudgetsNestedInput
+  vertical?: Prisma.VerticalUpdateOneWithoutBudgetsNestedInput
+  event_proposals?: Prisma.EventProposalUpdateManyWithoutBudget_masterNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutBudgetMasterNestedInput
+}
+
+export type BudgetMasterUncheckedUpdateWithoutHandout_requestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fiscal_year?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  id_desc?: Prisma.StringFieldUpdateOperationsInput | string
+  value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutBudget_masterNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutBudgetMasterNestedInput
+}
+
+export type BudgetMasterCreateManyVerticalInput = {
+  id?: string
+  fiscal_year: string
+  code: string
+  id_desc: string
+  value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  zoneId?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Date | string
+  updated_at?: Date | string
+}
+
+export type BudgetMasterUpdateWithoutVerticalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fiscal_year?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  id_desc?: Prisma.StringFieldUpdateOperationsInput | string
+  value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  zone?: Prisma.ZoneUpdateOneWithoutBudgetsNestedInput
+  event_proposals?: Prisma.EventProposalUpdateManyWithoutBudget_masterNestedInput
+  handout_requests?: Prisma.HandoutRequestUpdateManyWithoutBudgetMasterNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutBudgetMasterNestedInput
+}
+
+export type BudgetMasterUncheckedUpdateWithoutVerticalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fiscal_year?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  id_desc?: Prisma.StringFieldUpdateOperationsInput | string
+  value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutBudget_masterNestedInput
+  handout_requests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutBudgetMasterNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutBudgetMasterNestedInput
+}
+
+export type BudgetMasterUncheckedUpdateManyWithoutVerticalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fiscal_year?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  id_desc?: Prisma.StringFieldUpdateOperationsInput | string
+  value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type BudgetMasterCreateManyZoneInput = {
+  id?: string
+  fiscal_year: string
+  code: string
+  id_desc: string
+  value: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: string | null
+  verticalId?: string | null
+  isActive?: boolean
+  sapTotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Date | string
+  updated_at?: Date | string
+}
+
+export type BudgetMasterUpdateWithoutZoneInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fiscal_year?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  id_desc?: Prisma.StringFieldUpdateOperationsInput | string
+  value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  vertical?: Prisma.VerticalUpdateOneWithoutBudgetsNestedInput
+  event_proposals?: Prisma.EventProposalUpdateManyWithoutBudget_masterNestedInput
+  handout_requests?: Prisma.HandoutRequestUpdateManyWithoutBudgetMasterNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutBudgetMasterNestedInput
+}
+
+export type BudgetMasterUncheckedUpdateWithoutZoneInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fiscal_year?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  id_desc?: Prisma.StringFieldUpdateOperationsInput | string
+  value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutBudget_masterNestedInput
+  handout_requests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutBudgetMasterNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutBudgetMasterNestedInput
+}
+
+export type BudgetMasterUncheckedUpdateManyWithoutZoneInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fiscal_year?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  id_desc?: Prisma.StringFieldUpdateOperationsInput | string
+  value?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sapTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAllocatedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  sapAvailableAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mapCommittedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -490,10 +1423,14 @@ export type BudgetMasterUncheckedUpdateWithoutEvent_proposalsInput = {
 
 export type BudgetMasterCountOutputType = {
   event_proposals: number
+  handout_requests: number
+  budgetTransactions: number
 }
 
 export type BudgetMasterCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event_proposals?: boolean | BudgetMasterCountOutputTypeCountEvent_proposalsArgs
+  handout_requests?: boolean | BudgetMasterCountOutputTypeCountHandout_requestsArgs
+  budgetTransactions?: boolean | BudgetMasterCountOutputTypeCountBudgetTransactionsArgs
 }
 
 /**
@@ -513,6 +1450,20 @@ export type BudgetMasterCountOutputTypeCountEvent_proposalsArgs<ExtArgs extends 
   where?: Prisma.EventProposalWhereInput
 }
 
+/**
+ * BudgetMasterCountOutputType without action
+ */
+export type BudgetMasterCountOutputTypeCountHandout_requestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HandoutRequestWhereInput
+}
+
+/**
+ * BudgetMasterCountOutputType without action
+ */
+export type BudgetMasterCountOutputTypeCountBudgetTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BudgetTransactionWhereInput
+}
+
 
 export type BudgetMasterSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -520,9 +1471,22 @@ export type BudgetMasterSelect<ExtArgs extends runtime.Types.Extensions.Internal
   code?: boolean
   id_desc?: boolean
   value?: boolean
+  budgetType?: boolean
+  zoneId?: boolean
+  verticalId?: boolean
+  isActive?: boolean
+  sapTotalAmount?: boolean
+  sapCommittedAmount?: boolean
+  sapAllocatedAmount?: boolean
+  sapAvailableAmount?: boolean
+  mapCommittedAmount?: boolean
   created_at?: boolean
   updated_at?: boolean
+  zone?: boolean | Prisma.BudgetMaster$zoneArgs<ExtArgs>
+  vertical?: boolean | Prisma.BudgetMaster$verticalArgs<ExtArgs>
   event_proposals?: boolean | Prisma.BudgetMaster$event_proposalsArgs<ExtArgs>
+  handout_requests?: boolean | Prisma.BudgetMaster$handout_requestsArgs<ExtArgs>
+  budgetTransactions?: boolean | Prisma.BudgetMaster$budgetTransactionsArgs<ExtArgs>
   _count?: boolean | Prisma.BudgetMasterCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["budgetMaster"]>
 
@@ -532,8 +1496,19 @@ export type BudgetMasterSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   code?: boolean
   id_desc?: boolean
   value?: boolean
+  budgetType?: boolean
+  zoneId?: boolean
+  verticalId?: boolean
+  isActive?: boolean
+  sapTotalAmount?: boolean
+  sapCommittedAmount?: boolean
+  sapAllocatedAmount?: boolean
+  sapAvailableAmount?: boolean
+  mapCommittedAmount?: boolean
   created_at?: boolean
   updated_at?: boolean
+  zone?: boolean | Prisma.BudgetMaster$zoneArgs<ExtArgs>
+  vertical?: boolean | Prisma.BudgetMaster$verticalArgs<ExtArgs>
 }, ExtArgs["result"]["budgetMaster"]>
 
 export type BudgetMasterSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -542,8 +1517,19 @@ export type BudgetMasterSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   code?: boolean
   id_desc?: boolean
   value?: boolean
+  budgetType?: boolean
+  zoneId?: boolean
+  verticalId?: boolean
+  isActive?: boolean
+  sapTotalAmount?: boolean
+  sapCommittedAmount?: boolean
+  sapAllocatedAmount?: boolean
+  sapAvailableAmount?: boolean
+  mapCommittedAmount?: boolean
   created_at?: boolean
   updated_at?: boolean
+  zone?: boolean | Prisma.BudgetMaster$zoneArgs<ExtArgs>
+  vertical?: boolean | Prisma.BudgetMaster$verticalArgs<ExtArgs>
 }, ExtArgs["result"]["budgetMaster"]>
 
 export type BudgetMasterSelectScalar = {
@@ -552,22 +1538,45 @@ export type BudgetMasterSelectScalar = {
   code?: boolean
   id_desc?: boolean
   value?: boolean
+  budgetType?: boolean
+  zoneId?: boolean
+  verticalId?: boolean
+  isActive?: boolean
+  sapTotalAmount?: boolean
+  sapCommittedAmount?: boolean
+  sapAllocatedAmount?: boolean
+  sapAvailableAmount?: boolean
+  mapCommittedAmount?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type BudgetMasterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fiscal_year" | "code" | "id_desc" | "value" | "created_at" | "updated_at", ExtArgs["result"]["budgetMaster"]>
+export type BudgetMasterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fiscal_year" | "code" | "id_desc" | "value" | "budgetType" | "zoneId" | "verticalId" | "isActive" | "sapTotalAmount" | "sapCommittedAmount" | "sapAllocatedAmount" | "sapAvailableAmount" | "mapCommittedAmount" | "created_at" | "updated_at", ExtArgs["result"]["budgetMaster"]>
 export type BudgetMasterInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  zone?: boolean | Prisma.BudgetMaster$zoneArgs<ExtArgs>
+  vertical?: boolean | Prisma.BudgetMaster$verticalArgs<ExtArgs>
   event_proposals?: boolean | Prisma.BudgetMaster$event_proposalsArgs<ExtArgs>
+  handout_requests?: boolean | Prisma.BudgetMaster$handout_requestsArgs<ExtArgs>
+  budgetTransactions?: boolean | Prisma.BudgetMaster$budgetTransactionsArgs<ExtArgs>
   _count?: boolean | Prisma.BudgetMasterCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type BudgetMasterIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type BudgetMasterIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type BudgetMasterIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  zone?: boolean | Prisma.BudgetMaster$zoneArgs<ExtArgs>
+  vertical?: boolean | Prisma.BudgetMaster$verticalArgs<ExtArgs>
+}
+export type BudgetMasterIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  zone?: boolean | Prisma.BudgetMaster$zoneArgs<ExtArgs>
+  vertical?: boolean | Prisma.BudgetMaster$verticalArgs<ExtArgs>
+}
 
 export type $BudgetMasterPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "BudgetMaster"
   objects: {
+    zone: Prisma.$ZonePayload<ExtArgs> | null
+    vertical: Prisma.$VerticalPayload<ExtArgs> | null
     event_proposals: Prisma.$EventProposalPayload<ExtArgs>[]
+    handout_requests: Prisma.$HandoutRequestPayload<ExtArgs>[]
+    budgetTransactions: Prisma.$BudgetTransactionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -575,6 +1584,15 @@ export type $BudgetMasterPayload<ExtArgs extends runtime.Types.Extensions.Intern
     code: string
     id_desc: string
     value: runtime.Decimal
+    budgetType: string | null
+    zoneId: string | null
+    verticalId: string | null
+    isActive: boolean
+    sapTotalAmount: runtime.Decimal
+    sapCommittedAmount: runtime.Decimal
+    sapAllocatedAmount: runtime.Decimal
+    sapAvailableAmount: runtime.Decimal
+    mapCommittedAmount: runtime.Decimal
     created_at: Date
     updated_at: Date
   }, ExtArgs["result"]["budgetMaster"]>
@@ -971,7 +1989,11 @@ readonly fields: BudgetMasterFieldRefs;
  */
 export interface Prisma__BudgetMasterClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  zone<T extends Prisma.BudgetMaster$zoneArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BudgetMaster$zoneArgs<ExtArgs>>): Prisma.Prisma__ZoneClient<runtime.Types.Result.GetResult<Prisma.$ZonePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  vertical<T extends Prisma.BudgetMaster$verticalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BudgetMaster$verticalArgs<ExtArgs>>): Prisma.Prisma__VerticalClient<runtime.Types.Result.GetResult<Prisma.$VerticalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   event_proposals<T extends Prisma.BudgetMaster$event_proposalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BudgetMaster$event_proposalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventProposalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  handout_requests<T extends Prisma.BudgetMaster$handout_requestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BudgetMaster$handout_requestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HandoutRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  budgetTransactions<T extends Prisma.BudgetMaster$budgetTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BudgetMaster$budgetTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BudgetTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1006,6 +2028,15 @@ export interface BudgetMasterFieldRefs {
   readonly code: Prisma.FieldRef<"BudgetMaster", 'String'>
   readonly id_desc: Prisma.FieldRef<"BudgetMaster", 'String'>
   readonly value: Prisma.FieldRef<"BudgetMaster", 'Decimal'>
+  readonly budgetType: Prisma.FieldRef<"BudgetMaster", 'String'>
+  readonly zoneId: Prisma.FieldRef<"BudgetMaster", 'String'>
+  readonly verticalId: Prisma.FieldRef<"BudgetMaster", 'String'>
+  readonly isActive: Prisma.FieldRef<"BudgetMaster", 'Boolean'>
+  readonly sapTotalAmount: Prisma.FieldRef<"BudgetMaster", 'Decimal'>
+  readonly sapCommittedAmount: Prisma.FieldRef<"BudgetMaster", 'Decimal'>
+  readonly sapAllocatedAmount: Prisma.FieldRef<"BudgetMaster", 'Decimal'>
+  readonly sapAvailableAmount: Prisma.FieldRef<"BudgetMaster", 'Decimal'>
+  readonly mapCommittedAmount: Prisma.FieldRef<"BudgetMaster", 'Decimal'>
   readonly created_at: Prisma.FieldRef<"BudgetMaster", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"BudgetMaster", 'DateTime'>
 }
@@ -1262,6 +2293,10 @@ export type BudgetMasterCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    */
   data: Prisma.BudgetMasterCreateManyInput | Prisma.BudgetMasterCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BudgetMasterIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1332,6 +2367,10 @@ export type BudgetMasterUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many BudgetMasters to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BudgetMasterIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1401,6 +2440,44 @@ export type BudgetMasterDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * BudgetMaster.zone
+ */
+export type BudgetMaster$zoneArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Zone
+   */
+  select?: Prisma.ZoneSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Zone
+   */
+  omit?: Prisma.ZoneOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ZoneInclude<ExtArgs> | null
+  where?: Prisma.ZoneWhereInput
+}
+
+/**
+ * BudgetMaster.vertical
+ */
+export type BudgetMaster$verticalArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Vertical
+   */
+  select?: Prisma.VerticalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Vertical
+   */
+  omit?: Prisma.VerticalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VerticalInclude<ExtArgs> | null
+  where?: Prisma.VerticalWhereInput
+}
+
+/**
  * BudgetMaster.event_proposals
  */
 export type BudgetMaster$event_proposalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1422,6 +2499,54 @@ export type BudgetMaster$event_proposalsArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.EventProposalScalarFieldEnum | Prisma.EventProposalScalarFieldEnum[]
+}
+
+/**
+ * BudgetMaster.handout_requests
+ */
+export type BudgetMaster$handout_requestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HandoutRequest
+   */
+  select?: Prisma.HandoutRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HandoutRequest
+   */
+  omit?: Prisma.HandoutRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HandoutRequestInclude<ExtArgs> | null
+  where?: Prisma.HandoutRequestWhereInput
+  orderBy?: Prisma.HandoutRequestOrderByWithRelationInput | Prisma.HandoutRequestOrderByWithRelationInput[]
+  cursor?: Prisma.HandoutRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HandoutRequestScalarFieldEnum | Prisma.HandoutRequestScalarFieldEnum[]
+}
+
+/**
+ * BudgetMaster.budgetTransactions
+ */
+export type BudgetMaster$budgetTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BudgetTransaction
+   */
+  select?: Prisma.BudgetTransactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BudgetTransaction
+   */
+  omit?: Prisma.BudgetTransactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BudgetTransactionInclude<ExtArgs> | null
+  where?: Prisma.BudgetTransactionWhereInput
+  orderBy?: Prisma.BudgetTransactionOrderByWithRelationInput | Prisma.BudgetTransactionOrderByWithRelationInput[]
+  cursor?: Prisma.BudgetTransactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BudgetTransactionScalarFieldEnum | Prisma.BudgetTransactionScalarFieldEnum[]
 }
 
 /**

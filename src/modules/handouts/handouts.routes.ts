@@ -21,6 +21,8 @@ import {
   postHandout,
   getHandouts,
   getHandoutApprovalWorkflowMeta,
+  // ✅ NEW
+  getHandoutBudgetOptionsMeta,
   getHandoutById,
   postHandoutResubmit,
   postHandoutApprove,
@@ -51,11 +53,20 @@ router.get(
 );
 
 // NOTE: must be registered before GET "/:id" below — Express would
-// otherwise match "/approval-workflow" (and "/catalog") as the :id param.
+// otherwise match "/approval-workflow" (and "/catalog", "/budget-options")
+// as the :id param.
 router.get(
   "/approval-workflow",
   authorize(HANDOUT_APP, HANDOUT_MODULE, "read"),
   asyncHandler(getHandoutApprovalWorkflowMeta),
+);
+
+// ✅ NEW — see getHandoutBudgetOptions's doc comment in handouts.services.ts.
+// Same registration-order requirement as /approval-workflow above.
+router.get(
+  "/budget-options",
+  authorize(HANDOUT_APP, HANDOUT_MODULE, "read"),
+  asyncHandler(getHandoutBudgetOptionsMeta),
 );
 
 // Catalog browsing for the New Handout Request form — tag-based visibility

@@ -192,6 +192,7 @@ export type ZoneWhereInput = {
   updated_at?: Prisma.DateTimeFilter<"Zone"> | Date | string
   event_proposals?: Prisma.EventProposalListRelationFilter
   users?: Prisma.UserListRelationFilter
+  budgets?: Prisma.BudgetMasterListRelationFilter
 }
 
 export type ZoneOrderByWithRelationInput = {
@@ -203,6 +204,7 @@ export type ZoneOrderByWithRelationInput = {
   updated_at?: Prisma.SortOrder
   event_proposals?: Prisma.EventProposalOrderByRelationAggregateInput
   users?: Prisma.UserOrderByRelationAggregateInput
+  budgets?: Prisma.BudgetMasterOrderByRelationAggregateInput
 }
 
 export type ZoneWhereUniqueInput = Prisma.AtLeast<{
@@ -217,6 +219,7 @@ export type ZoneWhereUniqueInput = Prisma.AtLeast<{
   updated_at?: Prisma.DateTimeFilter<"Zone"> | Date | string
   event_proposals?: Prisma.EventProposalListRelationFilter
   users?: Prisma.UserListRelationFilter
+  budgets?: Prisma.BudgetMasterListRelationFilter
 }, "id" | "region_code">
 
 export type ZoneOrderByWithAggregationInput = {
@@ -252,6 +255,7 @@ export type ZoneCreateInput = {
   updated_at?: Date | string
   event_proposals?: Prisma.EventProposalCreateNestedManyWithoutRegionInput
   users?: Prisma.UserCreateNestedManyWithoutZonesInput
+  budgets?: Prisma.BudgetMasterCreateNestedManyWithoutZoneInput
 }
 
 export type ZoneUncheckedCreateInput = {
@@ -263,6 +267,7 @@ export type ZoneUncheckedCreateInput = {
   updated_at?: Date | string
   event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutRegionInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutZonesInput
+  budgets?: Prisma.BudgetMasterUncheckedCreateNestedManyWithoutZoneInput
 }
 
 export type ZoneUpdateInput = {
@@ -274,6 +279,7 @@ export type ZoneUpdateInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event_proposals?: Prisma.EventProposalUpdateManyWithoutRegionNestedInput
   users?: Prisma.UserUpdateManyWithoutZonesNestedInput
+  budgets?: Prisma.BudgetMasterUpdateManyWithoutZoneNestedInput
 }
 
 export type ZoneUncheckedUpdateInput = {
@@ -285,6 +291,7 @@ export type ZoneUncheckedUpdateInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutRegionNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutZonesNestedInput
+  budgets?: Prisma.BudgetMasterUncheckedUpdateManyWithoutZoneNestedInput
 }
 
 export type ZoneCreateManyInput = {
@@ -356,6 +363,11 @@ export type ZoneMinOrderByAggregateInput = {
   updated_at?: Prisma.SortOrder
 }
 
+export type ZoneNullableScalarRelationFilter = {
+  is?: Prisma.ZoneWhereInput | null
+  isNot?: Prisma.ZoneWhereInput | null
+}
+
 export type ZoneCreateNestedManyWithoutUsersInput = {
   create?: Prisma.XOR<Prisma.ZoneCreateWithoutUsersInput, Prisma.ZoneUncheckedCreateWithoutUsersInput> | Prisma.ZoneCreateWithoutUsersInput[] | Prisma.ZoneUncheckedCreateWithoutUsersInput[]
   connectOrCreate?: Prisma.ZoneCreateOrConnectWithoutUsersInput | Prisma.ZoneCreateOrConnectWithoutUsersInput[]
@@ -408,6 +420,22 @@ export type ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ZoneUpdateToOneWithWhereWithoutEvent_proposalsInput, Prisma.ZoneUpdateWithoutEvent_proposalsInput>, Prisma.ZoneUncheckedUpdateWithoutEvent_proposalsInput>
 }
 
+export type ZoneCreateNestedOneWithoutBudgetsInput = {
+  create?: Prisma.XOR<Prisma.ZoneCreateWithoutBudgetsInput, Prisma.ZoneUncheckedCreateWithoutBudgetsInput>
+  connectOrCreate?: Prisma.ZoneCreateOrConnectWithoutBudgetsInput
+  connect?: Prisma.ZoneWhereUniqueInput
+}
+
+export type ZoneUpdateOneWithoutBudgetsNestedInput = {
+  create?: Prisma.XOR<Prisma.ZoneCreateWithoutBudgetsInput, Prisma.ZoneUncheckedCreateWithoutBudgetsInput>
+  connectOrCreate?: Prisma.ZoneCreateOrConnectWithoutBudgetsInput
+  upsert?: Prisma.ZoneUpsertWithoutBudgetsInput
+  disconnect?: Prisma.ZoneWhereInput | boolean
+  delete?: Prisma.ZoneWhereInput | boolean
+  connect?: Prisma.ZoneWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ZoneUpdateToOneWithWhereWithoutBudgetsInput, Prisma.ZoneUpdateWithoutBudgetsInput>, Prisma.ZoneUncheckedUpdateWithoutBudgetsInput>
+}
+
 export type ZoneCreateWithoutUsersInput = {
   id?: string
   region_code: string
@@ -416,6 +444,7 @@ export type ZoneCreateWithoutUsersInput = {
   created_at?: Date | string
   updated_at?: Date | string
   event_proposals?: Prisma.EventProposalCreateNestedManyWithoutRegionInput
+  budgets?: Prisma.BudgetMasterCreateNestedManyWithoutZoneInput
 }
 
 export type ZoneUncheckedCreateWithoutUsersInput = {
@@ -426,6 +455,7 @@ export type ZoneUncheckedCreateWithoutUsersInput = {
   created_at?: Date | string
   updated_at?: Date | string
   event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutRegionInput
+  budgets?: Prisma.BudgetMasterUncheckedCreateNestedManyWithoutZoneInput
 }
 
 export type ZoneCreateOrConnectWithoutUsersInput = {
@@ -469,6 +499,7 @@ export type ZoneCreateWithoutEvent_proposalsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutZonesInput
+  budgets?: Prisma.BudgetMasterCreateNestedManyWithoutZoneInput
 }
 
 export type ZoneUncheckedCreateWithoutEvent_proposalsInput = {
@@ -479,6 +510,7 @@ export type ZoneUncheckedCreateWithoutEvent_proposalsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutZonesInput
+  budgets?: Prisma.BudgetMasterUncheckedCreateNestedManyWithoutZoneInput
 }
 
 export type ZoneCreateOrConnectWithoutEvent_proposalsInput = {
@@ -505,6 +537,7 @@ export type ZoneUpdateWithoutEvent_proposalsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutZonesNestedInput
+  budgets?: Prisma.BudgetMasterUpdateManyWithoutZoneNestedInput
 }
 
 export type ZoneUncheckedUpdateWithoutEvent_proposalsInput = {
@@ -514,6 +547,67 @@ export type ZoneUncheckedUpdateWithoutEvent_proposalsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutZonesNestedInput
+  budgets?: Prisma.BudgetMasterUncheckedUpdateManyWithoutZoneNestedInput
+}
+
+export type ZoneCreateWithoutBudgetsInput = {
+  id?: string
+  region_code: string
+  region_name: string
+  isActive?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  event_proposals?: Prisma.EventProposalCreateNestedManyWithoutRegionInput
+  users?: Prisma.UserCreateNestedManyWithoutZonesInput
+}
+
+export type ZoneUncheckedCreateWithoutBudgetsInput = {
+  id?: string
+  region_code: string
+  region_name: string
+  isActive?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutRegionInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutZonesInput
+}
+
+export type ZoneCreateOrConnectWithoutBudgetsInput = {
+  where: Prisma.ZoneWhereUniqueInput
+  create: Prisma.XOR<Prisma.ZoneCreateWithoutBudgetsInput, Prisma.ZoneUncheckedCreateWithoutBudgetsInput>
+}
+
+export type ZoneUpsertWithoutBudgetsInput = {
+  update: Prisma.XOR<Prisma.ZoneUpdateWithoutBudgetsInput, Prisma.ZoneUncheckedUpdateWithoutBudgetsInput>
+  create: Prisma.XOR<Prisma.ZoneCreateWithoutBudgetsInput, Prisma.ZoneUncheckedCreateWithoutBudgetsInput>
+  where?: Prisma.ZoneWhereInput
+}
+
+export type ZoneUpdateToOneWithWhereWithoutBudgetsInput = {
+  where?: Prisma.ZoneWhereInput
+  data: Prisma.XOR<Prisma.ZoneUpdateWithoutBudgetsInput, Prisma.ZoneUncheckedUpdateWithoutBudgetsInput>
+}
+
+export type ZoneUpdateWithoutBudgetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  region_code?: Prisma.StringFieldUpdateOperationsInput | string
+  region_name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_proposals?: Prisma.EventProposalUpdateManyWithoutRegionNestedInput
+  users?: Prisma.UserUpdateManyWithoutZonesNestedInput
+}
+
+export type ZoneUncheckedUpdateWithoutBudgetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  region_code?: Prisma.StringFieldUpdateOperationsInput | string
+  region_name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutRegionNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutZonesNestedInput
 }
 
@@ -525,6 +619,7 @@ export type ZoneUpdateWithoutUsersInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event_proposals?: Prisma.EventProposalUpdateManyWithoutRegionNestedInput
+  budgets?: Prisma.BudgetMasterUpdateManyWithoutZoneNestedInput
 }
 
 export type ZoneUncheckedUpdateWithoutUsersInput = {
@@ -535,6 +630,7 @@ export type ZoneUncheckedUpdateWithoutUsersInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutRegionNestedInput
+  budgets?: Prisma.BudgetMasterUncheckedUpdateManyWithoutZoneNestedInput
 }
 
 export type ZoneUncheckedUpdateManyWithoutUsersInput = {
@@ -554,11 +650,13 @@ export type ZoneUncheckedUpdateManyWithoutUsersInput = {
 export type ZoneCountOutputType = {
   event_proposals: number
   users: number
+  budgets: number
 }
 
 export type ZoneCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event_proposals?: boolean | ZoneCountOutputTypeCountEvent_proposalsArgs
   users?: boolean | ZoneCountOutputTypeCountUsersArgs
+  budgets?: boolean | ZoneCountOutputTypeCountBudgetsArgs
 }
 
 /**
@@ -585,6 +683,13 @@ export type ZoneCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.Exte
   where?: Prisma.UserWhereInput
 }
 
+/**
+ * ZoneCountOutputType without action
+ */
+export type ZoneCountOutputTypeCountBudgetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BudgetMasterWhereInput
+}
+
 
 export type ZoneSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -595,6 +700,7 @@ export type ZoneSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updated_at?: boolean
   event_proposals?: boolean | Prisma.Zone$event_proposalsArgs<ExtArgs>
   users?: boolean | Prisma.Zone$usersArgs<ExtArgs>
+  budgets?: boolean | Prisma.Zone$budgetsArgs<ExtArgs>
   _count?: boolean | Prisma.ZoneCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["zone"]>
 
@@ -629,6 +735,7 @@ export type ZoneOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type ZoneInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event_proposals?: boolean | Prisma.Zone$event_proposalsArgs<ExtArgs>
   users?: boolean | Prisma.Zone$usersArgs<ExtArgs>
+  budgets?: boolean | Prisma.Zone$budgetsArgs<ExtArgs>
   _count?: boolean | Prisma.ZoneCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ZoneIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -639,6 +746,7 @@ export type $ZonePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     event_proposals: Prisma.$EventProposalPayload<ExtArgs>[]
     users: Prisma.$UserPayload<ExtArgs>[]
+    budgets: Prisma.$BudgetMasterPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1043,6 +1151,7 @@ export interface Prisma__ZoneClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   event_proposals<T extends Prisma.Zone$event_proposalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Zone$event_proposalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventProposalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   users<T extends Prisma.Zone$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Zone$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  budgets<T extends Prisma.Zone$budgetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Zone$budgetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BudgetMasterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1516,6 +1625,30 @@ export type Zone$usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
   take?: number
   skip?: number
   distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
+}
+
+/**
+ * Zone.budgets
+ */
+export type Zone$budgetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BudgetMaster
+   */
+  select?: Prisma.BudgetMasterSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BudgetMaster
+   */
+  omit?: Prisma.BudgetMasterOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BudgetMasterInclude<ExtArgs> | null
+  where?: Prisma.BudgetMasterWhereInput
+  orderBy?: Prisma.BudgetMasterOrderByWithRelationInput | Prisma.BudgetMasterOrderByWithRelationInput[]
+  cursor?: Prisma.BudgetMasterWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BudgetMasterScalarFieldEnum | Prisma.BudgetMasterScalarFieldEnum[]
 }
 
 /**

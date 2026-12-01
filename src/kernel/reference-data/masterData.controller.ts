@@ -1,6 +1,4 @@
 // backend - controller
-import axios from "axios";
-
 import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
 
@@ -23,21 +21,6 @@ const formatOptions = <T>(
   }));
 };
 
-// Note: "region" is intentionally absent here — Region was merged into Zone
-// (same table; EventProposal's business region and User's zone are the same
-// concept). The Masters admin UI only manages it under "zone" now; the
-// `regions` key in getMasterData's response below stays only as a
-// backward-compat bridge for other-module read consumers.
-//
-// "userRegion"/Locations is also absent — User.location went back to being
-// plain free text (not a master-backed FK), so there's no Locations master
-// screen or model to manage here anymore. See decisions-and-learnings.md.
-//
-// "department" is also absent — Department was removed outright (full
-// removal, not a merge like Region/Zone): Division is now the single
-// org-unit master for both HR and EPC purposes, and Vertical is scoped
-// under Division instead. See decisions-and-learnings.md and schema.prisma's
-// Vertical/Division model comments.
 const MODEL_MAP: Record<string, any> = {
   branch: prisma.branch,
   eventName: prisma.eventName,
@@ -75,9 +58,6 @@ export const getMasterData = async (req: Request, res: Response) => {
         orderBy: { name: "asc" },
       }),
 
-      // One query backs both the `regions` and `zones` response keys below —
-      // Region and Zone are the same table now (see schema.prisma's Zone
-      // model comment), so there's no separate "region" query anymore.
       prisma.zone.findMany({
         where: { isActive: true },
         select: {
@@ -98,15 +78,31 @@ export const getMasterData = async (req: Request, res: Response) => {
         orderBy: { branch_name: "asc" },
       }),
 
+      // Not filtered by isActive, unlike zone/division/designation/costCenter
+      // below. This is the one shared feed both the EPC-form budget dropdown
+      // and the Masters admin screen read from — filtering here would also
+      // hide a past fiscal year's budgets from the admin screen, where they
+      // still need to be visible (to edit/reactivate). isActive is returned
+      // as a field instead; the EPC-side dropdown filters it out client-side,
+      // the same way it already filters budget options by zone.
       prisma.budgetMaster.findMany({
-        // where: { status: "active" },
         select: {
           id: true,
           code: true,
           fiscal_year: true,
           id_desc: true,
           value: true,
+          budgetType: true,
+          zoneId: true,
+          verticalId: true,
+          isActive: true,
+          sapTotalAmount: true,
+          sapCommittedAmount: true,
+          sapAllocatedAmount: true,
+          sapAvailableAmount: true,
+          mapCommittedAmount: true,
         },
+        orderBy: [{ fiscal_year: "desc" }, { code: "asc" }],
       }),
 
       prisma.eventName.findMany({
@@ -151,9 +147,6 @@ export const getMasterData = async (req: Request, res: Response) => {
     });
 
     res.json({
-      // Bridge: other-module consumers (e.g. EPCTopbar) still read
-      // `data.regions` — kept pointed at the same Zone data as `zones` below
-      // rather than duplicating the query.
       regions: zoneOptions,
       branches: formatOptions(branches, {
         label: (b) => b.branch_name,
@@ -162,26 +155,31 @@ export const getMasterData = async (req: Request, res: Response) => {
       eventNames: formatOptions(eventNames, {
         label: (e) => e.title,
       }),
-      // ✅ FIX (production bug — Vertical's reference-number segment showing
-      // the literal text "null"): these two blocks used to build
-      // `label`/`description`/`code` with a template literal —
-      // `` `${b.code}` `` — which coerces a nullable DB value straight into
-      // the 4-character string "null" instead of leaving it empty.
-      // BudgetMaster.code is required so this never actually bit there, but
-      // Vertical.code is optional (EOR supplies none for most verticals), so
-      // this was really sending `code: "null"` to the browser — a truthy,
-      // non-empty string that every downstream null-check (e.g.
-      // epcNumber.ts's getCode) correctly treated as "this option has a real
-      // code" and used verbatim. Passing the values through directly
-      // (undefined when absent) instead of string-interpolating them fixes
-      // it at the source, rather than re-guarding every consumer — the same
-      // defensive pattern already written into masters.config.ts's `text()`
-      // helper for this exact failure mode exists because of this bug.
+      // budgetType/zoneId/verticalId/isActive are new (budget commit/
+      // replenish feature). zoneId/verticalId are passed through as-is
+      // (only one of the two is populated, per budgetType — see
+      // schema.prisma's BudgetMaster comment) rather than resolved to a
+      // zone/vertical name here, since the consuming form already has its
+      // own zones/vertical option lists to resolve against. The four
+      // sap*Amount fields plus mapCommittedAmount are the raw figures for
+      // the SAP-vs-MAP comparison table — mapAvailableAmount and
+      // mapAllocatedAmount are NOT computed here; both are derived from the
+      // BudgetTransaction ledger, not from this read-only masters feed.
       budgetMasters: budgetMasters.map((b) => ({
         value: b.id,
         label: b.code,
         description: b.id_desc ?? undefined,
         budgetAmount: b.value,
+        fiscalYear: b.fiscal_year,
+        budgetType: b.budgetType,
+        zoneId: b.zoneId ?? undefined,
+        verticalId: b.verticalId ?? undefined,
+        isActive: b.isActive,
+        sapTotalAmount: b.sapTotalAmount,
+        sapCommittedAmount: b.sapCommittedAmount,
+        sapAllocatedAmount: b.sapAllocatedAmount,
+        sapAvailableAmount: b.sapAvailableAmount,
+        mapCommittedAmount: b.mapCommittedAmount,
       })),
       vertical: verticals.map((b) => ({
         value: b.id,
@@ -200,12 +198,6 @@ export const getMasterData = async (req: Request, res: Response) => {
         extra: (c) => ({ code: c.code }),
       }),
       zones: zoneOptions,
-      // Grade Eligibility: `label` is the grade itself (User.grade is plain
-      // text matching this, not an FK — see schema.prisma's User model), and
-      // `annualCap` is its yearly cap. Consumed by the Masters admin screen
-      // (masters.config.ts's gradeEligibility def) and by CreateUserForm.tsx's
-      // Grade picker, which used to hardcode a local GRADE_OPTIONS constant
-      // instead of reading this feed.
       gradeEligibilities: formatOptions(gradeEligibilities, {
         label: (g) => g.grade,
         extra: (g) => ({ annualCap: g.annualCap }),
@@ -290,23 +282,35 @@ export const getProductsByType = async (
   }
 };
 
-export const getBudgetOData = async (req: Request, res: Response) => {
-  try {
-    const response = await axios.get(
-      "http://th-s4-qas-ad.tatahitachi.co.in:8001/sap/opu/odata/sap/ZBUDGET_API_SRV/ZSTR_BUDGET_APISet?$filter=BudgetCode%20eq%20%27P1SMN1380105%27&sap-client=635",
-      {
-        auth: {
-          username: "d39351",
-          password: "Publi@4321",
-        },
-        headers: {
-          Accept: "application/json",
-        },
-      },
-    );
+// ❌ REMOVED — getBudgetOData (live SAP OData budget lookup, hardcoded S4
+// QAS credentials, single hardcoded BudgetCode filter).
+//
+// Superseded by the budget commit/replenish feature: budgets are now pulled
+// from SAP once a year (manually, for now) into BudgetMaster's sap*Amount
+// columns via the Masters admin screen above, instead of being hit live on
+// every read. Per your earlier call ("we can remove it entirely").
+//
+// The `axios` import this function was the only user of has been removed
+// too. If a route still points at `getBudgetOData`, that registration needs
+// removing as well — not located from the files read in this pass, so grep
+// the routes file for `getBudgetOData` before deploying.
+// export const getBudgetOData = async (req: Request, res: Response) => {
+//   try {
+//     const response = await axios.get(
+//       "http://th-s4-qas-ad.tatahitachi.co.in:8001/sap/opu/odata/sap/ZBUDGET_API_SRV/ZSTR_BUDGET_APISet?$filter=BudgetCode%20eq%20%27P1SMN1380105%27&sap-client=635",
+//       {
+//         auth: {
+//           username: "d39351",
+//           password: "Publi@4321",
+//         },
+//         headers: {
+//           Accept: "application/json",
+//         },
+//       },
+//     );
 
-    res.json(response.data);
-  } catch (err: any) {
-    throw new ApiError(500, "Unable to fetch the budget info from s4");
-  }
-};
+//     res.json(response.data);
+//   } catch (err: any) {
+//     throw new ApiError(500, "Unable to fetch the budget info from s4");
+//   }
+// };

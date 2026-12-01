@@ -22,13 +22,21 @@ const DEFAULT_PASSWORD = "Welcome@2026";
 // Allowlist rather than "everything except password": a new column on User
 // must be opted in here before a request body can write to it.
 //
-// branch/designation/division/costCenter are FK scalar columns (branchId/
-// designationId/divisionId/costCenterId) — a plain scalar assignment is
-// enough for Prisma, same as any other editable field here. location is
-// plain free text on User directly (not a master-backed FK) — EOR's
-// "Location" (plant/city); see schema.prisma.
+// branch/designation/division/costCenter/verticalId are FK scalar columns
+// (branchId/designationId/divisionId/costCenterId/verticalId) — a plain
+// scalar assignment is enough for Prisma, same as any other editable field
+// here. location is plain free text on User directly (not a master-backed
+// FK) — EOR's "Location" (plant/city); see schema.prisma.
 // zones is a many-to-many relation (zoneIds in the request body) and can't
 // go through this generic allowlist — see pickEditableUserFields below.
+//
+// `vertical` (the legacy free-text column) and `verticalId` (the new FK —
+// see schema.prisma's User.verticalId) are BOTH listed and BOTH editable
+// independently. CreateUserForm.tsx's Vertical picker sends both together
+// from the same selection so they never drift apart for a user edited
+// through that screen, but this allowlist itself doesn't enforce that
+// pairing — it just lets either field through when the body includes it,
+// same as every other field here.
 const EDITABLE_USER_FIELDS = [
   "first_name",
   "last_name",
@@ -48,6 +56,7 @@ const EDITABLE_USER_FIELDS = [
   "divisionId",
   "costCenterId",
   "vertical",
+  "verticalId",
   "managerCode1",
   "managerCode2",
   "isDefaultContact",
@@ -65,6 +74,15 @@ const EDITABLE_USER_FIELDS = [
 // User admin edit form, which needs an id to preselect. location is a
 // plain scalar column (not a relation) — selected as-is, no flattening
 // needed.
+//
+// verticalId is selected as a bare scalar, NOT its relation — unlike
+// branch/designation/division/costCenter. Those four needed flattening
+// because their matching plain-text column was removed/replaced by the FK;
+// here the legacy `vertical` text column still exists and is still the
+// one every display consumer reads (see its comment on the User model), so
+// there's nothing to flatten verticalId into. It passes through via the
+// existing `...user` spread in formatUser, same as any other untouched
+// scalar FK id.
 const USER_FIELDS_SELECT = {
   id: true,
   first_name: true,
@@ -92,6 +110,7 @@ const USER_FIELDS_SELECT = {
   costCenter: { select: { id: true, code: true, name: true } },
   zones: { select: { id: true, region_name: true } },
   vertical: true,
+  verticalId: true,
   managerCode1: true,
   managerCode2: true,
   isDefaultContact: true,
@@ -205,7 +224,8 @@ type UserWithAppAccess = Prisma.UserGetPayload<{
 // as a string array) — plus the *Id/zoneIds alongside them, which only the
 // User admin edit form actually uses, to preselect the right option.
 // location is already a plain scalar column, so it passes straight through
-// via `...user` with no flattening needed. This is what keeps the FK
+// via `...user` with no flattening needed — verticalId does too, for the
+// reason given on USER_FIELDS_SELECT above. This is what keeps the FK
 // migration from rippling into every place that just displays a user's
 // designation/branch as text.
 function formatUser({
@@ -249,6 +269,12 @@ function pickEditableUserFields(body: Record<string, unknown>) {
       ? new Date(fields.joinedOn as string)
       : null;
   }
+
+  // verticalId is a nullable FK scalar, not free text (unlike `vertical`
+  // above it): an empty string isn't a valid id, so clearing the field
+  // means null — same posture as updateCurrentUser's designationId guard
+  // further down this file.
+  if (fields.verticalId === "") fields.verticalId = null;
 
   // zoneIds is a many-to-many relation, not a plain column — Prisma needs
   // `zones: { set: [...] }`, not a scalar assignment like the fields above.

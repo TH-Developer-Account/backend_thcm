@@ -45,6 +45,7 @@ export type UserMinAggregateOutputType = {
   vertical: string | null
   managerCode1: string | null
   managerCode2: string | null
+  verticalId: string | null
   location: string | null
   designationId: string | null
   divisionId: string | null
@@ -79,6 +80,7 @@ export type UserMaxAggregateOutputType = {
   vertical: string | null
   managerCode1: string | null
   managerCode2: string | null
+  verticalId: string | null
   location: string | null
   designationId: string | null
   divisionId: string | null
@@ -113,6 +115,7 @@ export type UserCountAggregateOutputType = {
   vertical: number
   managerCode1: number
   managerCode2: number
+  verticalId: number
   location: number
   designationId: number
   divisionId: number
@@ -149,6 +152,7 @@ export type UserMinAggregateInputType = {
   vertical?: true
   managerCode1?: true
   managerCode2?: true
+  verticalId?: true
   location?: true
   designationId?: true
   divisionId?: true
@@ -183,6 +187,7 @@ export type UserMaxAggregateInputType = {
   vertical?: true
   managerCode1?: true
   managerCode2?: true
+  verticalId?: true
   location?: true
   designationId?: true
   divisionId?: true
@@ -217,6 +222,7 @@ export type UserCountAggregateInputType = {
   vertical?: true
   managerCode1?: true
   managerCode2?: true
+  verticalId?: true
   location?: true
   designationId?: true
   divisionId?: true
@@ -324,6 +330,7 @@ export type UserGroupByOutputType = {
   vertical: string | null
   managerCode1: string | null
   managerCode2: string | null
+  verticalId: string | null
   location: string | null
   designationId: string | null
   divisionId: string | null
@@ -379,6 +386,7 @@ export type UserWhereInput = {
   vertical?: Prisma.StringNullableFilter<"User"> | string | null
   managerCode1?: Prisma.StringNullableFilter<"User"> | string | null
   managerCode2?: Prisma.StringNullableFilter<"User"> | string | null
+  verticalId?: Prisma.StringNullableFilter<"User"> | string | null
   location?: Prisma.StringNullableFilter<"User"> | string | null
   designationId?: Prisma.StringNullableFilter<"User"> | string | null
   divisionId?: Prisma.StringNullableFilter<"User"> | string | null
@@ -391,6 +399,7 @@ export type UserWhereInput = {
   created_at?: Prisma.DateTimeFilter<"User"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"User"> | Date | string
   branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
+  assignedVertical?: Prisma.XOR<Prisma.VerticalNullableScalarRelationFilter, Prisma.VerticalWhereInput> | null
   designation?: Prisma.XOR<Prisma.DesignationNullableScalarRelationFilter, Prisma.DesignationWhereInput> | null
   division?: Prisma.XOR<Prisma.DivisionNullableScalarRelationFilter, Prisma.DivisionWhereInput> | null
   costCenter?: Prisma.XOR<Prisma.CostCenterNullableScalarRelationFilter, Prisma.CostCenterWhereInput> | null
@@ -419,6 +428,7 @@ export type UserWhereInput = {
   reportValidations?: Prisma.EventReportListRelationFilter
   activityLogs?: Prisma.ActivityLogListRelationFilter
   importExportLogs?: Prisma.ImportExportLogListRelationFilter
+  budgetTransactions?: Prisma.BudgetTransactionListRelationFilter
   businessPartnerContact?: Prisma.BusinessPartnerContactListRelationFilter
   uploadedEvidence?: Prisma.EvidenceListRelationFilter
   factoryAuditRoundsTriggered?: Prisma.AuditRoundListRelationFilter
@@ -454,6 +464,7 @@ export type UserOrderByWithRelationInput = {
   vertical?: Prisma.SortOrderInput | Prisma.SortOrder
   managerCode1?: Prisma.SortOrderInput | Prisma.SortOrder
   managerCode2?: Prisma.SortOrderInput | Prisma.SortOrder
+  verticalId?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
   designationId?: Prisma.SortOrderInput | Prisma.SortOrder
   divisionId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -466,6 +477,7 @@ export type UserOrderByWithRelationInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   branch?: Prisma.BranchOrderByWithRelationInput
+  assignedVertical?: Prisma.VerticalOrderByWithRelationInput
   designation?: Prisma.DesignationOrderByWithRelationInput
   division?: Prisma.DivisionOrderByWithRelationInput
   costCenter?: Prisma.CostCenterOrderByWithRelationInput
@@ -494,6 +506,7 @@ export type UserOrderByWithRelationInput = {
   reportValidations?: Prisma.EventReportOrderByRelationAggregateInput
   activityLogs?: Prisma.ActivityLogOrderByRelationAggregateInput
   importExportLogs?: Prisma.ImportExportLogOrderByRelationAggregateInput
+  budgetTransactions?: Prisma.BudgetTransactionOrderByRelationAggregateInput
   businessPartnerContact?: Prisma.BusinessPartnerContactOrderByRelationAggregateInput
   uploadedEvidence?: Prisma.EvidenceOrderByRelationAggregateInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundOrderByRelationAggregateInput
@@ -532,6 +545,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   vertical?: Prisma.StringNullableFilter<"User"> | string | null
   managerCode1?: Prisma.StringNullableFilter<"User"> | string | null
   managerCode2?: Prisma.StringNullableFilter<"User"> | string | null
+  verticalId?: Prisma.StringNullableFilter<"User"> | string | null
   location?: Prisma.StringNullableFilter<"User"> | string | null
   designationId?: Prisma.StringNullableFilter<"User"> | string | null
   divisionId?: Prisma.StringNullableFilter<"User"> | string | null
@@ -544,6 +558,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   created_at?: Prisma.DateTimeFilter<"User"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"User"> | Date | string
   branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
+  assignedVertical?: Prisma.XOR<Prisma.VerticalNullableScalarRelationFilter, Prisma.VerticalWhereInput> | null
   designation?: Prisma.XOR<Prisma.DesignationNullableScalarRelationFilter, Prisma.DesignationWhereInput> | null
   division?: Prisma.XOR<Prisma.DivisionNullableScalarRelationFilter, Prisma.DivisionWhereInput> | null
   costCenter?: Prisma.XOR<Prisma.CostCenterNullableScalarRelationFilter, Prisma.CostCenterWhereInput> | null
@@ -572,6 +587,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   reportValidations?: Prisma.EventReportListRelationFilter
   activityLogs?: Prisma.ActivityLogListRelationFilter
   importExportLogs?: Prisma.ImportExportLogListRelationFilter
+  budgetTransactions?: Prisma.BudgetTransactionListRelationFilter
   businessPartnerContact?: Prisma.BusinessPartnerContactListRelationFilter
   uploadedEvidence?: Prisma.EvidenceListRelationFilter
   factoryAuditRoundsTriggered?: Prisma.AuditRoundListRelationFilter
@@ -607,6 +623,7 @@ export type UserOrderByWithAggregationInput = {
   vertical?: Prisma.SortOrderInput | Prisma.SortOrder
   managerCode1?: Prisma.SortOrderInput | Prisma.SortOrder
   managerCode2?: Prisma.SortOrderInput | Prisma.SortOrder
+  verticalId?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
   designationId?: Prisma.SortOrderInput | Prisma.SortOrder
   divisionId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -647,6 +664,7 @@ export type UserScalarWhereWithAggregatesInput = {
   vertical?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   managerCode1?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   managerCode2?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  verticalId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   location?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   designationId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   divisionId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
@@ -688,6 +706,7 @@ export type UserCreateInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -716,6 +735,7 @@ export type UserCreateInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -751,6 +771,7 @@ export type UserUncheckedCreateInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -786,6 +807,7 @@ export type UserUncheckedCreateInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -828,6 +850,7 @@ export type UserUpdateInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -856,6 +879,7 @@ export type UserUpdateInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -891,6 +915,7 @@ export type UserUncheckedUpdateInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -926,6 +951,7 @@ export type UserUncheckedUpdateInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -961,6 +987,7 @@ export type UserCreateManyInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -1024,6 +1051,7 @@ export type UserUncheckedUpdateManyInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1058,6 +1086,7 @@ export type UserCountOrderByAggregateInput = {
   vertical?: Prisma.SortOrder
   managerCode1?: Prisma.SortOrder
   managerCode2?: Prisma.SortOrder
+  verticalId?: Prisma.SortOrder
   location?: Prisma.SortOrder
   designationId?: Prisma.SortOrder
   divisionId?: Prisma.SortOrder
@@ -1092,6 +1121,7 @@ export type UserMaxOrderByAggregateInput = {
   vertical?: Prisma.SortOrder
   managerCode1?: Prisma.SortOrder
   managerCode2?: Prisma.SortOrder
+  verticalId?: Prisma.SortOrder
   location?: Prisma.SortOrder
   designationId?: Prisma.SortOrder
   divisionId?: Prisma.SortOrder
@@ -1126,6 +1156,7 @@ export type UserMinOrderByAggregateInput = {
   vertical?: Prisma.SortOrder
   managerCode1?: Prisma.SortOrder
   managerCode2?: Prisma.SortOrder
+  verticalId?: Prisma.SortOrder
   location?: Prisma.SortOrder
   designationId?: Prisma.SortOrder
   divisionId?: Prisma.SortOrder
@@ -1393,6 +1424,48 @@ export type UserUpdateOneWithoutActivityLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutActivityLogsInput, Prisma.UserUpdateWithoutActivityLogsInput>, Prisma.UserUncheckedUpdateWithoutActivityLogsInput>
 }
 
+export type UserCreateNestedManyWithoutAssignedVerticalInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedVerticalInput, Prisma.UserUncheckedCreateWithoutAssignedVerticalInput> | Prisma.UserCreateWithoutAssignedVerticalInput[] | Prisma.UserUncheckedCreateWithoutAssignedVerticalInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedVerticalInput | Prisma.UserCreateOrConnectWithoutAssignedVerticalInput[]
+  createMany?: Prisma.UserCreateManyAssignedVerticalInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUncheckedCreateNestedManyWithoutAssignedVerticalInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedVerticalInput, Prisma.UserUncheckedCreateWithoutAssignedVerticalInput> | Prisma.UserCreateWithoutAssignedVerticalInput[] | Prisma.UserUncheckedCreateWithoutAssignedVerticalInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedVerticalInput | Prisma.UserCreateOrConnectWithoutAssignedVerticalInput[]
+  createMany?: Prisma.UserCreateManyAssignedVerticalInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUpdateManyWithoutAssignedVerticalNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedVerticalInput, Prisma.UserUncheckedCreateWithoutAssignedVerticalInput> | Prisma.UserCreateWithoutAssignedVerticalInput[] | Prisma.UserUncheckedCreateWithoutAssignedVerticalInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedVerticalInput | Prisma.UserCreateOrConnectWithoutAssignedVerticalInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutAssignedVerticalInput | Prisma.UserUpsertWithWhereUniqueWithoutAssignedVerticalInput[]
+  createMany?: Prisma.UserCreateManyAssignedVerticalInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutAssignedVerticalInput | Prisma.UserUpdateWithWhereUniqueWithoutAssignedVerticalInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutAssignedVerticalInput | Prisma.UserUpdateManyWithWhereWithoutAssignedVerticalInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserUncheckedUpdateManyWithoutAssignedVerticalNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedVerticalInput, Prisma.UserUncheckedCreateWithoutAssignedVerticalInput> | Prisma.UserCreateWithoutAssignedVerticalInput[] | Prisma.UserUncheckedCreateWithoutAssignedVerticalInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedVerticalInput | Prisma.UserCreateOrConnectWithoutAssignedVerticalInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutAssignedVerticalInput | Prisma.UserUpsertWithWhereUniqueWithoutAssignedVerticalInput[]
+  createMany?: Prisma.UserCreateManyAssignedVerticalInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutAssignedVerticalInput | Prisma.UserUpdateWithWhereUniqueWithoutAssignedVerticalInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutAssignedVerticalInput | Prisma.UserUpdateManyWithWhereWithoutAssignedVerticalInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
 export type UserCreateNestedManyWithoutZonesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutZonesInput, Prisma.UserUncheckedCreateWithoutZonesInput> | Prisma.UserCreateWithoutZonesInput[] | Prisma.UserUncheckedCreateWithoutZonesInput[]
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutZonesInput | Prisma.UserCreateOrConnectWithoutZonesInput[]
@@ -1471,6 +1544,22 @@ export type UserUncheckedUpdateManyWithoutBranchNestedInput = {
   update?: Prisma.UserUpdateWithWhereUniqueWithoutBranchInput | Prisma.UserUpdateWithWhereUniqueWithoutBranchInput[]
   updateMany?: Prisma.UserUpdateManyWithWhereWithoutBranchInput | Prisma.UserUpdateManyWithWhereWithoutBranchInput[]
   deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserCreateNestedOneWithoutBudgetTransactionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBudgetTransactionsInput, Prisma.UserUncheckedCreateWithoutBudgetTransactionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBudgetTransactionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutBudgetTransactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBudgetTransactionsInput, Prisma.UserUncheckedCreateWithoutBudgetTransactionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBudgetTransactionsInput
+  upsert?: Prisma.UserUpsertWithoutBudgetTransactionsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBudgetTransactionsInput, Prisma.UserUpdateWithoutBudgetTransactionsInput>, Prisma.UserUncheckedUpdateWithoutBudgetTransactionsInput>
 }
 
 export type UserCreateNestedManyWithoutDivisionInput = {
@@ -1963,6 +2052,7 @@ export type UserCreateWithoutPassword_reset_tokensInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -1990,6 +2080,7 @@ export type UserCreateWithoutPassword_reset_tokensInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -2025,6 +2116,7 @@ export type UserUncheckedCreateWithoutPassword_reset_tokensInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -2059,6 +2151,7 @@ export type UserUncheckedCreateWithoutPassword_reset_tokensInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -2117,6 +2210,7 @@ export type UserUpdateWithoutPassword_reset_tokensInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -2144,6 +2238,7 @@ export type UserUpdateWithoutPassword_reset_tokensInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -2179,6 +2274,7 @@ export type UserUncheckedUpdateWithoutPassword_reset_tokensInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2213,6 +2309,7 @@ export type UserUncheckedUpdateWithoutPassword_reset_tokensInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -2255,6 +2352,7 @@ export type UserCreateWithoutRefresh_tokensInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -2282,6 +2380,7 @@ export type UserCreateWithoutRefresh_tokensInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -2317,6 +2416,7 @@ export type UserUncheckedCreateWithoutRefresh_tokensInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -2351,6 +2451,7 @@ export type UserUncheckedCreateWithoutRefresh_tokensInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -2409,6 +2510,7 @@ export type UserUpdateWithoutRefresh_tokensInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -2436,6 +2538,7 @@ export type UserUpdateWithoutRefresh_tokensInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -2471,6 +2574,7 @@ export type UserUncheckedUpdateWithoutRefresh_tokensInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2505,6 +2609,7 @@ export type UserUncheckedUpdateWithoutRefresh_tokensInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -2547,6 +2652,7 @@ export type UserCreateWithoutWorkspaceUsersInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -2574,6 +2680,7 @@ export type UserCreateWithoutWorkspaceUsersInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -2609,6 +2716,7 @@ export type UserUncheckedCreateWithoutWorkspaceUsersInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -2643,6 +2751,7 @@ export type UserUncheckedCreateWithoutWorkspaceUsersInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -2701,6 +2810,7 @@ export type UserUpdateWithoutWorkspaceUsersInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -2728,6 +2838,7 @@ export type UserUpdateWithoutWorkspaceUsersInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -2763,6 +2874,7 @@ export type UserUncheckedUpdateWithoutWorkspaceUsersInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2797,6 +2909,7 @@ export type UserUncheckedUpdateWithoutWorkspaceUsersInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -2839,6 +2952,7 @@ export type UserCreateWithoutAdministeredAppsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -2866,6 +2980,7 @@ export type UserCreateWithoutAdministeredAppsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -2901,6 +3016,7 @@ export type UserUncheckedCreateWithoutAdministeredAppsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -2935,6 +3051,7 @@ export type UserUncheckedCreateWithoutAdministeredAppsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -2982,6 +3099,7 @@ export type UserCreateWithoutGrantedAppAdministratorsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -3009,6 +3127,7 @@ export type UserCreateWithoutGrantedAppAdministratorsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -3044,6 +3163,7 @@ export type UserUncheckedCreateWithoutGrantedAppAdministratorsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -3078,6 +3198,7 @@ export type UserUncheckedCreateWithoutGrantedAppAdministratorsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -3136,6 +3257,7 @@ export type UserUpdateWithoutAdministeredAppsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -3163,6 +3285,7 @@ export type UserUpdateWithoutAdministeredAppsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -3198,6 +3321,7 @@ export type UserUncheckedUpdateWithoutAdministeredAppsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3232,6 +3356,7 @@ export type UserUncheckedUpdateWithoutAdministeredAppsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -3285,6 +3410,7 @@ export type UserUpdateWithoutGrantedAppAdministratorsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -3312,6 +3438,7 @@ export type UserUpdateWithoutGrantedAppAdministratorsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -3347,6 +3474,7 @@ export type UserUncheckedUpdateWithoutGrantedAppAdministratorsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3381,6 +3509,7 @@ export type UserUncheckedUpdateWithoutGrantedAppAdministratorsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -3423,6 +3552,7 @@ export type UserCreateWithoutUserProfilesInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -3450,6 +3580,7 @@ export type UserCreateWithoutUserProfilesInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -3485,6 +3616,7 @@ export type UserUncheckedCreateWithoutUserProfilesInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -3519,6 +3651,7 @@ export type UserUncheckedCreateWithoutUserProfilesInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -3566,6 +3699,7 @@ export type UserCreateWithoutAssignedUserProfilesInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -3593,6 +3727,7 @@ export type UserCreateWithoutAssignedUserProfilesInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -3628,6 +3763,7 @@ export type UserUncheckedCreateWithoutAssignedUserProfilesInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -3662,6 +3798,7 @@ export type UserUncheckedCreateWithoutAssignedUserProfilesInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -3720,6 +3857,7 @@ export type UserUpdateWithoutUserProfilesInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -3747,6 +3885,7 @@ export type UserUpdateWithoutUserProfilesInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -3782,6 +3921,7 @@ export type UserUncheckedUpdateWithoutUserProfilesInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3816,6 +3956,7 @@ export type UserUncheckedUpdateWithoutUserProfilesInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -3869,6 +4010,7 @@ export type UserUpdateWithoutAssignedUserProfilesInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -3896,6 +4038,7 @@ export type UserUpdateWithoutAssignedUserProfilesInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -3931,6 +4074,7 @@ export type UserUncheckedUpdateWithoutAssignedUserProfilesInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3965,6 +4109,7 @@ export type UserUncheckedUpdateWithoutAssignedUserProfilesInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -4007,6 +4152,7 @@ export type UserCreateWithoutCreated_event_proposalsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -4034,6 +4180,7 @@ export type UserCreateWithoutCreated_event_proposalsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -4069,6 +4216,7 @@ export type UserUncheckedCreateWithoutCreated_event_proposalsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -4103,6 +4251,7 @@ export type UserUncheckedCreateWithoutCreated_event_proposalsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -4150,6 +4299,7 @@ export type UserCreateWithoutUpdated_event_proposalsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -4177,6 +4327,7 @@ export type UserCreateWithoutUpdated_event_proposalsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -4212,6 +4363,7 @@ export type UserUncheckedCreateWithoutUpdated_event_proposalsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -4246,6 +4398,7 @@ export type UserUncheckedCreateWithoutUpdated_event_proposalsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -4304,6 +4457,7 @@ export type UserUpdateWithoutCreated_event_proposalsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -4331,6 +4485,7 @@ export type UserUpdateWithoutCreated_event_proposalsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -4366,6 +4521,7 @@ export type UserUncheckedUpdateWithoutCreated_event_proposalsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4400,6 +4556,7 @@ export type UserUncheckedUpdateWithoutCreated_event_proposalsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -4453,6 +4610,7 @@ export type UserUpdateWithoutUpdated_event_proposalsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -4480,6 +4638,7 @@ export type UserUpdateWithoutUpdated_event_proposalsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -4515,6 +4674,7 @@ export type UserUncheckedUpdateWithoutUpdated_event_proposalsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4549,6 +4709,7 @@ export type UserUncheckedUpdateWithoutUpdated_event_proposalsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -4591,6 +4752,7 @@ export type UserCreateWithoutCreated_workflowInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -4618,6 +4780,7 @@ export type UserCreateWithoutCreated_workflowInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -4653,6 +4816,7 @@ export type UserUncheckedCreateWithoutCreated_workflowInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -4687,6 +4851,7 @@ export type UserUncheckedCreateWithoutCreated_workflowInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -4734,6 +4899,7 @@ export type UserCreateWithoutUpdated_workflowInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -4761,6 +4927,7 @@ export type UserCreateWithoutUpdated_workflowInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -4796,6 +4963,7 @@ export type UserUncheckedCreateWithoutUpdated_workflowInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -4830,6 +4998,7 @@ export type UserUncheckedCreateWithoutUpdated_workflowInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -4888,6 +5057,7 @@ export type UserUpdateWithoutCreated_workflowInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -4915,6 +5085,7 @@ export type UserUpdateWithoutCreated_workflowInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -4950,6 +5121,7 @@ export type UserUncheckedUpdateWithoutCreated_workflowInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4984,6 +5156,7 @@ export type UserUncheckedUpdateWithoutCreated_workflowInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -5037,6 +5210,7 @@ export type UserUpdateWithoutUpdated_workflowInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -5064,6 +5238,7 @@ export type UserUpdateWithoutUpdated_workflowInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -5099,6 +5274,7 @@ export type UserUncheckedUpdateWithoutUpdated_workflowInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5133,6 +5309,7 @@ export type UserUncheckedUpdateWithoutUpdated_workflowInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -5175,6 +5352,7 @@ export type UserCreateWithoutTemplateApprovalsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -5202,6 +5380,7 @@ export type UserCreateWithoutTemplateApprovalsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -5237,6 +5416,7 @@ export type UserUncheckedCreateWithoutTemplateApprovalsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -5271,6 +5451,7 @@ export type UserUncheckedCreateWithoutTemplateApprovalsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -5329,6 +5510,7 @@ export type UserUpdateWithoutTemplateApprovalsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -5356,6 +5538,7 @@ export type UserUpdateWithoutTemplateApprovalsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -5391,6 +5574,7 @@ export type UserUncheckedUpdateWithoutTemplateApprovalsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5425,6 +5609,7 @@ export type UserUncheckedUpdateWithoutTemplateApprovalsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -5467,6 +5652,7 @@ export type UserCreateWithoutApprovalsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -5494,6 +5680,7 @@ export type UserCreateWithoutApprovalsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -5529,6 +5716,7 @@ export type UserUncheckedCreateWithoutApprovalsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -5563,6 +5751,7 @@ export type UserUncheckedCreateWithoutApprovalsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -5621,6 +5810,7 @@ export type UserUpdateWithoutApprovalsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -5648,6 +5838,7 @@ export type UserUpdateWithoutApprovalsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -5683,6 +5874,7 @@ export type UserUncheckedUpdateWithoutApprovalsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5717,6 +5909,7 @@ export type UserUncheckedUpdateWithoutApprovalsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -5759,6 +5952,7 @@ export type UserCreateWithoutWorkFlowUsersInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -5786,6 +5980,7 @@ export type UserCreateWithoutWorkFlowUsersInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -5821,6 +6016,7 @@ export type UserUncheckedCreateWithoutWorkFlowUsersInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -5855,6 +6051,7 @@ export type UserUncheckedCreateWithoutWorkFlowUsersInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -5913,6 +6110,7 @@ export type UserUpdateWithoutWorkFlowUsersInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -5940,6 +6138,7 @@ export type UserUpdateWithoutWorkFlowUsersInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -5975,6 +6174,7 @@ export type UserUncheckedUpdateWithoutWorkFlowUsersInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6009,6 +6209,7 @@ export type UserUncheckedUpdateWithoutWorkFlowUsersInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -6051,6 +6252,7 @@ export type UserCreateWithoutActivityLogsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -6078,6 +6280,7 @@ export type UserCreateWithoutActivityLogsInput = {
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -6113,6 +6316,7 @@ export type UserUncheckedCreateWithoutActivityLogsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -6147,6 +6351,7 @@ export type UserUncheckedCreateWithoutActivityLogsInput = {
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -6205,6 +6410,7 @@ export type UserUpdateWithoutActivityLogsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -6232,6 +6438,7 @@ export type UserUpdateWithoutActivityLogsInput = {
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -6267,6 +6474,7 @@ export type UserUncheckedUpdateWithoutActivityLogsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6301,6 +6509,7 @@ export type UserUncheckedUpdateWithoutActivityLogsInput = {
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -6315,7 +6524,7 @@ export type UserUncheckedUpdateWithoutActivityLogsInput = {
   handoutsDelivered?: Prisma.HandoutRequestUncheckedUpdateManyWithoutDeliveredByNestedInput
 }
 
-export type UserCreateWithoutZonesInput = {
+export type UserCreateWithoutAssignedVerticalInput = {
   id?: string
   first_name: string
   last_name: string
@@ -6346,201 +6555,6 @@ export type UserCreateWithoutZonesInput = {
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
-  businessPartner?: Prisma.BusinessPartnerCreateNestedOneWithoutUsersInput
-  refresh_tokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
-  password_reset_tokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
-  workspaceUsers?: Prisma.WorkspaceUserCreateNestedManyWithoutUserInput
-  userProfiles?: Prisma.UserProfileCreateNestedManyWithoutUserInput
-  assignedUserProfiles?: Prisma.UserProfileCreateNestedManyWithoutAssignedByInput
-  administeredApps?: Prisma.AppAdministratorCreateNestedManyWithoutUserInput
-  grantedAppAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutGrantedByInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
-  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
-  created_event_proposals?: Prisma.EventProposalCreateNestedManyWithoutCreated_byInput
-  updated_event_proposals?: Prisma.EventProposalCreateNestedManyWithoutUpdated_byInput
-  created_workflow?: Prisma.WorkflowTemplateCreateNestedManyWithoutCreated_byInput
-  updated_workflow?: Prisma.WorkflowTemplateCreateNestedManyWithoutUpdated_byInput
-  initiated_vendor_onboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutInitiatedByInput
-  initiated_medical_claims?: Prisma.MedicalClaimCreateNestedManyWithoutInitiatedByInput
-  dealerAuditResponses?: Prisma.AuditItemResponseCreateNestedManyWithoutRespondedByInput
-  approvals?: Prisma.ApprovalCreateNestedManyWithoutApproverInput
-  templateApprovals?: Prisma.TemplateApproverCreateNestedManyWithoutUserInput
-  workFlowUsers?: Prisma.WorkFlowTemplateUserCreateNestedManyWithoutUserInput
-  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
-  reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
-  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
-  importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
-  businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
-  uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
-  factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
-  factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
-  factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
-  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceCreateNestedManyWithoutCreatedByInput
-  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleCreateNestedManyWithoutCreatedByInput
-  dealerAuditsToReview?: Prisma.DealerAuditInstanceCreateNestedManyWithoutReviewerInput
-  createdCrfs?: Prisma.CRFCreateNestedManyWithoutCreated_byInput
-  crfsAsRecipient?: Prisma.CRFCreateNestedManyWithoutRecipientUserInput
-  handoutRequests?: Prisma.HandoutRequestCreateNestedManyWithoutRequestedByInput
-  handoutsDelivered?: Prisma.HandoutRequestCreateNestedManyWithoutDeliveredByInput
-}
-
-export type UserUncheckedCreateWithoutZonesInput = {
-  id?: string
-  first_name: string
-  last_name: string
-  email?: string | null
-  phone_number?: string | null
-  password: string
-  is_active?: boolean
-  is_default_login?: boolean
-  employeeCode?: string | null
-  bydId?: string | null
-  s4Id?: string | null
-  tallyId?: string | null
-  c4cId?: string | null
-  address?: string | null
-  branchId?: string | null
-  department?: string | null
-  role?: string | null
-  vertical?: string | null
-  managerCode1?: string | null
-  managerCode2?: string | null
-  location?: string | null
-  designationId?: string | null
-  divisionId?: string | null
-  costCenterId?: string | null
-  isDefaultContact?: boolean
-  userType?: string | null
-  joinedOn?: Date | string | null
-  grade?: string | null
-  businessPartnerId?: string | null
-  created_at?: Date | string
-  updated_at?: Date | string
-  refresh_tokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
-  password_reset_tokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
-  workspaceUsers?: Prisma.WorkspaceUserUncheckedCreateNestedManyWithoutUserInput
-  userProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutUserInput
-  assignedUserProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutAssignedByInput
-  administeredApps?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutUserInput
-  grantedAppAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutGrantedByInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
-  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
-  created_event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutCreated_byInput
-  updated_event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutUpdated_byInput
-  created_workflow?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutCreated_byInput
-  updated_workflow?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutUpdated_byInput
-  initiated_vendor_onboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutInitiatedByInput
-  initiated_medical_claims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutInitiatedByInput
-  dealerAuditResponses?: Prisma.AuditItemResponseUncheckedCreateNestedManyWithoutRespondedByInput
-  approvals?: Prisma.ApprovalUncheckedCreateNestedManyWithoutApproverInput
-  templateApprovals?: Prisma.TemplateApproverUncheckedCreateNestedManyWithoutUserInput
-  workFlowUsers?: Prisma.WorkFlowTemplateUserUncheckedCreateNestedManyWithoutUserInput
-  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
-  reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
-  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
-  importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
-  businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
-  uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
-  factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
-  factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
-  factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
-  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutCreatedByInput
-  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleUncheckedCreateNestedManyWithoutCreatedByInput
-  dealerAuditsToReview?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutReviewerInput
-  createdCrfs?: Prisma.CRFUncheckedCreateNestedManyWithoutCreated_byInput
-  crfsAsRecipient?: Prisma.CRFUncheckedCreateNestedManyWithoutRecipientUserInput
-  handoutRequests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutRequestedByInput
-  handoutsDelivered?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutDeliveredByInput
-}
-
-export type UserCreateOrConnectWithoutZonesInput = {
-  where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutZonesInput, Prisma.UserUncheckedCreateWithoutZonesInput>
-}
-
-export type UserUpsertWithWhereUniqueWithoutZonesInput = {
-  where: Prisma.UserWhereUniqueInput
-  update: Prisma.XOR<Prisma.UserUpdateWithoutZonesInput, Prisma.UserUncheckedUpdateWithoutZonesInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutZonesInput, Prisma.UserUncheckedCreateWithoutZonesInput>
-}
-
-export type UserUpdateWithWhereUniqueWithoutZonesInput = {
-  where: Prisma.UserWhereUniqueInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutZonesInput, Prisma.UserUncheckedUpdateWithoutZonesInput>
-}
-
-export type UserUpdateManyWithWhereWithoutZonesInput = {
-  where: Prisma.UserScalarWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutZonesInput>
-}
-
-export type UserScalarWhereInput = {
-  AND?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
-  OR?: Prisma.UserScalarWhereInput[]
-  NOT?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
-  id?: Prisma.StringFilter<"User"> | string
-  first_name?: Prisma.StringFilter<"User"> | string
-  last_name?: Prisma.StringFilter<"User"> | string
-  email?: Prisma.StringNullableFilter<"User"> | string | null
-  phone_number?: Prisma.StringNullableFilter<"User"> | string | null
-  password?: Prisma.StringFilter<"User"> | string
-  is_active?: Prisma.BoolFilter<"User"> | boolean
-  is_default_login?: Prisma.BoolFilter<"User"> | boolean
-  employeeCode?: Prisma.StringNullableFilter<"User"> | string | null
-  bydId?: Prisma.StringNullableFilter<"User"> | string | null
-  s4Id?: Prisma.StringNullableFilter<"User"> | string | null
-  tallyId?: Prisma.StringNullableFilter<"User"> | string | null
-  c4cId?: Prisma.StringNullableFilter<"User"> | string | null
-  address?: Prisma.StringNullableFilter<"User"> | string | null
-  branchId?: Prisma.StringNullableFilter<"User"> | string | null
-  department?: Prisma.StringNullableFilter<"User"> | string | null
-  role?: Prisma.StringNullableFilter<"User"> | string | null
-  vertical?: Prisma.StringNullableFilter<"User"> | string | null
-  managerCode1?: Prisma.StringNullableFilter<"User"> | string | null
-  managerCode2?: Prisma.StringNullableFilter<"User"> | string | null
-  location?: Prisma.StringNullableFilter<"User"> | string | null
-  designationId?: Prisma.StringNullableFilter<"User"> | string | null
-  divisionId?: Prisma.StringNullableFilter<"User"> | string | null
-  costCenterId?: Prisma.StringNullableFilter<"User"> | string | null
-  isDefaultContact?: Prisma.BoolFilter<"User"> | boolean
-  userType?: Prisma.StringNullableFilter<"User"> | string | null
-  joinedOn?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
-  grade?: Prisma.StringNullableFilter<"User"> | string | null
-  businessPartnerId?: Prisma.StringNullableFilter<"User"> | string | null
-  created_at?: Prisma.DateTimeFilter<"User"> | Date | string
-  updated_at?: Prisma.DateTimeFilter<"User"> | Date | string
-}
-
-export type UserCreateWithoutBranchInput = {
-  id?: string
-  first_name: string
-  last_name: string
-  email?: string | null
-  phone_number?: string | null
-  password: string
-  is_active?: boolean
-  is_default_login?: boolean
-  employeeCode?: string | null
-  bydId?: string | null
-  s4Id?: string | null
-  tallyId?: string | null
-  c4cId?: string | null
-  address?: string | null
-  department?: string | null
-  role?: string | null
-  vertical?: string | null
-  managerCode1?: string | null
-  managerCode2?: string | null
-  location?: string | null
-  isDefaultContact?: boolean
-  userType?: string | null
-  joinedOn?: Date | string | null
-  grade?: string | null
-  created_at?: Date | string
-  updated_at?: Date | string
-  designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
-  division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
-  costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
   zones?: Prisma.ZoneCreateNestedManyWithoutUsersInput
   businessPartner?: Prisma.BusinessPartnerCreateNestedOneWithoutUsersInput
   refresh_tokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
@@ -6566,6 +6580,7 @@ export type UserCreateWithoutBranchInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -6580,7 +6595,7 @@ export type UserCreateWithoutBranchInput = {
   handoutsDelivered?: Prisma.HandoutRequestCreateNestedManyWithoutDeliveredByInput
 }
 
-export type UserUncheckedCreateWithoutBranchInput = {
+export type UserUncheckedCreateWithoutAssignedVerticalInput = {
   id?: string
   first_name: string
   last_name: string
@@ -6595,6 +6610,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   tallyId?: string | null
   c4cId?: string | null
   address?: string | null
+  branchId?: string | null
   department?: string | null
   role?: string | null
   vertical?: string | null
@@ -6635,6 +6651,376 @@ export type UserUncheckedCreateWithoutBranchInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
+  factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutCreatedByInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleUncheckedCreateNestedManyWithoutCreatedByInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutReviewerInput
+  createdCrfs?: Prisma.CRFUncheckedCreateNestedManyWithoutCreated_byInput
+  crfsAsRecipient?: Prisma.CRFUncheckedCreateNestedManyWithoutRecipientUserInput
+  handoutRequests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  handoutsDelivered?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutDeliveredByInput
+}
+
+export type UserCreateOrConnectWithoutAssignedVerticalInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedVerticalInput, Prisma.UserUncheckedCreateWithoutAssignedVerticalInput>
+}
+
+export type UserCreateManyAssignedVerticalInputEnvelope = {
+  data: Prisma.UserCreateManyAssignedVerticalInput | Prisma.UserCreateManyAssignedVerticalInput[]
+  skipDuplicates?: boolean
+}
+
+export type UserUpsertWithWhereUniqueWithoutAssignedVerticalInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedVerticalInput, Prisma.UserUncheckedUpdateWithoutAssignedVerticalInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedVerticalInput, Prisma.UserUncheckedCreateWithoutAssignedVerticalInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutAssignedVerticalInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedVerticalInput, Prisma.UserUncheckedUpdateWithoutAssignedVerticalInput>
+}
+
+export type UserUpdateManyWithWhereWithoutAssignedVerticalInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutAssignedVerticalInput>
+}
+
+export type UserScalarWhereInput = {
+  AND?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+  OR?: Prisma.UserScalarWhereInput[]
+  NOT?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+  id?: Prisma.StringFilter<"User"> | string
+  first_name?: Prisma.StringFilter<"User"> | string
+  last_name?: Prisma.StringFilter<"User"> | string
+  email?: Prisma.StringNullableFilter<"User"> | string | null
+  phone_number?: Prisma.StringNullableFilter<"User"> | string | null
+  password?: Prisma.StringFilter<"User"> | string
+  is_active?: Prisma.BoolFilter<"User"> | boolean
+  is_default_login?: Prisma.BoolFilter<"User"> | boolean
+  employeeCode?: Prisma.StringNullableFilter<"User"> | string | null
+  bydId?: Prisma.StringNullableFilter<"User"> | string | null
+  s4Id?: Prisma.StringNullableFilter<"User"> | string | null
+  tallyId?: Prisma.StringNullableFilter<"User"> | string | null
+  c4cId?: Prisma.StringNullableFilter<"User"> | string | null
+  address?: Prisma.StringNullableFilter<"User"> | string | null
+  branchId?: Prisma.StringNullableFilter<"User"> | string | null
+  department?: Prisma.StringNullableFilter<"User"> | string | null
+  role?: Prisma.StringNullableFilter<"User"> | string | null
+  vertical?: Prisma.StringNullableFilter<"User"> | string | null
+  managerCode1?: Prisma.StringNullableFilter<"User"> | string | null
+  managerCode2?: Prisma.StringNullableFilter<"User"> | string | null
+  verticalId?: Prisma.StringNullableFilter<"User"> | string | null
+  location?: Prisma.StringNullableFilter<"User"> | string | null
+  designationId?: Prisma.StringNullableFilter<"User"> | string | null
+  divisionId?: Prisma.StringNullableFilter<"User"> | string | null
+  costCenterId?: Prisma.StringNullableFilter<"User"> | string | null
+  isDefaultContact?: Prisma.BoolFilter<"User"> | boolean
+  userType?: Prisma.StringNullableFilter<"User"> | string | null
+  joinedOn?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  grade?: Prisma.StringNullableFilter<"User"> | string | null
+  businessPartnerId?: Prisma.StringNullableFilter<"User"> | string | null
+  created_at?: Prisma.DateTimeFilter<"User"> | Date | string
+  updated_at?: Prisma.DateTimeFilter<"User"> | Date | string
+}
+
+export type UserCreateWithoutZonesInput = {
+  id?: string
+  first_name: string
+  last_name: string
+  email?: string | null
+  phone_number?: string | null
+  password: string
+  is_active?: boolean
+  is_default_login?: boolean
+  employeeCode?: string | null
+  bydId?: string | null
+  s4Id?: string | null
+  tallyId?: string | null
+  c4cId?: string | null
+  address?: string | null
+  department?: string | null
+  role?: string | null
+  vertical?: string | null
+  managerCode1?: string | null
+  managerCode2?: string | null
+  location?: string | null
+  isDefaultContact?: boolean
+  userType?: string | null
+  joinedOn?: Date | string | null
+  grade?: string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
+  designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
+  division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
+  costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
+  businessPartner?: Prisma.BusinessPartnerCreateNestedOneWithoutUsersInput
+  refresh_tokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  password_reset_tokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  workspaceUsers?: Prisma.WorkspaceUserCreateNestedManyWithoutUserInput
+  userProfiles?: Prisma.UserProfileCreateNestedManyWithoutUserInput
+  assignedUserProfiles?: Prisma.UserProfileCreateNestedManyWithoutAssignedByInput
+  administeredApps?: Prisma.AppAdministratorCreateNestedManyWithoutUserInput
+  grantedAppAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutGrantedByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  created_event_proposals?: Prisma.EventProposalCreateNestedManyWithoutCreated_byInput
+  updated_event_proposals?: Prisma.EventProposalCreateNestedManyWithoutUpdated_byInput
+  created_workflow?: Prisma.WorkflowTemplateCreateNestedManyWithoutCreated_byInput
+  updated_workflow?: Prisma.WorkflowTemplateCreateNestedManyWithoutUpdated_byInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutInitiatedByInput
+  initiated_medical_claims?: Prisma.MedicalClaimCreateNestedManyWithoutInitiatedByInput
+  dealerAuditResponses?: Prisma.AuditItemResponseCreateNestedManyWithoutRespondedByInput
+  approvals?: Prisma.ApprovalCreateNestedManyWithoutApproverInput
+  templateApprovals?: Prisma.TemplateApproverCreateNestedManyWithoutUserInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
+  importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
+  factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceCreateNestedManyWithoutCreatedByInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleCreateNestedManyWithoutCreatedByInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceCreateNestedManyWithoutReviewerInput
+  createdCrfs?: Prisma.CRFCreateNestedManyWithoutCreated_byInput
+  crfsAsRecipient?: Prisma.CRFCreateNestedManyWithoutRecipientUserInput
+  handoutRequests?: Prisma.HandoutRequestCreateNestedManyWithoutRequestedByInput
+  handoutsDelivered?: Prisma.HandoutRequestCreateNestedManyWithoutDeliveredByInput
+}
+
+export type UserUncheckedCreateWithoutZonesInput = {
+  id?: string
+  first_name: string
+  last_name: string
+  email?: string | null
+  phone_number?: string | null
+  password: string
+  is_active?: boolean
+  is_default_login?: boolean
+  employeeCode?: string | null
+  bydId?: string | null
+  s4Id?: string | null
+  tallyId?: string | null
+  c4cId?: string | null
+  address?: string | null
+  branchId?: string | null
+  department?: string | null
+  role?: string | null
+  vertical?: string | null
+  managerCode1?: string | null
+  managerCode2?: string | null
+  verticalId?: string | null
+  location?: string | null
+  designationId?: string | null
+  divisionId?: string | null
+  costCenterId?: string | null
+  isDefaultContact?: boolean
+  userType?: string | null
+  joinedOn?: Date | string | null
+  grade?: string | null
+  businessPartnerId?: string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  refresh_tokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  password_reset_tokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  workspaceUsers?: Prisma.WorkspaceUserUncheckedCreateNestedManyWithoutUserInput
+  userProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutUserInput
+  assignedUserProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutAssignedByInput
+  administeredApps?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutUserInput
+  grantedAppAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutGrantedByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  created_event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutCreated_byInput
+  updated_event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutUpdated_byInput
+  created_workflow?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutCreated_byInput
+  updated_workflow?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutUpdated_byInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutInitiatedByInput
+  initiated_medical_claims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutInitiatedByInput
+  dealerAuditResponses?: Prisma.AuditItemResponseUncheckedCreateNestedManyWithoutRespondedByInput
+  approvals?: Prisma.ApprovalUncheckedCreateNestedManyWithoutApproverInput
+  templateApprovals?: Prisma.TemplateApproverUncheckedCreateNestedManyWithoutUserInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
+  importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
+  factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutCreatedByInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleUncheckedCreateNestedManyWithoutCreatedByInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutReviewerInput
+  createdCrfs?: Prisma.CRFUncheckedCreateNestedManyWithoutCreated_byInput
+  crfsAsRecipient?: Prisma.CRFUncheckedCreateNestedManyWithoutRecipientUserInput
+  handoutRequests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  handoutsDelivered?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutDeliveredByInput
+}
+
+export type UserCreateOrConnectWithoutZonesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutZonesInput, Prisma.UserUncheckedCreateWithoutZonesInput>
+}
+
+export type UserUpsertWithWhereUniqueWithoutZonesInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutZonesInput, Prisma.UserUncheckedUpdateWithoutZonesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutZonesInput, Prisma.UserUncheckedCreateWithoutZonesInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutZonesInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutZonesInput, Prisma.UserUncheckedUpdateWithoutZonesInput>
+}
+
+export type UserUpdateManyWithWhereWithoutZonesInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutZonesInput>
+}
+
+export type UserCreateWithoutBranchInput = {
+  id?: string
+  first_name: string
+  last_name: string
+  email?: string | null
+  phone_number?: string | null
+  password: string
+  is_active?: boolean
+  is_default_login?: boolean
+  employeeCode?: string | null
+  bydId?: string | null
+  s4Id?: string | null
+  tallyId?: string | null
+  c4cId?: string | null
+  address?: string | null
+  department?: string | null
+  role?: string | null
+  vertical?: string | null
+  managerCode1?: string | null
+  managerCode2?: string | null
+  location?: string | null
+  isDefaultContact?: boolean
+  userType?: string | null
+  joinedOn?: Date | string | null
+  grade?: string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
+  designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
+  division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
+  costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
+  zones?: Prisma.ZoneCreateNestedManyWithoutUsersInput
+  businessPartner?: Prisma.BusinessPartnerCreateNestedOneWithoutUsersInput
+  refresh_tokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  password_reset_tokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  workspaceUsers?: Prisma.WorkspaceUserCreateNestedManyWithoutUserInput
+  userProfiles?: Prisma.UserProfileCreateNestedManyWithoutUserInput
+  assignedUserProfiles?: Prisma.UserProfileCreateNestedManyWithoutAssignedByInput
+  administeredApps?: Prisma.AppAdministratorCreateNestedManyWithoutUserInput
+  grantedAppAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutGrantedByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  created_event_proposals?: Prisma.EventProposalCreateNestedManyWithoutCreated_byInput
+  updated_event_proposals?: Prisma.EventProposalCreateNestedManyWithoutUpdated_byInput
+  created_workflow?: Prisma.WorkflowTemplateCreateNestedManyWithoutCreated_byInput
+  updated_workflow?: Prisma.WorkflowTemplateCreateNestedManyWithoutUpdated_byInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutInitiatedByInput
+  initiated_medical_claims?: Prisma.MedicalClaimCreateNestedManyWithoutInitiatedByInput
+  dealerAuditResponses?: Prisma.AuditItemResponseCreateNestedManyWithoutRespondedByInput
+  approvals?: Prisma.ApprovalCreateNestedManyWithoutApproverInput
+  templateApprovals?: Prisma.TemplateApproverCreateNestedManyWithoutUserInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
+  importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
+  factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceCreateNestedManyWithoutCreatedByInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleCreateNestedManyWithoutCreatedByInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceCreateNestedManyWithoutReviewerInput
+  createdCrfs?: Prisma.CRFCreateNestedManyWithoutCreated_byInput
+  crfsAsRecipient?: Prisma.CRFCreateNestedManyWithoutRecipientUserInput
+  handoutRequests?: Prisma.HandoutRequestCreateNestedManyWithoutRequestedByInput
+  handoutsDelivered?: Prisma.HandoutRequestCreateNestedManyWithoutDeliveredByInput
+}
+
+export type UserUncheckedCreateWithoutBranchInput = {
+  id?: string
+  first_name: string
+  last_name: string
+  email?: string | null
+  phone_number?: string | null
+  password: string
+  is_active?: boolean
+  is_default_login?: boolean
+  employeeCode?: string | null
+  bydId?: string | null
+  s4Id?: string | null
+  tallyId?: string | null
+  c4cId?: string | null
+  address?: string | null
+  department?: string | null
+  role?: string | null
+  vertical?: string | null
+  managerCode1?: string | null
+  managerCode2?: string | null
+  verticalId?: string | null
+  location?: string | null
+  designationId?: string | null
+  divisionId?: string | null
+  costCenterId?: string | null
+  isDefaultContact?: boolean
+  userType?: string | null
+  joinedOn?: Date | string | null
+  grade?: string | null
+  businessPartnerId?: string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  zones?: Prisma.ZoneUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  password_reset_tokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  workspaceUsers?: Prisma.WorkspaceUserUncheckedCreateNestedManyWithoutUserInput
+  userProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutUserInput
+  assignedUserProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutAssignedByInput
+  administeredApps?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutUserInput
+  grantedAppAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutGrantedByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  created_event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutCreated_byInput
+  updated_event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutUpdated_byInput
+  created_workflow?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutCreated_byInput
+  updated_workflow?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutUpdated_byInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutInitiatedByInput
+  initiated_medical_claims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutInitiatedByInput
+  dealerAuditResponses?: Prisma.AuditItemResponseUncheckedCreateNestedManyWithoutRespondedByInput
+  approvals?: Prisma.ApprovalUncheckedCreateNestedManyWithoutApproverInput
+  templateApprovals?: Prisma.TemplateApproverUncheckedCreateNestedManyWithoutUserInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
+  importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -6675,7 +7061,7 @@ export type UserUpdateManyWithWhereWithoutBranchInput = {
   data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutBranchInput>
 }
 
-export type UserCreateWithoutDivisionInput = {
+export type UserCreateWithoutBudgetTransactionsInput = {
   id?: string
   first_name: string
   last_name: string
@@ -6703,7 +7089,9 @@ export type UserCreateWithoutDivisionInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
+  division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
   zones?: Prisma.ZoneCreateNestedManyWithoutUsersInput
   businessPartner?: Prisma.BusinessPartnerCreateNestedOneWithoutUsersInput
@@ -6744,6 +7132,306 @@ export type UserCreateWithoutDivisionInput = {
   handoutsDelivered?: Prisma.HandoutRequestCreateNestedManyWithoutDeliveredByInput
 }
 
+export type UserUncheckedCreateWithoutBudgetTransactionsInput = {
+  id?: string
+  first_name: string
+  last_name: string
+  email?: string | null
+  phone_number?: string | null
+  password: string
+  is_active?: boolean
+  is_default_login?: boolean
+  employeeCode?: string | null
+  bydId?: string | null
+  s4Id?: string | null
+  tallyId?: string | null
+  c4cId?: string | null
+  address?: string | null
+  branchId?: string | null
+  department?: string | null
+  role?: string | null
+  vertical?: string | null
+  managerCode1?: string | null
+  managerCode2?: string | null
+  verticalId?: string | null
+  location?: string | null
+  designationId?: string | null
+  divisionId?: string | null
+  costCenterId?: string | null
+  isDefaultContact?: boolean
+  userType?: string | null
+  joinedOn?: Date | string | null
+  grade?: string | null
+  businessPartnerId?: string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  zones?: Prisma.ZoneUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  password_reset_tokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  workspaceUsers?: Prisma.WorkspaceUserUncheckedCreateNestedManyWithoutUserInput
+  userProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutUserInput
+  assignedUserProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutAssignedByInput
+  administeredApps?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutUserInput
+  grantedAppAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutGrantedByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  created_event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutCreated_byInput
+  updated_event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutUpdated_byInput
+  created_workflow?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutCreated_byInput
+  updated_workflow?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutUpdated_byInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutInitiatedByInput
+  initiated_medical_claims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutInitiatedByInput
+  dealerAuditResponses?: Prisma.AuditItemResponseUncheckedCreateNestedManyWithoutRespondedByInput
+  approvals?: Prisma.ApprovalUncheckedCreateNestedManyWithoutApproverInput
+  templateApprovals?: Prisma.TemplateApproverUncheckedCreateNestedManyWithoutUserInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
+  importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
+  factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutCreatedByInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleUncheckedCreateNestedManyWithoutCreatedByInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutReviewerInput
+  createdCrfs?: Prisma.CRFUncheckedCreateNestedManyWithoutCreated_byInput
+  crfsAsRecipient?: Prisma.CRFUncheckedCreateNestedManyWithoutRecipientUserInput
+  handoutRequests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  handoutsDelivered?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutDeliveredByInput
+}
+
+export type UserCreateOrConnectWithoutBudgetTransactionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBudgetTransactionsInput, Prisma.UserUncheckedCreateWithoutBudgetTransactionsInput>
+}
+
+export type UserUpsertWithoutBudgetTransactionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBudgetTransactionsInput, Prisma.UserUncheckedUpdateWithoutBudgetTransactionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBudgetTransactionsInput, Prisma.UserUncheckedCreateWithoutBudgetTransactionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBudgetTransactionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBudgetTransactionsInput, Prisma.UserUncheckedUpdateWithoutBudgetTransactionsInput>
+}
+
+export type UserUpdateWithoutBudgetTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  first_name?: Prisma.StringFieldUpdateOperationsInput | string
+  last_name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone_number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_default_login?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bydId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  s4Id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tallyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  c4cId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefaultContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
+  designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
+  division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
+  costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
+  zones?: Prisma.ZoneUpdateManyWithoutUsersNestedInput
+  businessPartner?: Prisma.BusinessPartnerUpdateOneWithoutUsersNestedInput
+  refresh_tokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  password_reset_tokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  workspaceUsers?: Prisma.WorkspaceUserUpdateManyWithoutUserNestedInput
+  userProfiles?: Prisma.UserProfileUpdateManyWithoutUserNestedInput
+  assignedUserProfiles?: Prisma.UserProfileUpdateManyWithoutAssignedByNestedInput
+  administeredApps?: Prisma.AppAdministratorUpdateManyWithoutUserNestedInput
+  grantedAppAdministrators?: Prisma.AppAdministratorUpdateManyWithoutGrantedByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  created_event_proposals?: Prisma.EventProposalUpdateManyWithoutCreated_byNestedInput
+  updated_event_proposals?: Prisma.EventProposalUpdateManyWithoutUpdated_byNestedInput
+  created_workflow?: Prisma.WorkflowTemplateUpdateManyWithoutCreated_byNestedInput
+  updated_workflow?: Prisma.WorkflowTemplateUpdateManyWithoutUpdated_byNestedInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingUpdateManyWithoutInitiatedByNestedInput
+  initiated_medical_claims?: Prisma.MedicalClaimUpdateManyWithoutInitiatedByNestedInput
+  dealerAuditResponses?: Prisma.AuditItemResponseUpdateManyWithoutRespondedByNestedInput
+  approvals?: Prisma.ApprovalUpdateManyWithoutApproverNestedInput
+  templateApprovals?: Prisma.TemplateApproverUpdateManyWithoutUserNestedInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
+  importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
+  factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUpdateManyWithoutCreatedByNestedInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleUpdateManyWithoutCreatedByNestedInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceUpdateManyWithoutReviewerNestedInput
+  createdCrfs?: Prisma.CRFUpdateManyWithoutCreated_byNestedInput
+  crfsAsRecipient?: Prisma.CRFUpdateManyWithoutRecipientUserNestedInput
+  handoutRequests?: Prisma.HandoutRequestUpdateManyWithoutRequestedByNestedInput
+  handoutsDelivered?: Prisma.HandoutRequestUpdateManyWithoutDeliveredByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBudgetTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  first_name?: Prisma.StringFieldUpdateOperationsInput | string
+  last_name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone_number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_default_login?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bydId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  s4Id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tallyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  c4cId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefaultContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  zones?: Prisma.ZoneUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  password_reset_tokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  workspaceUsers?: Prisma.WorkspaceUserUncheckedUpdateManyWithoutUserNestedInput
+  userProfiles?: Prisma.UserProfileUncheckedUpdateManyWithoutUserNestedInput
+  assignedUserProfiles?: Prisma.UserProfileUncheckedUpdateManyWithoutAssignedByNestedInput
+  administeredApps?: Prisma.AppAdministratorUncheckedUpdateManyWithoutUserNestedInput
+  grantedAppAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutGrantedByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  created_event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutCreated_byNestedInput
+  updated_event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutUpdated_byNestedInput
+  created_workflow?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutCreated_byNestedInput
+  updated_workflow?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutUpdated_byNestedInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutInitiatedByNestedInput
+  initiated_medical_claims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutInitiatedByNestedInput
+  dealerAuditResponses?: Prisma.AuditItemResponseUncheckedUpdateManyWithoutRespondedByNestedInput
+  approvals?: Prisma.ApprovalUncheckedUpdateManyWithoutApproverNestedInput
+  templateApprovals?: Prisma.TemplateApproverUncheckedUpdateManyWithoutUserNestedInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserUncheckedUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+  importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
+  factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutCreatedByNestedInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleUncheckedUpdateManyWithoutCreatedByNestedInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceUncheckedUpdateManyWithoutReviewerNestedInput
+  createdCrfs?: Prisma.CRFUncheckedUpdateManyWithoutCreated_byNestedInput
+  crfsAsRecipient?: Prisma.CRFUncheckedUpdateManyWithoutRecipientUserNestedInput
+  handoutRequests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  handoutsDelivered?: Prisma.HandoutRequestUncheckedUpdateManyWithoutDeliveredByNestedInput
+}
+
+export type UserCreateWithoutDivisionInput = {
+  id?: string
+  first_name: string
+  last_name: string
+  email?: string | null
+  phone_number?: string | null
+  password: string
+  is_active?: boolean
+  is_default_login?: boolean
+  employeeCode?: string | null
+  bydId?: string | null
+  s4Id?: string | null
+  tallyId?: string | null
+  c4cId?: string | null
+  address?: string | null
+  department?: string | null
+  role?: string | null
+  vertical?: string | null
+  managerCode1?: string | null
+  managerCode2?: string | null
+  location?: string | null
+  isDefaultContact?: boolean
+  userType?: string | null
+  joinedOn?: Date | string | null
+  grade?: string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
+  designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
+  costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
+  zones?: Prisma.ZoneCreateNestedManyWithoutUsersInput
+  businessPartner?: Prisma.BusinessPartnerCreateNestedOneWithoutUsersInput
+  refresh_tokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  password_reset_tokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  workspaceUsers?: Prisma.WorkspaceUserCreateNestedManyWithoutUserInput
+  userProfiles?: Prisma.UserProfileCreateNestedManyWithoutUserInput
+  assignedUserProfiles?: Prisma.UserProfileCreateNestedManyWithoutAssignedByInput
+  administeredApps?: Prisma.AppAdministratorCreateNestedManyWithoutUserInput
+  grantedAppAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutGrantedByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  created_event_proposals?: Prisma.EventProposalCreateNestedManyWithoutCreated_byInput
+  updated_event_proposals?: Prisma.EventProposalCreateNestedManyWithoutUpdated_byInput
+  created_workflow?: Prisma.WorkflowTemplateCreateNestedManyWithoutCreated_byInput
+  updated_workflow?: Prisma.WorkflowTemplateCreateNestedManyWithoutUpdated_byInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutInitiatedByInput
+  initiated_medical_claims?: Prisma.MedicalClaimCreateNestedManyWithoutInitiatedByInput
+  dealerAuditResponses?: Prisma.AuditItemResponseCreateNestedManyWithoutRespondedByInput
+  approvals?: Prisma.ApprovalCreateNestedManyWithoutApproverInput
+  templateApprovals?: Prisma.TemplateApproverCreateNestedManyWithoutUserInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
+  importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
+  factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceCreateNestedManyWithoutCreatedByInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleCreateNestedManyWithoutCreatedByInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceCreateNestedManyWithoutReviewerInput
+  createdCrfs?: Prisma.CRFCreateNestedManyWithoutCreated_byInput
+  crfsAsRecipient?: Prisma.CRFCreateNestedManyWithoutRecipientUserInput
+  handoutRequests?: Prisma.HandoutRequestCreateNestedManyWithoutRequestedByInput
+  handoutsDelivered?: Prisma.HandoutRequestCreateNestedManyWithoutDeliveredByInput
+}
+
 export type UserUncheckedCreateWithoutDivisionInput = {
   id?: string
   first_name: string
@@ -6765,6 +7453,7 @@ export type UserUncheckedCreateWithoutDivisionInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   costCenterId?: string | null
@@ -6799,6 +7488,7 @@ export type UserUncheckedCreateWithoutDivisionInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -6867,6 +7557,7 @@ export type UserCreateWithoutDesignationInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
   zones?: Prisma.ZoneCreateNestedManyWithoutUsersInput
@@ -6894,6 +7585,7 @@ export type UserCreateWithoutDesignationInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -6929,6 +7621,7 @@ export type UserUncheckedCreateWithoutDesignationInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   divisionId?: string | null
   costCenterId?: string | null
@@ -6963,6 +7656,7 @@ export type UserUncheckedCreateWithoutDesignationInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -7031,6 +7725,7 @@ export type UserCreateWithoutCostCenterInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   zones?: Prisma.ZoneCreateNestedManyWithoutUsersInput
@@ -7058,6 +7753,7 @@ export type UserCreateWithoutCostCenterInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -7093,6 +7789,7 @@ export type UserUncheckedCreateWithoutCostCenterInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -7127,6 +7824,7 @@ export type UserUncheckedCreateWithoutCostCenterInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -7195,6 +7893,7 @@ export type UserCreateWithoutCrfsAsRecipientInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -7223,6 +7922,7 @@ export type UserCreateWithoutCrfsAsRecipientInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -7257,6 +7957,7 @@ export type UserUncheckedCreateWithoutCrfsAsRecipientInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -7292,6 +7993,7 @@ export type UserUncheckedCreateWithoutCrfsAsRecipientInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -7338,6 +8040,7 @@ export type UserCreateWithoutCreatedCrfsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -7366,6 +8069,7 @@ export type UserCreateWithoutCreatedCrfsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -7400,6 +8104,7 @@ export type UserUncheckedCreateWithoutCreatedCrfsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -7435,6 +8140,7 @@ export type UserUncheckedCreateWithoutCreatedCrfsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -7492,6 +8198,7 @@ export type UserUpdateWithoutCrfsAsRecipientInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -7520,6 +8227,7 @@ export type UserUpdateWithoutCrfsAsRecipientInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -7554,6 +8262,7 @@ export type UserUncheckedUpdateWithoutCrfsAsRecipientInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7589,6 +8298,7 @@ export type UserUncheckedUpdateWithoutCrfsAsRecipientInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -7641,6 +8351,7 @@ export type UserUpdateWithoutCreatedCrfsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -7669,6 +8380,7 @@ export type UserUpdateWithoutCreatedCrfsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -7703,6 +8415,7 @@ export type UserUncheckedUpdateWithoutCreatedCrfsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7738,6 +8451,7 @@ export type UserUncheckedUpdateWithoutCreatedCrfsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -7779,6 +8493,7 @@ export type UserCreateWithoutHandoutRequestsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -7807,6 +8522,7 @@ export type UserCreateWithoutHandoutRequestsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -7841,6 +8557,7 @@ export type UserUncheckedCreateWithoutHandoutRequestsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -7876,6 +8593,7 @@ export type UserUncheckedCreateWithoutHandoutRequestsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -7922,6 +8640,7 @@ export type UserCreateWithoutHandoutsDeliveredInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -7950,6 +8669,7 @@ export type UserCreateWithoutHandoutsDeliveredInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -7984,6 +8704,7 @@ export type UserUncheckedCreateWithoutHandoutsDeliveredInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -8019,6 +8740,7 @@ export type UserUncheckedCreateWithoutHandoutsDeliveredInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -8076,6 +8798,7 @@ export type UserUpdateWithoutHandoutRequestsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -8104,6 +8827,7 @@ export type UserUpdateWithoutHandoutRequestsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -8138,6 +8862,7 @@ export type UserUncheckedUpdateWithoutHandoutRequestsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8173,6 +8898,7 @@ export type UserUncheckedUpdateWithoutHandoutRequestsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -8225,6 +8951,7 @@ export type UserUpdateWithoutHandoutsDeliveredInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -8253,6 +8980,7 @@ export type UserUpdateWithoutHandoutsDeliveredInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -8287,6 +9015,7 @@ export type UserUncheckedUpdateWithoutHandoutsDeliveredInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8322,6 +9051,7 @@ export type UserUncheckedUpdateWithoutHandoutsDeliveredInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -8363,6 +9093,7 @@ export type UserCreateWithoutCommentsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -8390,6 +9121,7 @@ export type UserCreateWithoutCommentsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -8425,6 +9157,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -8459,6 +9192,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -8517,6 +9251,7 @@ export type UserUpdateWithoutCommentsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -8544,6 +9279,7 @@ export type UserUpdateWithoutCommentsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -8579,6 +9315,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8613,6 +9350,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -8655,6 +9393,7 @@ export type UserCreateWithoutReportValidationsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -8682,6 +9421,7 @@ export type UserCreateWithoutReportValidationsInput = {
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -8717,6 +9457,7 @@ export type UserUncheckedCreateWithoutReportValidationsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -8751,6 +9492,7 @@ export type UserUncheckedCreateWithoutReportValidationsInput = {
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -8809,6 +9551,7 @@ export type UserUpdateWithoutReportValidationsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -8836,6 +9579,7 @@ export type UserUpdateWithoutReportValidationsInput = {
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -8871,6 +9615,7 @@ export type UserUncheckedUpdateWithoutReportValidationsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8905,6 +9650,7 @@ export type UserUncheckedUpdateWithoutReportValidationsInput = {
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -8947,6 +9693,7 @@ export type UserCreateWithoutImportExportLogsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -8974,6 +9721,7 @@ export type UserCreateWithoutImportExportLogsInput = {
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -9009,6 +9757,7 @@ export type UserUncheckedCreateWithoutImportExportLogsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -9043,6 +9792,7 @@ export type UserUncheckedCreateWithoutImportExportLogsInput = {
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -9101,6 +9851,7 @@ export type UserUpdateWithoutImportExportLogsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -9128,6 +9879,7 @@ export type UserUpdateWithoutImportExportLogsInput = {
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -9163,6 +9915,7 @@ export type UserUncheckedUpdateWithoutImportExportLogsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9197,6 +9950,7 @@ export type UserUncheckedUpdateWithoutImportExportLogsInput = {
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -9239,6 +9993,7 @@ export type UserCreateWithoutNotificationsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -9266,6 +10021,7 @@ export type UserCreateWithoutNotificationsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -9301,6 +10057,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -9335,6 +10092,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -9393,6 +10151,7 @@ export type UserUpdateWithoutNotificationsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -9420,6 +10179,7 @@ export type UserUpdateWithoutNotificationsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -9455,6 +10215,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9489,6 +10250,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -9531,6 +10293,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -9558,6 +10321,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -9593,6 +10357,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -9627,6 +10392,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -9685,6 +10451,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -9712,6 +10479,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -9747,6 +10515,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9781,6 +10550,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -9823,6 +10593,7 @@ export type UserCreateWithoutInitiated_vendor_onboardingsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -9850,6 +10621,7 @@ export type UserCreateWithoutInitiated_vendor_onboardingsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -9885,6 +10657,7 @@ export type UserUncheckedCreateWithoutInitiated_vendor_onboardingsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -9919,6 +10692,7 @@ export type UserUncheckedCreateWithoutInitiated_vendor_onboardingsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -9977,6 +10751,7 @@ export type UserUpdateWithoutInitiated_vendor_onboardingsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -10004,6 +10779,7 @@ export type UserUpdateWithoutInitiated_vendor_onboardingsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -10039,6 +10815,7 @@ export type UserUncheckedUpdateWithoutInitiated_vendor_onboardingsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10073,6 +10850,7 @@ export type UserUncheckedUpdateWithoutInitiated_vendor_onboardingsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -10115,6 +10893,7 @@ export type UserCreateWithoutInitiated_medical_claimsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -10142,6 +10921,7 @@ export type UserCreateWithoutInitiated_medical_claimsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -10177,6 +10957,7 @@ export type UserUncheckedCreateWithoutInitiated_medical_claimsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -10211,6 +10992,7 @@ export type UserUncheckedCreateWithoutInitiated_medical_claimsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -10269,6 +11051,7 @@ export type UserUpdateWithoutInitiated_medical_claimsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -10296,6 +11079,7 @@ export type UserUpdateWithoutInitiated_medical_claimsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -10331,6 +11115,7 @@ export type UserUncheckedUpdateWithoutInitiated_medical_claimsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10365,6 +11150,7 @@ export type UserUncheckedUpdateWithoutInitiated_medical_claimsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -10407,6 +11193,7 @@ export type UserCreateWithoutBusinessPartnerInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -10434,6 +11221,7 @@ export type UserCreateWithoutBusinessPartnerInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -10469,6 +11257,7 @@ export type UserUncheckedCreateWithoutBusinessPartnerInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -10503,6 +11292,7 @@ export type UserUncheckedCreateWithoutBusinessPartnerInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -10571,6 +11361,7 @@ export type UserCreateWithoutBusinessPartnerContactInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -10599,6 +11390,7 @@ export type UserCreateWithoutBusinessPartnerContactInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
@@ -10633,6 +11425,7 @@ export type UserUncheckedCreateWithoutBusinessPartnerContactInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -10668,6 +11461,7 @@ export type UserUncheckedCreateWithoutBusinessPartnerContactInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
@@ -10725,6 +11519,7 @@ export type UserUpdateWithoutBusinessPartnerContactInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -10753,6 +11548,7 @@ export type UserUpdateWithoutBusinessPartnerContactInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
@@ -10787,6 +11583,7 @@ export type UserUncheckedUpdateWithoutBusinessPartnerContactInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10822,6 +11619,7 @@ export type UserUncheckedUpdateWithoutBusinessPartnerContactInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
@@ -10863,6 +11661,7 @@ export type UserCreateWithoutUploadedEvidenceInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -10891,6 +11690,7 @@ export type UserCreateWithoutUploadedEvidenceInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
@@ -10925,6 +11725,7 @@ export type UserUncheckedCreateWithoutUploadedEvidenceInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -10960,6 +11761,7 @@ export type UserUncheckedCreateWithoutUploadedEvidenceInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
@@ -11017,6 +11819,7 @@ export type UserUpdateWithoutUploadedEvidenceInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -11045,6 +11848,7 @@ export type UserUpdateWithoutUploadedEvidenceInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
@@ -11079,6 +11883,7 @@ export type UserUncheckedUpdateWithoutUploadedEvidenceInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11114,6 +11919,7 @@ export type UserUncheckedUpdateWithoutUploadedEvidenceInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
@@ -11155,6 +11961,7 @@ export type UserCreateWithoutDealerAuditCyclesCreatedInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -11183,6 +11990,7 @@ export type UserCreateWithoutDealerAuditCyclesCreatedInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -11217,6 +12025,7 @@ export type UserUncheckedCreateWithoutDealerAuditCyclesCreatedInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -11252,6 +12061,7 @@ export type UserUncheckedCreateWithoutDealerAuditCyclesCreatedInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -11309,6 +12119,7 @@ export type UserUpdateWithoutDealerAuditCyclesCreatedInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -11337,6 +12148,7 @@ export type UserUpdateWithoutDealerAuditCyclesCreatedInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -11371,6 +12183,7 @@ export type UserUncheckedUpdateWithoutDealerAuditCyclesCreatedInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11406,6 +12219,7 @@ export type UserUncheckedUpdateWithoutDealerAuditCyclesCreatedInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -11447,6 +12261,7 @@ export type UserCreateWithoutDealerAuditsToReviewInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -11475,6 +12290,7 @@ export type UserCreateWithoutDealerAuditsToReviewInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -11509,6 +12325,7 @@ export type UserUncheckedCreateWithoutDealerAuditsToReviewInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -11544,6 +12361,7 @@ export type UserUncheckedCreateWithoutDealerAuditsToReviewInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -11601,6 +12419,7 @@ export type UserUpdateWithoutDealerAuditsToReviewInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -11629,6 +12448,7 @@ export type UserUpdateWithoutDealerAuditsToReviewInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -11663,6 +12483,7 @@ export type UserUncheckedUpdateWithoutDealerAuditsToReviewInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11698,6 +12519,7 @@ export type UserUncheckedUpdateWithoutDealerAuditsToReviewInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -11739,6 +12561,7 @@ export type UserCreateWithoutDealerAuditResponsesInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -11766,6 +12589,7 @@ export type UserCreateWithoutDealerAuditResponsesInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -11801,6 +12625,7 @@ export type UserUncheckedCreateWithoutDealerAuditResponsesInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -11835,6 +12660,7 @@ export type UserUncheckedCreateWithoutDealerAuditResponsesInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -11893,6 +12719,7 @@ export type UserUpdateWithoutDealerAuditResponsesInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -11920,6 +12747,7 @@ export type UserUpdateWithoutDealerAuditResponsesInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -11955,6 +12783,7 @@ export type UserUncheckedUpdateWithoutDealerAuditResponsesInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11989,6 +12818,7 @@ export type UserUncheckedUpdateWithoutDealerAuditResponsesInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -12031,6 +12861,7 @@ export type UserCreateWithoutFactoryAuditInstancesCreatedInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -12059,6 +12890,7 @@ export type UserCreateWithoutFactoryAuditInstancesCreatedInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -12093,6 +12925,7 @@ export type UserUncheckedCreateWithoutFactoryAuditInstancesCreatedInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -12128,6 +12961,7 @@ export type UserUncheckedCreateWithoutFactoryAuditInstancesCreatedInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -12185,6 +13019,7 @@ export type UserUpdateWithoutFactoryAuditInstancesCreatedInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -12213,6 +13048,7 @@ export type UserUpdateWithoutFactoryAuditInstancesCreatedInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -12247,6 +13083,7 @@ export type UserUncheckedUpdateWithoutFactoryAuditInstancesCreatedInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12282,6 +13119,7 @@ export type UserUncheckedUpdateWithoutFactoryAuditInstancesCreatedInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -12323,6 +13161,7 @@ export type UserCreateWithoutFactoryAuditRoundsTriggeredInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -12351,6 +13190,7 @@ export type UserCreateWithoutFactoryAuditRoundsTriggeredInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
@@ -12385,6 +13225,7 @@ export type UserUncheckedCreateWithoutFactoryAuditRoundsTriggeredInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -12420,6 +13261,7 @@ export type UserUncheckedCreateWithoutFactoryAuditRoundsTriggeredInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
@@ -12477,6 +13319,7 @@ export type UserUpdateWithoutFactoryAuditRoundsTriggeredInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -12505,6 +13348,7 @@ export type UserUpdateWithoutFactoryAuditRoundsTriggeredInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
@@ -12539,6 +13383,7 @@ export type UserUncheckedUpdateWithoutFactoryAuditRoundsTriggeredInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12574,6 +13419,7 @@ export type UserUncheckedUpdateWithoutFactoryAuditRoundsTriggeredInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
@@ -12615,6 +13461,7 @@ export type UserCreateWithoutFactoryAuditAssignmentsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -12643,6 +13490,7 @@ export type UserCreateWithoutFactoryAuditAssignmentsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -12677,6 +13525,7 @@ export type UserUncheckedCreateWithoutFactoryAuditAssignmentsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -12712,6 +13561,7 @@ export type UserUncheckedCreateWithoutFactoryAuditAssignmentsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -12769,6 +13619,7 @@ export type UserUpdateWithoutFactoryAuditAssignmentsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -12797,6 +13648,7 @@ export type UserUpdateWithoutFactoryAuditAssignmentsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -12831,6 +13683,7 @@ export type UserUncheckedUpdateWithoutFactoryAuditAssignmentsInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12866,6 +13719,7 @@ export type UserUncheckedUpdateWithoutFactoryAuditAssignmentsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -12907,6 +13761,7 @@ export type UserCreateWithoutFactoryCheckpointReviewsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
   designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
   division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
   costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
@@ -12935,6 +13790,7 @@ export type UserCreateWithoutFactoryCheckpointReviewsInput = {
   reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundCreateNestedManyWithoutTriggeredByInput
@@ -12969,6 +13825,7 @@ export type UserUncheckedCreateWithoutFactoryCheckpointReviewsInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -13004,6 +13861,7 @@ export type UserUncheckedCreateWithoutFactoryCheckpointReviewsInput = {
   reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedCreateNestedManyWithoutTriggeredByInput
@@ -13061,6 +13919,7 @@ export type UserUpdateWithoutFactoryCheckpointReviewsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -13089,6 +13948,7 @@ export type UserUpdateWithoutFactoryCheckpointReviewsInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -13103,6 +13963,182 @@ export type UserUpdateWithoutFactoryCheckpointReviewsInput = {
 }
 
 export type UserUncheckedUpdateWithoutFactoryCheckpointReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  first_name?: Prisma.StringFieldUpdateOperationsInput | string
+  last_name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone_number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_default_login?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bydId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  s4Id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tallyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  c4cId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefaultContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  zones?: Prisma.ZoneUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  password_reset_tokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  workspaceUsers?: Prisma.WorkspaceUserUncheckedUpdateManyWithoutUserNestedInput
+  userProfiles?: Prisma.UserProfileUncheckedUpdateManyWithoutUserNestedInput
+  assignedUserProfiles?: Prisma.UserProfileUncheckedUpdateManyWithoutAssignedByNestedInput
+  administeredApps?: Prisma.AppAdministratorUncheckedUpdateManyWithoutUserNestedInput
+  grantedAppAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutGrantedByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  created_event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutCreated_byNestedInput
+  updated_event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutUpdated_byNestedInput
+  created_workflow?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutCreated_byNestedInput
+  updated_workflow?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutUpdated_byNestedInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutInitiatedByNestedInput
+  initiated_medical_claims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutInitiatedByNestedInput
+  dealerAuditResponses?: Prisma.AuditItemResponseUncheckedUpdateManyWithoutRespondedByNestedInput
+  approvals?: Prisma.ApprovalUncheckedUpdateManyWithoutApproverNestedInput
+  templateApprovals?: Prisma.TemplateApproverUncheckedUpdateManyWithoutUserNestedInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserUncheckedUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+  importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
+  factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutCreatedByNestedInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleUncheckedUpdateManyWithoutCreatedByNestedInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceUncheckedUpdateManyWithoutReviewerNestedInput
+  createdCrfs?: Prisma.CRFUncheckedUpdateManyWithoutCreated_byNestedInput
+  crfsAsRecipient?: Prisma.CRFUncheckedUpdateManyWithoutRecipientUserNestedInput
+  handoutRequests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  handoutsDelivered?: Prisma.HandoutRequestUncheckedUpdateManyWithoutDeliveredByNestedInput
+}
+
+export type UserCreateManyAssignedVerticalInput = {
+  id?: string
+  first_name: string
+  last_name: string
+  email?: string | null
+  phone_number?: string | null
+  password: string
+  is_active?: boolean
+  is_default_login?: boolean
+  employeeCode?: string | null
+  bydId?: string | null
+  s4Id?: string | null
+  tallyId?: string | null
+  c4cId?: string | null
+  address?: string | null
+  branchId?: string | null
+  department?: string | null
+  role?: string | null
+  vertical?: string | null
+  managerCode1?: string | null
+  managerCode2?: string | null
+  location?: string | null
+  designationId?: string | null
+  divisionId?: string | null
+  costCenterId?: string | null
+  isDefaultContact?: boolean
+  userType?: string | null
+  joinedOn?: Date | string | null
+  grade?: string | null
+  businessPartnerId?: string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+}
+
+export type UserUpdateWithoutAssignedVerticalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  first_name?: Prisma.StringFieldUpdateOperationsInput | string
+  last_name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone_number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_default_login?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bydId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  s4Id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tallyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  c4cId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefaultContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
+  division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
+  costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
+  zones?: Prisma.ZoneUpdateManyWithoutUsersNestedInput
+  businessPartner?: Prisma.BusinessPartnerUpdateOneWithoutUsersNestedInput
+  refresh_tokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  password_reset_tokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  workspaceUsers?: Prisma.WorkspaceUserUpdateManyWithoutUserNestedInput
+  userProfiles?: Prisma.UserProfileUpdateManyWithoutUserNestedInput
+  assignedUserProfiles?: Prisma.UserProfileUpdateManyWithoutAssignedByNestedInput
+  administeredApps?: Prisma.AppAdministratorUpdateManyWithoutUserNestedInput
+  grantedAppAdministrators?: Prisma.AppAdministratorUpdateManyWithoutGrantedByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  created_event_proposals?: Prisma.EventProposalUpdateManyWithoutCreated_byNestedInput
+  updated_event_proposals?: Prisma.EventProposalUpdateManyWithoutUpdated_byNestedInput
+  created_workflow?: Prisma.WorkflowTemplateUpdateManyWithoutCreated_byNestedInput
+  updated_workflow?: Prisma.WorkflowTemplateUpdateManyWithoutUpdated_byNestedInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingUpdateManyWithoutInitiatedByNestedInput
+  initiated_medical_claims?: Prisma.MedicalClaimUpdateManyWithoutInitiatedByNestedInput
+  dealerAuditResponses?: Prisma.AuditItemResponseUpdateManyWithoutRespondedByNestedInput
+  approvals?: Prisma.ApprovalUpdateManyWithoutApproverNestedInput
+  templateApprovals?: Prisma.TemplateApproverUpdateManyWithoutUserNestedInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
+  importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
+  factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUpdateManyWithoutCreatedByNestedInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleUpdateManyWithoutCreatedByNestedInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceUpdateManyWithoutReviewerNestedInput
+  createdCrfs?: Prisma.CRFUpdateManyWithoutCreated_byNestedInput
+  crfsAsRecipient?: Prisma.CRFUpdateManyWithoutRecipientUserNestedInput
+  handoutRequests?: Prisma.HandoutRequestUpdateManyWithoutRequestedByNestedInput
+  handoutsDelivered?: Prisma.HandoutRequestUpdateManyWithoutDeliveredByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedVerticalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   first_name?: Prisma.StringFieldUpdateOperationsInput | string
   last_name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -13158,10 +14194,12 @@ export type UserUncheckedUpdateWithoutFactoryCheckpointReviewsInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
   factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutCreatedByNestedInput
   dealerAuditCyclesCreated?: Prisma.DealerAuditCycleUncheckedUpdateManyWithoutCreatedByNestedInput
   dealerAuditsToReview?: Prisma.DealerAuditInstanceUncheckedUpdateManyWithoutReviewerNestedInput
@@ -13169,6 +14207,40 @@ export type UserUncheckedUpdateWithoutFactoryCheckpointReviewsInput = {
   crfsAsRecipient?: Prisma.CRFUncheckedUpdateManyWithoutRecipientUserNestedInput
   handoutRequests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutRequestedByNestedInput
   handoutsDelivered?: Prisma.HandoutRequestUncheckedUpdateManyWithoutDeliveredByNestedInput
+}
+
+export type UserUncheckedUpdateManyWithoutAssignedVerticalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  first_name?: Prisma.StringFieldUpdateOperationsInput | string
+  last_name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone_number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_default_login?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bydId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  s4Id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tallyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  c4cId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefaultContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UserUpdateWithoutZonesInput = {
@@ -13199,6 +14271,7 @@ export type UserUpdateWithoutZonesInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -13226,6 +14299,7 @@ export type UserUpdateWithoutZonesInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -13261,6 +14335,7 @@ export type UserUncheckedUpdateWithoutZonesInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13295,6 +14370,7 @@ export type UserUncheckedUpdateWithoutZonesInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -13330,6 +14406,7 @@ export type UserUncheckedUpdateManyWithoutZonesInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13363,6 +14440,7 @@ export type UserCreateManyBranchInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -13403,6 +14481,7 @@ export type UserUpdateWithoutBranchInput = {
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -13431,6 +14510,7 @@ export type UserUpdateWithoutBranchInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -13465,6 +14545,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13500,6 +14581,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -13534,6 +14616,7 @@ export type UserUncheckedUpdateManyWithoutBranchInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13568,6 +14651,7 @@ export type UserCreateManyDivisionInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   costCenterId?: string | null
@@ -13608,6 +14692,7 @@ export type UserUpdateWithoutDivisionInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
   zones?: Prisma.ZoneUpdateManyWithoutUsersNestedInput
@@ -13635,6 +14720,7 @@ export type UserUpdateWithoutDivisionInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -13670,6 +14756,7 @@ export type UserUncheckedUpdateWithoutDivisionInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCenterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13704,6 +14791,7 @@ export type UserUncheckedUpdateWithoutDivisionInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -13739,6 +14827,7 @@ export type UserUncheckedUpdateManyWithoutDivisionInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCenterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13772,6 +14861,7 @@ export type UserCreateManyDesignationInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   divisionId?: string | null
   costCenterId?: string | null
@@ -13812,6 +14902,7 @@ export type UserUpdateWithoutDesignationInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
   zones?: Prisma.ZoneUpdateManyWithoutUsersNestedInput
@@ -13839,6 +14930,7 @@ export type UserUpdateWithoutDesignationInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -13874,6 +14966,7 @@ export type UserUncheckedUpdateWithoutDesignationInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCenterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13908,6 +15001,7 @@ export type UserUncheckedUpdateWithoutDesignationInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -13943,6 +15037,7 @@ export type UserUncheckedUpdateManyWithoutDesignationInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCenterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13976,6 +15071,7 @@ export type UserCreateManyCostCenterInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -14016,6 +15112,7 @@ export type UserUpdateWithoutCostCenterInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   zones?: Prisma.ZoneUpdateManyWithoutUsersNestedInput
@@ -14043,6 +15140,7 @@ export type UserUpdateWithoutCostCenterInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -14078,6 +15176,7 @@ export type UserUncheckedUpdateWithoutCostCenterInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14112,6 +15211,7 @@ export type UserUncheckedUpdateWithoutCostCenterInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -14147,6 +15247,7 @@ export type UserUncheckedUpdateManyWithoutCostCenterInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14180,6 +15281,7 @@ export type UserCreateManyBusinessPartnerInput = {
   vertical?: string | null
   managerCode1?: string | null
   managerCode2?: string | null
+  verticalId?: string | null
   location?: string | null
   designationId?: string | null
   divisionId?: string | null
@@ -14220,6 +15322,7 @@ export type UserUpdateWithoutBusinessPartnerInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
   designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
   division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
   costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
@@ -14247,6 +15350,7 @@ export type UserUpdateWithoutBusinessPartnerInput = {
   reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUpdateManyWithoutTriggeredByNestedInput
@@ -14282,6 +15386,7 @@ export type UserUncheckedUpdateWithoutBusinessPartnerInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14316,6 +15421,7 @@ export type UserUncheckedUpdateWithoutBusinessPartnerInput = {
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditRoundsTriggered?: Prisma.AuditRoundUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -14351,6 +15457,7 @@ export type UserUncheckedUpdateManyWithoutBusinessPartnerInput = {
   vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14393,6 +15500,7 @@ export type UserCountOutputType = {
   reportValidations: number
   activityLogs: number
   importExportLogs: number
+  budgetTransactions: number
   businessPartnerContact: number
   uploadedEvidence: number
   factoryAuditRoundsTriggered: number
@@ -14432,6 +15540,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   reportValidations?: boolean | UserCountOutputTypeCountReportValidationsArgs
   activityLogs?: boolean | UserCountOutputTypeCountActivityLogsArgs
   importExportLogs?: boolean | UserCountOutputTypeCountImportExportLogsArgs
+  budgetTransactions?: boolean | UserCountOutputTypeCountBudgetTransactionsArgs
   businessPartnerContact?: boolean | UserCountOutputTypeCountBusinessPartnerContactArgs
   uploadedEvidence?: boolean | UserCountOutputTypeCountUploadedEvidenceArgs
   factoryAuditRoundsTriggered?: boolean | UserCountOutputTypeCountFactoryAuditRoundsTriggeredArgs
@@ -14627,6 +15736,13 @@ export type UserCountOutputTypeCountImportExportLogsArgs<ExtArgs extends runtime
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountBudgetTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BudgetTransactionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountBusinessPartnerContactArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.BusinessPartnerContactWhereInput
 }
@@ -14730,6 +15846,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   vertical?: boolean
   managerCode1?: boolean
   managerCode2?: boolean
+  verticalId?: boolean
   location?: boolean
   designationId?: boolean
   divisionId?: boolean
@@ -14742,6 +15859,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   created_at?: boolean
   updated_at?: boolean
   branch?: boolean | Prisma.User$branchArgs<ExtArgs>
+  assignedVertical?: boolean | Prisma.User$assignedVerticalArgs<ExtArgs>
   designation?: boolean | Prisma.User$designationArgs<ExtArgs>
   division?: boolean | Prisma.User$divisionArgs<ExtArgs>
   costCenter?: boolean | Prisma.User$costCenterArgs<ExtArgs>
@@ -14770,6 +15888,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   reportValidations?: boolean | Prisma.User$reportValidationsArgs<ExtArgs>
   activityLogs?: boolean | Prisma.User$activityLogsArgs<ExtArgs>
   importExportLogs?: boolean | Prisma.User$importExportLogsArgs<ExtArgs>
+  budgetTransactions?: boolean | Prisma.User$budgetTransactionsArgs<ExtArgs>
   businessPartnerContact?: boolean | Prisma.User$businessPartnerContactArgs<ExtArgs>
   uploadedEvidence?: boolean | Prisma.User$uploadedEvidenceArgs<ExtArgs>
   factoryAuditRoundsTriggered?: boolean | Prisma.User$factoryAuditRoundsTriggeredArgs<ExtArgs>
@@ -14806,6 +15925,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   vertical?: boolean
   managerCode1?: boolean
   managerCode2?: boolean
+  verticalId?: boolean
   location?: boolean
   designationId?: boolean
   divisionId?: boolean
@@ -14818,6 +15938,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   created_at?: boolean
   updated_at?: boolean
   branch?: boolean | Prisma.User$branchArgs<ExtArgs>
+  assignedVertical?: boolean | Prisma.User$assignedVerticalArgs<ExtArgs>
   designation?: boolean | Prisma.User$designationArgs<ExtArgs>
   division?: boolean | Prisma.User$divisionArgs<ExtArgs>
   costCenter?: boolean | Prisma.User$costCenterArgs<ExtArgs>
@@ -14845,6 +15966,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   vertical?: boolean
   managerCode1?: boolean
   managerCode2?: boolean
+  verticalId?: boolean
   location?: boolean
   designationId?: boolean
   divisionId?: boolean
@@ -14857,6 +15979,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   created_at?: boolean
   updated_at?: boolean
   branch?: boolean | Prisma.User$branchArgs<ExtArgs>
+  assignedVertical?: boolean | Prisma.User$assignedVerticalArgs<ExtArgs>
   designation?: boolean | Prisma.User$designationArgs<ExtArgs>
   division?: boolean | Prisma.User$divisionArgs<ExtArgs>
   costCenter?: boolean | Prisma.User$costCenterArgs<ExtArgs>
@@ -14884,6 +16007,7 @@ export type UserSelectScalar = {
   vertical?: boolean
   managerCode1?: boolean
   managerCode2?: boolean
+  verticalId?: boolean
   location?: boolean
   designationId?: boolean
   divisionId?: boolean
@@ -14897,9 +16021,10 @@ export type UserSelectScalar = {
   updated_at?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "first_name" | "last_name" | "email" | "phone_number" | "password" | "is_active" | "is_default_login" | "employeeCode" | "bydId" | "s4Id" | "tallyId" | "c4cId" | "address" | "branchId" | "department" | "role" | "vertical" | "managerCode1" | "managerCode2" | "location" | "designationId" | "divisionId" | "costCenterId" | "isDefaultContact" | "userType" | "joinedOn" | "grade" | "businessPartnerId" | "created_at" | "updated_at", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "first_name" | "last_name" | "email" | "phone_number" | "password" | "is_active" | "is_default_login" | "employeeCode" | "bydId" | "s4Id" | "tallyId" | "c4cId" | "address" | "branchId" | "department" | "role" | "vertical" | "managerCode1" | "managerCode2" | "verticalId" | "location" | "designationId" | "divisionId" | "costCenterId" | "isDefaultContact" | "userType" | "joinedOn" | "grade" | "businessPartnerId" | "created_at" | "updated_at", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.User$branchArgs<ExtArgs>
+  assignedVertical?: boolean | Prisma.User$assignedVerticalArgs<ExtArgs>
   designation?: boolean | Prisma.User$designationArgs<ExtArgs>
   division?: boolean | Prisma.User$divisionArgs<ExtArgs>
   costCenter?: boolean | Prisma.User$costCenterArgs<ExtArgs>
@@ -14928,6 +16053,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   reportValidations?: boolean | Prisma.User$reportValidationsArgs<ExtArgs>
   activityLogs?: boolean | Prisma.User$activityLogsArgs<ExtArgs>
   importExportLogs?: boolean | Prisma.User$importExportLogsArgs<ExtArgs>
+  budgetTransactions?: boolean | Prisma.User$budgetTransactionsArgs<ExtArgs>
   businessPartnerContact?: boolean | Prisma.User$businessPartnerContactArgs<ExtArgs>
   uploadedEvidence?: boolean | Prisma.User$uploadedEvidenceArgs<ExtArgs>
   factoryAuditRoundsTriggered?: boolean | Prisma.User$factoryAuditRoundsTriggeredArgs<ExtArgs>
@@ -14944,6 +16070,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.User$branchArgs<ExtArgs>
+  assignedVertical?: boolean | Prisma.User$assignedVerticalArgs<ExtArgs>
   designation?: boolean | Prisma.User$designationArgs<ExtArgs>
   division?: boolean | Prisma.User$divisionArgs<ExtArgs>
   costCenter?: boolean | Prisma.User$costCenterArgs<ExtArgs>
@@ -14951,6 +16078,7 @@ export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 }
 export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.User$branchArgs<ExtArgs>
+  assignedVertical?: boolean | Prisma.User$assignedVerticalArgs<ExtArgs>
   designation?: boolean | Prisma.User$designationArgs<ExtArgs>
   division?: boolean | Prisma.User$divisionArgs<ExtArgs>
   costCenter?: boolean | Prisma.User$costCenterArgs<ExtArgs>
@@ -14961,6 +16089,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "User"
   objects: {
     branch: Prisma.$BranchPayload<ExtArgs> | null
+    assignedVertical: Prisma.$VerticalPayload<ExtArgs> | null
     designation: Prisma.$DesignationPayload<ExtArgs> | null
     division: Prisma.$DivisionPayload<ExtArgs> | null
     costCenter: Prisma.$CostCenterPayload<ExtArgs> | null
@@ -14989,6 +16118,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     reportValidations: Prisma.$EventReportPayload<ExtArgs>[]
     activityLogs: Prisma.$ActivityLogPayload<ExtArgs>[]
     importExportLogs: Prisma.$ImportExportLogPayload<ExtArgs>[]
+    budgetTransactions: Prisma.$BudgetTransactionPayload<ExtArgs>[]
     businessPartnerContact: Prisma.$BusinessPartnerContactPayload<ExtArgs>[]
     uploadedEvidence: Prisma.$EvidencePayload<ExtArgs>[]
     factoryAuditRoundsTriggered: Prisma.$AuditRoundPayload<ExtArgs>[]
@@ -15023,6 +16153,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     vertical: string | null
     managerCode1: string | null
     managerCode2: string | null
+    verticalId: string | null
     location: string | null
     designationId: string | null
     divisionId: string | null
@@ -15429,6 +16560,7 @@ readonly fields: UserFieldRefs;
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   branch<T extends Prisma.User$branchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$branchArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  assignedVertical<T extends Prisma.User$assignedVerticalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedVerticalArgs<ExtArgs>>): Prisma.Prisma__VerticalClient<runtime.Types.Result.GetResult<Prisma.$VerticalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   designation<T extends Prisma.User$designationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$designationArgs<ExtArgs>>): Prisma.Prisma__DesignationClient<runtime.Types.Result.GetResult<Prisma.$DesignationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   division<T extends Prisma.User$divisionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$divisionArgs<ExtArgs>>): Prisma.Prisma__DivisionClient<runtime.Types.Result.GetResult<Prisma.$DivisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   costCenter<T extends Prisma.User$costCenterArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$costCenterArgs<ExtArgs>>): Prisma.Prisma__CostCenterClient<runtime.Types.Result.GetResult<Prisma.$CostCenterPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -15457,6 +16589,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   reportValidations<T extends Prisma.User$reportValidationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportValidationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activityLogs<T extends Prisma.User$activityLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$activityLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   importExportLogs<T extends Prisma.User$importExportLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$importExportLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImportExportLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  budgetTransactions<T extends Prisma.User$budgetTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$budgetTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BudgetTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   businessPartnerContact<T extends Prisma.User$businessPartnerContactArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$businessPartnerContactArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BusinessPartnerContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   uploadedEvidence<T extends Prisma.User$uploadedEvidenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$uploadedEvidenceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvidencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   factoryAuditRoundsTriggered<T extends Prisma.User$factoryAuditRoundsTriggeredArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$factoryAuditRoundsTriggeredArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditRoundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -15518,6 +16651,7 @@ export interface UserFieldRefs {
   readonly vertical: Prisma.FieldRef<"User", 'String'>
   readonly managerCode1: Prisma.FieldRef<"User", 'String'>
   readonly managerCode2: Prisma.FieldRef<"User", 'String'>
+  readonly verticalId: Prisma.FieldRef<"User", 'String'>
   readonly location: Prisma.FieldRef<"User", 'String'>
   readonly designationId: Prisma.FieldRef<"User", 'String'>
   readonly divisionId: Prisma.FieldRef<"User", 'String'>
@@ -15946,6 +17080,25 @@ export type User$branchArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    */
   include?: Prisma.BranchInclude<ExtArgs> | null
   where?: Prisma.BranchWhereInput
+}
+
+/**
+ * User.assignedVertical
+ */
+export type User$assignedVerticalArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Vertical
+   */
+  select?: Prisma.VerticalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Vertical
+   */
+  omit?: Prisma.VerticalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VerticalInclude<ExtArgs> | null
+  where?: Prisma.VerticalWhereInput
 }
 
 /**
@@ -16598,6 +17751,30 @@ export type User$importExportLogsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.ImportExportLogScalarFieldEnum | Prisma.ImportExportLogScalarFieldEnum[]
+}
+
+/**
+ * User.budgetTransactions
+ */
+export type User$budgetTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BudgetTransaction
+   */
+  select?: Prisma.BudgetTransactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BudgetTransaction
+   */
+  omit?: Prisma.BudgetTransactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BudgetTransactionInclude<ExtArgs> | null
+  where?: Prisma.BudgetTransactionWhereInput
+  orderBy?: Prisma.BudgetTransactionOrderByWithRelationInput | Prisma.BudgetTransactionOrderByWithRelationInput[]
+  cursor?: Prisma.BudgetTransactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BudgetTransactionScalarFieldEnum | Prisma.BudgetTransactionScalarFieldEnum[]
 }
 
 /**

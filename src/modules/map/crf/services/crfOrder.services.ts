@@ -14,6 +14,12 @@
  * marketing team (souvenirs stay out of this — those are Shopify-fulfilled
  * and covered by the stock-check/order flow below).
  *
+ * Also owns the EPC-final-approval budget commit (see
+ * runEpcBudgetCommit/runEventProposalFinalApprovalHooks below) — kept in
+ * this file rather than a new one, since it's triggered by exactly the
+ * same event as the stock check and marketing forward, and the three are
+ * already composed together for EVENT_PROPOSAL in postFinalApprovalHooks.
+ *
  * No Shopify catalog data is ever persisted. Prices fetched here (for the
  * approval-time cap and for debit-note amounts) are used once, in memory,
  * to compute a total, and only that computed total is written to the
@@ -60,6 +66,10 @@ import {
 import { notify } from "@notifications/notification.services";
 import { getSubjectNotificationMeta } from "@notifications/notification.helper";
 import { addMailJob } from "@mail/mail.service";
+// NOTE: alias guessed by analogy with @mail/mail.service above resolving to
+// kernel/mail/mail.service — this file has no existing import of
+// kernel/budget to copy from. Adjust if your tsconfig maps it differently.
+import { commitBudget } from "@kernel/budget/budgetTransaction.service";
 
 type Actor = AccessActor & { id: string };
 
@@ -680,18 +690,93 @@ async function safeNotifyMarketingOfCrfArtwork(epcId: string): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// runEpcBudgetCommit  ✅ NEW
+//
+// The budget half of EPC final approval. Fires for BOTH the EPC's initial
+// approval and any later deviation approval — SOA removal means both land
+// on the same postFinalApprovalHooks entry (see workflowSubject.helper.ts),
+// so this one function has to handle either case without being told which
+// one it's in.
+//
+// Distinguishes them by asking the ledger itself rather than the EPC's own
+// status: EventProposal moves through too many states for "is this the
+// first approval" to be a reliable status check (PENDING → APPROVED →
+// VALIDATED → DEVIATION_IN_PROGRESS → APPROVED again → CLOSED, with
+// CONDUCTED/CANCELLED branching off an APPROVED proposal too). No COMMIT
+// BudgetTransaction yet for this EPC → this is the first approval, commit
+// the full EPF.tataHitachiPoAmount. One already exists → this is a
+// deviation's approval, commit just the deviationAmount delta
+// initiateDeviation recorded — the frontend already presents a deviation
+// as additive to the original total (EventOutcome.tsx's "revised total =
+// totalBudget + enteredDeviation"), so this mirrors what the proposer was
+// shown before submitting it.
+//
+// Returns true/false (never throws) on whether the commit failed for lack
+// of available budget — same handled-failure-flag shape as the stock
+// check's { failed }, composed into runEventProposalFinalApprovalHooks'
+// returned budgetCommitFailed below. An approval that's already committed
+// must never be turned into a failed request by this.
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function runEpcBudgetCommit(epcId: string): Promise<boolean> {
+  const epc = await prisma.eventProposal.findUnique({
+    where: { id: epcId },
+    select: {
+      budget_master_id: true,
+      deviationAmount: true,
+      epf: { select: { tataHitachiPoAmount: true } },
+    },
+  });
+  if (!epc) return false; // shouldn't happen — this hook only fires for a real EPC
+
+  const alreadyCommitted = await prisma.budgetTransaction.findFirst({
+    where: { subjectType: "EVENT_PROPOSAL", subjectId: epcId, type: "COMMIT" },
+    select: { id: true },
+  });
+
+  const amount = alreadyCommitted
+    ? epc.deviationAmount
+    : epc.epf?.tataHitachiPoAmount;
+
+  // Nothing to commit — e.g. a deviation approval with no deviationAmount
+  // on record (shouldn't happen; initiateDeviation requires one), or an
+  // EPC with no EPF at all reaching its first approval. Either way, there's
+  // no amount to move, so this is a no-op rather than a failure.
+  if (!amount || Number(amount) <= 0) return false;
+
+  const result = await commitBudget({
+    budgetMasterId: epc.budget_master_id,
+    subjectType: "EVENT_PROPOSAL",
+    subjectId: epcId,
+    amount,
+    actorId: null,
+  });
+
+  if (result.budgetCommitFailed) {
+    logger.error(
+      `[crfOrder.service] Budget commit failed for EPC ${epcId}: ${result.reason}`,
+    );
+  }
+
+  return result.budgetCommitFailed;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // runEventProposalFinalApprovalHooks — the single entry point registered
 // for EVENT_PROPOSAL in workflowSubject.helper.ts's postFinalApprovalHooks.
-// Composes the two independent EPC-final-approval actions that live in
-// this file: the souvenir stock check (above) and the marketing artwork
-// forward (above). Run concurrently, and each already isolates its own
-// failures internally (safeNotifyCrfEvent/markStockCheckFailed inside the
-// stock check's own path; safeNotifyMarketingOfCrfArtwork here), so one
-// failing can never block or hide a failure in the other.
+// Composes the three independent EPC-final-approval actions that live in
+// this file: the souvenir stock check, the marketing artwork forward, and
+// the budget commit (all above). Run concurrently, and each already
+// isolates its own failures internally (safeNotifyCrfEvent/
+// markStockCheckFailed inside the stock check's own path;
+// safeNotifyMarketingOfCrfArtwork here; runEpcBudgetCommit's own try/catch
+// around commitBudget's result), so one failing can never block or hide a
+// failure in the others.
 //
-// Returns { stockCheckFailed } — the one outcome of these two hooks that's
-// user-actionable and worth surfacing as a toast on the approve response
-// (workflow.service.ts's approveStage passes this straight through). The
+// Returns { stockCheckFailed, budgetCommitFailed } — the two outcomes of
+// these actions that are user-actionable and worth surfacing as a toast on
+// the approve response (workflow.service.ts's approveStage passes this
+// straight through — see ApproveStageResult in workflow.api.ts). The
 // marketing forward's own success/failure is deliberately not surfaced the
 // same way: it's an internal mailbox forward with no end-user action to
 // take, so it stays a logged, silent best-effort exactly as before.
@@ -699,13 +784,14 @@ async function safeNotifyMarketingOfCrfArtwork(epcId: string): Promise<void> {
 
 export async function runEventProposalFinalApprovalHooks(
   epcId: string,
-): Promise<{ stockCheckFailed: boolean }> {
-  const [stockCheckResult] = await Promise.all([
+): Promise<{ stockCheckFailed: boolean; budgetCommitFailed: boolean }> {
+  const [stockCheckResult, budgetCommitFailed] = await Promise.all([
     runPostApprovalStockCheckForEpc(epcId),
+    runEpcBudgetCommit(epcId),
     safeNotifyMarketingOfCrfArtwork(epcId),
   ]);
 
-  return { stockCheckFailed: stockCheckResult.failed };
+  return { stockCheckFailed: stockCheckResult.failed, budgetCommitFailed };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

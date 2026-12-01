@@ -15,6 +15,8 @@ import {
   getHandoutDetail,
   resubmitHandout,
   getHandoutApprovalWorkflow,
+  // ✅ NEW
+  getHandoutBudgetOptions,
   type CreateHandoutInput,
   type ListHandoutsInput,
 } from "./handouts.services";
@@ -100,6 +102,26 @@ export const getHandoutApprovalWorkflowMeta = async (
   try {
     const actor = requireActor(req);
     const result = await getHandoutApprovalWorkflow(actor);
+    res.status(200).json({ success: true, data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /handouts/budget-options  ✅ NEW
+//
+// Lets the New Handout Request form know, before the requester fills out
+// and submits the whole form, whether a budget picker needs to be shown —
+// see getHandoutBudgetOptions's own doc comment in handouts.services.ts for
+// the 0/1/many-candidate contract this returns.
+export const getHandoutBudgetOptionsMeta = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const actor = requireActor(req);
+    const result = await getHandoutBudgetOptions(actor);
     res.status(200).json({ success: true, data: result });
   } catch (error) {
     next(error);
