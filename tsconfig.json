@@ -33,7 +33,8 @@
 			"@guest/*": ["./src/modules/guest/*"],
 			"@vendor-onboarding/*": ["./src/modules/vendor-onboarding/*"],
 			"@medi-claim/*": ["./src/modules/medi-claim/*"],
-			"@dia/*": ["./src/modules/dia/*"]
+			"@dealerAudit/*": ["./src/modules/dealer-audit/*"],
+			"@cpp/*": ["./src/modules/cpp/*"]
 		}
 	},
 	"include": [
@@ -46,7 +47,8 @@
 		"dist",
 		"generated",
 		"prisma.config.ts",
-		"prisma"
+		"prisma",
+		"**/*.spec.ts"
 	],
 	"ts-node": {
 		"files": true
