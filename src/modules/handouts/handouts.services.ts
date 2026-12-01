@@ -360,12 +360,18 @@ const resolveHandoutBudget = async (
 //   2+ budgets → frontend must render a picker and send the chosen id as
 //               budgetMasterId on createHandout.
 //
-// `label` is a best-guess display string — fiscal_year + id_desc/code are
-// the only descriptive BudgetMaster fields that appear anywhere earlier in
-// this feature's history (the pre-Pass-1 fields); I don't have this
-// model's full column list in this session to confirm these are still the
-// right ones to show a requester picking between budgets. Verify against
-// the real BudgetMaster model and adjust the `select`/label below if not.
+// ✅ CHANGED — returns `code`/`description`/`fiscalYear` as three separate
+// BudgetMaster fields instead of a one-off server-composed `label` string.
+// EPC's own budget dropdown (kernel/reference-data/masterData.controller.ts's
+// getMasterData) already establishes the convention for exposing this same
+// model to a form: `label: b.code`, `description: b.id_desc`,
+// `fiscalYear: b.fiscal_year` — never joined server-side. The previous
+// version here invented its own joined string (`${fiscal_year} — ${id_desc
+// ?? code}`), which was both inconsistent with that convention and
+// unverified against the real schema at the time it was written. The
+// frontend now composes the display string — see HandoutDetailsFields.tsx's
+// formatBudgetOptionLabel — the same way EpcFormFields.tsx builds its own
+// budget labels from these same three fields.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const getHandoutBudgetOptions = async (actor: Actor) => {
@@ -392,7 +398,9 @@ export const getHandoutBudgetOptions = async (actor: Actor) => {
     verticalId: requester.verticalId,
     budgets: budgets.map((budget) => ({
       id: budget.id,
-      label: `${budget.fiscal_year} — ${budget.id_desc ?? budget.code}`,
+      code: budget.code,
+      description: budget.id_desc ?? null,
+      fiscalYear: budget.fiscal_year,
     })),
   };
 };
