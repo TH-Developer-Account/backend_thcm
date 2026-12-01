@@ -38,6 +38,12 @@ import {
 // approval-stage preview below: the same ADMIN-owned-template match rule
 // assignWorkflow uses when a handout is actually created.
 import { templateMatchResolvers } from "@kernel/workflow/workflow.helper";
+// ✅ NEW — same budget-availability read EPF's createEPF/updateEPF use
+// (modules/map/epf/epf.controller.ts), reused here rather than
+// reimplemented. See assertHandoutWithinAvailableBudget below for why
+// Handouts checks the WHOLE item total, unlike EPF's dealer/Tata-Hitachi
+// split.
+import { getAvailableBudget } from "@kernel/budget/budgetTransaction.service";
 
 // ✅ CHANGED — createHandout now actually attaches a real WorkflowInstance
 // (see createHandout below) via the generic kernel engine's assignWorkflow,
@@ -72,6 +78,15 @@ import { templateMatchResolvers } from "@kernel/workflow/workflow.helper";
 // resubmitHandout deliberately does NOT re-resolve either field: it only
 // replaces items (see its own comment below), and vertical/budget
 // resolution depends on the requester, not on the items.
+//
+// ✅ NEW — budget-availability guard, advisory only (see
+// assertHandoutWithinAvailableBudget below). Applied in BOTH createHandout
+// and resubmitHandout — a handout has no DRAFT state, so createHandout's
+// call IS the submit moment, and resubmitHandout can change `items` (and
+// therefore the total) before the request goes back to the approver with
+// nothing committed yet either. The actual, race-safe commit is still the
+// one in runHandoutFinalApprovalHook's commitBudget call, at final
+// approval — unchanged by this pass.
 
 // ── Request-number generation ───────────────────────────────────────────────
 // Mirrors epcNumber.ts exactly: pure application-code composition of
@@ -185,6 +200,48 @@ const validateCreateInput = (input: CreateHandoutInput): void => {
     if (typeof item.rate !== "number" || item.rate < 0) {
       throw new ApiError(400, `Invalid rate for ${item.sku}`);
     }
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// assertHandoutWithinAvailableBudget  ✅ NEW
+//
+// Advisory guard, mirroring epf.controller.ts's assertWithinAvailableBudget
+// — reads the SAME sapTotalAmount - mapCommittedAmount headroom via
+// getAvailableBudget (kernel/budget/budgetTransaction.service.ts) rather
+// than duplicating that arithmetic, and throws before any row is written.
+//
+// Unlike EPF (which checks only the Tata Hitachi share of the event cost),
+// Handouts has no dealer/Tata-Hitachi split — the whole request draws
+// against one vertical's budget, so the amount checked here is the full
+// item total (Σ quantity × rate), the exact figure
+// handoutsDecision.services.ts's runHandoutFinalApprovalHook later commits.
+//
+// Deliberately NOT the money-moving commit itself: this is a plain read
+// with no row lock, so a concurrent approval elsewhere can still change
+// the real number between this check and whenever this request is later
+// approved. That's fine — this only exists to stop an obviously-over-
+// budget request from ever reaching PENDING_APPROVAL; the one check that
+// must never race is commitBudget's own atomic UPDATE ... WHERE ...
+// RETURNING, still the only place money actually moves.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const calculateHandoutItemsTotal = (
+  items: CreateHandoutInput["items"],
+): number => items.reduce((sum, item) => sum + item.quantity * item.rate, 0);
+
+const assertHandoutWithinAvailableBudget = async (
+  budgetMasterId: string,
+  items: CreateHandoutInput["items"],
+): Promise<void> => {
+  const amount = calculateHandoutItemsTotal(items);
+  const available = await getAvailableBudget(budgetMasterId);
+
+  if (available.lessThan(amount)) {
+    throw new ApiError(
+      400,
+      `This request's total (₹${amount.toLocaleString("en-IN")}) exceeds the available budget (₹${available.toFixed(2)}). It cannot be submitted.`,
+    );
   }
 };
 
@@ -383,6 +440,11 @@ export const createHandout = async (
     actor.id,
     input.budgetMasterId,
   );
+
+  // ✅ NEW — a handout has no DRAFT state, so this create call IS the
+  // submit moment; see assertHandoutWithinAvailableBudget above. Run after
+  // budgetMasterId is known and before the retry loop writes anything.
+  await assertHandoutWithinAvailableBudget(budgetMasterId, input.items);
 
   const attempt = async (
     retried: boolean,
@@ -717,6 +779,12 @@ export const getHandoutDetail = async (actor: Actor, handoutId: string) => {
 // against the budget yet, and the requester's vertical hasn't changed just
 // because they're editing items. The original resolution from createHandout
 // stands.
+//
+// ✅ NEW — the budget-availability guard runs here too, against the
+// *original* budgetMasterId (never re-resolved, per the paragraph above)
+// but the *resubmitted* items — a resubmit can raise the request's total
+// past what's now available, and nothing has been committed yet to catch
+// that otherwise. See assertHandoutWithinAvailableBudget above.
 
 export const resubmitHandout = async (
   actor: Actor,
@@ -735,6 +803,21 @@ export const resubmitHandout = async (
   );
 
   validateCreateInput(input);
+
+  // ✅ NEW — see file header above. access.handout.budgetMasterId is the
+  // original resolution from createHandout; it's nullable on the model
+  // only for pre-existing rows created before that resolution existed; a
+  // handout reaching resubmit today always has one set.
+  if (!access.handout.budgetMasterId) {
+    throw new ApiError(
+      400,
+      "This handout has no budget resolved — cannot verify available budget",
+    );
+  }
+  await assertHandoutWithinAvailableBudget(
+    access.handout.budgetMasterId,
+    input.items,
+  );
 
   await prisma.$transaction(async (tx) => {
     await tx.handoutItem.deleteMany({ where: { handoutId } });
