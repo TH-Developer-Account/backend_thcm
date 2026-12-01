@@ -128,6 +128,12 @@ const USER_FIELDS_SELECT = {
 // above) — selected the same way and flattened by formatCurrentUser below,
 // so the response shape (designation/branch as a plain string) stays
 // unchanged for whatever reads GET/PATCH /users/me.
+//
+// ✅ NEW — `vertical` (the legacy free-text column, still the one every
+// display consumer reads — see schema.prisma's User.verticalId comment)
+// is now selected here too. Without it, EPC's create-mode profile prefill
+// (useEpcForm.ts) had no vertical to prefill from at all — not an id/name
+// mismatch, there was simply no field in this response for it to read.
 const CURRENT_USER_SELECT = {
   id: true,
   first_name: true,
@@ -143,6 +149,7 @@ const CURRENT_USER_SELECT = {
   userType: true,
   zones: { select: { id: true, region_name: true } },
   branch: { select: { id: true, branch_name: true } },
+  vertical: true,
 } satisfies Prisma.UserSelect;
 
 type CurrentUserRecord = Prisma.UserGetPayload<{
@@ -159,6 +166,12 @@ function formatCurrentUser({
     ...user,
     designation: designation?.name ?? null,
     zones: zones.map((zone) => zone.region_name),
+    // ✅ NEW — ids alongside the existing display-name array, same pairing
+    // formatUser (below) already returns for the admin user list. A user
+    // can hold more than one zone (User.zones is many-to-many); EPC's
+    // create-mode prefill (useEpcForm.ts) needs real ids to match against
+    // the Zone/region master by id, not by re-parsing display names.
+    zoneIds: zones.map((zone) => zone.id),
     branch: branch?.branch_name ?? null,
   };
 }
@@ -357,7 +370,7 @@ function respondWithODataResults(url: string, environmentPrefix: string) {
 
 const USER_LIST_EQUALITY_FILTERS = ["businessPartnerId", "userType"];
 
-// User stores only is_active; the status names match the frontend tabs.
+// User stores only is_active, not "Blocked"; the status names match the frontend tabs.
 const USER_STATUS_FILTERS: Record<string, Prisma.UserWhereInput> = {
   Active: { is_active: true },
   Inactive: { is_active: false },

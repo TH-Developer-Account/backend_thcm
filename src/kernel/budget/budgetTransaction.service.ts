@@ -266,3 +266,63 @@ export async function replenishBudget(params: {
     }
   });
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// getBudgetSummary
+//
+// Read-only MAP-calculated figures for ONE budget, for display (the EPF/
+// Handout "Budget Summary" panels) — not a financial write path, so unlike
+// commitBudget/replenishBudget above this doesn't need its own transaction.
+//
+// Replaces the old live SAP OData budget lookup (getBudgetOData, removed
+// from masterData.controller.ts): that call used to hit SAP directly on
+// every form load. Now that SAP's figures are pulled once a year into
+// BudgetMaster.sap*Amount (see schema.prisma), the only two numbers that
+// still need computing at read time are the two the schema.prisma comment
+// documents but that, until now, no function actually computed:
+//
+//   mapAvailableAmount = sapTotalAmount - mapCommittedAmount
+//   mapAllocatedAmount = sum(BudgetTransaction.amount where type = COMMIT
+//                             and allocatedAt is not null, for this budget)
+//
+// Returns null for an unknown budgetMasterId so the caller can 404 rather
+// than surface a zeroed-out budget.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type BudgetSummary = {
+  annualBudget: number;
+  availableBudget: number;
+  allotedBudget: number;
+};
+
+export async function getBudgetSummary(
+  budgetMasterId: string,
+): Promise<BudgetSummary | null> {
+  const [budgetMaster, allocated] = await Promise.all([
+    prisma.budgetMaster.findUnique({
+      where: { id: budgetMasterId },
+      select: { sapTotalAmount: true, mapCommittedAmount: true },
+    }),
+    prisma.budgetTransaction.aggregate({
+      where: {
+        budgetMasterId,
+        type: BudgetTransactionType.COMMIT,
+        allocatedAt: { not: null },
+      },
+      _sum: { amount: true },
+    }),
+  ]);
+
+  if (!budgetMaster) return null;
+
+  const availableBudget = budgetMaster.sapTotalAmount.minus(
+    budgetMaster.mapCommittedAmount,
+  );
+  const allotedBudget = allocated._sum.amount ?? new Prisma.Decimal(0);
+
+  return {
+    annualBudget: budgetMaster.sapTotalAmount.toNumber(),
+    availableBudget: availableBudget.toNumber(),
+    allotedBudget: allotedBudget.toNumber(),
+  };
+}

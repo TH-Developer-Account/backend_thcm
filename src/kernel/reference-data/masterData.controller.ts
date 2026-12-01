@@ -5,6 +5,7 @@ import ApiError from "@shared/utils/apiError";
 import { ProductType } from "../../prisma/generated/prisma/client";
 import { Request, Response, NextFunction } from "express";
 import { handleCreate, handleUpdate } from "./masterData.helper";
+import { getBudgetSummary as getBudgetSummaryForMaster } from "../budget/budgetTransaction.service";
 
 const formatOptions = <T>(
   data: T[],
@@ -282,6 +283,43 @@ export const getProductsByType = async (
   }
 };
 
+// getBudgetSummary — replaces the removed getBudgetOData (the live SAP
+// OData lookup below: hardcoded S4 QAS credentials, single hardcoded
+// BudgetCode filter — superseded by the budget commit/replenish feature,
+// since SAP's figures are now pulled once a year into BudgetMaster's
+// sap*Amount columns via the Masters admin screen above, instead of being
+// hit live on every read).
+//
+// Used by the EPF/Handout "Budget Summary" panels (GET /master-data/budget
+// ?budgetId=...) to show the live MAP-calculated available/allotted amounts
+// alongside the annual figure. The arithmetic lives in
+// kernel/budget/budgetTransaction.service.ts, next to the ledger it reads
+// from — this handler only resolves the query param and shapes the
+// response.
+export const getBudgetSummary = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { budgetId } = req.query;
+
+    if (!budgetId || typeof budgetId !== "string") {
+      throw new ApiError(400, "budgetId is required");
+    }
+
+    const summary = await getBudgetSummaryForMaster(budgetId);
+
+    if (!summary) {
+      throw new ApiError(404, "Budget not found");
+    }
+
+    res.json({ data: summary });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // ❌ REMOVED — getBudgetOData (live SAP OData budget lookup, hardcoded S4
 // QAS credentials, single hardcoded BudgetCode filter).
 //
@@ -294,23 +332,3 @@ export const getProductsByType = async (
 // too. If a route still points at `getBudgetOData`, that registration needs
 // removing as well — not located from the files read in this pass, so grep
 // the routes file for `getBudgetOData` before deploying.
-// export const getBudgetOData = async (req: Request, res: Response) => {
-//   try {
-//     const response = await axios.get(
-//       "http://th-s4-qas-ad.tatahitachi.co.in:8001/sap/opu/odata/sap/ZBUDGET_API_SRV/ZSTR_BUDGET_APISet?$filter=BudgetCode%20eq%20%27P1SMN1380105%27&sap-client=635",
-//       {
-//         auth: {
-//           username: "d39351",
-//           password: "Publi@4321",
-//         },
-//         headers: {
-//           Accept: "application/json",
-//         },
-//       },
-//     );
-
-//     res.json(response.data);
-//   } catch (err: any) {
-//     throw new ApiError(500, "Unable to fetch the budget info from s4");
-//   }
-// };
