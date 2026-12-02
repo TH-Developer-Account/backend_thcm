@@ -21,7 +21,6 @@ import {
 	generateAndSendDealerAuditReport,
 } from "./dealerAudit.controller";
 import {
-	// ── Audit cycles (Admin): launch + the option lists its wizard needs ──
 	launchDealerAuditCycle,
 	listReviewerOptions,
 	listDealerOptions,
@@ -170,16 +169,8 @@ router.post(
 	authorize(APP_KEY, MODULE_REVIEW, "write"),
 	asyncHandler(sendForApproval),
 );
-router.post(
-	"/audits/:id/approve",
-	requireAuth,
-	asyncHandler(approveAudit),
-);
-router.post(
-	"/audits/:id/reject",
-	requireAuth,
-	asyncHandler(rejectAudit),
-);
+router.post("/audits/:id/approve", requireAuth, asyncHandler(approveAudit));
+router.post("/audits/:id/reject", requireAuth, asyncHandler(rejectAudit));
 
 // ── Admin surface ──
 // Everything below needs the admin WRITE grant. Reviewers hold only the admin
