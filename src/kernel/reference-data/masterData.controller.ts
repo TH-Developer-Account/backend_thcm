@@ -2,10 +2,14 @@
 import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
 
-import { ProductType } from "../../prisma/generated/prisma/client";
+import { Prisma, ProductType } from "../../prisma/generated/prisma/client";
 import { Request, Response, NextFunction } from "express";
 import { handleCreate, handleUpdate } from "./masterData.helper";
-import { getBudgetSummary as getBudgetSummaryForMaster } from "../budget/budgetTransaction.service";
+import {
+  computeAvailableAmount,
+  getAllocatedAmounts,
+  getBudgetSummary as getBudgetSummaryForMaster,
+} from "../budget/budgetTransaction.service";
 
 const formatOptions = <T>(
   data: T[],
@@ -46,6 +50,7 @@ export const getMasterData = async (req: Request, res: Response) => {
       designations,
       costCenters,
       gradeEligibilities,
+      allocatedAmounts,
     ] = await Promise.all([
       prisma.vertical.findMany({
         // where: { status: "active" },
@@ -140,6 +145,13 @@ export const getMasterData = async (req: Request, res: Response) => {
         select: { id: true, grade: true, annualCap: true },
         orderBy: { grade: "asc" },
       }),
+
+      // MAP's "allocated" figure for every BudgetMaster at once — see
+      // budgetTransaction.service.ts's getAllocatedAmounts for what it
+      // means (same definition getBudgetSummary uses for a single budget
+      // elsewhere in this file). Parameter-free, so it runs here in
+      // parallel instead of needing budgetMasters' ids first.
+      getAllocatedAmounts(),
     ]);
 
     const zoneOptions = formatOptions(zones, {
@@ -162,10 +174,13 @@ export const getMasterData = async (req: Request, res: Response) => {
       // schema.prisma's BudgetMaster comment) rather than resolved to a
       // zone/vertical name here, since the consuming form already has its
       // own zones/vertical option lists to resolve against. The four
-      // sap*Amount fields plus mapCommittedAmount are the raw figures for
-      // the SAP-vs-MAP comparison table — mapAvailableAmount and
-      // mapAllocatedAmount are NOT computed here; both are derived from the
-      // BudgetTransaction ledger, not from this read-only masters feed.
+      // sap*Amount fields plus mapCommittedAmount are BudgetMaster's own
+      // columns; mapAllocatedAmount/mapAvailableAmount are the two derived
+      // figures for the SAP-vs-MAP comparison — computed per row below via
+      // budgetTransaction.service's getAllocatedAmounts/
+      // computeAvailableAmount (the same helpers getBudgetSummary uses for
+      // a single budget), not stored, so they can never drift out of sync
+      // with the ledger they're derived from.
       budgetMasters: budgetMasters.map((b) => ({
         value: b.id,
         label: b.code,
@@ -181,6 +196,11 @@ export const getMasterData = async (req: Request, res: Response) => {
         sapAllocatedAmount: b.sapAllocatedAmount,
         sapAvailableAmount: b.sapAvailableAmount,
         mapCommittedAmount: b.mapCommittedAmount,
+        mapAllocatedAmount: allocatedAmounts.get(b.id) ?? new Prisma.Decimal(0),
+        mapAvailableAmount: computeAvailableAmount(
+          b.sapTotalAmount,
+          b.mapCommittedAmount,
+        ),
       })),
       vertical: verticals.map((b) => ({
         value: b.id,

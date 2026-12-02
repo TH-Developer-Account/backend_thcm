@@ -107,12 +107,30 @@ export async function commitBudget(params: {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// getAvailableBudget  ✅ NEW
+// computeAvailableAmount
+//
+// Pure formula: sapTotalAmount - mapCommittedAmount. Factored out because
+// getAvailableBudget and getBudgetSummary below both need exactly this
+// number from data they've each already fetched themselves (one row vs. a
+// batch) — each inlining its own `.minus()` meant the same formula lived in
+// two places and could silently drift if "available" was ever redefined.
+// This never touches the database; callers own the fetch.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export function computeAvailableAmount(
+  sapTotalAmount: Prisma.Decimal,
+  mapCommittedAmount: Prisma.Decimal,
+): Prisma.Decimal {
+  return sapTotalAmount.minus(mapCommittedAmount);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// getAvailableBudget
 //
 // Read-only snapshot of a BudgetMaster's current headroom — the exact same
 // sapTotalAmount - mapCommittedAmount arithmetic commitBudget's atomic
-// check above uses, factored out so a pre-save ADVISORY check never
-// duplicates (and risks drifting from) that formula.
+// check above uses (via computeAvailableAmount), so a pre-save ADVISORY
+// check never duplicates (and risks drifting from) that formula.
 //
 // Used by epf.controller.ts's createEPF/updateEPF to block an EPF from
 // being SUBMITTED when its tataHitachiPoAmount already exceeds what's
@@ -137,7 +155,10 @@ export async function getAvailableBudget(
     throw new ApiError(404, "Budget not found");
   }
 
-  return budget.sapTotalAmount.minus(budget.mapCommittedAmount);
+  return computeAvailableAmount(
+    budget.sapTotalAmount,
+    budget.mapCommittedAmount,
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -154,7 +175,9 @@ export async function getAvailableBudget(
 // is a relabeling of money that's already committed (the paid/disbursed
 // subset of it), not a new movement — mapAllocatedAmount is read elsewhere
 // as sum(amount) where type=COMMIT and allocatedAt is not null, derived
-// from this same ledger rather than cached separately.
+// from this same ledger rather than cached separately (see
+// ALLOCATED_COMMIT_FILTER, getBudgetSummary and getAllocatedAmounts below —
+// this comment is the one place that states the rule itself).
 //
 // A single updateMany is already one atomic statement, so this doesn't need
 // its own $transaction wrapper on top of it.
@@ -267,6 +290,15 @@ export async function replenishBudget(params: {
   });
 }
 
+// What counts as "allocated": a COMMIT ledger row that's been stamped by
+// markAllocated above. Shared by getBudgetSummary (one budget, below) and
+// getAllocatedAmounts (every budget at once, for the Masters admin screen)
+// so the definition only has to change in one place if it's ever revised.
+const ALLOCATED_COMMIT_FILTER = {
+  type: BudgetTransactionType.COMMIT,
+  allocatedAt: { not: null },
+} as const;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // getBudgetSummary
 //
@@ -278,12 +310,11 @@ export async function replenishBudget(params: {
 // from masterData.controller.ts): that call used to hit SAP directly on
 // every form load. Now that SAP's figures are pulled once a year into
 // BudgetMaster.sap*Amount (see schema.prisma), the only two numbers that
-// still need computing at read time are the two the schema.prisma comment
-// documents but that, until now, no function actually computed:
+// still need computing at read time are:
 //
-//   mapAvailableAmount = sapTotalAmount - mapCommittedAmount
-//   mapAllocatedAmount = sum(BudgetTransaction.amount where type = COMMIT
-//                             and allocatedAt is not null, for this budget)
+//   availableBudget = sapTotalAmount - mapCommittedAmount  (computeAvailableAmount)
+//   allotedBudget   = sum(BudgetTransaction.amount where type = COMMIT
+//                         and allocatedAt is not null, for this budget)
 //
 // Returns null for an unknown budgetMasterId so the caller can 404 rather
 // than surface a zeroed-out budget.
@@ -304,18 +335,15 @@ export async function getBudgetSummary(
       select: { sapTotalAmount: true, mapCommittedAmount: true },
     }),
     prisma.budgetTransaction.aggregate({
-      where: {
-        budgetMasterId,
-        type: BudgetTransactionType.COMMIT,
-        allocatedAt: { not: null },
-      },
+      where: { budgetMasterId, ...ALLOCATED_COMMIT_FILTER },
       _sum: { amount: true },
     }),
   ]);
 
   if (!budgetMaster) return null;
 
-  const availableBudget = budgetMaster.sapTotalAmount.minus(
+  const availableBudget = computeAvailableAmount(
+    budgetMaster.sapTotalAmount,
     budgetMaster.mapCommittedAmount,
   );
   const allotedBudget = allocated._sum.amount ?? new Prisma.Decimal(0);
@@ -325,4 +353,33 @@ export async function getBudgetSummary(
     availableBudget: availableBudget.toNumber(),
     allotedBudget: allotedBudget.toNumber(),
   };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// getAllocatedAmounts  ✅ NEW
+//
+// The same "allocated" figure getBudgetSummary computes for one budget
+// above, batched across every BudgetMaster row at once — for the Masters
+// admin screen's SAP-vs-MAP comparison (masterData.controller.ts's
+// getMasterData), which needs every row's figure in a single request
+// rather than one aggregate query per row. Parameter-free so it can run in
+// the same Promise.all as getMasterData's other reads, instead of waiting
+// on budgetMasters' ids first.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export async function getAllocatedAmounts(): Promise<
+  Map<string, Prisma.Decimal>
+> {
+  const groups = await prisma.budgetTransaction.groupBy({
+    by: ["budgetMasterId"],
+    where: ALLOCATED_COMMIT_FILTER,
+    _sum: { amount: true },
+  });
+
+  return new Map(
+    groups.map((g) => [
+      g.budgetMasterId,
+      g._sum.amount ?? new Prisma.Decimal(0),
+    ]),
+  );
 }
