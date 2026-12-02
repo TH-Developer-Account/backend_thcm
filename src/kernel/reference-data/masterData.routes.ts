@@ -4,7 +4,7 @@ import asyncHandler from "@shared/middleware/async.middleware";
 import { requireAuth, requireSuperAdmin } from "@kernel/auth/auth.middleware";
 
 import {
-  getBudgetOData,
+  getBudgetSummary,
   getMasterData,
   getProductsByType,
   manageMasterData,
@@ -18,7 +18,9 @@ router.use(requireAuth);
 
 router.get("/", asyncHandler(getMasterData));
 router.get("/products", asyncHandler(getProductsByType));
-router.get("/budget", asyncHandler(getBudgetOData));
+// getBudgetSummary (MAP-calculated available/allotted amounts) replaces the
+// old live SAP OData lookup (getBudgetOData) — see masterData.controller.ts.
+router.get("/budget", asyncHandler(getBudgetSummary));
 router.post("/manage", requireSuperAdmin, asyncHandler(manageMasterData));
 
 export default router;

@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
 import { uploadToS3 } from "@shared/utils/aws-s3.services";
+import { getAvailableBudget } from "@kernel/budget/budgetTransaction.service";
 import {
   LINE_ITEM_ATTACHMENT_MIME_TYPES,
   buildLineItemAttachmentS3Key,
@@ -50,6 +51,39 @@ const toValidatedAmount = (value: unknown): number => {
   return amount;
 };
 
+// ─────────────────────────────────────────────────────────────────────────────
+// assertWithinAvailableBudget  ✅ NEW
+//
+// Advisory guard, run only when the EPF is being SUBMITTED (not DRAFT) —
+// mirrors useEpfForm.ts's own "only validate on submit" rule on the
+// frontend. Blocks createEPF/updateEPF outright (throws before anything is
+// written) when the Tata Hitachi share already exceeds what's currently
+// available on the EPC's chosen BudgetMaster.
+//
+// Deliberately NOT the money-moving commit — nothing is reserved or
+// written here, this only reads the current headroom via
+// getAvailableBudget (kernel/budget/budgetTransaction.service.ts). The
+// actual, race-safe commit still happens exactly once, at final approval,
+// via commitBudget — see crfOrder.services.ts's runEpcBudgetCommit. A
+// budget that gets spent by someone else between this check and that later
+// approval can still make the approval-time commit fail; that's handled
+// separately via budgetCommitFailed, not here.
+// ─────────────────────────────────────────────────────────────────────────────
+async function assertWithinAvailableBudget(
+  budgetMasterId: string,
+  tataHitachiPoAmount: unknown,
+): Promise<void> {
+  const amount = Number(tataHitachiPoAmount ?? 0);
+  const available = await getAvailableBudget(budgetMasterId);
+
+  if (available.lessThan(amount)) {
+    throw new ApiError(
+      400,
+      `Tata Hitachi's share (₹${amount.toLocaleString("en-IN")}) exceeds the available budget (₹${available.toFixed(2)}). This event cannot be submitted.`,
+    );
+  }
+}
+
 export const createEPF = async (
   req: Request,
   res: Response,
@@ -64,6 +98,14 @@ export const createEPF = async (
 
     if (!proposal) {
       throw new ApiError(404, "Event Proposal not found");
+    }
+
+    // ✅ NEW — only gate a SUBMITTED EPF; a DRAFT save is never blocked.
+    if (String(epfData.status) === "SUBMITTED") {
+      await assertWithinAvailableBudget(
+        proposal.budget_master_id,
+        epfData.tataHitachiPoAmount,
+      );
     }
 
     const result = await prisma.$transaction(async (tx) => {
@@ -180,6 +222,34 @@ export const updateEPF = async (
       throw new ApiError(
         404,
         "EPF Id is mandatory, Please send the correct EPF Id!",
+      );
+    }
+
+    // ✅ NEW — same submit-only gate as createEPF. updateEPF has no EPC id
+    // on the payload (only epfId), so the EPC's budget_master_id is looked
+    // up via the EPF's own epcId before anything is written.
+    if (String(epfData.status) === "SUBMITTED") {
+      const existingEpf = await prisma.ePF.findUnique({
+        where: { id: epfId as string },
+        select: { epcId: true },
+      });
+
+      if (!existingEpf) {
+        throw new ApiError(404, "EPF not found");
+      }
+
+      const proposal = await prisma.eventProposal.findUnique({
+        where: { id: existingEpf.epcId },
+        select: { budget_master_id: true },
+      });
+
+      if (!proposal) {
+        throw new ApiError(404, "Event Proposal not found");
+      }
+
+      await assertWithinAvailableBudget(
+        proposal.budget_master_id,
+        epfData.tataHitachiPoAmount,
       );
     }
 
