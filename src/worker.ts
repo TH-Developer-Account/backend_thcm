@@ -11,11 +11,10 @@ import {
   startMedicalClaimImportWorker,
   startEventReportGenerationWorker,
   startMachineTelemetrySyncWorker,
-  // startMachineBillingSyncWorker, — TEMPORARILY disabled, see note below
+  startMachineBillingSyncWorker,
 } from "./workers";
 import { registerMachineTelemetrySyncSchedule } from "@modules/machine-telemetry/machineTelemetry.queue";
-// registerMachineBillingSyncSchedule import also disabled — see note below
-// import { registerMachineBillingSyncSchedule } from "@modules/machine-billing/machineBilling.queue";
+import { registerMachineBillingSyncSchedule } from "@modules/machine-billing/machineBilling.queue";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // worker.ts — separate process entry point
@@ -57,7 +56,7 @@ const workers = [
   startMedicalClaimImportWorker(),
   startEventReportGenerationWorker(),
   startMachineTelemetrySyncWorker(),
-  // startMachineBillingSyncWorker(),
+  startMachineBillingSyncWorker(),
 ];
 
 console.info(`[Worker] ${workers.length} workers running`);
@@ -79,12 +78,12 @@ registerMachineTelemetrySyncSchedule().catch((error) => {
 // `workers` array. Not calling this again doesn't remove the schedule
 // that's already registered in Redis from before; it just avoids
 // re-confirming it while the worker that would consume it is also off.
-// registerMachineBillingSyncSchedule().catch((error) => {
-//   console.error(
-//     "[Worker] Failed to register machine billing sync schedule:",
-//     error,
-//   );
-// });
+registerMachineBillingSyncSchedule().catch((error) => {
+  console.error(
+    "[Worker] Failed to register machine billing sync schedule:",
+    error,
+  );
+});
 
 // ── Graceful shutdown ─────────────────────────────────────────────────────────
 // On SIGTERM/SIGINT: stop accepting new jobs, wait for active jobs to finish,
