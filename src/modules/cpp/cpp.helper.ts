@@ -450,7 +450,7 @@ export const approvalBandsOf = (
 /* ===== reference number ===== */
 
 /**
- * "WS" + ddMMyyHHmmss + milliseconds (IST), e.g. WS191126154912347.
+ * "TH" + ddMMyyHHmmss + milliseconds (IST), e.g. TH191126154912347.
  * Same approach as generateVendorOnboardingReferenceNumber: no DB sequence.
  * Uniqueness comes from the timestamp plus the @unique constraint on
  * CppRequest.referenceNumber. A same-millisecond clash fails loudly with P2002
@@ -477,12 +477,12 @@ export function generateCppReferenceNumber(): string {
 	const { day, month, year, hour, minute, second } =
 		getCppReferenceDateParts(now);
 	const ms = String(now.getMilliseconds()).padStart(3, "0");
-	return `WS${day}${month}${year}${hour}${minute}${second}${ms}`;
+	return `TH${day}${month}${year}${hour}${minute}${second}${ms}`;
 }
 
-/** The SAP "source" field is the number only: WS5792955058 -> 5792955058. */
+/** The SAP "source" field is the number only: TH5792955058 -> 5792955058. */
 export const sapReferenceOf = (referenceNumber: string): string =>
-	referenceNumber.replace(/^WS/i, "");
+	referenceNumber.replace(/^TH/i, "");
 
 /* ===== payload ===== */
 // Save payload (POST /cpp, PUT /cpp/:id):
