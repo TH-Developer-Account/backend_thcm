@@ -448,39 +448,79 @@ export const approvalBandsOf = (
 };
 
 /* ===== reference number ===== */
-
-/**
- * "TH" + ddMMyyHHmmss + milliseconds (IST), e.g. TH191126154912347.
- * Same approach as generateVendorOnboardingReferenceNumber: no DB sequence.
- * Uniqueness comes from the timestamp plus the @unique constraint on
- * CppRequest.referenceNumber. A same-millisecond clash fails loudly with P2002
- * instead of creating a duplicate.
- */
+// "TH" + ddmmyyyy + a two-digit number that starts again at 01 every day, e.g.
+// TH0312202601, TH0312202602. The day is the IST day. The SAP "source" field is the
+// same ten digits without "TH" (sapReferenceOf).
+//
+// The number is worked out from the references already saved for that day. The caller
+// holds a transaction-scoped advisory lock while it does that (generateCppReferenceNumber),
+// so two requests created at the same moment cannot take the same number. The unique
+// index on CppRequest.referenceNumber stays as the last guard.
 const CPP_REFERENCE_TIMEZONE = "Asia/Kolkata";
+const CPP_REFERENCE_LOCK_KEY = "cpp_reference_number";
+/** Two digits: 01 to 99 per day. */
+const CPP_REFERENCE_MAX_PER_DAY = 99;
 
 const getCppReferenceDateParts = (date: Date): Record<string, string> => {
 	const parts = new Intl.DateTimeFormat("en-GB", {
 		timeZone: CPP_REFERENCE_TIMEZONE,
 		day: "2-digit",
 		month: "2-digit",
-		year: "2-digit",
-		hour: "2-digit",
-		minute: "2-digit",
-		second: "2-digit",
-		hourCycle: "h23",
+		year: "numeric",
 	}).formatToParts(date);
 	return Object.fromEntries(parts.map((p) => [p.type, p.value]));
 };
 
-export function generateCppReferenceNumber(): string {
-	const now = new Date();
-	const { day, month, year, hour, minute, second } =
-		getCppReferenceDateParts(now);
-	const ms = String(now.getMilliseconds()).padStart(3, "0");
-	return `TH${day}${month}${year}${hour}${minute}${second}${ms}`;
+/** Day part of a reference number: 03122026 for 3 Dec 2026 (IST). */
+export const cppReferenceDayOf = (date: Date): string => {
+	const { day, month, year } = getCppReferenceDateParts(date);
+	return `${day}${month}${year}`;
+};
+
+/**
+ * The next reference number for `day`, given the reference numbers already saved.
+ * Only numbers shaped TH + day + two digits count; older TH + timestamp numbers are ignored.
+ */
+export const nextCppReferenceNumber = (
+	day: string,
+	saved: string[],
+): string => {
+	const pattern = new RegExp(`^TH${day}(\\d{2})$`);
+	let last = 0;
+	for (const reference of saved) {
+		const match = pattern.exec(reference);
+		if (match) last = Math.max(last, Number(match[1]));
+	}
+	const next = last + 1;
+	if (next > CPP_REFERENCE_MAX_PER_DAY)
+		throw new ApiError(
+			409,
+			"All 99 CPP reference numbers for today are used. Try again tomorrow.",
+		);
+	return `TH${day}${String(next).padStart(2, "0")}`;
+};
+
+/**
+ * Creates the next reference number inside the caller's transaction. The advisory lock
+ * is released when that transaction ends, so a second request waits here and then reads
+ * the number the first one saved.
+ */
+export async function generateCppReferenceNumber(
+	tx: Prisma.TransactionClient,
+): Promise<string> {
+	await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${CPP_REFERENCE_LOCK_KEY}))`;
+	const day = cppReferenceDayOf(new Date());
+	const saved = await tx.cppRequest.findMany({
+		where: { referenceNumber: { startsWith: `TH${day}` } },
+		select: { referenceNumber: true },
+	});
+	return nextCppReferenceNumber(
+		day,
+		saved.map((r) => r.referenceNumber),
+	);
 }
 
-/** The SAP "source" field is the number only: TH5792955058 -> 5792955058. */
+/** The SAP "source" field is the number only: TH0312202601 -> 0312202601. */
 export const sapReferenceOf = (referenceNumber: string): string =>
 	referenceNumber.replace(/^TH/i, "");
 
