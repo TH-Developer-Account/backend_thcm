@@ -17,8 +17,7 @@ import {
 } from "../../prisma/generated/prisma/client";
 import { uploadToS3 } from "@shared/utils/aws-s3.services";
 import { randomUUID } from "crypto";
-import { addMailJob } from "@kernel/mail/mail.service";
-import { getOrGeneratePdfUrl } from "@pdf/pdf.services";
+import { reportUrl, sendReportMail } from "./dealerAuditReport.service";
 import { assembleDealerAuditPdfData } from "./dealerAuditAssembler";
 import logger from "@shared/utils/logger";
 import { runBatchJob, BatchRunSummary } from "@shared/jobs/batchRunner";
@@ -320,13 +319,6 @@ export async function generateAndSendDealerAuditReport(
 			status: "APPROVED",
 		},
 		orderBy: { created_at: "desc" },
-		include: {
-			stages: {
-				orderBy: { stageOrder: "desc" },
-				take: 1,
-				include: { approvals: { where: { status: "APPROVED" } } },
-			},
-		},
 	});
 	if (!workflow) {
 		throw new ApiError(
@@ -335,44 +327,21 @@ export async function generateAndSendDealerAuditReport(
 		);
 	}
 
-	const reportUrl = await getOrGeneratePdfUrl(
-		"DEALER_AUDIT" as never,
-		instanceId,
-	);
-
-	const { dealerName, dealerEmail } =
-		await assembleDealerAuditPdfData(instanceId);
-	if (!dealerEmail) {
-		throw new ApiError(
-			400,
-			"Dealer has no email on file — cannot send the report",
-		);
-	}
-
-	// Defaults to true per the original "and a copy for the reviewer"
-	// requirement — flip to false if that's no longer wanted now that the
-	// reviewer is the one triggering this themselves.
-	const ccReviewer = options.ccReviewer ?? true;
-	let cc: string | undefined;
-	if (ccReviewer) {
-		const finalStage = workflow.stages[0];
-		const approverId = finalStage?.approvals[0]?.approverId;
-		if (approverId) {
-			const reviewer = await prisma.user.findUnique({
-				where: { id: approverId },
-				select: { email: true },
-			});
-			cc = reviewer?.email ?? undefined;
+	// Same mail, template and PDF attachment as the main approval flow.
+	// ccReviewer defaults to true; false sends to the dealer contact only.
+	let recipients: string[] | undefined;
+	if (options.ccReviewer === false) {
+		const { dealerEmail } = await assembleDealerAuditPdfData(instanceId);
+		if (!dealerEmail) {
+			throw new ApiError(
+				400,
+				"Dealer has no email on file — cannot send the report",
+			);
 		}
+		recipients = [dealerEmail];
 	}
-
-	await addMailJob({
-		to: dealerEmail,
-		cc,
-		subject: `Your Dealer Audit Report — ${dealerName}`,
-		templateName: "dealer-audit-report", // .hbs template still needs creating
-		templateData: { dealerName, reportUrl },
-	});
+	await sendReportMail(instanceId, recipients);
+	const url = await reportUrl(`dealer-audit-reports/${instanceId}.pdf`);
 
 	await logActivity({
 		actorId: reviewerUserId,
@@ -381,7 +350,7 @@ export async function generateAndSendDealerAuditReport(
 		workflowId: workflow.id,
 	});
 
-	return { reportUrl };
+	return { reportUrl: url };
 }
 
 export async function getDealerAuditInstanceById(id: string) {

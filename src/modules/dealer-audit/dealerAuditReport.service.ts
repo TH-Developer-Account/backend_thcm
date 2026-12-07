@@ -67,7 +67,8 @@ export async function sendReportMail(auditId: string, recipients?: string[]) {
 
 	const { key, data } = await createReportPdf(auditId);
 	const label = `Dealer Audit — ${audit.businessPartner.bpName} (${audit.periodLabel})`;
-	const link = `/dealer-audit/${auditId}`;
+	// Must match the frontend report route.
+	const link = `/audit/dealer/audits/${auditId}/report`;
 
 	await addMailJob({
 		to,

@@ -103,7 +103,7 @@ const AUDIT_INCLUDE = {
 	businessPartner: {
 		select: {
 			bpName: true,
-			bpShortName: true,
+			vendorCode: true,
 			addresses: {
 				orderBy: { isDefault: "desc" as const },
 				take: 1,
@@ -192,6 +192,8 @@ function scoresOf(audit: Audit) {
 	let self: number | null = null;
 	let completed = 0;
 	let clarifications = 0;
+	let reviewed = 0;
+	let reviewerTotal: number | null = null;
 	for (const item of audit.template.items) {
 		const response = latest.get(item.id);
 		if (isAnswered(item, response)) completed += 1;
@@ -201,8 +203,12 @@ function scoresOf(audit: Audit) {
 		if (response?.reviewStatus === "CLARIFICATION_REQUESTED") {
 			clarifications += 1;
 		}
+		if (response?.reviewedAt) reviewed += 1;
+		if (response?.reviewerScore != null) {
+			reviewerTotal = (reviewerTotal ?? 0) + response.reviewerScore;
+		}
 	}
-	return { latest, self, completed, clarifications };
+	return { latest, self, completed, clarifications, reviewed, reviewerTotal };
 }
 
 const auditNumber = (audit: Audit) =>
@@ -212,7 +218,8 @@ const maxScoreOf = (audit: Audit) =>
 	audit.maxScore ?? audit.template.totalScore ?? 0;
 
 export function toListItem(audit: Audit, scope: Scope) {
-	const { self, completed, clarifications } = scoresOf(audit);
+	const { self, completed, clarifications, reviewed, reviewerTotal } =
+		scoresOf(audit);
 	const isDealer = scope.kind === "DEALER";
 	const finalScore =
 		isDealer && !REPORT_STATUSES.includes(audit.status)
@@ -223,7 +230,7 @@ export function toListItem(audit: Audit, scope: Scope) {
 		id: audit.id,
 		audit_number: auditNumber(audit),
 		dealer_id: audit.businessPartnerId,
-		dealer_code: audit.businessPartner.bpShortName,
+		dealer_code: audit.businessPartner.vendorCode,
 		dealer_name: audit.businessPartner.bpName,
 		location: audit.businessPartner.addresses[0]?.city ?? null,
 		facility_type: audit.officeType,
@@ -240,6 +247,10 @@ export function toListItem(audit: Audit, scope: Scope) {
 		completed_items: completed,
 		total_items: audit.template.items.length,
 		self_score: self,
+		// Review progress is never sent to a dealer.
+		reviewed_items: isDealer ? null : reviewed,
+		reviewer_score: isDealer ? null : reviewerTotal,
+		submitted_at: audit.submittedAt?.toISOString() ?? null,
 		final_score: finalScore,
 		max_score: maxScoreOf(audit),
 		final_score_source:
@@ -310,7 +321,7 @@ export async function listAudits(req: Request, res: Response) {
 		filters.push({
 			OR: [
 				{ businessPartner: { bpName: contains } },
-				{ businessPartner: { bpShortName: contains } },
+				{ businessPartner: { vendorCode: contains } },
 				{ template: { name: contains } },
 				{ periodLabel: contains },
 			],
@@ -504,6 +515,20 @@ export async function buildChecklist(scope: Scope, id: string) {
 	const audit = await loadAuditOrThrow(scope, id);
 	const latest = latestPerItem(audit.responses);
 	const evidence = await evidenceByItem(audit);
+	// Reference photos set on the template: shown to everyone who can open the audit.
+	const referencePhotos = new Map(
+		await Promise.all(
+			audit.template.items.flatMap((item) =>
+				item.referencePhotoKey
+					? [
+							getSignedImageUrl(item.referencePhotoKey).then(
+								(url: string) => [item.id, url] as const,
+							),
+						]
+					: [],
+			),
+		),
+	);
 	const isDealer = scope.kind === "DEALER";
 
 	const sections = new Map<
@@ -537,6 +562,7 @@ export async function buildChecklist(scope: Scope, id: string) {
 			section_name: section.name,
 			title: item.label,
 			guidance: item.checkPoint,
+			reference_photo_url: referencePhotos.get(item.id) ?? null,
 			criteria: [],
 			category: item.categoryName,
 			function_area: item.functionName,
@@ -567,10 +593,10 @@ export async function buildChecklist(scope: Scope, id: string) {
 							remarks: response.reviewerRemark,
 							decision: response.isNotApplicable
 								? "NOT_APPLICABLE"
-								: response.reviewStatus === "APPROVED"
-									? "ACCEPTED"
-									: flagged
-										? "CLARIFICATION_REQUIRED"
+								: flagged
+									? "CLARIFICATION_REQUIRED"
+									: response.reviewStatus === "APPROVED"
+										? "ACCEPTED"
 										: "PENDING",
 							score_change_reason: null,
 							reviewed_at: response.reviewedAt?.toISOString() ?? null,
@@ -596,7 +622,7 @@ export async function buildChecklist(scope: Scope, id: string) {
 	return {
 		audit_id: audit.id,
 		dealer_name: audit.businessPartner.bpName,
-		dealer_code: audit.businessPartner.bpShortName,
+		dealer_code: audit.businessPartner.vendorCode,
 		location: audit.businessPartner.addresses[0]?.city ?? null,
 		status: audit.status,
 		version: 1,
@@ -684,9 +710,17 @@ export async function getReport(req: Request, res: Response) {
 	const summary = toListItem(audit, scope);
 	const latest = latestPerItem(audit.responses);
 
+	const internal = scope.kind !== "DEALER";
 	const sections = new Map<
 		string,
-		{ section_id: string; name: string; score: number; max_score: number }
+		{
+			section_id: string;
+			name: string;
+			score: number;
+			max_score: number;
+			dealer_score: number;
+			reviewer_score: number | null;
+		}
 	>();
 	for (const item of audit.template.items) {
 		const name = sectionNameOf(item);
@@ -695,6 +729,8 @@ export async function getReport(req: Request, res: Response) {
 			name,
 			score: 0,
 			max_score: 0,
+			dealer_score: 0,
+			reviewer_score: internal ? 0 : null,
 		};
 		// Same rule that produced the final score: nothing submitted = 0,
 		// auto-finalised = dealer score, otherwise the reviewer's score.
@@ -707,6 +743,10 @@ export async function getReport(req: Request, res: Response) {
 					? 0
 					: (response?.reviewerScore ?? response?.dealerScore ?? 0);
 		section.max_score += item.requiresScore ? (item.maxScore ?? 0) : 0;
+		section.dealer_score += response?.dealerScore ?? 0;
+		if (section.reviewer_score !== null && !response?.isNotApplicable) {
+			section.reviewer_score += response?.reviewerScore ?? 0;
+		}
 		sections.set(name, section);
 	}
 

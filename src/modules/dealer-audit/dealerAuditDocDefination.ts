@@ -24,8 +24,10 @@ const bandIndex = (percent: number) =>
 const BOXED = {
 	hLineWidth: () => 0.5,
 	vLineWidth: () => 0.5,
-	paddingTop: () => 4,
-	paddingBottom: () => 3,
+	paddingLeft: () => 5,
+	paddingRight: () => 5,
+	paddingTop: () => 5,
+	paddingBottom: () => 2,
 };
 
 const OFFICE_LABELS: Record<string, string> = {
@@ -62,10 +64,6 @@ const banner = (value: string): Content => ({
 export function buildDealerAuditDocDefinition(
 	data: DealerAuditPdfData,
 ): TDocumentDefinitions {
-	const logo: Content = LOGO_DATA_URI
-		? { image: LOGO_DATA_URI, width: 150, alignment: "center" }
-		: { text: "TATA HITACHI", bold: true, fontSize: 16, alignment: "center" };
-
 	const info: [string, string][] = [
 		["Dealership", data.dealerName],
 		["Location", data.location || "-"],
@@ -82,9 +80,26 @@ export function buildDealerAuditDocDefinition(
 
 	return {
 		pageSize: "A4",
-		pageMargins: [36, 32, 36, 36],
+		pageMargins: [30, 44, 30, 40],
+		images: LOGO_DATA_URI ? { logo: LOGO_DATA_URI } : {},
+		// Letterhead on every page, same as the other PDFs in the app: logo top left.
+		header: {
+			margin: [30, 12, 30, 0],
+			columns: [
+				LOGO_DATA_URI
+					? { image: "logo", fit: [60, 28], width: 80 }
+					: { text: "TATA HITACHI", bold: true, fontSize: 10, width: 80 },
+				{
+					text: "Dealer Audit Report",
+					alignment: "center",
+					bold: true,
+					fontSize: 12,
+					margin: [0, 8, 0, 0],
+				},
+				{ text: "", width: 80 },
+			],
+		},
 		content: [
-			{ stack: [logo], margin: [0, 0, 0, 12] },
 			banner(TITLE),
 			{
 				text: `Date of Assessment: ${formatDate(data.assessmentDate)}`,
@@ -177,7 +192,7 @@ export function buildDealerAuditDocDefinition(
 			{
 				table: {
 					headerRows: 1,
-					widths: [70, "*", 36, 44, 130],
+					widths: [70, "*", 34, 44, 125],
 					body: [
 						[
 							head("Function"),
@@ -204,10 +219,16 @@ export function buildDealerAuditDocDefinition(
 				layout: BOXED,
 			},
 		],
-		footer: (page: number, pages: number) => ({
-			text: `Page ${page} of ${pages}`,
-			alignment: "center",
+		footer: (page: number, pages: number): Content => ({
+			margin: [30, 14, 30, 0],
 			fontSize: 7,
+			columns: [
+				{ text: `${data.dealerName} | ${data.periodLabel}` },
+				{
+					text: `Generated on ${formatDate(new Date())} | Page ${page} of ${pages}`,
+					alignment: "right",
+				},
+			],
 		}),
 		// Only the built-in Helvetica family is registered with the renderer.
 		defaultStyle: { font: "Helvetica", fontSize: 9 },

@@ -25,6 +25,9 @@ const MIN_REVIEW_DAYS = 7;
 // Notifications (in-app + email). Never fail the caller.
 // ─────────────────────────────────────────────
 
+// Must match the frontend route (DEALER_AUDIT_ROUTES.audits.detail).
+export const auditLink = (auditId: string) => `/audit/dealer/audits/${auditId}`;
+
 async function send(
 	auditId: string,
 	audience: "DEALER" | "REVIEWER",
@@ -57,7 +60,7 @@ async function send(
 		if (!audit || !recipient) return;
 
 		const label = `Dealer Audit — ${audit.businessPartner.bpName} (${audit.periodLabel})`;
-		const link = `/dealer-audit/${auditId}`;
+		const link = auditLink(auditId);
 		await notify({
 			workspaceId: audit.workspaceId,
 			recipientId: recipient.id,
