@@ -213,9 +213,16 @@ export async function launchDealerAuditCycle(
 			where: { id: { in: reviewerIds }, ...reviewerWhere },
 			select: { id: true },
 		}),
+		// Existing audits for these dealers in this period. Not a block: the
+		// unique key is (dealer, officeType, periodLabel, sequence), so each new
+		// audit takes the next sequence number instead.
 		prisma.dealerAuditInstance.findMany({
-			where: { businessPartnerId: { in: dealerIds }, periodLabel },
-			select: { businessPartnerId: true },
+			where: {
+				businessPartnerId: { in: dealerIds },
+				officeType: template.officeType,
+				periodLabel,
+			},
+			select: { businessPartnerId: true, sequence: true },
 		}),
 		// The dealership's primary contact decides which workspace the audit lives
 		// in (same rule as triggerDealerAuditInstance).
@@ -235,7 +242,13 @@ export async function launchDealerAuditCycle(
 
 	const dealerById = new Map(dealers.map((d) => [d.id, d]));
 	const validReviewers = new Set(reviewers.map((r) => r.id));
-	const alreadyAudited = new Set(existing.map((e) => e.businessPartnerId));
+	const highestSequence = new Map<string, number>();
+	for (const row of existing) {
+		highestSequence.set(
+			row.businessPartnerId,
+			Math.max(highestSequence.get(row.businessPartnerId) ?? 0, row.sequence),
+		);
+	}
 	const contactByDealer = new Map(
 		contacts.map((c) => [c.businessPartnerId as string, c]),
 	);
@@ -256,9 +269,10 @@ export async function launchDealerAuditCycle(
 		if (dealer.officeType !== template.officeType) {
 			problems.push(`${label} is a different office type from this checklist`);
 		}
-		if (alreadyAudited.has(dealer.id)) {
-			problems.push(`${label} already has an audit for ${periodLabel}`);
-		}
+		// TESTING: duplicate-period check disabled
+		// if (alreadyAudited.has(dealer.id)) {
+		// 	problems.push(`${label} already has an audit for ${periodLabel}`);
+		// }
 		if (!validReviewers.has(assignment.reviewer_id)) {
 			problems.push(`${label} has a reviewer who cannot review Dealer Audits`);
 		}
@@ -317,6 +331,7 @@ export async function launchDealerAuditCycle(
 				checklistTemplateId: template.id,
 				reviewerId: assignment.reviewer_id,
 				dueAt,
+				sequence: (highestSequence.get(assignment.dealer_id) ?? 0) + 1,
 				status: AUDIT_STATUS.DRAFT,
 			})),
 		});
@@ -392,7 +407,7 @@ export async function listDealerOptions() {
 		select: {
 			id: true,
 			bpName: true,
-			bpShortName: true,
+			vendorCode: true,
 			officeType: true,
 			addresses: {
 				orderBy: { isDefault: "desc" },
@@ -430,7 +445,7 @@ export async function listDealerOptions() {
 		const last = lastByDealer.get(dealer.id);
 		return {
 			id: dealer.id,
-			code: dealer.bpShortName,
+			code: dealer.vendorCode,
 			name: dealer.bpName,
 			location: address?.city ?? null,
 			facility_type: dealer.officeType as BusinessPartnerOfficeType,
@@ -582,7 +597,7 @@ export async function listAudits(
 			...(statuses.length ? { status: { in: statuses } } : {}),
 		},
 		include: {
-			businessPartner: { select: { bpName: true, bpShortName: true } },
+			businessPartner: { select: { bpName: true, vendorCode: true } },
 		},
 	});
 
@@ -611,7 +626,7 @@ export async function listAudits(
 
 	const matched = search
 		? prepared.filter(({ row, number }) =>
-				[row.businessPartner.bpName, row.businessPartner.bpShortName, number]
+				[row.businessPartner.bpName, row.businessPartner.vendorCode, number]
 					.filter(Boolean)
 					.some((value) => value!.toLowerCase().includes(search)),
 			)
@@ -689,7 +704,7 @@ export async function listAudits(
 				id: row.id,
 				audit_number: number,
 				dealer_id: row.businessPartnerId,
-				dealer_code: detail.businessPartner.bpShortName,
+				dealer_code: detail.businessPartner.vendorCode,
 				dealer_name: detail.businessPartner.bpName,
 				location: detail.businessPartner.addresses[0]?.city ?? null,
 				facility_type: row.officeType,
@@ -1010,7 +1025,7 @@ export async function getAuditChecklist(userId: string, auditId: string) {
 	return {
 		audit_id: audit.id,
 		dealer_name: audit.businessPartner.bpName,
-		dealer_code: audit.businessPartner.bpShortName,
+		dealer_code: audit.businessPartner.vendorCode,
 		location: audit.businessPartner.addresses[0]?.city ?? null,
 		status: audit.status,
 		version: (audit as unknown as { version?: number }).version ?? 1,

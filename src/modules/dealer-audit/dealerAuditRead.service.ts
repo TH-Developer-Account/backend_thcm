@@ -103,7 +103,7 @@ const AUDIT_INCLUDE = {
 	businessPartner: {
 		select: {
 			bpName: true,
-			bpShortName: true,
+			vendorCode: true,
 			addresses: {
 				orderBy: { isDefault: "desc" as const },
 				take: 1,
@@ -230,7 +230,7 @@ export function toListItem(audit: Audit, scope: Scope) {
 		id: audit.id,
 		audit_number: auditNumber(audit),
 		dealer_id: audit.businessPartnerId,
-		dealer_code: audit.businessPartner.bpShortName,
+		dealer_code: audit.businessPartner.vendorCode,
 		dealer_name: audit.businessPartner.bpName,
 		location: audit.businessPartner.addresses[0]?.city ?? null,
 		facility_type: audit.officeType,
@@ -321,7 +321,7 @@ export async function listAudits(req: Request, res: Response) {
 		filters.push({
 			OR: [
 				{ businessPartner: { bpName: contains } },
-				{ businessPartner: { bpShortName: contains } },
+				{ businessPartner: { vendorCode: contains } },
 				{ template: { name: contains } },
 				{ periodLabel: contains },
 			],
@@ -622,7 +622,7 @@ export async function buildChecklist(scope: Scope, id: string) {
 	return {
 		audit_id: audit.id,
 		dealer_name: audit.businessPartner.bpName,
-		dealer_code: audit.businessPartner.bpShortName,
+		dealer_code: audit.businessPartner.vendorCode,
 		location: audit.businessPartner.addresses[0]?.city ?? null,
 		status: audit.status,
 		version: 1,
