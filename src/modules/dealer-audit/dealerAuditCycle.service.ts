@@ -401,22 +401,68 @@ export async function listReviewerOptions() {
 	}));
 }
 
-export async function listDealerOptions() {
-	const dealers = await prisma.businessPartner.findMany({
-		where: { isActive: true, bpType: DEALER_BP_TYPE },
-		select: {
-			id: true,
-			bpName: true,
-			vendorCode: true,
-			officeType: true,
-			addresses: {
-				orderBy: { isDefault: "desc" },
-				take: 1,
-				select: { city: true, state: true, zone: true },
+// Without ?page it returns every dealer (older callers). With ?page it returns
+// one page, searched and sorted in the database.
+export async function listDealerOptions(query: RawQuery = {}) {
+	const page = queryInt(query.page, "page");
+	const pageSize = Math.min(
+		MAX_PAGE_SIZE,
+		Math.max(1, queryInt(query.page_size, "page_size") ?? 10),
+	);
+	const search = queryText(query.search);
+	const facility = queryText(query.facility_type);
+	if (facility && facility !== "HEAD_OFFICE" && facility !== "BRANCH_OFFICE") {
+		throw new ApiError(400, "facility_type is not valid");
+	}
+	const direction: Prisma.SortOrder =
+		query.sort_order === "desc" ? "desc" : "asc";
+	const contains = { contains: search, mode: "insensitive" as const };
+
+	const where: Prisma.BusinessPartnerWhereInput = {
+		isActive: true,
+		bpType: DEALER_BP_TYPE,
+		...(facility ? { officeType: facility as BusinessPartnerOfficeType } : {}),
+		...(search
+			? {
+					OR: [
+						{ bpName: contains },
+						{ bpShortName: contains },
+						{ vendorCode: contains },
+						{ addresses: { some: { city: contains } } },
+						{ addresses: { some: { state: contains } } },
+						{ addresses: { some: { zone: contains } } },
+					],
+				}
+			: {}),
+	};
+
+	const [dealers, total] = await Promise.all([
+		prisma.businessPartner.findMany({
+			where,
+			select: {
+				id: true,
+				bpName: true,
+				bpShortName: true,
+				vendorCode: true,
+				officeType: true,
+				addresses: {
+					orderBy: { isDefault: "desc" },
+					take: 1,
+					select: { city: true, state: true, zone: true },
+				},
 			},
-		},
-		orderBy: { bpName: "asc" },
-	});
+			orderBy: [
+				query.sort_by === "facility"
+					? { officeType: direction }
+					: { bpName: direction },
+				{ id: "asc" },
+			],
+			...(page
+				? { skip: (Math.max(1, page) - 1) * pageSize, take: pageSize }
+				: {}),
+		}),
+		prisma.businessPartner.count({ where }),
+	]);
 
 	// Latest closed audit per dealer, for the "Last audit" column.
 	const closed = await prisma.dealerAuditInstance.findMany({
@@ -440,7 +486,7 @@ export async function listDealerOptions() {
 		}
 	}
 
-	return dealers.map((dealer) => {
+	const data = dealers.map((dealer) => {
 		const address = dealer.addresses[0];
 		const last = lastByDealer.get(dealer.id);
 		return {
@@ -461,8 +507,18 @@ export async function listDealerOptions() {
 				: null,
 		};
 	});
-}
 
+	const size = page ? pageSize : Math.max(1, total);
+	return {
+		data,
+		meta: {
+			page: page ? Math.max(1, page) : 1,
+			page_size: size,
+			total_items: total,
+			total_pages: Math.ceil(total / size),
+		},
+	};
+}
 // ─────────────────────────────────────────────
 // Audit list + tracker summary
 //
