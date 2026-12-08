@@ -21,11 +21,6 @@ enum TemplateOwnerType {
   USER
 }
 
-enum ScopeType {
-  MODULE
-  APP
-}
-
 enum StrategyType {
   ALL
   ANY
@@ -61,53 +56,7 @@ enum WorkflowType {
 enum AccessTokenSubjectType {
   VENDOR_ONBOARDING
   MEDICAL_CLAIM
-}
-
-enum ActivityAction {
-   // Proposer domain
-  EPC_CREATED
-  EPC_UPDATED
-  EPF_CREATED
-  EPF_UPDATED
-  CRF_CREATED
-  CRF_UPDATED
-  EPC_RESUBMITTED         // after a CLARIFY round
-
-  // Post-event domain
-  EPC_CONDUCTED           // proposer marks event as happened
-  EPC_CANCELLED           // proposer cancels event after approval
-  REPORT_SUBMITTED        // proposer submits PDF report
-  REPORT_RESUBMITTED      // proposer resubmits after rejection
-  REPORT_VALIDATED        // validator approves report
-  REPORT_REJECTED         // validator rejects report
-  REPORT_CLARIFICATION_REQUESTED // validator requests clarification on report
-  EPC_CLOSED              // proposer closes after validation or deviation approval
-
-  // Vendor Onboarding
-  VENDOR_ONBOARDING_INITIATED
-  VENDOR_FORM_SUBMITTED
-  VENDOR_ONBOARDING_SENT_FOR_APPROVAL
-  VENDOR_ONBOARDING_CLOSED
-
-  //Medical Claim
-  MEDICAL_CLAIM_INITIATED
-  MEDICAL_CLAIM_SUBMITTED
-  MEDICAL_CLAIM_RESUBMITTED
-  MEDICAL_CLAIM_SENT_FOR_APPROVAL
-  MEDICAL_CLAIM_CLOSED
-
-  // Dealer Audit
-  DEALER_AUDIT_RESUBMITTED
-
-  // Factory Audit
-  FACTORY_AUDIT_RESUBMITTED
-
-  // Approval/workflow domain
-  APPROVED
-  REJECTED
-  CLARIFY
-  DEVIATION_RAISED   
-
+  CPP_REQUEST
 }
 
 enum ProductType {
@@ -123,6 +72,8 @@ enum ProductCategory {
 }
 
 enum ReportStatus {
+  GENERATING
+  GENERATION_FAILED
   SUBMITTED
   VALIDATED
   REJECTED
@@ -147,6 +98,7 @@ enum ImportExportType {
 enum TemplateLifecycleStatus {
   DRAFT
   PUBLISHED
+  ARCHIVED
 }
 
 enum ImportExportStatus {
@@ -161,7 +113,9 @@ enum WorkflowSubjectType {
   VENDOR_ONBOARDING
   MEDICAL_CLAIM
   DEALER_AUDIT_INSTANCE
-  FACTORY_AUDIT_INSTANCE 
+  FACTORY_AUDIT_INSTANCE
+  CPP_REQUEST
+  HANDOUT_REQUEST
 }
 
 enum EvidenceSubjectType {
@@ -213,10 +167,10 @@ enum AssignmentStatus {
 }
 
 enum NotificationType {
-  APPROVAL_PENDING   // a workflow stage now requires this user's approval
-  APPROVAL_DECISION  // an approval/rejection/clarify happened on something this user owns
-  REPORT_STATUS      // event report validated/rejected/clarification requested
-  GENERIC            // catch-all for future apps that don't fit the above
+  APPROVAL_PENDING // a workflow stage now requires this user's approval
+  APPROVAL_DECISION // an approval/rejection/clarify happened on something this user owns
+  REPORT_STATUS // event report validated/rejected/clarification requested
+  GENERIC // catch-all for future apps that don't fit the above
 }
 
 enum ClaimCover {
@@ -233,39 +187,165 @@ enum ClaimHead {
   EXCESS_HOSPITALISATION
 }
 
+enum ParticipantType {
+  CUSTOMER
+  CUSTOMER_KEY_ACCOUNT
+  CUSTOMER_STAFF
+  VENDOR_PARTNER
+  HITACHI_REPRESENTATIVE
+  TATA_HITACHI_EXECUTIVE
+  DEALERSHIP_EXECUTIVE
+  FINANCIER_EXECUTIVE
+  MACHINE_OPERATOR
+  MACHINE_MECHANIC
+  OTHER
+}
+
+enum ParticipantStatus {
+  COLD_ENQUIRY
+  WARM_ENQUIRY
+  HOT_ENQUIRY
+  EVENT_ATTENDEE
+  FELICITATION
+  KEY_HANDOVER
+  BOOKING
+}
+
+enum FuelType {
+  DIESEL
+  ELECTRIC
+}
+
+// ─────────────────────────────────────────────
+// CRF × SHOPIFY (SOUVENIRS) ENUMS
+//
+// Added for the CRF souvenir fulfilment feature — see
+// claude/decisions-and-learnings.md for the full design discussion.
+// ─────────────────────────────────────────────
+
+enum CrfStatus {
+  OPEN // editable while EPC is draft/clarification
+  APPROVED // EPC approved, stock confirmed, awaiting recipient/address + Place order
+  STOCK_SHORTFALL // EPC approved, some souvenir lines short — proposer must swap or accept partial
+  STOCK_CHECK_FAILED // EPC approved, but the post-approval Shopify stock check couldn't reach the
+  // store (THCM Shop down/unreachable) — never got to APPROVED/STOCK_SHORTFALL.
+  // Owner or admin can retry the check once the store is back (see
+  // crfOrder.service.ts's retryStockCheck). Distinct from ORDER_FAILED below:
+  // this is a failure to CHECK stock, not a failure to PLACE an already-confirmed order.
+  ORDER_FAILED // Create Order call failed (address/integration) — admin can retry
+  ORDERED // Shopify order placed
+  CANCELLED // EPC rejected, or order cancelled
+  CLOSED // ORDERED + every manual (printed material/artwork) line delivered
+}
+
+enum CrfRecipientType {
+  SELF
+  EMPLOYEE
+  DEALER_CONTACT
+  OTHER
+}
+
+enum CrfAddressSource {
+  MANUAL
+  USER_PROFILE
+  BUSINESS_PARTNER_ADDRESS
+}
+
+enum CrfItemSource {
+  CATALOG // internal ProductMaster — printed material / artwork
+  SHOPIFY // live Shopify catalog — souvenirs
+}
+
+enum CrfItemStatus {
+  REQUESTED // part of current order intent
+  OUT_OF_STOCK // short at last check, proposer must decide
+  REMOVED // proposer manually dropped it (swap)
+  ORDERED // included in the placed Shopify order
+  DEBITED // dropped via accept-partial; its value is in CrfOrder.debitNoteAmount
+}
+
+enum CrfOrderStatus {
+  ACTIVE
+  CANCELLED
+}
+
+// ─────────────────────────────────────────────
+// BUDGET COMMIT/REPLENISH ENUMS
+//
+// BudgetTransaction is an append-only ledger against BudgetMaster — see
+// the BudgetMaster/BudgetTransaction models below (near EventName) and
+// claude/decisions-and-learnings.md for the full design discussion.
+// ─────────────────────────────────────────────
+
+enum BudgetTransactionType {
+  COMMIT
+  REPLENISH
+}
+
 // ─────────────────────────────────────────────
 // AUTH MODELS
 // ─────────────────────────────────────────────
 
 model User {
-  id                    String               @id @default(uuid())
-  first_name            String               @db.VarChar(50)
-  last_name             String               @db.VarChar(50)
-  email                 String?              @unique @db.VarChar(100)   // was: String @unique
-  phone_number          String?              @unique @db.VarChar(15)    // was: String @unique
-  password              String               @db.VarChar(255)
-  is_active             Boolean              @default(true)
-  is_default_login      Boolean              @default(true)
+  id               String  @id @default(uuid())
+  first_name       String  @db.VarChar(50)
+  last_name        String  @db.VarChar(50)
+  email            String? @unique @db.VarChar(100) // was: String @unique
+  phone_number     String? @unique @db.VarChar(15) // was: String @unique
+  password         String  @db.VarChar(255)
+  is_active        Boolean @default(true)
+  is_default_login Boolean @default(true)
 
   // ── HR / org master fields (new) ──────────────────────────────────────
-  employeeCode     String?
-  bydId            String?
-  s4Id             String?
-  tallyId          String?
-  c4cId            String?
-  region           String?
-  address          String?
-  zone             String?
-  branch           String?
-  department       String?
-  role             String?
-  designation      String?
-  vertical         String?
-  managerCode1     String?
-  managerCode2     String?
-  isDefaultContact Boolean             @default(false)
+  employeeCode String?
+  bydId        String?
+  s4Id         String?
+  tallyId      String?
+  c4cId        String?
+  address      String?
+  branchId     String?
+  branch       Branch? @relation(fields: [branchId], references: [id])
+  department   String?
+  role         String?
+  vertical     String?
+  managerCode1 String?
+  managerCode2 String?
+
+  // Real FK alongside the legacy `vertical` free-text column above —
+  // deliberately NOT a replacement for it (EOR's sync in
+  // updateUserHrData.ts still writes `vertical` as plain text, and
+  // useUserInfo()'s frontend matchMaster still reads it for display).
+  // This is what Handouts' budget resolution needs: a real Vertical id,
+  // not a name string to re-match every time. Nullable — populated only
+  // going forward, through the admin user-edit screen (CreateUserForm.tsx),
+  // which now writes both fields together from the same Vertical picker
+  // so they can't drift apart for any user edited after this ships.
+  // Existing users keep verticalId = null until someone edits them.
+  verticalId String?
+  assignedVertical Vertical? @relation("UserAssignedVertical", fields: [verticalId], references: [id])
+
+  // ── HR org fields ──────────────────────────────────────────────────────
+  // location: what the old `region` column actually held — EOR's
+  // "Location" column (plant/city). Plain free text, deliberately NOT a
+  // master-backed FK (unlike designation/division/costCenter below) —
+  // real-world location values vary too much to constrain to a fixed
+  // list; see decisions-and-learnings.md.
+  location         String?
+  designationId    String?
+  designation      Designation? @relation(fields: [designationId], references: [id])
+  divisionId       String?
+  division         Division?    @relation(fields: [divisionId], references: [id])
+  costCenterId     String?
+  costCenter       CostCenter?  @relation(fields: [costCenterId], references: [id])
+  // zones: many-to-many — one user (e.g. a regional manager) can cover
+  // more than one zone. Zone is also EventProposal's former "Region"
+  // master, unified into one table since the two concepts are the same
+  // thing (see the Zone model below).
+  zones            Zone[]
+  isDefaultContact Boolean      @default(false)
   userType         String? // reuses the existing THCM/DEALER/CUSTOMER enum — nullable since not every User is one of these
   joinedOn         DateTime?
+  grade            String?
 
   // Dealer users only — links to the Company code on the source row,
   // matched against BusinessPartner.internalId. Null for THCM/other users.
@@ -273,31 +353,43 @@ model User {
   businessPartner   BusinessPartner? @relation(fields: [businessPartnerId], references: [id])
 
   // ── existing relations below, unchanged ─────────────────────────────
-  refresh_tokens        RefreshToken[]
-  password_reset_tokens PasswordResetToken[]
-  workspaceUsers WorkspaceUser[]
-  userProfiles   UserProfile[]
-  notifications     Notification[]
-  pushSubscriptions PushSubscription[]
-  created_event_proposals EventProposal[] @relation("EventCreatedBy")
-  updated_event_proposals EventProposal[] @relation("EventUpdatedBy")
-  created_workflow WorkflowTemplate[] @relation("WorkFlowCreatedBy")
-  updated_workflow WorkflowTemplate[] @relation("WorkFlowUpdatedBy")
-  initiated_vendor_onboardings VendorOnboarding[] @relation("VendorOnboardingInitiatedBy")
-  initiated_medical_claims MedicalClaim[] @relation("MedicalClaimInitiatedBy")
-  dealerAuditResponses  AuditItemResponse[] @relation("DealerAuditItemRespondedBy")
-  approvals         Approval[]
-  templateApprovals TemplateApprover[]
-  workFlowUsers     WorkFlowTemplateUser[]
-  comments          Comment[]
-  reportValidations EventReport[] @relation("ReportValidator")
-  activityLogs   ActivityLog[]
-  importExportLogs ImportExportLog[]
-  businessPartnerContact BusinessPartnerContact[]
-  uploadedEvidence              Evidence[]                                                         
-  factoryCheckpointReviews      AuditCheckpointResult[]   @relation("FactoryAuditCheckpointReviewer")
-  factoryAuditInstancesCreated  FactoryAuditInstance[]    @relation("FactoryAuditInstanceCreatedBy")
-  factoryAuditAssignments       AuditAssignment[]         @relation("FactoryAuditAssignmentAuditor")
+  refresh_tokens               RefreshToken[]
+  password_reset_tokens        PasswordResetToken[]
+  workspaceUsers               WorkspaceUser[]
+  userProfiles                 UserProfile[]            @relation("UserProfileHolder")
+  assignedUserProfiles         UserProfile[]            @relation("UserProfileAssigner")
+  administeredApps             AppAdministrator[]       @relation("AdministeredApps")
+  grantedAppAdministrators     AppAdministrator[]       @relation("GrantedAppAdministrators")
+  notifications                Notification[]
+  pushSubscriptions            PushSubscription[]
+  created_event_proposals      EventProposal[]          @relation("EventCreatedBy")
+  updated_event_proposals      EventProposal[]          @relation("EventUpdatedBy")
+  created_workflow             WorkflowTemplate[]       @relation("WorkFlowCreatedBy")
+  updated_workflow             WorkflowTemplate[]       @relation("WorkFlowUpdatedBy")
+  initiated_vendor_onboardings VendorOnboarding[]       @relation("VendorOnboardingInitiatedBy")
+  initiated_medical_claims     MedicalClaim[]           @relation("MedicalClaimInitiatedBy")
+  dealerAuditResponses         AuditItemResponse[]      @relation("DealerAuditItemRespondedBy")
+  approvals                    Approval[]
+  templateApprovals            TemplateApprover[]
+  workFlowUsers                WorkFlowTemplateUser[]
+  comments                     Comment[]
+  reportValidations            EventReport[]            @relation("ReportValidator")
+  activityLogs                 ActivityLog[]
+  importExportLogs             ImportExportLog[]
+  budgetTransactions           BudgetTransaction[]
+  businessPartnerContact       BusinessPartnerContact[]
+  uploadedEvidence             Evidence[]
+  factoryAuditRoundsTriggered  AuditRound[]             @relation("FactoryAuditRoundTriggeredBy")
+  factoryAuditAssignments      AuditAssignment[]        @relation("FactoryAuditAssignmentAuditor")
+  factoryCheckpointReviews     AuditCheckpointResult[]  @relation("FactoryAuditCheckpointReviewer")
+  factoryAuditInstancesCreated FactoryAuditInstance[]   @relation("FactoryAuditInstanceCreatedBy")
+  dealerAuditCyclesCreated     DealerAuditCycle[]       @relation("DealerAuditCycleCreator")
+  dealerAuditsToReview         DealerAuditInstance[]    @relation("DealerAuditReviewer")
+  // ── CRF × Shopify (souvenirs) ────────────────────────────────────────
+  createdCrfs                  CRF[]                    @relation("CrfCreatedBy")
+  crfsAsRecipient              CRF[]                    @relation("CrfRecipientUser")
+  handoutRequests              HandoutRequest[]         @relation("HandoutRequestedBy")
+  handoutsDelivered            HandoutRequest[]         @relation("HandoutDeliveredBy")
 
   created_at DateTime @default(now()) @db.Timestamp(6)
   updated_at DateTime @default(now()) @db.Timestamp(6)
@@ -347,17 +439,18 @@ model Workspace {
   id   String @id @default(uuid())
   name String
 
-  users        WorkspaceUser[]
-  apps         WorkspaceApp[]
-  profiles     Profile[]
-  userProfiles UserProfile[]
+  users             WorkspaceUser[]
+  apps              WorkspaceApp[]
+  profiles          Profile[]
+  userProfiles      UserProfile[]
+  appAdministrators AppAdministrator[]
   vendorOnboardings VendorOnboarding[]
-  medicalClaims MedicalClaim[]
+  medicalClaims     MedicalClaim[]
 
   workflowTemplates WorkflowTemplate[]
   workflows         WorkflowInstance[]
   importExportLogs  ImportExportLog[]
-  notifications Notification[]
+  notifications     Notification[]
 
   created_at DateTime @default(now()) @db.Timestamp(6)
   updated_at DateTime @default(now()) @db.Timestamp(6)
@@ -385,10 +478,11 @@ model App {
   key  String @unique
   name String
 
-  workspaceApps      WorkspaceApp[]
-  modules            Module[]
-  workFlowTemplate   WorkflowTemplate[]
-  profilePermissions ProfilePermission[]   
+  workspaceApps     WorkspaceApp[]
+  modules           Module[]
+  workFlowTemplate  WorkflowTemplate[]
+  profiles          Profile[]
+  appAdministrators AppAdministrator[]
 
   created_at DateTime @default(now())
   updated_at DateTime @default(now())
@@ -422,58 +516,85 @@ model Module {
 }
 
 // ─────────────────────────────────────────────
-// PROFILE
+// ACCESS CONTROL
+//
+// Three separate concepts, each with its own storage:
+//   - Administrative scope → AppAdministrator (granted by Super Admin only)
+//   - What a user can do   → Profile + ProfilePermission (one app per profile)
+//   - Application access   → derived: a UserProfile slot for that app exists
+//
+// See claude/access-control-spec.md for the full rule set.
 // ─────────────────────────────────────────────
+
+// Admin rights are not a permission inside a profile: keeping them in their
+// own table means no profile edit or assignment can ever grant or revoke them.
+model AppAdministrator {
+  workspaceId String
+  userId      String
+  appId       String
+  grantedById String
+  grantedAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+  user      User      @relation("AdministeredApps", fields: [userId], references: [id])
+  app       App       @relation(fields: [appId], references: [id])
+  grantedBy User      @relation("GrantedAppAdministrators", fields: [grantedById], references: [id])
+
+  @@id([workspaceId, userId, appId])
+  @@index([workspaceId, appId])
+}
 
 model Profile {
   id              String   @id @default(uuid())
   name            String
   description     String?
   workspaceId     String
+  appId           String
   isSystemProfile Boolean  @default(false)
   created_at      DateTime @default(now()) @db.Timestamp(6)
   updated_at      DateTime @default(now()) @db.Timestamp(6)
 
   workspace    Workspace           @relation(fields: [workspaceId], references: [id])
+  app          App                 @relation(fields: [appId], references: [id])
   permissions  ProfilePermission[]
   userProfiles UserProfile[]
 
-  @@unique([workspaceId, name])
-  @@index([workspaceId])
+  @@unique([workspaceId, appId, name])
+  // Target of UserProfile's composite relation, so Postgres rejects a profile
+  // stored in another app's slot.
+  @@unique([id, appId])
+  @@index([workspaceId, appId])
 }
 
 model ProfilePermission {
   id        String           @id @default(uuid())
   profileId String
+  moduleId  String
   action    PermissionAction
-  scope     ScopeType        @default(MODULE)   // ✅ NEW
-  moduleId  String?                              // ← was required, now optional
-  appId     String?                              // ✅ NEW
 
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  module  Module? @relation(fields: [moduleId], references: [id])   // ← was required
-  app     App?    @relation(fields: [appId], references: [id])       // ✅ NEW
+  module  Module  @relation(fields: [moduleId], references: [id], onDelete: Cascade)
 
-  @@unique([profileId, action, moduleId])
-  @@unique([profileId, action, appId])   // ✅ NEW
-  @@index([profileId, moduleId])
-  @@index([profileId, appId])            // ✅ NEW
+  @@unique([profileId, moduleId, action])
 }
 
+// One row per (user, app): assigning a profile upserts this slot, so a
+// profile in one app can never overwrite or remove access to another app.
 model UserProfile {
-  id          String   @id @default(uuid())
-  userId      String
-  workspaceId String
-  profileId   String
-  assignedAt  DateTime @default(now())
-  assignedBy  String?
+  userId       String
+  workspaceId  String
+  appId        String
+  profileId    String
+  assignedById String?
+  assignedAt   DateTime @default(now())
 
-  user      User      @relation(fields: [userId], references: [id])
-  workspace Workspace @relation(fields: [workspaceId], references: [id])
-  profile   Profile   @relation(fields: [profileId], references: [id])
+  user       User      @relation("UserProfileHolder", fields: [userId], references: [id])
+  assignedBy User?     @relation("UserProfileAssigner", fields: [assignedById], references: [id])
+  workspace  Workspace @relation(fields: [workspaceId], references: [id])
+  profile    Profile   @relation(fields: [profileId, appId], references: [id, appId])
 
-  @@unique([userId, workspaceId, profileId])
-  @@index([userId, workspaceId, profileId])
+  @@id([userId, workspaceId, appId])
+  @@index([workspaceId, profileId])
 }
 
 // ─────────────────────────────────────────────
@@ -490,36 +611,41 @@ model EventProposal {
   event_objective   String
   status            String   @default("PENDING")
 
-  created_by_id    String
-  updated_by_id    String
-  department_id    String
-  region_id        String
-  branch_id        String
-  event_scale      Int
-  budget_master_id String
-  event_name_id    String
-  vertical_id      String
-  deviationReason String?
-  deviationAmount Decimal? @db.Decimal(12, 2)
-  deviationDocUrl String?
+  created_by_id     String
+  updated_by_id     String
+  department_id     String
+  region_id         String
+  branch_id         String
+  event_scale       Int
+  budget_master_id  String
+  event_name_id     String
+  vertical_id       String
+  deviationReason   String?
+  deviationAmount   Decimal? @db.Decimal(12, 2)
+  deviationDocUrl   String?
   deviationDocS3Key String?
-  locationMeta     Json?    
+  locationMeta      Json?
 
-  department    Department   @relation(fields: [department_id], references: [id])
+  // NOTE: department_id/department are the original EPC field names, kept
+  // as-is (repoint, not rename — see decisions-and-learnings.md) even
+  // though the FK target is now Division, not the removed Department
+  // model. Division is the org unit for both HR and EPC purposes now.
+  department    Division     @relation(fields: [department_id], references: [id])
   vertical      Vertical     @relation(fields: [vertical_id], references: [id])
-  region        Region       @relation(fields: [region_id], references: [id])
+  region        Zone         @relation(fields: [region_id], references: [id])
   branch        Branch       @relation(fields: [branch_id], references: [id])
   budget_master BudgetMaster @relation(fields: [budget_master_id], references: [id])
   event_name    EventName    @relation(fields: [event_name_id], references: [id])
   created_by    User         @relation("EventCreatedBy", fields: [created_by_id], references: [id])
   updated_by    User         @relation("EventUpdatedBy", fields: [updated_by_id], references: [id])
 
-  epf EPF?
-  crf CRF?
+  epf    EPF?
+  crf    CRF?
   report EventReport?
 
-  leads     Lead[]
+  leads            Lead[]
   importExportLogs ImportExportLog[]
+  machineStudies   MachineStudy[]
 
   search_vector Unsupported("tsvector")?
   created_at    DateTime                 @default(now())
@@ -531,15 +657,15 @@ model EventProposal {
 // ─────────────────────────────────────────────
 
 model WorkflowTemplate {
-  id          String  @id @default(uuid())
+  id          String @id @default(uuid())
   name        String
   description String
 
   workspaceId String
-  isActive    Boolean @default(true)
+  isActive    Boolean           @default(true)
   appId       String
-  ownerType  TemplateOwnerType @default(ADMIN)
-  isReusable Boolean           @default(true)
+  ownerType   TemplateOwnerType @default(ADMIN)
+  isReusable  Boolean           @default(true)
   metaData_1  String
   metaData_2  String
   metaData_3  String
@@ -553,13 +679,13 @@ model WorkflowTemplate {
   workflowInstances WorkflowInstance[]
   workFlowUsers     WorkFlowTemplateUser[]
 
-  app        App              @relation(fields: [appId], references: [id])
-  workspace  Workspace        @relation(fields: [workspaceId], references: [id])
-  created_by User             @relation("WorkFlowCreatedBy", fields: [created_by_id], references: [id])
-  updated_by User             @relation("WorkFlowUpdatedBy", fields: [updated_by_id], references: [id])
+  app        App       @relation(fields: [appId], references: [id])
+  workspace  Workspace @relation(fields: [workspaceId], references: [id])
+  created_by User      @relation("WorkFlowCreatedBy", fields: [created_by_id], references: [id])
+  updated_by User      @relation("WorkFlowUpdatedBy", fields: [updated_by_id], references: [id])
 
-  @@index([ownerType])      
-  @@index([isReusable]) 
+  @@index([ownerType])
+  @@index([isReusable])
 }
 
 model TemplateStage {
@@ -570,16 +696,16 @@ model TemplateStage {
   strategy     StrategyType
   minApprovals Int?
 
-  template  WorkflowTemplate  @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  template  WorkflowTemplate   @relation(fields: [templateId], references: [id], onDelete: Cascade)
   approvers TemplateApprover[]
 
   @@unique([templateId, stageOrder])
 }
 
 model TemplateApprover {
-  id      String @id @default(uuid())
-  stageId String
-  userId  String
+  id                 String  @id @default(uuid())
+  stageId            String
+  userId             String
   isExternalApprover Boolean @default(false)
 
   stage TemplateStage @relation(fields: [stageId], references: [id], onDelete: Cascade)
@@ -593,17 +719,17 @@ model TemplateApprover {
 // ─────────────────────────────────────────────
 
 model WorkflowInstance {
-  id              String @id @default(uuid())
-  templateId      String
-  workspaceId     String
-  iteration       Int    @default(1)
-  isActive        Boolean      @default(true)
-  workflowType    WorkflowType @default(STANDARD)
-  status          WorkflowStatus @default(IN_PROGRESS)
-  currentStage    Int
-  appId       String             
-  subjectType WorkflowSubjectType 
-  subjectId   String              
+  id           String              @id @default(uuid())
+  templateId   String
+  workspaceId  String
+  iteration    Int                 @default(1)
+  isActive     Boolean             @default(true)
+  workflowType WorkflowType        @default(STANDARD)
+  status       WorkflowStatus      @default(IN_PROGRESS)
+  currentStage Int
+  appId        String
+  subjectType  WorkflowSubjectType
+  subjectId    String
 
   template  WorkflowTemplate @relation(fields: [templateId], references: [id])
   workspace Workspace        @relation(fields: [workspaceId], references: [id])
@@ -611,7 +737,7 @@ model WorkflowInstance {
   comments  Comment[]
 
   // ✅ Back-relation for ActivityLog.workflow
-  activityLogs   ActivityLog[]
+  activityLogs                 ActivityLog[]
   factoryClassificationHistory VendorClassificationHistory[]
 
   created_at DateTime @default(now())
@@ -640,20 +766,20 @@ model StageInstance {
 
   // ✅ Back-relation for ActivityLog.stage
   // nullable because DEVIATION audit rows have no specific triggering stage
-  activityLogs   ActivityLog[]
+  activityLogs ActivityLog[]
 
   @@unique([workflowId, stageOrder, iteration])
   @@index([workflowId, isCurrentIteration])
 }
 
 model Approval {
-  id         String         @id @default(uuid())
-  stageId    String
-  approverId String
-  status     ApprovalStatus @default(PENDING)
-  actedAt    DateTime?
-  reason     String?
-  isExternalApprover Boolean @default(false)
+  id                 String         @id @default(uuid())
+  stageId            String
+  approverId         String
+  status             ApprovalStatus @default(PENDING)
+  actedAt            DateTime?
+  reason             String?
+  isExternalApprover Boolean        @default(false)
 
   stage    StageInstance @relation(fields: [stageId], references: [id], onDelete: Cascade)
   approver User          @relation(fields: [approverId], references: [id])
@@ -663,11 +789,11 @@ model Approval {
 }
 
 model WorkFlowTemplateUser {
-  id         String   @id @default(uuid())
-  templateId String
-  userId     String
-  created_at DateTime @default(now())
-  isFallbackApprover Boolean @default(false)
+  id                 String   @id @default(uuid())
+  templateId         String
+  userId             String
+  created_at         DateTime @default(now())
+  isFallbackApprover Boolean  @default(false)
 
   template WorkflowTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
   user     User             @relation(fields: [userId], references: [id])
@@ -696,26 +822,26 @@ model WorkFlowTemplateUser {
 //   ApprovalAudit to set stageId = NULL where stageId = workflowId.
 //   SQL:  UPDATE "ApprovalAudit" a
 //         SET    "stageId" = NULL
-//         WHERE  a."stageId" = a."workflowId";
+//         WHERE  a.stageId" = a."workflowId";
 // ─────────────────────────────────────────────
 
 model ActivityLog {
-  id           String         @id @default(uuid())
-  actorId      String?                          // ← now optional
-  actorGuestId String?                          // ← new
-  action       ActivityAction
+  id           String              @id @default(uuid())
+  actorId      String?
+  actorGuestId String?
+  action       String?
   workflowId   String?
   stageId      String?
   metadata     Json?
-  createdAt    DateTime       @default(now())
+  createdAt    DateTime            @default(now())
   subjectType  WorkflowSubjectType
   subjectId    String
- 
+
   actor      User?             @relation(fields: [actorId], references: [id])
   actorGuest Guest?            @relation(fields: [actorGuestId], references: [id])
   workflow   WorkflowInstance? @relation(fields: [workflowId], references: [id])
   stage      StageInstance?    @relation(fields: [stageId], references: [id])
- 
+
   @@index([subjectId])
   @@index([actorId])
   @@index([actorGuestId])
@@ -726,34 +852,52 @@ model ActivityLog {
 // OTHER MODELS
 // ─────────────────────────────────────────────
 
-model Department {
-  id              String          @id @default(uuid())
-  department_code String          @unique
-  department_name String
-  isActive        Boolean         @default(true)
-  event_proposals EventProposal[]
-  verticals       Vertical[]
-  created_at      DateTime        @default(now())
-  updated_at      DateTime        @updatedAt
-}
-
+// Department (department_code/department_name) was removed — Division is
+// now the single org-unit master for both HR (User) and EPC
+// (EventProposal) purposes. Vertical moved from a Department FK to a
+// Division FK (below) as part of the same change; see
+// decisions-and-learnings.md.
 model Vertical {
   id              String          @id @default(uuid())
   name            String
-  code            String
-  departmentId    String
-  department      Department      @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  // EOR carries no Vertical code (unlike Department's, which was always
+  // admin-assigned) — nullable, unlike the old Department-scoped code.
+  code            String?
+  divisionId      String
+  division        Division        @relation(fields: [divisionId], references: [id], onDelete: Cascade)
   event_proposals EventProposal[]
+  budgets         BudgetMaster[]
+  // Back-relation for User.assignedVertical (named relation, since
+  // User already has a plain-text `vertical` column that isn't a
+  // relation at all — see that field's comment).
+  assignedUsers   User[]          @relation("UserAssignedVertical")
+  handout_requests HandoutRequest[]
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
+
+  // Same Vertical name recurs under more than one Division in EOR (e.g.
+  // "ASSEMBLY" under both PRODUCTION - DHARWAD and PRODUCTION - KHARAGPUR)
+  // — composite uniqueness lets each Division hold its own row for that
+  // name instead of colliding on a bare name-unique constraint.
+  @@unique([name, divisionId])
 }
 
-model Region {
+// Zone: unifies what used to be two separate concepts — EventProposal's
+// business "Region" (North/South/etc.) and the standalone Zone master
+// originally added for User — since they're the same thing. Column names
+// (region_code/region_name) are kept as-is rather than renamed to code/name,
+// so every existing EventProposal consumer that selects region_name/
+// region_code keeps working unchanged; only the Prisma model identifier
+// changes here. User.zones (many-to-many — a user can cover more than one
+// zone) also points at this same table.
+model Zone {
   id              String          @id @default(uuid())
   region_code     String          @unique
   region_name     String
   isActive        Boolean         @default(true)
   event_proposals EventProposal[]
+  users           User[]
+  budgets         BudgetMaster[]
   created_at      DateTime        @default(now())
   updated_at      DateTime        @updatedAt
 }
@@ -764,25 +908,178 @@ model Branch {
   branch_name     String
   isActive        Boolean         @default(true)
   event_proposals EventProposal[]
+  // User.branchId — reverted back to this FK (was briefly plain text
+  // during the same org-fields sweep that touched location/designation/
+  // division/costCenter; unlike location, Branch already had a governed
+  // master + admin screen, so it went back to being FK-backed).
+  users           User[]
   created_at      DateTime        @default(now())
   updated_at      DateTime        @updatedAt
 }
 
 model BudgetMaster {
-  id              String          @id @default(uuid())
-  fiscal_year     String
-  code            String
-  id_desc         String
-  value           Decimal
-  event_proposals EventProposal[]
-  created_at      DateTime        @default(now())
-  updated_at      DateTime        @updatedAt
+  id          String  @id @default(uuid())
+  fiscal_year String
+  code        String
+  id_desc     String
+  value       Decimal
+
+  // Budget type is a plain string (not a Prisma enum) — same reasoning as
+  // HandoutRequest.status/fulfillmentType: a new type later is a code
+  // change, not a migration. zoneId/verticalId replace the old
+  // description-text parsing in epc.zonemap.ts with a real FK — only one
+  // of the two is populated, per budgetType ("ZONAL" → zoneId, "VERTICAL"
+  // → verticalId; any other type leaves both null).
+  //
+  // Nullable rather than required: the 20 BudgetMaster rows that existed
+  // before this feature have no honest value to backfill here (zonal,
+  // vertical, or something else — there's no way to know), so they sit as
+  // null until someone classifies them through the Masters admin screen.
+  // Every row created going forward through that same screen always gets a
+  // real value — Pass 2's create/update validation requires one.
+  budgetType String?
+  zoneId     String?
+  zone       Zone?     @relation(fields: [zoneId], references: [id])
+  verticalId String?
+  vertical   Vertical? @relation(fields: [verticalId], references: [id])
+
+  // Flips false once this fiscal year's window closes (default boundary:
+  // April–March) — gates what's selectable for NEW budget picks only. An
+  // EPC/Handout already holding this budget's id keeps working regardless.
+  isActive Boolean @default(true)
+
+  // SAP snapshot — refreshed on the yearly pull (mechanism — odata call,
+  // manual entry, or Excel upload — deliberately left out of this table).
+  // sapTotalAmount is fixed for the fiscal year once pulled: it is the
+  // ceiling mapAvailableAmount is computed against below, never adjusted
+  // mid-year.
+  //
+  // @default(0) on all four sap*Amount fields below: not just a migration
+  // workaround for the 20 existing rows — these are meant to be entered
+  // manually from SAP once a year, so 0 is the real, intended state for a
+  // budget row before that entry happens (through the Masters admin
+  // screen), not a placeholder to paper over.
+  sapTotalAmount     Decimal @default(0)
+  sapCommittedAmount Decimal @default(0)
+  sapAllocatedAmount Decimal @default(0)
+  sapAvailableAmount Decimal @default(0)
+
+  // MAP's own live running total. Every commit/replenish increments or
+  // decrements this inside the same transaction that writes the matching
+  // BudgetTransaction row below — the two must never be touched separately.
+  //
+  // mapAvailableAmount = sapTotalAmount - mapCommittedAmount
+  // mapAllocatedAmount = sum(BudgetTransaction.amount where type = COMMIT
+  //                          and allocatedAt is not null, for this budget)
+  // Both are derived at read time (see budgetTransaction.service.ts), not
+  // stored here, so they can never drift out of sync with the ledger.
+  mapCommittedAmount Decimal @default(0)
+
+  event_proposals    EventProposal[]
+  handout_requests   HandoutRequest[]
+  budgetTransactions BudgetTransaction[]
+  created_at         DateTime            @default(now())
+  updated_at         DateTime            @updatedAt
+
+  @@index([fiscal_year, budgetType])
+  @@index([zoneId])
+  @@index([verticalId])
+}
+
+// Append-only commit/replenish ledger for BudgetMaster — same polymorphic
+// subjectType/subjectId pattern as ActivityLog/WorkflowInstance/
+// ImportExportLog (see decisions-and-learnings.md: "adding a new app/
+// subject type means adding one map entry, not touching conditional
+// logic"). subjectType reuses the existing WorkflowSubjectType enum rather
+// than introducing a parallel type — EVENT_PROPOSAL and HANDOUT_REQUEST
+// are already members of it.
+//
+// Why this table exists alongside BudgetMaster.mapCommittedAmount: a
+// deviation can change what a given EPC has committed after the fact, so
+// "how much does subject X currently have committed on this budget" has
+// to come from summing this ledger's still-active rows, not from trusting
+// one mutable running total with no history. allocatedAt is a status flag
+// on the original COMMIT row (set when the EPC reaches CONDUCTED / the
+// Handout is fulfilled) — not a new transaction, since committed and
+// allocated are the same amount, just relabeled at that point.
+model BudgetTransaction {
+  id             String       @id @default(uuid())
+  budgetMasterId String
+  budgetMaster   BudgetMaster @relation(fields: [budgetMasterId], references: [id])
+
+  subjectType WorkflowSubjectType
+  subjectId   String
+
+  type        BudgetTransactionType
+  amount      Decimal
+  allocatedAt DateTime?
+
+  actorId String?
+  actor   User?   @relation(fields: [actorId], references: [id])
+
+  created_at DateTime @default(now())
+
+  @@index([budgetMasterId])
+  @@index([subjectType, subjectId])
 }
 
 model EventName {
-  id     String          @id @default(uuid())
-  title  String
-  events EventProposal[]
+  id                String          @id @default(uuid())
+  title             String
+  reportTemplateKey String?         @unique
+  events            EventProposal[]
+}
+
+// ─────────────────────────────────────────────
+// HR MASTERS (Division / Designation / Cost Center)
+//
+// User.division/designation/costCenter are FK relations into these three
+// (see User model above) — populated by scripts/backfillHrMasters.ts from
+// EOR data, so Masters admin UI has a governed list to show/manage.
+//
+// Vertical (see its model above, near EventProposal) is backfilled from
+// the same EOR run and belongs conceptually to this group too, keyed off
+// Division rather than User directly — User.vertical stays plain free
+// text (see the User model comment), it is NOT an FK into Vertical.
+//
+// User.location is intentionally NOT one of these — it's plain free text
+// on User directly (see the User model comment) rather than a master-
+// backed FK, since real-world location values vary too much to constrain
+// to a fixed list. There used to be a UserRegion master backing it; it was
+// removed once that call was made — see decisions-and-learnings.md.
+// ─────────────────────────────────────────────
+
+model Division {
+  id              String          @id @default(uuid())
+  name            String          @unique
+  isActive        Boolean         @default(true)
+  created_at      DateTime        @default(now())
+  updated_at      DateTime        @updatedAt
+  users           User[]
+  // Added when Department was removed: Division now backs both the HR
+  // Vertical master and EPC's EventProposal.department_id (repointed, not
+  // renamed — see the Vertical model and EventProposal comments above).
+  verticals       Vertical[]
+  event_proposals EventProposal[]
+}
+
+model Designation {
+  id         String   @id @default(uuid())
+  name       String   @unique
+  isActive   Boolean  @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  users      User[]
+}
+
+model CostCenter {
+  id         String   @id @default(uuid())
+  code       String   @unique // EOR's numeric Cost Center, e.g. "3952"
+  name       String // EOR's Cost Center Name, e.g. "Assem Heavy Exca"
+  isActive   Boolean  @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  users      User[]
 }
 
 model ProductMaster {
@@ -792,17 +1089,18 @@ model ProductMaster {
   partNumber  String          @unique
   name        String
   description String?
-  unitRate    Decimal?         @db.Decimal(10, 2)
+  unitRate    Decimal?        @db.Decimal(10, 2)
   isActive    Boolean         @default(true)
   created_at  DateTime        @default(now())
   updated_at  DateTime        @updatedAt
 
   lineItems LineItem[]
+  crfItems  CrfItem[]
 }
 
 model EPF {
-  id    String  @id @default(uuid())
-  epcId String  @unique
+  id     String  @id @default(uuid())
+  epcId  String  @unique
   status String?
 
   epc EventProposal @relation(fields: [epcId], references: [id], onDelete: Cascade)
@@ -812,26 +1110,325 @@ model EPF {
   eventBudget          Decimal? @db.Decimal(12, 2)
   annualBudget         Decimal? @db.Decimal(12, 2)
   availableBudget      Decimal? @db.Decimal(12, 2)
+  allotedBudget        Decimal? @db.Decimal(12, 2)
+  crfTotal             Decimal? @db.Decimal(12, 2)
   dealerName           String?
   dealerPercent        Int?
   dealerShare          Int?
+  tataHitachiPercent   Int?
+  tataHitachiShare     Int?
   tataHitachiPoAmount  Int?
+
+  // What the dealer owes Tata Hitachi when the CRF total runs past Tata
+  // Hitachi's own share of the event budget (CRF goods/services THCM is
+  // effectively fronting beyond its own cash-share obligation). Mirrors
+  // tataHitachiPoAmount — see epf.calculations.ts's calculateBudgetShares,
+  // where exactly one of the two is ever nonzero for a given EPF.
+  dealerDebitAmount    Int?
 
   lineItems  LineItem[]
   created_at DateTime   @default(now())
   updated_at DateTime   @updatedAt
 }
 
+// ─────────────────────────────────────────────
+// CRF × SHOPIFY (SOUVENIRS)
+//
+// Souvenir lines on a CRF come from a live Shopify catalog instead of the
+// seeded CRF-SV-* ProductMaster rows. Printed Materials and Artworks are
+// unaffected — they stay on ProductMaster/CrfItem(source=CATALOG) exactly
+// as LineItem worked before.
+//
+// Key decisions (see claude/decisions-and-learnings.md for the discussion):
+//  - CRF rides the EPC's own workflow; it has no approval flow of its own.
+//  - CrfItem(source=SHOPIFY) stores sku + requestedQty, plus a client-
+//    supplied `amount` kept as an audit/historical snapshot of what the
+//    line was worth at request time. `amount` is never re-derived from a
+//    live Shopify price and is never used to decide the stock-shortfall
+//    budget cap or the debit note — those keep re-checking Shopify
+//    directly. Confirmed order facts (what Shopify actually charged) ARE
+//    persisted on CrfOrder, since that's MAP's own transaction record, not
+//    live catalog data.
+//  - REVISED DECISION: title/variantTitle/imageUrl/rate (unit price) ARE
+//    now persisted on CrfItem for SHOPIFY lines too (previously none of a
+//    souvenir's display fields were stored — only sku/requestedQty/amount
+//    — which meant reopening a saved CRF showed printed-material/artwork
+//    lines correctly but souvenir lines with only sku/qty/amount, no name
+//    or image). These four fields are the same kind of trusted
+//    client-supplied snapshot as `amount` above (validated for sanity,
+//    never re-derived from a live Shopify lookup) — see
+//    buildShopifyItemRows in crf.service.ts. compareAtPrice and gstRate
+//    remain intentionally NOT persisted — still display-only, backfilled
+//    live each time (see backfillSouvenirDisplayFields in core/mapper.ts).
+//  - Recipient + shipping/billing address are collected AFTER EPC approval,
+//    right before the proposer places the order — not during drafting.
+//  - Stock check (post-approval) and order placement (on "Place order") are
+//    synchronous calls to thcmShop.service.ts — no background worker/queue.
+//    A stock check that can't reach THCM Shop (the store is down/
+//    unreachable) marks the CRF STOCK_CHECK_FAILED rather than leaving it
+//    silently un-advanced — see CrfStatus and crfOrder.service.ts's
+//    runPostApprovalStockCheck/retryStockCheck.
+//  - On a stock shortfall the proposer either swaps souvenir lines and
+//    resubmits, or accepts a partial order with the shortfall recorded as
+//    CrfOrder.debitNoteAmount for Tata Hitachi to settle outside THCM.
+//  - shortfallAmount / pendingDebitAmount (added for the swap-budget fix):
+//    souvenirTotalAtApproval is the frozen total of ALL approved souvenir
+//    value (in-stock + short combined) and is kept only as the original
+//    approval-time snapshot; it is no longer used as the swap budget cap,
+//    because live re-pricing of the KEPT (in-stock) lines let that cap
+//    drift away from the true shortfall value. shortfallAmount is instead
+//    frozen to just the short lines' value whenever the CRF enters/re-
+//    enters STOCK_SHORTFALL (post-approval check or after a swap that's
+//    still short), and is the real swap budget. pendingDebitAmount
+//    accumulates the unused balance whenever a swap resolves the shortfall
+//    for less than that budget — carried forward and folded into
+//    CrfOrder.debitNoteAmount at order placement. See swapSouvenirLines /
+//    runPostApprovalStockCheck / executeOrderPlacement in crfOrder.service.ts.
+// ─────────────────────────────────────────────
+
 model CRF {
-  id    String @id @default(uuid())
-  epcId String @unique
+  id        String    @id @default(uuid())
+  epcId     String    @unique
+  crfNumber String?   @unique // "CRF-2026-0042" — proposal_number with EPC→CRF swap, set at creation
+  status    CrfStatus @default(OPEN)
+
+  // Recipient — collected post-approval, alongside addresses (not during drafting)
+  recipientType         CrfRecipientType?
+  recipientName         String?
+  recipientPhone        String?
+  recipientEmail        String?
+  recipientOrganisation String?
+  recipientUserId       String?
+  recipientUser         User?                   @relation("CrfRecipientUser", fields: [recipientUserId], references: [id])
+  recipientContactId    String?
+  recipientContact      BusinessPartnerContact? @relation(fields: [recipientContactId], references: [id])
+  deliveryInstructions  String?
+  requiredByDate        DateTime?
+
+  // Shipping address — collected post-approval alongside the recipient
+  // fields above, in the same dispatch-details step. Inlined directly onto
+  // CRF rather than a separate CrfAddress table: with billing address
+  // dropped, a CRF only ever has one address, so a join table with a
+  // `type` discriminator would exist to serve a distinction that no
+  // longer exists. Only sent to THCM as `shippingAddress` on Create Order
+  // — THCM's API has no billing-address concept at all.
+  addressSourceType  CrfAddressSource @default(MANUAL)
+  addressSourceId    String? // e.g. BusinessPartnerAddress.id it was prefilled from
+  addressCompany     String?
+  addressLine1       String?
+  addressLine2       String?
+  addressLandmark    String?
+  addressCity        String?
+  addressDistrict    String?
+  addressState       String?
+  addressPincode     String?          @db.VarChar(6)
+  addressCountry     String?          @default("India")
+  addressGstin       String?          @db.VarChar(15)
+  addressValidatedAt DateTime?
+
+  souvenirTotalAtApproval Decimal?  @db.Decimal(12, 2) // frozen approval-time snapshot of ALL souvenir value (in-stock + short); historical only, no longer used as the swap cap — see shortfallAmount
+  shortfallAmount         Decimal?  @db.Decimal(12, 2) // frozen value of the CURRENT OUT_OF_STOCK lines; the real swap budget; null when not in shortfall
+
+  // Stamped whenever the CRF enters or re-enters STOCK_SHORTFALL (first
+  // post-approval check, or a swap that's still short afterward), and
+  // cleared when the shortfall resolves. Purely a clock for the
+  // shortfall-auto-resolve sweep (runShortfallAutoResolveSweep in
+  // crfOrder.service.ts) to measure "how long has this sat unresolved" —
+  // not a notification-log timestamp despite the name mirroring when the
+  // shortfall notification was sent.
+  shortfallNotifiedAt DateTime?
+
+  pendingDebitAmount      Decimal?  @db.Decimal(12, 2) // leftover from an under-spent swap, carried forward and billed at order placement
+  approvedAt              DateTime?
+  itemsChangedAt          DateTime?
+  closedAt                DateTime?
+
+  created_by_id String
+  created_by    User    @relation("CrfCreatedBy", fields: [created_by_id], references: [id])
+  updated_by_id String?
 
   epc EventProposal @relation(fields: [epcId], references: [id], onDelete: Cascade)
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  lineItems LineItem[]
+  lineItems LineItem[] // kept through the migration window — see migration notes, dropped in the contract step
+  items     CrfItem[]
+  order     CrfOrder?
+
+  @@index([status])
+}
+
+model CrfItem {
+  id    String @id @default(uuid())
+  crfId String
+  crf   CRF    @relation(fields: [crfId], references: [id], onDelete: Cascade)
+
+  category  ProductCategory // PRINTED_MATERIAL | SOUVENIR | ARTWORK
+  source    CrfItemSource
+  sortOrder Int             @default(0)
+
+  // CATALOG lines (printed material / artwork) — same shape as today's LineItem.
+  // `amount`/`rate` are shared with SHOPIFY lines below: CATALOG rows get
+  // them computed server-side from ProductMaster.unitRate; SHOPIFY rows get
+  // them from the client's trusted request-time snapshot (see
+  // buildShopifyItemRows in crf.service.ts) — never a live Shopify price
+  // re-check either way.
+  productId String?
+  product   ProductMaster? @relation(fields: [productId], references: [id])
+  quantity  Decimal?       @db.Decimal(10, 2)
+  rate      Decimal?       @db.Decimal(10, 2)
+  amount    Decimal?       @db.Decimal(12, 2)
+  width     String?
+  height    String?
+  unit      String?
+
+  // SHOPIFY lines (souvenirs) — identity + a trusted display-snapshot taken
+  // at request time (title/variantTitle/imageUrl, plus `rate` above as unit
+  // price). Deliberately still NOT stored: compareAtPrice, gstRate, live
+  // stock — those stay display-only, backfilled from a live catalog lookup
+  // each time (see backfillSouvenirDisplayFields, core/mapper.ts).
+  sku          String?
+  requestedQty Int?
+  title        String? // product title at request time, e.g. "Tata Hitachi Cap"
+  variantTitle String? // e.g. "M / Orange" — null for single-variant products
+  imageUrl     String?
+
+  qtyAtApproval Int? // frozen at EPC final approval
+
+  status        CrfItemStatus @default(REQUESTED)
+  removedAt     DateTime?
+  removedById   String?
+  deliveredAt   DateTime? // manual mark, PRINTED_MATERIAL / ARTWORK only
+  deliveredById String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([crfId, status])
+}
+
+model CrfOrder {
+  id    String @id @default(uuid())
+  crfId String @unique
+  crf   CRF    @relation(fields: [crfId], references: [id], onDelete: Restrict)
+
+  shopifyOrderId  String   @unique
+  totalPrice      Decimal  @db.Decimal(12, 2)
+  lines           Json // Shopify-confirmed snapshot: [{ sku, title, quantity, unitPrice, lineTotal }]
+  debitNoteAmount Decimal? @db.Decimal(12, 2) // set on the accept-partial path, and/or folded in from CRF.pendingDebitAmount at placement
+
+  status            CrfOrderStatus @default(ACTIVE)
+  cancelledAt       DateTime?
+  cancelledById     String?
+  cancelReason      String?
+  trackingNumber    String?
+  trackingUrl       String?
+  trackingUpdatedAt DateTime?
+
+  placedAt   DateTime @default(now())
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model HandoutRequest {
+  id            String @id @default(uuid())
+  requestNumber String @unique
+
+  // Plain strings, not Prisma enums — values maintained in a shared TS
+  // constants file (mirrors handouts.constants.ts's HANDOUT_STATUS_LABEL),
+  // validated at the service layer. Adding a new status/fulfillment type
+  // later is a code change, not a migration.
+  status          String @default("PENDING_APPROVAL")
+  fulfillmentType String @default("HAND_DELIVERY")
+
+  purpose      String
+  requiredBy   DateTime
+  deliverTo    String
+  contactPhone String
+  remarks      String?
+
+  // Required only when fulfillmentType = "SHIPPED" (service-layer check).
+  addressLine1    String?
+  addressLine2    String?
+  addressLandmark String?
+  addressCity     String?
+  addressDistrict String?
+  addressState    String?
+  addressPincode  String?
+  addressCountry  String?
+  addressGstin    String?
+
+  requestedById String
+  requestedBy   User   @relation("HandoutRequestedBy", fields: [requestedById], references: [id])
+
+  // Budget resolution — mirrors EventProposal's budget_master_id, but
+  // derived automatically from the requester's own User.verticalId at
+  // creation time (see handouts.services.ts's create), never picked
+  // directly by the requester, unlike EPC's proposer-facing dropdown.
+  // Both nullable for the same reason every other new FK added mid-stream
+  // in this feature is nullable: existing rows (if any) have no honest
+  // value to backfill. Every new request going forward gets both set by
+  // the service layer before the row is created — never left null.
+  verticalId     String?
+  vertical       Vertical?     @relation(fields: [verticalId], references: [id])
+  budgetMasterId String?
+  budgetMaster   BudgetMaster? @relation(fields: [budgetMasterId], references: [id])
+
+  rejectionReason     String?
+  clarificationReason String?
+  cannotFulfilReason  String?
+  cancellationReason  String?
+
+  handedToName  String?
+  deliveredOn   DateTime?
+  deliveryNote  String?
+  deliveredById String?
+  deliveredBy   User?     @relation("HandoutDeliveredBy", fields: [deliveredById], references: [id])
+
+  approvedAt DateTime?
+  closedAt   DateTime?
+
+  items HandoutItem[]
+  order HandoutOrder?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([verticalId])
+  @@index([budgetMasterId])
+}
+
+model HandoutItem {
+  id        String         @id @default(uuid())
+  handoutId String
+  handout   HandoutRequest @relation(fields: [handoutId], references: [id], onDelete: Cascade)
+
+  sku      String
+  quantity Int
+
+  title        String?
+  variantTitle String?
+  imageUrl     String?
+  rate         Decimal? @db.Decimal(10, 2)
+
+  created_at DateTime @default(now())
+}
+
+model HandoutOrder {
+  id        String         @id @default(uuid())
+  handoutId String         @unique
+  handout   HandoutRequest @relation(fields: [handoutId], references: [id])
+
+  shopifyOrderId String  @unique
+  totalPrice     Decimal @db.Decimal(10, 2)
+  lines          Json
+
+  trackingNumber    String?
+  trackingUrl       String?
+  trackingUpdatedAt DateTime?
+
+  created_at DateTime @default(now())
 }
 
 model LineItem {
@@ -846,6 +1443,21 @@ model LineItem {
   height   String?
   width    String?
   unit     String?
+
+  // Proposer-typed note on this specific line (EPF overhead lines today).
+  // Distinct from ProductMaster.description (the catalog item's generic
+  // blurb) — this is what the proposer actually wrote for this line, and
+  // takes priority over the catalog default when both exist (see
+  // getDescription in epf.mapper.ts on the frontend). No length cap for
+  // now — same as the other free-text fields on this model.
+  description String?
+
+  // One attachment (JPEG or PDF, ≤5MB, validated at the upload endpoint) per
+  // line item. Key stored, not URL — see "S3 keys are stored, not URLs" in
+  // decisions-and-learnings.md; a fresh pre-signed URL is generated on every
+  // read via getSignedImageUrl, same convention as MedicalClaimBill.s3Key.
+  attachmentS3Key    String?
+  attachmentFileName String?
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
@@ -868,47 +1480,67 @@ model Comment {
   type       String   @default("COMMENT")
   workflowId String?
 
-  user     User     @relation(fields: [userId], references: [id])
-  approval Approval? @relation(fields: [approvalId], references: [id], onDelete: Cascade)
-  workflow   WorkflowInstance? @relation(fields: [workflowId], references: [id], onDelete: Cascade)
-
+  user     User              @relation(fields: [userId], references: [id])
+  approval Approval?         @relation(fields: [approvalId], references: [id], onDelete: Cascade)
+  workflow WorkflowInstance? @relation(fields: [workflowId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
 
 model Operator {
-  id             Int               @id @default(autoincrement())
-  name           String
-  phone          String            @unique
-  machineSerial  String
-  operatorType   String
-  submittedBy    String           
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
+  id            Int      @id @default(autoincrement())
+  name          String
+  phone         String   @unique
+  machineSerial String
+  operatorType  String
+  submittedBy   String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  @@index([machineSerial])         // look up operators by machine quickly
-  @@index([submittedBy])           // look up all registrations a dealer submitted
+  @@index([machineSerial]) // look up operators by machine quickly
+  @@index([submittedBy]) // look up all registrations a dealer submitted
 }
 
 model Lead {
-  id             String      @id @default(uuid())
-  epcId          String
-  name           String      @db.VarChar(100)
-  email          String?     @db.VarChar(100)
-  phone          String?     @db.VarChar(15)
-  notes          String?
-  epc            EventProposal @relation(fields: [epcId], references: [id])
-  created_at     DateTime    @default(now())
-  updated_at     DateTime    @updatedAt
+  id    String @id @default(uuid())
+  epcId String
+
+  name        String  @db.VarChar(100)
+  companyName String? @db.VarChar(150)
+  phone       String? @db.VarChar(15)
+  email       String? @db.VarChar(100)
+
+  dealership String? @db.VarChar(150)
+
+  participantType   ParticipantType?
+  participantStatus ParticipantStatus?
+
+  machineModel  String? @db.VarChar(150)
+  machineSerial String? @db.VarChar(100)
+
+  valueOfServiceOffers Decimal? @db.Decimal(12, 2)
+  valueOfPartsOffers   Decimal? @db.Decimal(12, 2)
+  valueOfPartsBilled   Decimal? @db.Decimal(12, 2)
+
+  notes     String?
+  eventDate DateTime?
+  location  String?
+  district  String?
+  state     String?
+
+  epc        EventProposal @relation(fields: [epcId], references: [id])
+  created_at DateTime      @default(now())
+  updated_at DateTime      @updatedAt
 
   @@index([epcId])
+  @@index([participantStatus])
 }
 
 model Pincode {
-  id           String  @id @default(uuid())
+  id           String @id @default(uuid())
   pincode      String
   officeName   String
-  officeType   String  // BO | SO | HO
+  officeType   String // BO | SO | HO
   delivery     String
   district     String
   stateName    String
@@ -922,9 +1554,9 @@ model Pincode {
   // Populated and kept fresh by trigger: pincode_search_vector_update
   searchVector Unsupported("tsvector")?
 
-  @@index([pincode])           // fast exact pincode lookups
-  @@index([stateName])         // reporting: group by state
-  @@index([district])          // reporting: group by district
+  @@index([pincode]) // fast exact pincode lookups
+  @@index([stateName]) // reporting: group by state
+  @@index([district]) // reporting: group by district
 }
 
 // ─────────────────────────────────────────────
@@ -941,20 +1573,23 @@ model Pincode {
 // ─────────────────────────────────────────────
 
 model EventReport {
-  id                   String        @id @default(uuid())
-  epcId                String        @unique
-  outcomeStatus        OutcomeStatus
-  totalLeadsGenerated  Int
-  approvedEventCost    Decimal       @db.Decimal(12, 2)
-  expectedConversion   String?
-  remarks              String?
-  status               ReportStatus  @default(SUBMITTED)
-  rejectionReason      String?
-  clarificationReason  String?
-  submittedAt          DateTime      @default(now())
-  resubmittedAt        DateTime?
-  validatedAt          DateTime?
-  validatorId          String
+  id     String       @id @default(uuid())
+  epcId  String       @unique
+  status ReportStatus @default(GENERATING)
+
+  eventHighlights String?
+
+  computedOutcomes Json?
+
+  rejectionReason     String?
+  clarificationReason String?
+  generationError     String?
+
+  submittedAt   DateTime  @default(now())
+  resubmittedAt DateTime?
+  validatedAt   DateTime?
+  validatorId   String
+  pdfS3Key      String?
 
   epc       EventProposal      @relation(fields: [epcId], references: [id], onDelete: Cascade)
   validator User               @relation("ReportValidator", fields: [validatorId], references: [id])
@@ -978,11 +1613,13 @@ model EventReport {
 // ─────────────────────────────────────────────
 
 model EventReportImage {
-  id       String @id @default(uuid())
+  id       String  @id @default(uuid())
   reportId String
-  position Int    // 1 | 2 | 3 | 4
+  position Int
+  caption  String?
   s3Key    String
   fileUrl  String
+  mimeType String?
 
   report EventReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
 
@@ -1009,21 +1646,21 @@ model EventReportImage {
 // ─────────────────────────────────────────────
 
 model ImportExportLog {
-  id               String             @id @default(uuid())
-  type             ImportExportType
-  status           ImportExportStatus @default(PENDING)
-  triggeredById    String
-  workspaceId      String
-  epcId            String?            // null for EPC_EXPORT
-  jobId            String             // BullMQ job ID
-  totalRecords     Int?               // null until job completes
-  successRecords   Int?
-  failedRecords    Int?
-  fileS3Key        String?            // output file key
-  errorFileS3Key   String?            // failed-rows XLSX key (LEAD_IMPORT only)
-  failureReason    String?            // top-level job failure message
-  created_at       DateTime           @default(now())
-  updated_at       DateTime           @updatedAt
+  id             String             @id @default(uuid())
+  type           ImportExportType
+  status         ImportExportStatus @default(PENDING)
+  triggeredById  String
+  workspaceId    String
+  epcId          String? // null for EPC_EXPORT
+  jobId          String // BullMQ job ID
+  totalRecords   Int? // null until job completes
+  successRecords Int?
+  failedRecords  Int?
+  fileS3Key      String? // output file key
+  errorFileS3Key String? // failed-rows XLSX key (LEAD_IMPORT only)
+  failureReason  String? // top-level job failure message
+  created_at     DateTime           @default(now())
+  updated_at     DateTime           @updatedAt
 
   triggeredBy User           @relation(fields: [triggeredById], references: [id])
   workspace   Workspace      @relation(fields: [workspaceId], references: [id])
@@ -1050,17 +1687,17 @@ model ImportExportLog {
 // ─────────────────────────────────────────────
 
 model Notification {
-  id          String            @id @default(uuid())
+  id          String    @id @default(uuid())
   workspaceId String
   recipientId String
   type        String
   title       String
   body        String
-  link        String?           // deep link, e.g. /map/epc/:id
-  metadata    Json?             // { appKey, epcId, ... } — typed in app layer
-  isRead      Boolean           @default(false)
+  link        String? // deep link, e.g. /map/epc/:id
+  metadata    Json? // { appKey, epcId, ... } — typed in app layer
+  isRead      Boolean   @default(false)
   readAt      DateTime?
-  createdAt   DateTime          @default(now())
+  createdAt   DateTime  @default(now())
 
   recipient User      @relation(fields: [recipientId], references: [id])
   workspace Workspace @relation(fields: [workspaceId], references: [id])
@@ -1105,33 +1742,33 @@ model PushSubscription {
 // ─────────────────────────────────────────────
 
 model VendorOnboarding {
-  id            String   @id @default(uuid())
-  referenceNumber String @unique 
-  workspaceId   String
-  initiatedById String
-  status        String   @default("AWAITING_VENDOR")
+  id              String @id @default(uuid())
+  referenceNumber String @unique
+  workspaceId     String
+  initiatedById   String
+  status          String @default("AWAITING_VENDOR")
 
   // ── Vendor-filled (Phase 1) ──
   vendorReferenceName String?
-  vendorName        String?
-  state             String?
-  city              String?
-  pinCode           String?
-  address           String?
-  mobile            String?
-  email             String?
-  msmeVendor        Boolean?
-  bankName          String?
-  bankBranch        String?
-  ifscCode          String?
-  bankAddress       String?
-  accountNumber     String?
-  gstin             String?
-  pan               String?
-  entityRegNo       String?
-  dpdpConsentedAt   DateTime?
-  dpdpConsentIp     String?
-  vendorSubmittedAt DateTime?
+  vendorName          String?
+  state               String?
+  city                String?
+  pinCode             String?
+  address             String?
+  mobile              String?
+  email               String?
+  msmeVendor          Boolean?
+  bankName            String?
+  bankBranch          String?
+  ifscCode            String?
+  bankAddress         String?
+  accountNumber       String?
+  gstin               String?
+  pan                 String?
+  entityRegNo         String?
+  dpdpConsentedAt     DateTime?
+  dpdpConsentIp       String?
+  vendorSubmittedAt   DateTime?
 
   // ── Employee-filled (after vendor submission, before approval) ──
   vendorCode                String?
@@ -1152,10 +1789,12 @@ model VendorOnboarding {
   onboardingReason          String?
   guestId                   String?
 
+  gstApplicability           Boolean? // true = applicable, false = N/A, null = not chosen (treated as applicable)
+  incorporationApplicability Boolean? // same meaning as above
 
   workspace   Workspace                  @relation(fields: [workspaceId], references: [id])
   initiatedBy User                       @relation("VendorOnboardingInitiatedBy", fields: [initiatedById], references: [id])
-  guest   Guest? @relation(fields: [guestId], references: [id])
+  guest       Guest?                     @relation(fields: [guestId], references: [id])
   documents   VendorOnboardingDocument[]
 
   created_at DateTime @default(now())
@@ -1167,8 +1806,8 @@ model VendorOnboarding {
 model VendorOnboardingDocument {
   id           String   @id @default(uuid())
   onboardingId String
-  documentType String   // GST_CERTIFICATE | PAN_DOCUMENT | CANCELLED_CHEQUE
-                         // | INCORPORATION_CERTIFICATE | MSME_CERTIFICATE | NDA_CERTIFICATE
+  documentType String // GST_CERTIFICATE | PAN_DOCUMENT | CANCELLED_CHEQUE
+  // | INCORPORATION_CERTIFICATE | MSME_CERTIFICATE | NDA_CERTIFICATE
   s3Key        String
   uploadedAt   DateTime @default(now())
 
@@ -1178,21 +1817,18 @@ model VendorOnboardingDocument {
   @@index([onboardingId])
 }
 
-model AccessToken  {
-  id           String    @id @default(uuid())
-  subjectType  AccessTokenSubjectType
-  subjectId    String
-  token        String    @unique
-  used         Boolean   @default(false)
-  purpose      String
-  usedAt       DateTime?
-  created_at   DateTime  @default(now())
+model AccessToken {
+  id          String                 @id @default(uuid())
+  subjectType AccessTokenSubjectType
+  subjectId   String
+  token       String                 @unique
+  used        Boolean                @default(false)
+  purpose     String
+  usedAt      DateTime?
+  created_at  DateTime               @default(now())
 
-
- @@index([subjectType, subjectId])
+  @@index([subjectType, subjectId])
 }
-
-
 
 // MEDICAL CLAIM
 //
@@ -1206,34 +1842,37 @@ model AccessToken  {
 // ─────────────────────────────────────────────
 
 model MedicalClaim {
-  id              String   @id @default(uuid())
-  referenceNumber String   @unique
+  id              String  @id @default(uuid())
+  referenceNumber String  @unique
   workspaceId     String
   initiatedById   String
   guestId         String?
-  status          String   @default("AWAITING_EX_EMPLOYEE")
-  mobile       String?
-  email        String?
+  status          String  @default("AWAITING_EX_EMPLOYEE")
+  mobile          String?
+  email           String?
+  createdByGuest  Boolean @default(false) // true = made by the retiree, not by HR
 
   // ── Ex-employee-filled ──
-  ticketNumber      String?
-  grade             String?
-  location          String?
-  employeeName      String?
-  patientName       String?
-  claimCover        ClaimCover?
-  spouseName        String?
-  medicalAdvanceTaken Decimal? @db.Decimal(12, 2)
+  ticketNumber        String?
+  grade               String?
+  location            String?
+  employeeName        String?
+  patientName         String?
+  claimCover          ClaimCover?
+  spouseName          String?
+  medicalAdvanceTaken Decimal?    @db.Decimal(12, 2)
 
   // ── Computed server-side at submission — never trust client input ──
-  eligibleAmount    Decimal? @db.Decimal(12, 2) // grade cap, looked up at submit time
-  alreadySettled    Decimal? @db.Decimal(12, 2) // sum of this guest's approved claims this calendar year
-  totalClaimed      Decimal? @db.Decimal(12, 2) // sum of MedicalClaimBill.amount, stored for audit
+  eligibleAmount                Decimal? @db.Decimal(12, 2) // grade cap, looked up at submit time
+  alreadySettled                Decimal? @db.Decimal(12, 2) // sum of this guest's approved claims this calendar year
+  totalClaimed                  Decimal? @db.Decimal(12, 2) // sum of MedicalClaimBill.amount, stored for audit
+  hospitalisationEligibleAmount Decimal? @db.Decimal(12, 2)
+  hospitalisationAlreadySettled Decimal? @db.Decimal(12, 2)
 
   declarationAcceptedAt DateTime?
-  signatureName          String?
-  signatureDate           DateTime?
-  submittedAt             DateTime?
+  signatureName         String?
+  signatureDate         DateTime?
+  submittedAt           DateTime?
 
   workspace   Workspace          @relation(fields: [workspaceId], references: [id])
   initiatedBy User               @relation("MedicalClaimInitiatedBy", fields: [initiatedById], references: [id])
@@ -1245,20 +1884,23 @@ model MedicalClaim {
 
   @@index([workspaceId, status])
   @@index([guestId])
+  @@index([ticketNumber])
+  @@index([mobile])
+  @@index([email])
 }
 
 model MedicalClaimBill {
-  id        String    @id @default(uuid())
-  claimId   String
-  claimHead ClaimHead
-  billNo    String?
-  billName  String?
-  billDate  DateTime?
-  amount    Decimal   @db.Decimal(12, 2)
-  approvedClaimAmount    Decimal?   @db.Decimal(12, 2)
-  remarks   String?
-  approved  Boolean   @default(false)
-  s3Key     String?   // presigned at read time, same convention as every other attachment
+  id                  String    @id @default(uuid())
+  claimId             String
+  claimHead           ClaimHead
+  billNo              String?
+  billName            String?
+  billDate            DateTime?
+  amount              Decimal   @db.Decimal(12, 2)
+  approvedClaimAmount Decimal?  @db.Decimal(12, 2)
+  remarks             String?
+  approved            Boolean   @default(false)
+  s3Key               String? // presigned at read time, same convention as every other attachment
 
   claim MedicalClaim @relation(fields: [claimId], references: [id], onDelete: Cascade)
 
@@ -1266,24 +1908,30 @@ model MedicalClaimBill {
 }
 
 // Newly created for this app — no existing grade→amount lookup exists yet.
-model MedicalClaimGradeEligibility {
-  id         String  @id @default(uuid())
-  grade      String  @unique
-  annualCap  Decimal @db.Decimal(12, 2)
+//
+// annualCap is nullable: updateUserHrData.ts (HR master sync from EOR) inserts
+// a row here for any grade it discovers that isn't already present, but the
+// EOR export carries no cap amount — null means "grade known, cap not yet
+// set", to be filled in manually. A claim submission against a grade with
+// annualCap = null should be treated as "not eligible yet", not as 0.
+model GradeEligibility {
+  id        String   @id @default(uuid())
+  grade     String   @unique
+  annualCap Decimal? @db.Decimal(12, 2)
 }
 
 model Guest {
   id        String   @id @default(uuid())
   mobile    String?  @unique
   email     String?  @unique
-  password  String? 
-  name String? 
+  password  String?
+  name      String?
   createdAt DateTime @default(now())
 
   vendorOnboardings VendorOnboarding[]
-  medicalClaims MedicalClaim[]
-  activityLogs ActivityLog[]
- 
+  medicalClaims     MedicalClaim[]
+  activityLogs      ActivityLog[]
+
   @@index([mobile])
   @@index([email])
 }
@@ -1296,53 +1944,53 @@ enum BusinessPartnerOfficeType {
   HEAD_OFFICE
   BRANCH_OFFICE
 }
+
 model BusinessPartner {
-  id             String @id @default(uuid())
+  id String @id @default(uuid())
 
   // External system references (source-of-truth IDs from S4/BYD/C4C/etc.)
-  internalId     String? @unique
-  vendorId       String?
-  bpId           String?
-  s4Id           String?
-  bydId          String?
-  c4cId          String?
+  internalId String? @unique
+  vendorId   String?
+  bpId       String?
+  s4Id       String?
+  bydId      String?
+  c4cId      String?
 
-  bpName         String
-  bpShortName    String?
-  isKeyAccount   Boolean @default(false)
+  bpName       String
+  bpShortName  String?
+  isKeyAccount Boolean @default(false)
 
   gst            String?
   panNumber      String?
   legalTradeName String?
 
-  officeType     BusinessPartnerOfficeType
-  bpType         String?
-  entityType     String? // e.g. Proprietary, Pvt Ltd — free text until the value set is confirmed
+  officeType BusinessPartnerOfficeType
+  bpType     String?
+  entityType String? // e.g. Proprietary, Pvt Ltd — free text until the value set is confirmed
 
-  vendorCode     String?
-  isActive       Boolean   @default(true)
-  joinedOn       DateTime?
+  vendorCode String?
+  isActive   Boolean   @default(true)
+  joinedOn   DateTime?
 
   // Self-referencing HO → Branch hierarchy
-  parentId       String?
-  parent         BusinessPartner?  @relation("BusinessPartnerHierarchy", fields: [parentId], references: [id])
-  branches       BusinessPartner[] @relation("BusinessPartnerHierarchy")
-  dealerAuditInstances DealerAuditInstance[]          
+  parentId             String?
+  parent               BusinessPartner?      @relation("BusinessPartnerHierarchy", fields: [parentId], references: [id])
+  branches             BusinessPartner[]     @relation("BusinessPartnerHierarchy")
+  dealerAuditInstances DealerAuditInstance[]
 
+  addresses BusinessPartnerAddress[]
+  contacts  BusinessPartnerContact[]
+  users     User[]
 
-  addresses      BusinessPartnerAddress[]
-  contacts       BusinessPartnerContact[]
-  users          User[]
-
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  // GST is intentionally denormalized: a BRANCH_OFFICE row stores a copy of its HO's GST
+  // rather than a unique constraint. Populated by the service layer at branch-creation time
+  // (copy parent.gst → child.gst), not enforced by the DB. No uniqueness constraint on gst.
 
   @@index([parentId])
   @@index([bpType])
   @@index([gst])
-  // GST is intentionally denormalized: a BRANCH_OFFICE row stores a copy of its HO's GST
-  // rather than a unique constraint. Populated by the service layer at branch-creation time
-  // (copy parent.gst → child.gst), not enforced by the DB. No uniqueness constraint on gst.
 }
 
 model BusinessPartnerAddress {
@@ -1367,8 +2015,8 @@ model BusinessPartnerAddress {
   isBillingAddress  Boolean @default(false)
   isShippingAddress Boolean @default(false)
 
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([businessPartnerId])
 }
@@ -1378,37 +2026,43 @@ model BusinessPartnerContact {
   businessPartnerId String
   businessPartner   BusinessPartner @relation(fields: [businessPartnerId], references: [id], onDelete: Cascade)
 
-  userId            String?
-  user              User?   @relation(fields: [userId], references: [id])
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
 
-  name              String
-  phoneNumber       String?
-  email             String?
-  panNumber         String?
-  isOwner           Boolean @default(false)
-  isMainContact     Boolean @default(false)
+  name          String
+  phoneNumber   String?
+  email         String?
+  panNumber     String?
+  isOwner       Boolean @default(false)
+  isMainContact Boolean @default(false)
 
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  crfsAsRecipient CRF[]
 
   @@index([businessPartnerId])
   @@index([userId])
 }
 
 model Evidence {
-  id          String              @id @default(uuid())
-  subjectType EvidenceSubjectType
-  subjectId   String
-  s3Key       String
-  fileUrl     String
-  uploadedBy  String
-  capturedAt  DateTime @default(now())
-  geoLat      Float?
-  geoLng      Float?
+  id                  String               @id @default(uuid())
+  subjectType         EvidenceSubjectType? // factory audit
+  subjectId           String? // factory audit
+  auditItemResponseId String? // dealer audit
+  s3Key               String
+  fileUrl             String
+  uploadedBy          String
+  capturedAt          DateTime             @default(now())
+  geoLat              Float?
+  geoLng              Float?
+  accuracyMeters      Float?
 
-  uploader User @relation(fields: [uploadedBy], references: [id])
+  uploader          User               @relation(fields: [uploadedBy], references: [id])
+  auditItemResponse AuditItemResponse? @relation(fields: [auditItemResponseId], references: [id], onDelete: Cascade)
 
   @@index([subjectType, subjectId])
+  @@index([auditItemResponseId])
 }
 
 // ─────────────────────────────────────────────
@@ -1416,103 +2070,170 @@ model Evidence {
 // (decisions-and-architecture.md) — kept minimal; not today's focus.
 // ─────────────────────────────────────────────
 
+model Supplier {
+  id                             String    @id @default(uuid())
+  name                           String
+  code                           String    @unique
+  isActive                       Boolean   @default(true)
+  currentClassificationBandId    String?
+  currentClassificationDecidedAt DateTime?
+
+  currentClassificationBand FactoryClassificationBand? @relation(fields: [currentClassificationBandId], references: [id])
+
+  auditInstances FactoryAuditInstance[]
+}
+
 model ChecklistTemplate {
-  id         String     @id @default(uuid())
-  name       String
-  officeType BusinessPartnerOfficeType
-  version    Int        @default(1)
-  status     TemplateLifecycleStatus @default(DRAFT)
-  isActive   Boolean    @default(false) // a draft is never active; publish sets this true
+  id          String                    @id @default(uuid())
+  name        String
+  description String?
+  officeType  BusinessPartnerOfficeType
+  version     Int                       @default(1)
+  status      TemplateLifecycleStatus   @default(DRAFT)
+  isActive    Boolean                   @default(false)
+  totalScore  Float                     @default(0)
+  passPercent Float?
+  gradeBands  Json? // [{ "label": "A", "minPercent": 80 }]
+  publishedAt DateTime?
+  createdById String?
+  updatedById String?
+  createdAt   DateTime                  @default(now())
+  updatedAt   DateTime                  @updatedAt
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  items              ChecklistItem[]
-  auditInstances     DealerAuditInstance[]
+  items             ChecklistItem[]
+  auditInstances    DealerAuditInstance[]
+  dealerAuditCycles DealerAuditCycle[]
 
   @@unique([name, officeType, version])
+  @@index([status, officeType])
 }
 
 model ChecklistItem {
-  id             String  @id @default(uuid())
-  templateId     String
-  sectionName    String  
-  order          Int     
-  label          String
-  checkPoint     String
-  category       ChecklistItemCategory?
-  requiresScore  Boolean @default(true)
-  requiresEvidence Boolean @default(false)
-  maxScore       Float?
-  scoringGuidance String?
+  id                 String  @id @default(uuid())
+  templateId         String
+  order              Int
+  functionName       String?
+  categoryName       String?
+  label              String
+  checkPoint         String
+  requiresScore      Boolean @default(true)
+  maxScore           Float?
+  scoreLevels        Json    @default("[]") // [{ "score": 0, "criteria": "" }]
+  allowNotApplicable Boolean @default(false)
+  requiresEvidence   Boolean @default(true)
+  minEvidence        Int?    @default(1)
+  maxEvidence        Int?    @default(4)
+  referencePhotoKey  String?
 
-  template  ChecklistTemplate    @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  template  ChecklistTemplate   @relation(fields: [templateId], references: [id], onDelete: Cascade)
   responses AuditItemResponse[]
 
   @@unique([templateId, order])
 }
-model DealerAuditInstance {
+
+model DealerAuditCycle {
   id                  String   @id @default(uuid())
+  name                String
+  checklistTemplateId String
+  periodType          String // QUARTERLY | YEARLY
+  periodYear          Int // year the fiscal year STARTS (FY 2026-27 -> 2026)
+  periodQuarter       Int? // 1-4, null for YEARLY
+  periodLabel         String // e.g. "Q3 FY 2026-27"
+  dueAt               DateTime
+  createdById         String
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+
+  template  ChecklistTemplate     @relation(fields: [checklistTemplateId], references: [id])
+  createdBy User                  @relation("DealerAuditCycleCreator", fields: [createdById], references: [id])
+  instances DealerAuditInstance[]
+
+  @@index([periodLabel])
+  @@index([createdAt])
+}
+
+model DealerAuditInstance {
+  id                  String                    @id @default(uuid())
   businessPartnerId   String
   workspaceId         String
   officeType          BusinessPartnerOfficeType
   periodLabel         String
   checklistTemplateId String
-  finalScore          Float?
-  maxScore            Float?
-  closedAt            DateTime?
+  cycleId             String?
+  reviewerId          String?
+  status              String                    @default("DRAFT")
+
+  auditType    String  @default("REGULAR") // REGULAR | RE_AUDIT | SUB_AUDIT
+  sequence     Int     @default(1)
+  parentId     String?
+  scopeItemIds Json? // null = all items
+
+  finalScore Float?
+  maxScore   Float?
+  grade      String?
+
+  dueAt              DateTime?
+  clarificationDueAt DateTime?
+  submittedAt        DateTime?
+  lastReminderAt     DateTime?
+  escalatedAt        DateTime?
+  reportSentAt       DateTime?
+  reAuditRequestedAt DateTime?
+  reAuditReason      String?
+  closedAt           DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  businessPartner BusinessPartner   @relation(fields: [businessPartnerId], references: [id])
-  template ChecklistTemplate @relation(fields: [checklistTemplateId], references: [id])
-  responses AuditItemResponse[]
+  businessPartner BusinessPartner       @relation(fields: [businessPartnerId], references: [id])
+  template        ChecklistTemplate     @relation(fields: [checklistTemplateId], references: [id])
+  cycle           DealerAuditCycle?     @relation(fields: [cycleId], references: [id])
+  reviewer        User?                 @relation("DealerAuditReviewer", fields: [reviewerId], references: [id])
+  parent          DealerAuditInstance?  @relation("DealerReAudit", fields: [parentId], references: [id])
+  reAudits        DealerAuditInstance[] @relation("DealerReAudit")
+  responses       AuditItemResponse[]
 
-  @@unique([businessPartnerId, officeType, periodLabel])
+  @@unique([businessPartnerId, officeType, periodLabel, sequence])
+  @@index([cycleId])
+  @@index([reviewerId, status])
+  @@index([status, dueAt])
+  @@index([status, clarificationDueAt])
 }
 
 model AuditItemResponse {
-  id             String @id @default(uuid())
-  auditInstanceId String
-  itemId         String
-  iteration      Int    @default(1) 
-  dealerScore    Float?
-  dealerRemark   String?
-  reviewerScore  Float?
-  reviewerRemark String?
-  reviewStatus   DealerReviewStatus @default(PENDING)
+  id                String             @id @default(uuid())
+  auditInstanceId   String
+  itemId            String
+  iteration         Int                @default(1)
+  isNotApplicable   Boolean            @default(false)
+  dealerScore       Float?
+  dealerRemark      String?
+  reviewerScore     Float?
+  reviewerRemark    String?
+  reviewStatus      DealerReviewStatus @default(PENDING)
   respondedByUserId String?
-
-  createdAt DateTime @default(now())
+  dealerRespondedAt DateTime?
+  reviewedAt        DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 
   auditInstance DealerAuditInstance @relation(fields: [auditInstanceId], references: [id], onDelete: Cascade)
   item          ChecklistItem       @relation(fields: [itemId], references: [id])
   respondedBy   User?               @relation("DealerAuditItemRespondedBy", fields: [respondedByUserId], references: [id])
+  evidence      Evidence[]
 
   @@unique([auditInstanceId, itemId, iteration])
 }
 
-model Supplier {
-  id       String  @id @default(uuid())
-  name     String
-  code     String  @unique
-  isActive Boolean @default(true)
-  processCategory String
-  currentClassificationBandLabel String?
-  currentClassificationQualifiesFor PartCategory[]
-  currentClassificationDecidedAt DateTime?
-
-  auditInstances FactoryAuditInstance[]
-}
-
 model FactoryAuditTemplate {
-  id             String  @id @default(uuid())
+  id              String                  @id @default(uuid())
   processCategory String // e.g. "Forging", "Machining"
-  name           String
-  version        Int     @default(1)
-  isActive       Boolean @default(true)
-  status         TemplateLifecycleStatus @default(DRAFT)
+  name            String
+  version         Int                     @default(1)
+  isActive        Boolean                 @default(true)
+  status          TemplateLifecycleStatus @default(DRAFT)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1538,7 +2259,7 @@ model FactoryAuditSection {
   // Management" rule. Null means no elevated bar for this section.
   elevatedPassThresholdForCriticalParts Float?
 
-  template    FactoryAuditTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  template    FactoryAuditTemplate     @relation(fields: [templateId], references: [id], onDelete: Cascade)
   checkpoints FactoryAuditCheckpoint[]
 
   @@unique([templateId, order])
@@ -1552,110 +2273,176 @@ model FactoryAuditCheckpoint {
   checkPoint       String
   weight           Float
   requiresEvidence Boolean @default(true)
-  criteria Json
 
-  section       FactoryAuditSection       @relation(fields: [sectionId], references: [id], onDelete: Cascade)
-  responses     FactoryAuditResponse[]
-  results       AuditCheckpointResult[]
+  section          FactoryAuditSection         @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  rubricLevels     CheckpointRubricLevel[]
+  responses        AuditResponse[]
+  results          AuditCheckpointResult[]
+  roundScopes      AuditRoundCheckpointScope[]
+  assignmentScopes AuditAssignmentCheckpoint[]
 
   @@unique([sectionId, order])
 }
 
-enum FactoryAuditInstanceType {
-  INITIAL   // the original scheduled audit — parentId is null
-  REOPEN    // capped (reopenUsed) re-evaluation after a failed initial audit
-  SUB_AUDIT // uncapped re-evaluation scoped to reviewer-flagged checkpoints only
+// Bespoke per checkpoint — every checkpoint's five level descriptions are
+// unique text, never reused across checkpoints, confirmed from all six
+// checksheets inspected.
+model CheckpointRubricLevel {
+  id           String @id @default(uuid())
+  checkpointId String
+  level        Int // 0–4
+  description  String
+
+  checkpoint FactoryAuditCheckpoint @relation(fields: [checkpointId], references: [id], onDelete: Cascade)
+
+  @@unique([checkpointId, level])
 }
+
+// Global, not per-template — identical across all six checksheets checked.
+model FactoryClassificationBand {
+  id         String @id @default(uuid())
+  label      String // e.g. "Very Good", "Good", "Average", "No Approval"
+  minPercent Float
+  maxPercent Float
+
+  // Which part categories a vendor lands here is qualified to supply.
+  qualifiesFor        PartCategory[]
+  currentForSuppliers Supplier[]
+
+  history VendorClassificationHistory[]
+
+  @@unique([label])
+}
+
 model FactoryAuditInstance {
-  id                   String   @id @default(uuid())
-  workspaceId         String
-  parentId             String?  // null for the root (type: INITIAL)
-  type                 FactoryAuditInstanceType @default(INITIAL)
+  id                   String          @id @default(uuid())
   vendorId             String
-  templateId           String   
+  templateId           String // snapshotted at creation
+  evaluationState      EvaluationState @default(NEW)
+  targetPartCategories PartCategory[] // which categories this audit is being run against
+  reopenUsed           Boolean         @default(false) // enforces the one-time reopen cap
   createdByUserId      String
-  targetPartCategories PartCategory[]  // which categories this audit is being run against
-  reopenUsed           Boolean  @default(false) // one-time reopen cap; only meaningful/checked on the root row
-  closedAt             DateTime?
-  scopedCheckpointIds String[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  vendor    Supplier             @relation(fields: [vendorId], references: [id])
-  template  FactoryAuditTemplate @relation(fields: [templateId], references: [id])
-  createdBy User                 @relation("FactoryAuditInstanceCreatedBy", fields: [createdByUserId], references: [id])
-
-  parent   FactoryAuditInstance?  @relation("FactoryAuditInstanceRounds", fields: [parentId], references: [id])
-  children FactoryAuditInstance[] @relation("FactoryAuditInstanceRounds")
-
-  assignments AuditAssignment[]
-  results     AuditCheckpointResult[]
+  vendor                Supplier                      @relation(fields: [vendorId], references: [id])
+  template              FactoryAuditTemplate          @relation(fields: [templateId], references: [id])
+  rounds                AuditRound[]
   classificationHistory VendorClassificationHistory[]
+  createdBy             User                          @relation("FactoryAuditInstanceCreatedBy", fields: [createdByUserId], references: [id])
 
   // No stored status field — lifecycle is read off the linked WorkflowInstance(s)
-  // via (subjectType: FACTORY_AUDIT_INSTANCE, subjectId: this.id) — per row,
-  // so each round has its own independently-tracked approval lifecycle.
+  // via (subjectType: FACTORY_AUDIT_INSTANCE, subjectId: this.id).
+}
 
-  @@index([parentId])
+// One row per scoring round: the initial audit, a capped fail-reopen, or an
+// uncapped remarks sub-audit. Distinguishing WHY a round exists in one place
+// rather than scattering trigger logic across other tables.
+model AuditRound {
+  id                String             @id @default(uuid())
+  auditInstanceId   String
+  roundNumber       Int
+  triggerReason     RoundTriggerReason
+  triggeredByUserId String? // null for the initial round (system-scheduled, not human-triggered)
+  openedAt          DateTime           @default(now())
+  closedAt          DateTime?
+
+  auditInstance FactoryAuditInstance @relation(fields: [auditInstanceId], references: [id], onDelete: Cascade)
+  triggeredBy   User?                @relation("FactoryAuditRoundTriggeredBy", fields: [triggeredByUserId], references: [id])
+
+  checkpointScope       AuditRoundCheckpointScope[]
+  assignments           AuditAssignment[]
+  results               AuditCheckpointResult[]
+  classificationHistory VendorClassificationHistory[]
+
+  @@unique([auditInstanceId, roundNumber])
+}
+
+// Which checkpoints are in play for a given round — all of them for round 1,
+// only the failed/remarked subset for later rounds.
+model AuditRoundCheckpointScope {
+  id           String @id @default(uuid())
+  roundId      String
+  checkpointId String
+
+  round      AuditRound             @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  checkpoint FactoryAuditCheckpoint @relation(fields: [checkpointId], references: [id])
+
+  @@unique([roundId, checkpointId])
 }
 
 model AuditAssignment {
-  id              String            @id @default(uuid())
-  auditInstanceId String
-  auditorId       String
-  role            AuditorRole
-  status          AssignmentStatus  @default(ASSIGNED)
+  id        String           @id @default(uuid())
+  roundId   String
+  auditorId String
+  role      AuditorRole
+  status    AssignmentStatus @default(ASSIGNED)
+
+  // Self-reference for the reassignment audit trail — the superseded
+  // assignment is kept as-is for history, a new row is created for the
+  // replacement auditor covering only the checkpoints not yet submitted.
   reassignedFromId String?
 
-  auditInstance  FactoryAuditInstance @relation(fields: [auditInstanceId], references: [id], onDelete: Cascade)
-  auditor        User                 @relation("FactoryAuditAssignmentAuditor", fields: [auditorId], references: [id])
-  reassignedFrom AuditAssignment?     @relation("AssignmentReassignment", fields: [reassignedFromId], references: [id])
-  reassignedTo   AuditAssignment[]    @relation("AssignmentReassignment")
+  round          AuditRound        @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  auditor        User              @relation("FactoryAuditAssignmentAuditor", fields: [auditorId], references: [id])
+  reassignedFrom AuditAssignment?  @relation("AssignmentReassignment", fields: [reassignedFromId], references: [id])
+  reassignedTo   AuditAssignment[] @relation("AssignmentReassignment")
 
-  responses FactoryAuditResponse[]
+  checkpointScope AuditAssignmentCheckpoint[]
+  responses       AuditResponse[]
 
-  @@unique([auditInstanceId, auditorId])
+  @@unique([roundId, auditorId])
 }
 
-model FactoryAuditResponse {
+// Explicit per-assignment checkpoint scope — needed because reassignment
+// splits one round's checkpoint set across two assignments (original auditor
+// keeps what they already submitted; replacement gets the rest).
+model AuditAssignmentCheckpoint {
+  id           String @id @default(uuid())
+  assignmentId String
+  checkpointId String
+
+  assignment AuditAssignment        @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  checkpoint FactoryAuditCheckpoint @relation(fields: [checkpointId], references: [id])
+
+  @@unique([assignmentId, checkpointId])
+}
+
+model AuditResponse {
   id              String  @id @default(uuid())
   assignmentId    String
   checkpointId    String
-  iteration       Int     @default(1) // 1 = original submission, 2 = the one
-                                        // post-revision edit before final lock.
-                                        // Never overwritten — "current" is the
-                                        // row with the highest iteration for a
-                                        // given (assignmentId, checkpointId).
-  score           Float?
+  score           Float? // 0–4
   isNotApplicable Boolean @default(false)
   remark          String?
 
   assignment AuditAssignment        @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   checkpoint FactoryAuditCheckpoint @relation(fields: [checkpointId], references: [id])
 
-  @@unique([assignmentId, checkpointId, iteration])
+  @@unique([assignmentId, checkpointId])
 }
+
 // The stored aggregate — averaged across that round's AuditResponse rows for
 // this checkpoint, plus the reviewer's own overlay (flag + named remark),
 // distinct from each auditor's individual remark on AuditResponse.
 model AuditCheckpointResult {
-  id              String   @id @default(uuid())
-  auditInstanceId String
-  checkpointId    String
-  score           Float?   // averaged, null if every response was NA
-  computedAt      DateTime @default(now())
+  id           String   @id @default(uuid())
+  roundId      String
+  checkpointId String
+  score        Float? // averaged, null if every response was NA
+  computedAt   DateTime @default(now())
 
   reviewerFlaggedForImprovement Boolean   @default(false)
   reviewerRemark                String?
   reviewerId                    String?
   reviewerRemarkedAt            DateTime?
 
-  auditInstance FactoryAuditInstance   @relation(fields: [auditInstanceId], references: [id], onDelete: Cascade)
-  checkpoint    FactoryAuditCheckpoint @relation(fields: [checkpointId], references: [id])
-  reviewer      User?                  @relation("FactoryAuditCheckpointReviewer", fields: [reviewerId], references: [id])
+  round      AuditRound             @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  checkpoint FactoryAuditCheckpoint @relation(fields: [checkpointId], references: [id])
+  reviewer   User?                  @relation("FactoryAuditCheckpointReviewer", fields: [reviewerId], references: [id])
 
-  @@unique([auditInstanceId, checkpointId])
+  @@unique([roundId, checkpointId])
 }
 
 // Append-only — one row per classification decision, whichever round
@@ -1663,19 +2450,264 @@ model AuditCheckpointResult {
 // no separate rejected/approved flag needed since that's just which band
 // was achieved.
 model VendorClassificationHistory {
-  id                 String   @id @default(uuid())
-  auditInstanceId    String   // the specific round (root or child) that produced this decision
-  bandLabel          String
-  qualifiesFor       PartCategory[]
+  id                  String   @id @default(uuid())
+  auditInstanceId     String
+  roundId             String
+  bandId              String
   overallScorePercent Float
-  workflowInstanceId String   // the specific classification WorkflowInstance that produced this entry
-  decidedAt          DateTime @default(now())
+  workflowInstanceId  String // the specific classification WorkflowInstance that produced this entry
+  decidedAt           DateTime @default(now())
 
-  auditInstance    FactoryAuditInstance @relation(fields: [auditInstanceId], references: [id], onDelete: Cascade)
-  workflowInstance WorkflowInstance     @relation(fields: [workflowInstanceId], references: [id])
+  auditInstance    FactoryAuditInstance      @relation(fields: [auditInstanceId], references: [id], onDelete: Cascade)
+  round            AuditRound                @relation(fields: [roundId], references: [id])
+  band             FactoryClassificationBand @relation(fields: [bandId], references: [id])
+  workflowInstance WorkflowInstance          @relation(fields: [workflowInstanceId], references: [id])
 }
 
+model MachineStudy {
+  id                  String  @id @default(uuid())
+  epcId               String
+  isCompetitorMachine Boolean @default(false)
 
+  machineModel    String
+  customerName    String
+  startDate       DateTime
+  endDate         DateTime
+  application     String
+  fuelType        FuelType
+  startHmr        Decimal  @db.Decimal(10, 2)
+  endHmr          Decimal  @db.Decimal(10, 2)
+  bucketVolumeCuM Decimal  @db.Decimal(6, 2)
+  acStatus        String
+  operationMode   String
 
+  // Fuel-efficiency inputs — exactly one side populated, based on fuelType.
+  dieselTopUpLtr  Decimal? @db.Decimal(8, 2) // required when fuelType = DIESEL
+  startKwhReading Decimal? @db.Decimal(10, 2) // required when fuelType = ELECTRIC
+  endKwhReading   Decimal? @db.Decimal(10, 2) // required when fuelType = ELECTRIC
 
+  operatorName          String?
+  operatorExperience    String?
+  priorMachinesOperated String?
 
+  epc    EventProposal       @relation(fields: [epcId], references: [id])
+  cycles MachineStudyCycle[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // Enforces cardinality: at most one row per (EPC, variant) — one study for
+  // single-machine templates, exactly two (false + true) for benchmarking.
+  @@unique([epcId, isCompetitorMachine])
+  @@index([epcId])
+}
+
+model MachineStudyCycle {
+  id                String   @id @default(uuid())
+  studyId           String
+  sequenceNo        Int
+  truckNumber       String? // null for "Material Preparation" rows
+  startSeconds      Int // elapsed seconds from study start
+  finishSeconds     Int
+  timeTakenSeconds  Int // provided directly in the source sheet, not derived
+  bucketPasses      Int?
+  swingAngleDegrees String?
+  unladenWeightKg   Decimal? @db.Decimal(8, 2)
+  ladenWeightKg     Decimal? @db.Decimal(8, 2)
+  payloadKg         Decimal? @db.Decimal(8, 2) // provided directly, not derived
+  remarks           String?
+
+  study MachineStudy @relation(fields: [studyId], references: [id], onDelete: Cascade)
+
+  @@index([studyId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Machine — master record for one physical machine. serialNumber is both
+// the business key and the primary key — no separate surrogate id.
+// ─────────────────────────────────────────────────────────────────────────────
+model Machine {
+  id                  String  @default(uuid())
+  machineSerialNumber String  @id
+  customerId          String?
+
+  custCode     String? // raw SAP/C4C customer code — kept even if it can't be resolved to a BusinessPartner
+  modelName    String? // e.g. "ZX490LCH-7G" — not in your screenshot's list, added so this data isn't lost
+  siteLocation String? // same
+
+  // ── Telematics source classification (new) ──────────────────────────────
+  // true  = ConSite (bulk API, via Common_Machine_Info_Search)
+  // false/null = InSite (per-machine C4C OData call, the original sync)
+  // null  = not yet classified — run scripts/classifyMachineTelematicsSource.ts
+  // Set purely from the serial number (see
+  // modules/machine-telemetry/machineTelematicsClassifier.ts), independent
+  // of isKeyAccount below.
+  isConsiteMachine Boolean?
+
+  // ── Key-account flag (new) ───────────────────────────────────────────────
+  // Set from the key-account Excel (scripts/importKeyAccountMachines.ts).
+  // Gates whether this machine's telemetry is actually fetched at all —
+  // see machineTelemetrySync.service.ts. Independent of
+  // BusinessPartner.isKeyAccount (confirmed as a deliberate choice: this
+  // Excel is a specific machine list for the telemetry rollout, not a
+  // restatement of account-level key-account status).
+  isKeyAccount Boolean @default(false)
+
+  mcDescription     String?
+  mcStatus          String?
+  warrantyStart     DateTime?
+  warrantyEnd       DateTime?
+  masterWarranty    Int? // assumed: years
+  serviceDealerCode String? // assumed name for the truncated "Service_Dealer_"
+
+  purchaseOrderNo   String?
+  purchaseOrderDate DateTime?
+  goodsReceiptDate  DateTime?
+  goodsReceiptValue Int?
+  plant             String?
+
+  invoiceNo    String?
+  invoiceDate  DateTime?
+  invoiceValue Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  telemetry MachineTelemetry[]
+
+  @@index([custCode])
+  @@index([isKeyAccount])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MachineTelemetry — append-only history, one row per machine per daily
+// sync run. Never updated in place; each 1am job run adds rows for every
+// synced machine (ConSite + C4C/InSite combined).
+//
+// syncedAt is set ONCE per job run (not DateTime @default(now()) per row),
+// so every machine's row from a given day's sync shares an identical
+// timestamp — neither source gives us a per-reading timestamp.
+//
+// hmr defaults to 0 on the C4C/InSite path: C4C's current $select list for
+// this entity doesn't return an HMR field yet. This column stays real so
+// nothing downstream breaks once the real field is wired in — see
+// machineTelemetryC4CSync.service.ts for the exact TODO line. The ConSite
+// path populates hmr from operationTm.
+//
+// dailyOperationHrs is derived, not sourced directly from either API: both
+// ConSite and C4C only ever return a machine's CUMULATIVE hmr reading as
+// of today, never "yesterday's" value on its own. This column stores
+// today's reading minus the machine's previous stored reading — i.e. the
+// day's actual hours of operation — computed once at sync time from this
+// same table's own history (see modules/machine-telemetry/utils/
+// dailyOperation.ts). Nullable: null means "no reliable delta for this
+// day" — either there's no previous reading yet (first-ever sync for this
+// machine) or today's cumulative reading was LESS than the previous one
+// (meter reset, serial number reassigned to a different physical machine,
+// or a bad reading) — never guessed or backfilled with 0 in that case.
+// ─────────────────────────────────────────────────────────────────────────────
+model MachineTelemetry {
+  id                  String   @id @default(uuid())
+  machineSerialNumber String
+  machine             Machine  @relation(fields: [machineSerialNumber], references: [machineSerialNumber])
+  latitude            Decimal
+  longitude            Decimal
+  hmr                 Decimal  @default(0)
+  dailyOperationHrs   Decimal?
+
+  // Resolved via point-in-polygon against the "All India Pincode Boundary
+  // GeoJSON" dataset (AIKosh / data.gov.in, Open Government License,
+  // India) — see modules/machine-telemetry/utils/pincodeResolver.ts.
+  // Deliberately NOT nearest-centroid matching against the existing
+  // Pincode table — confirmed too inaccurate for this use case. Nullable:
+  // null means this reading's lat/long fell inside no boundary polygon at
+  // all (gaps in the dataset, a border/coastal location, or bad GPS data)
+  // — never guessed, same philosophy as dailyOperationHrs.
+  pincode String?
+
+  syncedAt      DateTime
+  operationDate String?
+
+  @@index([machineSerialNumber, syncedAt])
+}
+
+// ─────────────────────────────────────────────
+// CPP (CONTRACT PRICE PROCUREMENT)
+//
+// Status is a plain String on purpose (no enum): new statuses are added to
+// CPP_STATUS in cpp.constants.ts only, so there is never a migration for them.
+// Values today: DRAFT, IN_PROGRESS, CLARIFICATION_REQUESTED, PRICE_FEEDING, COMPLETED.
+// Scalars only (no @relation to existing models). Needs the sequence in
+// cpp_reference_seq.sql (run once after the migration).
+// ─────────────────────────────────────────────
+
+model CppRequest {
+  id              String @id @default(uuid())
+  referenceNumber String @unique
+  workspaceId     String
+  initiatedById   String
+  status          String @default("DRAFT")
+
+  // routing — decides the approval workflow
+  category  String?
+  plant     String?
+  condition String?
+  isSpare   Boolean @default(false)
+
+  // derived from the sections on every save (listing + search); never trusted from the client
+  reasonCode   String?
+  supplierName String? // recommended supplier
+  supplierCode String?
+
+  // approval values — only the column the condition's bands read is filled
+  maxPartValue     Decimal? @db.Decimal(18, 2)
+  maxVariationPct  Decimal? @db.Decimal(9, 4)
+  annualisedValue  Decimal? @db.Decimal(18, 2)
+  annualisedImpact Decimal? @db.Decimal(18, 2)
+  actualImpact     Decimal? @db.Decimal(18, 2)
+
+  // [{ key, label, data }] — one object per wizard tab (see cpp.sections.ts)
+  sections    Json?
+  submittedAt DateTime?
+
+  attachments CppAttachment[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([workspaceId, initiatedById, status])
+  @@index([status])
+  @@index([category, plant, condition])
+}
+
+model CppAttachment {
+  id         String     @id @default(uuid())
+  requestId  String
+  request    CppRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  type       String // purchasingFile | modelImpact | zbc | ... (see cpp.constants.ts)
+  fileName   String
+  s3Key      String
+  uploadedAt DateTime   @default(now())
+  parsedData Json?
+
+  @@unique([requestId, type])
+  @@index([requestId])
+}
+
+// Approval matrix: who sits in which role. scope = ALL, or KGP / DWD for plant roles.
+// The routing rules only name roles, so replacing a person is one update here.
+model CppSlotAssignment {
+  id          String   @id @default(uuid())
+  workspaceId String
+  roleKey     String // see cpp.roles.ts
+  scope       String // ALL | KGP | DWD
+  userId      String
+  position    Int      @default(0)
+  updatedById String
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@unique([workspaceId, roleKey, scope, userId])
+  @@index([workspaceId, roleKey, scope])
+  @@index([userId])
+}

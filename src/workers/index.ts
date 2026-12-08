@@ -1,4 +1,6 @@
 import { Worker, Job } from "bullmq";
+import { prisma } from "@shared/config/prisma";
+import logger from "@shared/utils/logger";
 
 import { redisConnectionQueue } from "@shared/config/redis";
 import {
@@ -27,6 +29,31 @@ import { exportMedicalClaimsToS3 } from "@medi-claim/mediclaimExport.service";
 import { MedicalClaimExportJobData } from "@medi-claim/mediclaimExport.queue";
 import { importMedicalClaimsFromS3 } from "@medi-claim/mediclaimImport.service";
 import { MedicalClaimImportJobData } from "@medi-claim/mediclaimImport.queue";
+
+import { EventReportGenerationJobData } from "@modules/map/eventReportGeneration.queue";
+import { generateEventReport } from "@map/reports/eventReportGenerator.services";
+
+// adjust this alias to wherever the machine-telemetry module actually resolves
+import {
+  MACHINE_TELEMETRY_SYNC_QUEUE_NAME,
+  MachineTelemetrySyncJobData,
+} from "@modules/machine-telemetry/machineTelemetry.queue";
+import { runMachineTelemetrySync } from "@modules/machine-telemetry/machineTelemetrySync.service";
+
+// ── machine-billing (GR + Invoice sync) ───────────────────────────────────────
+import {
+  MACHINE_BILLING_SYNC_QUEUE_NAME,
+  MachineBillingSyncJobData,
+  computeDailyLookbackWindow,
+} from "@modules/machine-billing/machineBilling.queue";
+import { runMachineBillingSync } from "@modules/machine-billing/machineBillingSync.service";
+
+// ── crf-shortfall-auto-resolve (unresolved-shortfall timeout sweep) ──────────
+import {
+  CRF_SHORTFALL_AUTO_RESOLVE_QUEUE_NAME,
+  CrfShortfallAutoResolveJobData,
+} from "@map/crf/crfShortfallAutoResolve.queue";
+import { runShortfallAutoResolveSweep } from "@map/crf/services/crfOrder.services";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // workers/index.ts — BullMQ worker definitions
@@ -556,6 +583,160 @@ export function startMedicalClaimImportWorker() {
         ),
       );
     }
+  });
+
+  return worker;
+}
+
+// ── Event Report Generation Worker ────────────────────────────────────────────
+// Concurrency 2 — each job does DB aggregation + pdfmake rendering + S3 upload,
+// heavier than notification delivery but lighter than the EPC export scan.
+
+export function startEventReportGenerationWorker() {
+  const worker = new Worker<EventReportGenerationJobData>(
+    "event-report-generation",
+    async (job: Job<EventReportGenerationJobData>) => {
+      const { reportId } = job.data;
+      await job.updateProgress({ status: "generating" });
+      await generateEventReport(reportId);
+      await job.updateProgress({ status: "completed" });
+    },
+    {
+      connection: redisConnectionQueue,
+      concurrency: 2,
+    },
+  );
+
+  worker.on("completed", (job) => {
+    console.info(`[event-report-generation] Job ${job.id} completed`);
+  });
+
+  worker.on("failed", async (job, error) => {
+    console.error(
+      `[event-report-generation] Job ${job?.id} failed:`,
+      error.message,
+    );
+    if (job?.data?.reportId) {
+      await prisma.eventReport
+        .update({
+          where: { id: job.data.reportId },
+          data: { status: "GENERATION_FAILED", generationError: error.message },
+        })
+        .catch((updateError) =>
+          console.error(
+            "[event-report-generation] Failed to mark report as failed:",
+            updateError,
+          ),
+        );
+    }
+  });
+
+  return worker;
+}
+
+// ── Machine Telemetry Sync Worker ─────────────────────────────────────────────
+// Concurrency 1 — runMachineTelemetrySync internally fans out into two
+// sub-syncs (ConSite's bulk paginated fetch for ConSite-classified
+// key-account machines, the per-machine C4C loop for InSite-classified
+// ones — see machineTelemetrySync.service.ts), so only one combined run
+// should ever be active at once; a second concurrent run would just
+// duplicate both of those for no benefit. Same factory-function shape as
+// every other worker above, so worker.ts can start it and close it on
+// shutdown like the rest.
+
+export function startMachineTelemetrySyncWorker() {
+  const worker = new Worker<MachineTelemetrySyncJobData>(
+    MACHINE_TELEMETRY_SYNC_QUEUE_NAME,
+    async (job: Job<MachineTelemetrySyncJobData>) => {
+      return runMachineTelemetrySync({
+        machineSerialNumber: job.data.machineSerialNumbers,
+      });
+    },
+    {
+      connection: redisConnectionQueue,
+      concurrency: 1,
+    },
+  );
+
+  worker.on("completed", (job) => {
+    logger.info(`[machine-telemetry-sync] Job ${job.id} completed`);
+  });
+
+  worker.on("failed", (job, error) => {
+    logger.error(
+      `[machine-telemetry-sync] Job ${job?.id} failed: ${error.message}`,
+    );
+  });
+
+  return worker;
+}
+
+// ── Machine Billing (GR + Invoice) Sync Worker ────────────────────────────────
+// Concurrency 1 — one sync run at a time is enough; SAP has no confirmed
+// rate limit for either GR or Invoice OData service. Same factory-function
+// shape as the telemetry worker above, so worker.ts can start it and
+// close it on shutdown like the rest.
+
+export function startMachineBillingSyncWorker() {
+  const worker = new Worker<MachineBillingSyncJobData>(
+    MACHINE_BILLING_SYNC_QUEUE_NAME,
+    async (job: Job<MachineBillingSyncJobData>) => {
+      const { dateFrom, dateTo } =
+        job.data.dateFrom && job.data.dateTo
+          ? { dateFrom: job.data.dateFrom, dateTo: job.data.dateTo }
+          : computeDailyLookbackWindow();
+
+      return runMachineBillingSync(dateFrom, dateTo);
+    },
+    {
+      connection: redisConnectionQueue,
+      concurrency: 1,
+    },
+  );
+
+  worker.on("completed", (job) => {
+    logger.info(`[machine-billing-sync] Job ${job.id} completed`);
+  });
+
+  worker.on("failed", (job, error) => {
+    logger.error(
+      `[machine-billing-sync] Job ${job?.id} failed: ${error.message}`,
+    );
+  });
+
+  return worker;
+}
+
+// ── CRF Shortfall Auto-Resolve Worker ─────────────────────────────────────────
+// Concurrency 1 — runShortfallAutoResolveSweep already loops through every
+// due CRF sequentially and isolates each one's own failure (see its own
+// comment in crfOrder.service.ts); a second concurrent sweep run would just
+// race the first over the same set of CRFs for no benefit. Same
+// factory-function shape as the telemetry/billing workers above, so
+// worker.ts can start it and close it on shutdown like the rest.
+
+export function startCrfShortfallAutoResolveWorker() {
+  const worker = new Worker<CrfShortfallAutoResolveJobData>(
+    CRF_SHORTFALL_AUTO_RESOLVE_QUEUE_NAME,
+    async () => {
+      return runShortfallAutoResolveSweep();
+    },
+    {
+      connection: redisConnectionQueue,
+      concurrency: 1,
+    },
+  );
+
+  worker.on("completed", (job) => {
+    logger.info(
+      `[crf-shortfall-auto-resolve] Job ${job.id} completed — ${job.returnvalue?.processed ?? 0} placed, ${job.returnvalue?.failed ?? 0} failed`,
+    );
+  });
+
+  worker.on("failed", (job, error) => {
+    logger.error(
+      `[crf-shortfall-auto-resolve] Job ${job?.id} failed: ${error.message}`,
+    );
   });
 
   return worker;

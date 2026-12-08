@@ -2,39 +2,27 @@ import { Request, Response } from "express";
 import { prisma } from "@shared/config/prisma";
 import * as service from "./template.service";
 import ApiError from "@shared/utils/apiError";
-import { canManageApp } from "@kernel/rbac/userPermission";
+import { isAppAdministrator } from "@kernel/rbac/profile/accessPolicy";
 import { AuthenticatedUser } from "../../types/express";
 import { findSubjectById } from "./workflowSubject.helper";
 import { buildWorkflowStages } from "./workflow.helper";
+import { notifyStageApprovers } from "./workflow.service";
 import { WorkflowSubjectType } from "../../prisma/generated/prisma/client";
 
 export type AuthedRequest = Request & { user?: AuthenticatedUser };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// resolveOwnerType
-//
-// The FE sends `scope: "APP" | "USER"` on create — but this is a UI
-// convenience (an admin gets the choice; a regular user only ever sees
-// "USER"), not a grant of authority. The backend independently verifies:
-// "USER" is always allowed — self-service template creation is
-// unconditional. "APP" is only honored if canManageApp() confirms the
-// caller actually administers this specific app (or is a super admin,
-// which canManageApp already short-circuits true for). Requesting "APP"
-// without eligibility is a hard 403, not a silent downgrade to USER — the
-// FE should never have shown that option to this caller, so surfacing the
-// mismatch as an error is more honest than quietly hiding it.
-//
-// ownerType is NEVER trusted from the client directly — only the intent
-// (`scope`) is, and that intent is independently checked here.
-// ─────────────────────────────────────────────────────────────────────────────
-
+// The FE only offers "APP" to admins, but the requested scope is intent, not
+// authority: "APP" is honored only if the caller administers this app, and a
+// mismatch is a 403 rather than a silent downgrade so FE bugs surface.
 const resolveOwnerType = async (
   req: Request,
   appId: string,
   requestedScope: "APP" | "USER",
 ): Promise<"ADMIN" | "USER"> => {
-  const user = req.user as AuthenticatedUser | undefined;
   if (requestedScope === "USER") return "USER";
+
+  const user = req.user as AuthenticatedUser | undefined;
+  if (!user) throw new ApiError(401, "Unauthorized");
 
   const app = await prisma.app.findUnique({
     where: { id: appId },
@@ -42,15 +30,7 @@ const resolveOwnerType = async (
   });
   if (!app) throw new ApiError(404, "App not found");
 
-  const isEligible = canManageApp(
-    {
-      isSuperAdmin: user?.isSuperAdmin ?? false,
-      permissions: user?.permissions ?? [],
-    },
-    app.key,
-  );
-
-  if (!isEligible) {
+  if (!isAppAdministrator(user, app.key)) {
     throw new ApiError(
       403,
       "You do not have permission to create an app-wide workflow template",
@@ -70,13 +50,15 @@ const resolveOwnerType = async (
 //   "name": "Standard EPC Approval",
 //   "workspaceId": "workspace-uuid",
 //   "appId": "app-uuid",
-//   "scope": "APP",              ← ✅ NEW — "APP" or "USER". The FE only
-//                                   offers "APP" when canManageApp() (via
+//   "scope": "APP",              ← "APP" or "USER". The FE only
+//                                   offers "APP" when isAppAdministrator() (via
 //                                   the FE's own copy of req.user.permissions)
 //                                   says the caller administers this app.
 //                                   Omit/"USER" is always allowed.
 //   "metaData_1": "0-1000000",   ← budget range key (used by evaluateBudget)
-//   "metaData_2": "",
+//   "metaData_2": "",            ← zone (region_code), used by evaluateZone —
+//                                   only meaningful for the Marketing
+//                                   Activity Planner app today.
 //   "metaData_3": "",
 //   "isReusable": true,          ← optional, defaults to true.
 //                                   Set false for a one-off/ad-hoc template.
@@ -129,7 +111,7 @@ export const createTemplateController = async (req: Request, res: Response) => {
 //
 // Paginated list of templates for a workspace.
 //
-// Visibility (✅ NEW): a non-admin caller only sees templates they're
+// Visibility: a non-admin caller only sees templates they're
 // assigned to via WorkFlowTemplateUser (which now also covers their own
 // self-assigned USER templates). An admin caller sees everything, unchanged
 // from before.
@@ -205,11 +187,15 @@ export const getTemplateById = async (req: Request, res: Response) => {
 //
 // Updates a template's metadata, stages, and approvers.
 //
-// IMPORTANT: Editing a template does NOT retroactively affect WorkflowInstances
-// that were already created from it. Runtime instances (StageInstance,
-// Approval) snapshot the template at creation time, so live workflows are safe.
+// ✅ CHANGED — editing a template with active (IN_PROGRESS) workflow
+// instances is now allowed and propagates onto them (see template.service's
+// updateTemplate and workflow.helper's reconcileLiveWorkflowInstances for the
+// exact rules: approvers can be added/removed and stages appended, but an
+// existing stage can't be removed, and an approval already cast is never
+// touched). Removing an existing stage while instances are running is still
+// a 409, same status code as the old blanket guard, just narrower.
 //
-// Ownership (✅ NEW): a non-admin caller can only update a template they
+// Ownership: a non-admin caller can only update a template they
 // personally own (ownerType USER + created_by_id === them) — enforced inside
 // service.updateTemplate via the shared assertCanMutateTemplate guard.
 //
@@ -217,8 +203,9 @@ export const getTemplateById = async (req: Request, res: Response) => {
 // {
 //   "name": "Updated EPC Flow",
 //   "metaData_1": "0-2000000",
-//   "isReusable": true,   ← ✅ NEW, optional — lets a user "promote" a
-//                             one-off fork into a real reusable template
+//   "metaData_2": "NOR1",     ← zone (region_code); MAP only
+//   "isReusable": true,       ← optional — lets a user "promote" a
+//                                 one-off fork into a real reusable template
 //   "stages": [
 //     { "stageOrder": 1, "strategy": "ANY",  "approverIds": ["u1","u2"] },
 //     { "stageOrder": 2, "strategy": "ALL",  "approverIds": ["u3"] }
@@ -236,9 +223,10 @@ export const updateTemplate = async (req: Request, res: Response) => {
     if (!templateId) throw new ApiError(400, "templateId is required");
     if (!userId) throw new ApiError(401, "Unauthorized");
 
-    // Guard: warn if there are active IN_PROGRESS workflow instances using
-    // this template. The update is still allowed (instances are independent)
-    // but this helps surface potential confusion.
+    // Informational count for the response's `warning` — the update may
+    // still be blocked below (409) if it tries to remove an existing stage
+    // while any of these are running; otherwise it proceeds and these
+    // instances get the propagated edit.
     const activeCount = await prisma.workflowInstance.count({
       where: {
         templateId: templateId as string,
@@ -247,19 +235,42 @@ export const updateTemplate = async (req: Request, res: Response) => {
       },
     });
 
-    const result = await service.updateTemplate(templateId as string, payload, {
-      userId,
-      isSuperAdmin: user?.isSuperAdmin ?? false,
-    });
+    const { message, notifications } = await service.updateTemplate(
+      templateId as string,
+      payload,
+      {
+        userId,
+        isSuperAdmin: user?.isSuperAdmin ?? false,
+      },
+    );
+
+    // ── Notify anyone newly added to a stage that's already running —
+    // strictly after the transaction inside service.updateTemplate has
+    // committed, same post-commit-only rule every other workflow
+    // notification in this app follows. A template edit that didn't touch
+    // any live instance (no active workflows, or only PENDING/concluded
+    // stages changed) returns an empty list here, so this is a no-op then.
+    await Promise.all(
+      notifications.map((notification) =>
+        notifyStageApprovers({
+          workflowId: notification.workflowId,
+          subjectType: notification.subjectType as WorkflowSubjectType,
+          subjectId: notification.subjectId,
+          appId: notification.appId,
+          stageId: notification.stageId,
+          approverIds: notification.newApproverIds,
+        }),
+      ),
+    );
 
     res.status(200).json({
       success: true,
-      data: result,
+      data: { message },
       ...(activeCount > 0 && {
         warning:
           `This template has ${activeCount} active IN_PROGRESS workflow(s). ` +
-          "They are unaffected by this change (they snapshot the template at creation time), " +
-          "but new workflows created from this template will use the updated configuration.",
+          "Approver/stage changes have been propagated onto them — a stage " +
+          "already approved by someone is left exactly as it was.",
       }),
     });
   } catch (err: any) {
@@ -277,7 +288,7 @@ export const updateTemplate = async (req: Request, res: Response) => {
 // because the runtime stages need the template for the clarify re-run
 // (it re-reads template.stages to create new StageInstances).
 //
-// Ownership (✅ NEW): same guard as updateTemplate, enforced inside
+// Ownership: same guard as updateTemplate, enforced inside
 // service.deleteTemplate.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -331,7 +342,7 @@ export const deleteTemplate = async (req: Request, res: Response) => {
 //
 // Payload: { "templateId": "uuid", "userIds": ["uuid-1", "uuid-2"] }
 //
-// Guard (✅ NEW): USER-owned templates are self-assigned at creation time and
+// Guard: USER-owned templates are self-assigned at creation time and
 // aren't reassignable through this endpoint — reassigning would overwrite or
 // delete the owner's own implicit access, which is never what's intended here.
 // ─────────────────────────────────────────────────────────────────────────────

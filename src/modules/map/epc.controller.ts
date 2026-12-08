@@ -7,9 +7,25 @@ import { epcFullInfoSelect } from "@shared/utils/contants";
 import { uploadDeviationDoc } from "@shared/utils/aws-s3.services";
 import { getValidatorForApp } from "@shared/utils/validators.constant";
 import { addMailJob } from "@kernel/mail/mail.service";
+import logger from "@shared/utils/logger";
+// NOTE: alias guessed by analogy with @kernel/mail/mail.service directly
+// above — this file also imports kernel/workflow/workflowSubject.helper via
+// the shorter "@workflow/" alias below, so there isn't one single existing
+// convention to copy from for kernel/budget. Adjust to whatever your
+// tsconfig actually maps it to.
+import {
+  markAllocated,
+  replenishBudget,
+} from "@kernel/budget/budgetTransaction.service";
 
 import { searchEventProposals } from "./helpers/searchEventProposal.helper";
-import { getActiveWorkflowForSubject } from "@workflow/workflowSubject.helper";
+import {
+  getActiveWorkflowForSubject,
+  getPendingOnForMany,
+  computePendingOn,
+  updateSubjectStatus,
+  runPostFinalApprovalHook,
+} from "@workflow/workflowSubject.helper";
 
 const OUTCOME_STATUSES = new Set(["CONDUCTED", "CANCELLED"]);
 
@@ -196,9 +212,17 @@ export const getAllEventProposals = async (
       createdDate: createdDate ? new Date(createdDate as string) : undefined,
     });
 
+    const pendingOnBySubjectId = await getPendingOnForMany(
+      "EVENT_PROPOSAL",
+      data.map((row) => row.id),
+    );
+
     res.status(200).json({
       success: true,
-      data,
+      data: data.map((row) => ({
+        ...row,
+        pendingOn: pendingOnBySubjectId[row.id],
+      })),
       pagination: {
         total,
         page: pageNumber,
@@ -245,6 +269,7 @@ export const getEventProposalById = async (
     const response = {
       ...epc,
       activeWorkflow: activeWorkflow ?? null,
+      pendingOn: computePendingOn(activeWorkflow),
     };
 
     res.status(200).json({ success: true, data: response });
@@ -270,7 +295,16 @@ export const updateEventProposal = async (
 ) => {
   try {
     const id = String(req.params.id);
-    const { ...data } = req.body;
+    // const { ...data } = req.body;
+    const data = {
+      ...req.body,
+      ...(req.body.event_from_date && {
+        event_from_date: new Date(req.body.event_from_date),
+      }),
+      ...(req.body.event_to_date && {
+        event_to_date: new Date(req.body.event_to_date),
+      }),
+    };
     const userId = req?.user?.id;
 
     if (!userId) throw new ApiError(401, "Unauthorized");
@@ -360,6 +394,34 @@ export const deleteEventProposal = async (
     next(error);
   }
 };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PATCH /epc/:id/event-outcome
+//
+// Proposer marks an APPROVED EPC's real-world outcome: CONDUCTED (the event
+// happened) or CANCELLED (it didn't).
+//
+// ✅ Budget resolution — NEW. Strictly AFTER the $transaction below has
+// committed, same discipline as every other post-commit hook in this
+// codebase (never run a side effect while holding a transaction's locks —
+// see kernel/workflow/workflowSubject.helper.ts's postFinalApprovalHooks
+// comment, and crfOrder.services.ts's Shopify calls).
+//
+//   CONDUCTED → markAllocated: relabels whatever's currently committed
+//     against this EPC (the initial approval's commit, plus any deviation
+//     deltas) as allocated/spent. No amount is passed — it stamps every
+//     still-unallocated commit for this subject.
+//   CANCELLED → replenishBudget: gives back whatever's currently committed
+//     and unallocated. Also no amount passed — it computes the net itself
+//     from the ledger.
+//
+// Wrapped in try/catch so a budget-resolution failure can never turn an
+// already-committed outcome update into a failed request — same posture
+// as workflow.service.ts's own post-final-approval hook wrapper. There is
+// currently no equivalent of stockCheckFailed's toast for this failure
+// mode; it's only logged. Flagging that as a follow-up if you want it
+// surfaced to the proposer the same way.
+// ─────────────────────────────────────────────────────────────────────────────
 
 export const updateEventProposalOutcome = async (
   req: Request,
@@ -457,6 +519,25 @@ export const updateEventProposalOutcome = async (
 
       return proposal;
     });
+
+    // ── Post-commit budget resolution — see function header above ────────────
+    try {
+      if (status === "CONDUCTED") {
+        await markAllocated({ subjectType: "EVENT_PROPOSAL", subjectId: id });
+      } else {
+        await replenishBudget({
+          subjectType: "EVENT_PROPOSAL",
+          subjectId: id,
+          actorId: userId,
+        });
+      }
+    } catch (error: any) {
+      logger.error(
+        `[epc.controller] Budget ${
+          status === "CONDUCTED" ? "allocation" : "replenish"
+        } failed for EPC ${id}: ${error.message}`,
+      );
+    }
 
     res.status(200).json({
       success: true,

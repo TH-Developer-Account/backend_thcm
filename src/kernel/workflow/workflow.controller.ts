@@ -303,9 +303,16 @@ export const approveStageController = async (
   try {
     const { stageId } = req.params;
     const userId = req.user?.id;
+    const { reason } = req.body;
 
     if (!stageId) throw new ApiError(400, "stageId is required");
     if (!userId) throw new ApiError(401, "Unauthorized");
+    if (!reason || String(reason).trim().length < 3) {
+      throw new ApiError(
+        400,
+        "A reason of at least 3 characters is required for clarification",
+      );
+    }
 
     // Validate the stage is current before handing off to the service
     const stage = await prisma.stageInstance.findUnique({
@@ -330,11 +337,23 @@ export const approveStageController = async (
       );
     }
 
-    await approveStage({ stageId: stageId as string, userId });
+    // approveStage now returns whatever its post-final-approval hook
+    // reported (e.g. EPC's { stockCheckFailed }) — included in `data` so
+    // the frontend can toast an immediate "retry" prompt on the approve
+    // action itself, rather than the failure only surfacing later if
+    // someone happens to reopen the record. Empty object for every
+    // subject type/outcome that has nothing to report, so this is a
+    // backward-compatible addition, not a breaking response shape change.
+    const hookResult = await approveStage({
+      stageId: stageId as string,
+      userId,
+      reason,
+    });
 
     res.status(200).json({
       success: true,
       message: "Stage approval processed successfully",
+      data: hookResult,
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -863,7 +882,8 @@ export const activateFirstStageController = async (
 //
 // Flow:
 //   1. Validate there is an active IN_PROGRESS workflow for the EPC
-//   2. Find a template matching the new budget
+//   2. Find a template matching the new budget (and zone, when supplied —
+//      see Step 2 below)
 //   3. In a transaction:
 //      a. Mark old workflow SUPERSEDED + isActive=false
 //      b. Archive old workflow's current stages (isCurrentIteration=false)
@@ -884,7 +904,7 @@ export const triggerDeviationController = async (
 ) => {
   try {
     const userId = req.user?.id;
-    const { eventProposalId, workspaceId, appId, newBudget } = req.body;
+    const { eventProposalId, workspaceId, appId, newBudget, zone } = req.body;
 
     if (!userId) throw new ApiError(401, "Unauthorized");
     if (!eventProposalId || !workspaceId || !appId || newBudget === undefined) {
@@ -943,9 +963,16 @@ export const triggerDeviationController = async (
       );
     }
 
-    const matchedTemplate = templates.find((t) =>
-      evaluateBudget(t.metaData_1 || "", Number(newBudget)),
-    );
+    // ✅ CHANGED — reuses templateMatchResolvers.EVENT_PROPOSAL (same
+    // zone-first-then-budget rule assign/preview now use) instead of the
+    // budget-only `evaluateBudget` call this used to make directly. `zone`
+    // is optional here: the frontend's deviation flow does not pass it yet,
+    // so until it's wired up this still matches on budget only, exactly as
+    // before — no behavior change for existing callers.
+    const matchedTemplate = templateMatchResolvers.EVENT_PROPOSAL(templates, {
+      budget: newBudget,
+      zone,
+    });
     if (!matchedTemplate) {
       throw new ApiError(
         400,
@@ -1089,7 +1116,12 @@ export const getWorkflowController = async (
             approvals: {
               include: {
                 approver: {
-                  select: { id: true, first_name: true, last_name: true },
+                  select: {
+                    id: true,
+                    first_name: true,
+                    last_name: true,
+                    designation: true,
+                  },
                 },
                 comments: { orderBy: { createdAt: "asc" } },
               },

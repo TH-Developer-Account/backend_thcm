@@ -60,6 +60,7 @@ export const ModelName = {
   App: 'App',
   WorkspaceApp: 'WorkspaceApp',
   Module: 'Module',
+  AppAdministrator: 'AppAdministrator',
   Profile: 'Profile',
   ProfilePermission: 'ProfilePermission',
   UserProfile: 'UserProfile',
@@ -72,15 +73,23 @@ export const ModelName = {
   Approval: 'Approval',
   WorkFlowTemplateUser: 'WorkFlowTemplateUser',
   ActivityLog: 'ActivityLog',
-  Department: 'Department',
   Vertical: 'Vertical',
-  Region: 'Region',
+  Zone: 'Zone',
   Branch: 'Branch',
   BudgetMaster: 'BudgetMaster',
+  BudgetTransaction: 'BudgetTransaction',
   EventName: 'EventName',
+  Division: 'Division',
+  Designation: 'Designation',
+  CostCenter: 'CostCenter',
   ProductMaster: 'ProductMaster',
   EPF: 'EPF',
   CRF: 'CRF',
+  CrfItem: 'CrfItem',
+  CrfOrder: 'CrfOrder',
+  HandoutRequest: 'HandoutRequest',
+  HandoutItem: 'HandoutItem',
+  HandoutOrder: 'HandoutOrder',
   LineItem: 'LineItem',
   Comment: 'Comment',
   Operator: 'Operator',
@@ -96,7 +105,7 @@ export const ModelName = {
   AccessToken: 'AccessToken',
   MedicalClaim: 'MedicalClaim',
   MedicalClaimBill: 'MedicalClaimBill',
-  MedicalClaimGradeEligibility: 'MedicalClaimGradeEligibility',
+  GradeEligibility: 'GradeEligibility',
   Guest: 'Guest',
   BusinessPartner: 'BusinessPartner',
   BusinessPartnerAddress: 'BusinessPartnerAddress',
@@ -104,6 +113,7 @@ export const ModelName = {
   Evidence: 'Evidence',
   ChecklistTemplate: 'ChecklistTemplate',
   ChecklistItem: 'ChecklistItem',
+  DealerAuditCycle: 'DealerAuditCycle',
   DealerAuditInstance: 'DealerAuditInstance',
   AuditItemResponse: 'AuditItemResponse',
   Supplier: 'Supplier',
@@ -114,7 +124,14 @@ export const ModelName = {
   AuditAssignment: 'AuditAssignment',
   FactoryAuditResponse: 'FactoryAuditResponse',
   AuditCheckpointResult: 'AuditCheckpointResult',
-  VendorClassificationHistory: 'VendorClassificationHistory'
+  VendorClassificationHistory: 'VendorClassificationHistory',
+  MachineStudy: 'MachineStudy',
+  MachineStudyCycle: 'MachineStudyCycle',
+  Machine: 'Machine',
+  MachineTelemetry: 'MachineTelemetry',
+  CppRequest: 'CppRequest',
+  CppAttachment: 'CppAttachment',
+  CppSlotAssignment: 'CppSlotAssignment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -147,19 +164,22 @@ export const UserScalarFieldEnum = {
   s4Id: 's4Id',
   tallyId: 'tallyId',
   c4cId: 'c4cId',
-  region: 'region',
   address: 'address',
-  zone: 'zone',
-  branch: 'branch',
+  branchId: 'branchId',
   department: 'department',
   role: 'role',
-  designation: 'designation',
   vertical: 'vertical',
   managerCode1: 'managerCode1',
   managerCode2: 'managerCode2',
+  verticalId: 'verticalId',
+  location: 'location',
+  designationId: 'designationId',
+  divisionId: 'divisionId',
+  costCenterId: 'costCenterId',
   isDefaultContact: 'isDefaultContact',
   userType: 'userType',
   joinedOn: 'joinedOn',
+  grade: 'grade',
   businessPartnerId: 'businessPartnerId',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -259,11 +279,23 @@ export const ModuleScalarFieldEnum = {
 export type ModuleScalarFieldEnum = (typeof ModuleScalarFieldEnum)[keyof typeof ModuleScalarFieldEnum]
 
 
+export const AppAdministratorScalarFieldEnum = {
+  workspaceId: 'workspaceId',
+  userId: 'userId',
+  appId: 'appId',
+  grantedById: 'grantedById',
+  grantedAt: 'grantedAt'
+} as const
+
+export type AppAdministratorScalarFieldEnum = (typeof AppAdministratorScalarFieldEnum)[keyof typeof AppAdministratorScalarFieldEnum]
+
+
 export const ProfileScalarFieldEnum = {
   id: 'id',
   name: 'name',
   description: 'description',
   workspaceId: 'workspaceId',
+  appId: 'appId',
   isSystemProfile: 'isSystemProfile',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -275,22 +307,20 @@ export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeo
 export const ProfilePermissionScalarFieldEnum = {
   id: 'id',
   profileId: 'profileId',
-  action: 'action',
-  scope: 'scope',
   moduleId: 'moduleId',
-  appId: 'appId'
+  action: 'action'
 } as const
 
 export type ProfilePermissionScalarFieldEnum = (typeof ProfilePermissionScalarFieldEnum)[keyof typeof ProfilePermissionScalarFieldEnum]
 
 
 export const UserProfileScalarFieldEnum = {
-  id: 'id',
   userId: 'userId',
   workspaceId: 'workspaceId',
+  appId: 'appId',
   profileId: 'profileId',
-  assignedAt: 'assignedAt',
-  assignedBy: 'assignedBy'
+  assignedById: 'assignedById',
+  assignedAt: 'assignedAt'
 } as const
 
 export type UserProfileScalarFieldEnum = (typeof UserProfileScalarFieldEnum)[keyof typeof UserProfileScalarFieldEnum]
@@ -446,23 +476,11 @@ export const ActivityLogScalarFieldEnum = {
 export type ActivityLogScalarFieldEnum = (typeof ActivityLogScalarFieldEnum)[keyof typeof ActivityLogScalarFieldEnum]
 
 
-export const DepartmentScalarFieldEnum = {
-  id: 'id',
-  department_code: 'department_code',
-  department_name: 'department_name',
-  isActive: 'isActive',
-  created_at: 'created_at',
-  updated_at: 'updated_at'
-} as const
-
-export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof typeof DepartmentScalarFieldEnum]
-
-
 export const VerticalScalarFieldEnum = {
   id: 'id',
   name: 'name',
   code: 'code',
-  departmentId: 'departmentId',
+  divisionId: 'divisionId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -470,7 +488,7 @@ export const VerticalScalarFieldEnum = {
 export type VerticalScalarFieldEnum = (typeof VerticalScalarFieldEnum)[keyof typeof VerticalScalarFieldEnum]
 
 
-export const RegionScalarFieldEnum = {
+export const ZoneScalarFieldEnum = {
   id: 'id',
   region_code: 'region_code',
   region_name: 'region_name',
@@ -479,7 +497,7 @@ export const RegionScalarFieldEnum = {
   updated_at: 'updated_at'
 } as const
 
-export type RegionScalarFieldEnum = (typeof RegionScalarFieldEnum)[keyof typeof RegionScalarFieldEnum]
+export type ZoneScalarFieldEnum = (typeof ZoneScalarFieldEnum)[keyof typeof ZoneScalarFieldEnum]
 
 
 export const BranchScalarFieldEnum = {
@@ -500,6 +518,15 @@ export const BudgetMasterScalarFieldEnum = {
   code: 'code',
   id_desc: 'id_desc',
   value: 'value',
+  budgetType: 'budgetType',
+  zoneId: 'zoneId',
+  verticalId: 'verticalId',
+  isActive: 'isActive',
+  sapTotalAmount: 'sapTotalAmount',
+  sapCommittedAmount: 'sapCommittedAmount',
+  sapAllocatedAmount: 'sapAllocatedAmount',
+  sapAvailableAmount: 'sapAvailableAmount',
+  mapCommittedAmount: 'mapCommittedAmount',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
@@ -507,12 +534,62 @@ export const BudgetMasterScalarFieldEnum = {
 export type BudgetMasterScalarFieldEnum = (typeof BudgetMasterScalarFieldEnum)[keyof typeof BudgetMasterScalarFieldEnum]
 
 
+export const BudgetTransactionScalarFieldEnum = {
+  id: 'id',
+  budgetMasterId: 'budgetMasterId',
+  subjectType: 'subjectType',
+  subjectId: 'subjectId',
+  type: 'type',
+  amount: 'amount',
+  allocatedAt: 'allocatedAt',
+  actorId: 'actorId',
+  created_at: 'created_at'
+} as const
+
+export type BudgetTransactionScalarFieldEnum = (typeof BudgetTransactionScalarFieldEnum)[keyof typeof BudgetTransactionScalarFieldEnum]
+
+
 export const EventNameScalarFieldEnum = {
   id: 'id',
-  title: 'title'
+  title: 'title',
+  reportTemplateKey: 'reportTemplateKey'
 } as const
 
 export type EventNameScalarFieldEnum = (typeof EventNameScalarFieldEnum)[keyof typeof EventNameScalarFieldEnum]
+
+
+export const DivisionScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  isActive: 'isActive',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type DivisionScalarFieldEnum = (typeof DivisionScalarFieldEnum)[keyof typeof DivisionScalarFieldEnum]
+
+
+export const DesignationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  isActive: 'isActive',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type DesignationScalarFieldEnum = (typeof DesignationScalarFieldEnum)[keyof typeof DesignationScalarFieldEnum]
+
+
+export const CostCenterScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  isActive: 'isActive',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type CostCenterScalarFieldEnum = (typeof CostCenterScalarFieldEnum)[keyof typeof CostCenterScalarFieldEnum]
 
 
 export const ProductMasterScalarFieldEnum = {
@@ -540,10 +617,15 @@ export const EPFScalarFieldEnum = {
   eventBudget: 'eventBudget',
   annualBudget: 'annualBudget',
   availableBudget: 'availableBudget',
+  allotedBudget: 'allotedBudget',
+  crfTotal: 'crfTotal',
   dealerName: 'dealerName',
   dealerPercent: 'dealerPercent',
   dealerShare: 'dealerShare',
+  tataHitachiPercent: 'tataHitachiPercent',
+  tataHitachiShare: 'tataHitachiShare',
   tataHitachiPoAmount: 'tataHitachiPoAmount',
+  dealerDebitAmount: 'dealerDebitAmount',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
@@ -554,11 +636,166 @@ export type EPFScalarFieldEnum = (typeof EPFScalarFieldEnum)[keyof typeof EPFSca
 export const CRFScalarFieldEnum = {
   id: 'id',
   epcId: 'epcId',
+  crfNumber: 'crfNumber',
+  status: 'status',
+  recipientType: 'recipientType',
+  recipientName: 'recipientName',
+  recipientPhone: 'recipientPhone',
+  recipientEmail: 'recipientEmail',
+  recipientOrganisation: 'recipientOrganisation',
+  recipientUserId: 'recipientUserId',
+  recipientContactId: 'recipientContactId',
+  deliveryInstructions: 'deliveryInstructions',
+  requiredByDate: 'requiredByDate',
+  addressSourceType: 'addressSourceType',
+  addressSourceId: 'addressSourceId',
+  addressCompany: 'addressCompany',
+  addressLine1: 'addressLine1',
+  addressLine2: 'addressLine2',
+  addressLandmark: 'addressLandmark',
+  addressCity: 'addressCity',
+  addressDistrict: 'addressDistrict',
+  addressState: 'addressState',
+  addressPincode: 'addressPincode',
+  addressCountry: 'addressCountry',
+  addressGstin: 'addressGstin',
+  addressValidatedAt: 'addressValidatedAt',
+  souvenirTotalAtApproval: 'souvenirTotalAtApproval',
+  shortfallAmount: 'shortfallAmount',
+  shortfallNotifiedAt: 'shortfallNotifiedAt',
+  pendingDebitAmount: 'pendingDebitAmount',
+  approvedAt: 'approvedAt',
+  itemsChangedAt: 'itemsChangedAt',
+  closedAt: 'closedAt',
+  created_by_id: 'created_by_id',
+  updated_by_id: 'updated_by_id',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
 
 export type CRFScalarFieldEnum = (typeof CRFScalarFieldEnum)[keyof typeof CRFScalarFieldEnum]
+
+
+export const CrfItemScalarFieldEnum = {
+  id: 'id',
+  crfId: 'crfId',
+  category: 'category',
+  source: 'source',
+  sortOrder: 'sortOrder',
+  productId: 'productId',
+  quantity: 'quantity',
+  rate: 'rate',
+  amount: 'amount',
+  width: 'width',
+  height: 'height',
+  unit: 'unit',
+  sku: 'sku',
+  requestedQty: 'requestedQty',
+  title: 'title',
+  variantTitle: 'variantTitle',
+  imageUrl: 'imageUrl',
+  qtyAtApproval: 'qtyAtApproval',
+  status: 'status',
+  removedAt: 'removedAt',
+  removedById: 'removedById',
+  deliveredAt: 'deliveredAt',
+  deliveredById: 'deliveredById',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type CrfItemScalarFieldEnum = (typeof CrfItemScalarFieldEnum)[keyof typeof CrfItemScalarFieldEnum]
+
+
+export const CrfOrderScalarFieldEnum = {
+  id: 'id',
+  crfId: 'crfId',
+  shopifyOrderId: 'shopifyOrderId',
+  totalPrice: 'totalPrice',
+  lines: 'lines',
+  debitNoteAmount: 'debitNoteAmount',
+  status: 'status',
+  cancelledAt: 'cancelledAt',
+  cancelledById: 'cancelledById',
+  cancelReason: 'cancelReason',
+  trackingNumber: 'trackingNumber',
+  trackingUrl: 'trackingUrl',
+  trackingUpdatedAt: 'trackingUpdatedAt',
+  placedAt: 'placedAt',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type CrfOrderScalarFieldEnum = (typeof CrfOrderScalarFieldEnum)[keyof typeof CrfOrderScalarFieldEnum]
+
+
+export const HandoutRequestScalarFieldEnum = {
+  id: 'id',
+  requestNumber: 'requestNumber',
+  status: 'status',
+  fulfillmentType: 'fulfillmentType',
+  purpose: 'purpose',
+  requiredBy: 'requiredBy',
+  deliverTo: 'deliverTo',
+  contactPhone: 'contactPhone',
+  remarks: 'remarks',
+  addressLine1: 'addressLine1',
+  addressLine2: 'addressLine2',
+  addressLandmark: 'addressLandmark',
+  addressCity: 'addressCity',
+  addressDistrict: 'addressDistrict',
+  addressState: 'addressState',
+  addressPincode: 'addressPincode',
+  addressCountry: 'addressCountry',
+  addressGstin: 'addressGstin',
+  requestedById: 'requestedById',
+  verticalId: 'verticalId',
+  budgetMasterId: 'budgetMasterId',
+  rejectionReason: 'rejectionReason',
+  clarificationReason: 'clarificationReason',
+  cannotFulfilReason: 'cannotFulfilReason',
+  cancellationReason: 'cancellationReason',
+  handedToName: 'handedToName',
+  deliveredOn: 'deliveredOn',
+  deliveryNote: 'deliveryNote',
+  deliveredById: 'deliveredById',
+  approvedAt: 'approvedAt',
+  closedAt: 'closedAt',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type HandoutRequestScalarFieldEnum = (typeof HandoutRequestScalarFieldEnum)[keyof typeof HandoutRequestScalarFieldEnum]
+
+
+export const HandoutItemScalarFieldEnum = {
+  id: 'id',
+  handoutId: 'handoutId',
+  sku: 'sku',
+  quantity: 'quantity',
+  title: 'title',
+  variantTitle: 'variantTitle',
+  imageUrl: 'imageUrl',
+  rate: 'rate',
+  created_at: 'created_at'
+} as const
+
+export type HandoutItemScalarFieldEnum = (typeof HandoutItemScalarFieldEnum)[keyof typeof HandoutItemScalarFieldEnum]
+
+
+export const HandoutOrderScalarFieldEnum = {
+  id: 'id',
+  handoutId: 'handoutId',
+  shopifyOrderId: 'shopifyOrderId',
+  totalPrice: 'totalPrice',
+  lines: 'lines',
+  trackingNumber: 'trackingNumber',
+  trackingUrl: 'trackingUrl',
+  trackingUpdatedAt: 'trackingUpdatedAt',
+  created_at: 'created_at'
+} as const
+
+export type HandoutOrderScalarFieldEnum = (typeof HandoutOrderScalarFieldEnum)[keyof typeof HandoutOrderScalarFieldEnum]
 
 
 export const LineItemScalarFieldEnum = {
@@ -572,6 +809,9 @@ export const LineItemScalarFieldEnum = {
   height: 'height',
   width: 'width',
   unit: 'unit',
+  description: 'description',
+  attachmentS3Key: 'attachmentS3Key',
+  attachmentFileName: 'attachmentFileName',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
@@ -611,9 +851,22 @@ export const LeadScalarFieldEnum = {
   id: 'id',
   epcId: 'epcId',
   name: 'name',
-  email: 'email',
+  companyName: 'companyName',
   phone: 'phone',
+  email: 'email',
+  dealership: 'dealership',
+  participantType: 'participantType',
+  participantStatus: 'participantStatus',
+  machineModel: 'machineModel',
+  machineSerial: 'machineSerial',
+  valueOfServiceOffers: 'valueOfServiceOffers',
+  valueOfPartsOffers: 'valueOfPartsOffers',
+  valueOfPartsBilled: 'valueOfPartsBilled',
   notes: 'notes',
+  eventDate: 'eventDate',
+  location: 'location',
+  district: 'district',
+  state: 'state',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
@@ -642,18 +895,17 @@ export type PincodeScalarFieldEnum = (typeof PincodeScalarFieldEnum)[keyof typeo
 export const EventReportScalarFieldEnum = {
   id: 'id',
   epcId: 'epcId',
-  outcomeStatus: 'outcomeStatus',
-  totalLeadsGenerated: 'totalLeadsGenerated',
-  approvedEventCost: 'approvedEventCost',
-  expectedConversion: 'expectedConversion',
-  remarks: 'remarks',
   status: 'status',
+  eventHighlights: 'eventHighlights',
+  computedOutcomes: 'computedOutcomes',
   rejectionReason: 'rejectionReason',
   clarificationReason: 'clarificationReason',
+  generationError: 'generationError',
   submittedAt: 'submittedAt',
   resubmittedAt: 'resubmittedAt',
   validatedAt: 'validatedAt',
   validatorId: 'validatorId',
+  pdfS3Key: 'pdfS3Key',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
@@ -665,8 +917,10 @@ export const EventReportImageScalarFieldEnum = {
   id: 'id',
   reportId: 'reportId',
   position: 'position',
+  caption: 'caption',
   s3Key: 's3Key',
-  fileUrl: 'fileUrl'
+  fileUrl: 'fileUrl',
+  mimeType: 'mimeType'
 } as const
 
 export type EventReportImageScalarFieldEnum = (typeof EventReportImageScalarFieldEnum)[keyof typeof EventReportImageScalarFieldEnum]
@@ -766,6 +1020,8 @@ export const VendorOnboardingScalarFieldEnum = {
   natureOfService: 'natureOfService',
   onboardingReason: 'onboardingReason',
   guestId: 'guestId',
+  gstApplicability: 'gstApplicability',
+  incorporationApplicability: 'incorporationApplicability',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
@@ -807,6 +1063,7 @@ export const MedicalClaimScalarFieldEnum = {
   status: 'status',
   mobile: 'mobile',
   email: 'email',
+  createdByGuest: 'createdByGuest',
   ticketNumber: 'ticketNumber',
   grade: 'grade',
   location: 'location',
@@ -818,6 +1075,8 @@ export const MedicalClaimScalarFieldEnum = {
   eligibleAmount: 'eligibleAmount',
   alreadySettled: 'alreadySettled',
   totalClaimed: 'totalClaimed',
+  hospitalisationEligibleAmount: 'hospitalisationEligibleAmount',
+  hospitalisationAlreadySettled: 'hospitalisationAlreadySettled',
   declarationAcceptedAt: 'declarationAcceptedAt',
   signatureName: 'signatureName',
   signatureDate: 'signatureDate',
@@ -846,13 +1105,13 @@ export const MedicalClaimBillScalarFieldEnum = {
 export type MedicalClaimBillScalarFieldEnum = (typeof MedicalClaimBillScalarFieldEnum)[keyof typeof MedicalClaimBillScalarFieldEnum]
 
 
-export const MedicalClaimGradeEligibilityScalarFieldEnum = {
+export const GradeEligibilityScalarFieldEnum = {
   id: 'id',
   grade: 'grade',
   annualCap: 'annualCap'
 } as const
 
-export type MedicalClaimGradeEligibilityScalarFieldEnum = (typeof MedicalClaimGradeEligibilityScalarFieldEnum)[keyof typeof MedicalClaimGradeEligibilityScalarFieldEnum]
+export type GradeEligibilityScalarFieldEnum = (typeof GradeEligibilityScalarFieldEnum)[keyof typeof GradeEligibilityScalarFieldEnum]
 
 
 export const GuestScalarFieldEnum = {
@@ -942,12 +1201,14 @@ export const EvidenceScalarFieldEnum = {
   id: 'id',
   subjectType: 'subjectType',
   subjectId: 'subjectId',
+  auditItemResponseId: 'auditItemResponseId',
   s3Key: 's3Key',
   fileUrl: 'fileUrl',
   uploadedBy: 'uploadedBy',
   capturedAt: 'capturedAt',
   geoLat: 'geoLat',
-  geoLng: 'geoLng'
+  geoLng: 'geoLng',
+  accuracyMeters: 'accuracyMeters'
 } as const
 
 export type EvidenceScalarFieldEnum = (typeof EvidenceScalarFieldEnum)[keyof typeof EvidenceScalarFieldEnum]
@@ -956,10 +1217,17 @@ export type EvidenceScalarFieldEnum = (typeof EvidenceScalarFieldEnum)[keyof typ
 export const ChecklistTemplateScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  description: 'description',
   officeType: 'officeType',
   version: 'version',
   status: 'status',
   isActive: 'isActive',
+  totalScore: 'totalScore',
+  passPercent: 'passPercent',
+  gradeBands: 'gradeBands',
+  publishedAt: 'publishedAt',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -970,18 +1238,40 @@ export type ChecklistTemplateScalarFieldEnum = (typeof ChecklistTemplateScalarFi
 export const ChecklistItemScalarFieldEnum = {
   id: 'id',
   templateId: 'templateId',
-  sectionName: 'sectionName',
   order: 'order',
+  functionName: 'functionName',
+  categoryName: 'categoryName',
   label: 'label',
   checkPoint: 'checkPoint',
-  category: 'category',
   requiresScore: 'requiresScore',
-  requiresEvidence: 'requiresEvidence',
   maxScore: 'maxScore',
-  scoringGuidance: 'scoringGuidance'
+  scoreLevels: 'scoreLevels',
+  allowNotApplicable: 'allowNotApplicable',
+  requiresEvidence: 'requiresEvidence',
+  minEvidence: 'minEvidence',
+  maxEvidence: 'maxEvidence',
+  referencePhotoKey: 'referencePhotoKey'
 } as const
 
 export type ChecklistItemScalarFieldEnum = (typeof ChecklistItemScalarFieldEnum)[keyof typeof ChecklistItemScalarFieldEnum]
+
+
+export const DealerAuditCycleScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  checklistTemplateId: 'checklistTemplateId',
+  periodType: 'periodType',
+  periodYear: 'periodYear',
+  periodQuarter: 'periodQuarter',
+  periodLabel: 'periodLabel',
+  dueAt: 'dueAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  updatedById: 'updatedById'
+} as const
+
+export type DealerAuditCycleScalarFieldEnum = (typeof DealerAuditCycleScalarFieldEnum)[keyof typeof DealerAuditCycleScalarFieldEnum]
 
 
 export const DealerAuditInstanceScalarFieldEnum = {
@@ -991,8 +1281,24 @@ export const DealerAuditInstanceScalarFieldEnum = {
   officeType: 'officeType',
   periodLabel: 'periodLabel',
   checklistTemplateId: 'checklistTemplateId',
+  cycleId: 'cycleId',
+  reviewerId: 'reviewerId',
+  status: 'status',
+  auditType: 'auditType',
+  sequence: 'sequence',
+  parentId: 'parentId',
+  scopeItemIds: 'scopeItemIds',
   finalScore: 'finalScore',
   maxScore: 'maxScore',
+  grade: 'grade',
+  dueAt: 'dueAt',
+  clarificationDueAt: 'clarificationDueAt',
+  submittedAt: 'submittedAt',
+  lastReminderAt: 'lastReminderAt',
+  escalatedAt: 'escalatedAt',
+  reportSentAt: 'reportSentAt',
+  reAuditRequestedAt: 'reAuditRequestedAt',
+  reAuditReason: 'reAuditReason',
   closedAt: 'closedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1006,13 +1312,17 @@ export const AuditItemResponseScalarFieldEnum = {
   auditInstanceId: 'auditInstanceId',
   itemId: 'itemId',
   iteration: 'iteration',
+  isNotApplicable: 'isNotApplicable',
   dealerScore: 'dealerScore',
   dealerRemark: 'dealerRemark',
   reviewerScore: 'reviewerScore',
   reviewerRemark: 'reviewerRemark',
   reviewStatus: 'reviewStatus',
   respondedByUserId: 'respondedByUserId',
-  createdAt: 'createdAt'
+  dealerRespondedAt: 'dealerRespondedAt',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type AuditItemResponseScalarFieldEnum = (typeof AuditItemResponseScalarFieldEnum)[keyof typeof AuditItemResponseScalarFieldEnum]
@@ -1142,6 +1452,153 @@ export const VendorClassificationHistoryScalarFieldEnum = {
 } as const
 
 export type VendorClassificationHistoryScalarFieldEnum = (typeof VendorClassificationHistoryScalarFieldEnum)[keyof typeof VendorClassificationHistoryScalarFieldEnum]
+
+
+export const MachineStudyScalarFieldEnum = {
+  id: 'id',
+  epcId: 'epcId',
+  isCompetitorMachine: 'isCompetitorMachine',
+  machineModel: 'machineModel',
+  customerName: 'customerName',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  application: 'application',
+  fuelType: 'fuelType',
+  startHmr: 'startHmr',
+  endHmr: 'endHmr',
+  bucketVolumeCuM: 'bucketVolumeCuM',
+  acStatus: 'acStatus',
+  operationMode: 'operationMode',
+  dieselTopUpLtr: 'dieselTopUpLtr',
+  startKwhReading: 'startKwhReading',
+  endKwhReading: 'endKwhReading',
+  operatorName: 'operatorName',
+  operatorExperience: 'operatorExperience',
+  priorMachinesOperated: 'priorMachinesOperated',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type MachineStudyScalarFieldEnum = (typeof MachineStudyScalarFieldEnum)[keyof typeof MachineStudyScalarFieldEnum]
+
+
+export const MachineStudyCycleScalarFieldEnum = {
+  id: 'id',
+  studyId: 'studyId',
+  sequenceNo: 'sequenceNo',
+  truckNumber: 'truckNumber',
+  startSeconds: 'startSeconds',
+  finishSeconds: 'finishSeconds',
+  timeTakenSeconds: 'timeTakenSeconds',
+  bucketPasses: 'bucketPasses',
+  swingAngleDegrees: 'swingAngleDegrees',
+  unladenWeightKg: 'unladenWeightKg',
+  ladenWeightKg: 'ladenWeightKg',
+  payloadKg: 'payloadKg',
+  remarks: 'remarks'
+} as const
+
+export type MachineStudyCycleScalarFieldEnum = (typeof MachineStudyCycleScalarFieldEnum)[keyof typeof MachineStudyCycleScalarFieldEnum]
+
+
+export const MachineScalarFieldEnum = {
+  id: 'id',
+  machineSerialNumber: 'machineSerialNumber',
+  customerId: 'customerId',
+  custCode: 'custCode',
+  modelName: 'modelName',
+  siteLocation: 'siteLocation',
+  isConsiteMachine: 'isConsiteMachine',
+  isKeyAccount: 'isKeyAccount',
+  mcDescription: 'mcDescription',
+  mcStatus: 'mcStatus',
+  warrantyStart: 'warrantyStart',
+  warrantyEnd: 'warrantyEnd',
+  masterWarranty: 'masterWarranty',
+  serviceDealerCode: 'serviceDealerCode',
+  purchaseOrderNo: 'purchaseOrderNo',
+  purchaseOrderDate: 'purchaseOrderDate',
+  goodsReceiptDate: 'goodsReceiptDate',
+  goodsReceiptValue: 'goodsReceiptValue',
+  plant: 'plant',
+  invoiceNo: 'invoiceNo',
+  invoiceDate: 'invoiceDate',
+  invoiceValue: 'invoiceValue',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MachineScalarFieldEnum = (typeof MachineScalarFieldEnum)[keyof typeof MachineScalarFieldEnum]
+
+
+export const MachineTelemetryScalarFieldEnum = {
+  id: 'id',
+  machineSerialNumber: 'machineSerialNumber',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  hmr: 'hmr',
+  dailyOperationHrs: 'dailyOperationHrs',
+  pincode: 'pincode',
+  syncedAt: 'syncedAt',
+  operationDate: 'operationDate'
+} as const
+
+export type MachineTelemetryScalarFieldEnum = (typeof MachineTelemetryScalarFieldEnum)[keyof typeof MachineTelemetryScalarFieldEnum]
+
+
+export const CppRequestScalarFieldEnum = {
+  id: 'id',
+  referenceNumber: 'referenceNumber',
+  workspaceId: 'workspaceId',
+  initiatedById: 'initiatedById',
+  status: 'status',
+  category: 'category',
+  plant: 'plant',
+  condition: 'condition',
+  isSpare: 'isSpare',
+  reasonCode: 'reasonCode',
+  supplierName: 'supplierName',
+  supplierCode: 'supplierCode',
+  maxPartValue: 'maxPartValue',
+  maxVariationPct: 'maxVariationPct',
+  annualisedValue: 'annualisedValue',
+  annualisedImpact: 'annualisedImpact',
+  actualImpact: 'actualImpact',
+  sections: 'sections',
+  submittedAt: 'submittedAt',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type CppRequestScalarFieldEnum = (typeof CppRequestScalarFieldEnum)[keyof typeof CppRequestScalarFieldEnum]
+
+
+export const CppAttachmentScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  type: 'type',
+  fileName: 'fileName',
+  s3Key: 's3Key',
+  uploadedAt: 'uploadedAt',
+  parsedData: 'parsedData'
+} as const
+
+export type CppAttachmentScalarFieldEnum = (typeof CppAttachmentScalarFieldEnum)[keyof typeof CppAttachmentScalarFieldEnum]
+
+
+export const CppSlotAssignmentScalarFieldEnum = {
+  id: 'id',
+  workspaceId: 'workspaceId',
+  roleKey: 'roleKey',
+  scope: 'scope',
+  userId: 'userId',
+  position: 'position',
+  updatedById: 'updatedById',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type CppSlotAssignmentScalarFieldEnum = (typeof CppSlotAssignmentScalarFieldEnum)[keyof typeof CppSlotAssignmentScalarFieldEnum]
 
 
 export const SortOrder = {

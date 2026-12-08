@@ -29,53 +29,67 @@ export type AggregateChecklistItem = {
 export type ChecklistItemAvgAggregateOutputType = {
   order: number | null
   maxScore: number | null
+  minEvidence: number | null
+  maxEvidence: number | null
 }
 
 export type ChecklistItemSumAggregateOutputType = {
   order: number | null
   maxScore: number | null
+  minEvidence: number | null
+  maxEvidence: number | null
 }
 
 export type ChecklistItemMinAggregateOutputType = {
   id: string | null
   templateId: string | null
-  sectionName: string | null
   order: number | null
+  functionName: string | null
+  categoryName: string | null
   label: string | null
   checkPoint: string | null
-  category: $Enums.ChecklistItemCategory | null
   requiresScore: boolean | null
-  requiresEvidence: boolean | null
   maxScore: number | null
-  scoringGuidance: string | null
+  allowNotApplicable: boolean | null
+  requiresEvidence: boolean | null
+  minEvidence: number | null
+  maxEvidence: number | null
+  referencePhotoKey: string | null
 }
 
 export type ChecklistItemMaxAggregateOutputType = {
   id: string | null
   templateId: string | null
-  sectionName: string | null
   order: number | null
+  functionName: string | null
+  categoryName: string | null
   label: string | null
   checkPoint: string | null
-  category: $Enums.ChecklistItemCategory | null
   requiresScore: boolean | null
-  requiresEvidence: boolean | null
   maxScore: number | null
-  scoringGuidance: string | null
+  allowNotApplicable: boolean | null
+  requiresEvidence: boolean | null
+  minEvidence: number | null
+  maxEvidence: number | null
+  referencePhotoKey: string | null
 }
 
 export type ChecklistItemCountAggregateOutputType = {
   id: number
   templateId: number
-  sectionName: number
   order: number
+  functionName: number
+  categoryName: number
   label: number
   checkPoint: number
-  category: number
   requiresScore: number
-  requiresEvidence: number
   maxScore: number
-  scoringGuidance: number
+  scoreLevels: number
+  allowNotApplicable: number
+  requiresEvidence: number
+  minEvidence: number
+  maxEvidence: number
+  referencePhotoKey: number
   _all: number
 }
 
@@ -83,53 +97,67 @@ export type ChecklistItemCountAggregateOutputType = {
 export type ChecklistItemAvgAggregateInputType = {
   order?: true
   maxScore?: true
+  minEvidence?: true
+  maxEvidence?: true
 }
 
 export type ChecklistItemSumAggregateInputType = {
   order?: true
   maxScore?: true
+  minEvidence?: true
+  maxEvidence?: true
 }
 
 export type ChecklistItemMinAggregateInputType = {
   id?: true
   templateId?: true
-  sectionName?: true
   order?: true
+  functionName?: true
+  categoryName?: true
   label?: true
   checkPoint?: true
-  category?: true
   requiresScore?: true
-  requiresEvidence?: true
   maxScore?: true
-  scoringGuidance?: true
+  allowNotApplicable?: true
+  requiresEvidence?: true
+  minEvidence?: true
+  maxEvidence?: true
+  referencePhotoKey?: true
 }
 
 export type ChecklistItemMaxAggregateInputType = {
   id?: true
   templateId?: true
-  sectionName?: true
   order?: true
+  functionName?: true
+  categoryName?: true
   label?: true
   checkPoint?: true
-  category?: true
   requiresScore?: true
-  requiresEvidence?: true
   maxScore?: true
-  scoringGuidance?: true
+  allowNotApplicable?: true
+  requiresEvidence?: true
+  minEvidence?: true
+  maxEvidence?: true
+  referencePhotoKey?: true
 }
 
 export type ChecklistItemCountAggregateInputType = {
   id?: true
   templateId?: true
-  sectionName?: true
   order?: true
+  functionName?: true
+  categoryName?: true
   label?: true
   checkPoint?: true
-  category?: true
   requiresScore?: true
-  requiresEvidence?: true
   maxScore?: true
-  scoringGuidance?: true
+  scoreLevels?: true
+  allowNotApplicable?: true
+  requiresEvidence?: true
+  minEvidence?: true
+  maxEvidence?: true
+  referencePhotoKey?: true
   _all?: true
 }
 
@@ -222,15 +250,19 @@ export type ChecklistItemGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type ChecklistItemGroupByOutputType = {
   id: string
   templateId: string
-  sectionName: string
   order: number
+  functionName: string | null
+  categoryName: string | null
   label: string
   checkPoint: string
-  category: $Enums.ChecklistItemCategory | null
   requiresScore: boolean
-  requiresEvidence: boolean
   maxScore: number | null
-  scoringGuidance: string | null
+  scoreLevels: runtime.JsonValue
+  allowNotApplicable: boolean
+  requiresEvidence: boolean
+  minEvidence: number | null
+  maxEvidence: number | null
+  referencePhotoKey: string | null
   _count: ChecklistItemCountAggregateOutputType | null
   _avg: ChecklistItemAvgAggregateOutputType | null
   _sum: ChecklistItemSumAggregateOutputType | null
@@ -259,15 +291,19 @@ export type ChecklistItemWhereInput = {
   NOT?: Prisma.ChecklistItemWhereInput | Prisma.ChecklistItemWhereInput[]
   id?: Prisma.StringFilter<"ChecklistItem"> | string
   templateId?: Prisma.StringFilter<"ChecklistItem"> | string
-  sectionName?: Prisma.StringFilter<"ChecklistItem"> | string
   order?: Prisma.IntFilter<"ChecklistItem"> | number
+  functionName?: Prisma.StringNullableFilter<"ChecklistItem"> | string | null
+  categoryName?: Prisma.StringNullableFilter<"ChecklistItem"> | string | null
   label?: Prisma.StringFilter<"ChecklistItem"> | string
   checkPoint?: Prisma.StringFilter<"ChecklistItem"> | string
-  category?: Prisma.EnumChecklistItemCategoryNullableFilter<"ChecklistItem"> | $Enums.ChecklistItemCategory | null
   requiresScore?: Prisma.BoolFilter<"ChecklistItem"> | boolean
-  requiresEvidence?: Prisma.BoolFilter<"ChecklistItem"> | boolean
   maxScore?: Prisma.FloatNullableFilter<"ChecklistItem"> | number | null
-  scoringGuidance?: Prisma.StringNullableFilter<"ChecklistItem"> | string | null
+  scoreLevels?: Prisma.JsonFilter<"ChecklistItem">
+  allowNotApplicable?: Prisma.BoolFilter<"ChecklistItem"> | boolean
+  requiresEvidence?: Prisma.BoolFilter<"ChecklistItem"> | boolean
+  minEvidence?: Prisma.IntNullableFilter<"ChecklistItem"> | number | null
+  maxEvidence?: Prisma.IntNullableFilter<"ChecklistItem"> | number | null
+  referencePhotoKey?: Prisma.StringNullableFilter<"ChecklistItem"> | string | null
   template?: Prisma.XOR<Prisma.ChecklistTemplateScalarRelationFilter, Prisma.ChecklistTemplateWhereInput>
   responses?: Prisma.AuditItemResponseListRelationFilter
 }
@@ -275,15 +311,19 @@ export type ChecklistItemWhereInput = {
 export type ChecklistItemOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  sectionName?: Prisma.SortOrder
   order?: Prisma.SortOrder
+  functionName?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryName?: Prisma.SortOrderInput | Prisma.SortOrder
   label?: Prisma.SortOrder
   checkPoint?: Prisma.SortOrder
-  category?: Prisma.SortOrderInput | Prisma.SortOrder
   requiresScore?: Prisma.SortOrder
-  requiresEvidence?: Prisma.SortOrder
   maxScore?: Prisma.SortOrderInput | Prisma.SortOrder
-  scoringGuidance?: Prisma.SortOrderInput | Prisma.SortOrder
+  scoreLevels?: Prisma.SortOrder
+  allowNotApplicable?: Prisma.SortOrder
+  requiresEvidence?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrderInput | Prisma.SortOrder
+  referencePhotoKey?: Prisma.SortOrderInput | Prisma.SortOrder
   template?: Prisma.ChecklistTemplateOrderByWithRelationInput
   responses?: Prisma.AuditItemResponseOrderByRelationAggregateInput
 }
@@ -295,15 +335,19 @@ export type ChecklistItemWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ChecklistItemWhereInput[]
   NOT?: Prisma.ChecklistItemWhereInput | Prisma.ChecklistItemWhereInput[]
   templateId?: Prisma.StringFilter<"ChecklistItem"> | string
-  sectionName?: Prisma.StringFilter<"ChecklistItem"> | string
   order?: Prisma.IntFilter<"ChecklistItem"> | number
+  functionName?: Prisma.StringNullableFilter<"ChecklistItem"> | string | null
+  categoryName?: Prisma.StringNullableFilter<"ChecklistItem"> | string | null
   label?: Prisma.StringFilter<"ChecklistItem"> | string
   checkPoint?: Prisma.StringFilter<"ChecklistItem"> | string
-  category?: Prisma.EnumChecklistItemCategoryNullableFilter<"ChecklistItem"> | $Enums.ChecklistItemCategory | null
   requiresScore?: Prisma.BoolFilter<"ChecklistItem"> | boolean
-  requiresEvidence?: Prisma.BoolFilter<"ChecklistItem"> | boolean
   maxScore?: Prisma.FloatNullableFilter<"ChecklistItem"> | number | null
-  scoringGuidance?: Prisma.StringNullableFilter<"ChecklistItem"> | string | null
+  scoreLevels?: Prisma.JsonFilter<"ChecklistItem">
+  allowNotApplicable?: Prisma.BoolFilter<"ChecklistItem"> | boolean
+  requiresEvidence?: Prisma.BoolFilter<"ChecklistItem"> | boolean
+  minEvidence?: Prisma.IntNullableFilter<"ChecklistItem"> | number | null
+  maxEvidence?: Prisma.IntNullableFilter<"ChecklistItem"> | number | null
+  referencePhotoKey?: Prisma.StringNullableFilter<"ChecklistItem"> | string | null
   template?: Prisma.XOR<Prisma.ChecklistTemplateScalarRelationFilter, Prisma.ChecklistTemplateWhereInput>
   responses?: Prisma.AuditItemResponseListRelationFilter
 }, "id" | "templateId_order">
@@ -311,15 +355,19 @@ export type ChecklistItemWhereUniqueInput = Prisma.AtLeast<{
 export type ChecklistItemOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  sectionName?: Prisma.SortOrder
   order?: Prisma.SortOrder
+  functionName?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryName?: Prisma.SortOrderInput | Prisma.SortOrder
   label?: Prisma.SortOrder
   checkPoint?: Prisma.SortOrder
-  category?: Prisma.SortOrderInput | Prisma.SortOrder
   requiresScore?: Prisma.SortOrder
-  requiresEvidence?: Prisma.SortOrder
   maxScore?: Prisma.SortOrderInput | Prisma.SortOrder
-  scoringGuidance?: Prisma.SortOrderInput | Prisma.SortOrder
+  scoreLevels?: Prisma.SortOrder
+  allowNotApplicable?: Prisma.SortOrder
+  requiresEvidence?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrderInput | Prisma.SortOrder
+  referencePhotoKey?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ChecklistItemCountOrderByAggregateInput
   _avg?: Prisma.ChecklistItemAvgOrderByAggregateInput
   _max?: Prisma.ChecklistItemMaxOrderByAggregateInput
@@ -333,28 +381,36 @@ export type ChecklistItemScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ChecklistItemScalarWhereWithAggregatesInput | Prisma.ChecklistItemScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"ChecklistItem"> | string
   templateId?: Prisma.StringWithAggregatesFilter<"ChecklistItem"> | string
-  sectionName?: Prisma.StringWithAggregatesFilter<"ChecklistItem"> | string
   order?: Prisma.IntWithAggregatesFilter<"ChecklistItem"> | number
+  functionName?: Prisma.StringNullableWithAggregatesFilter<"ChecklistItem"> | string | null
+  categoryName?: Prisma.StringNullableWithAggregatesFilter<"ChecklistItem"> | string | null
   label?: Prisma.StringWithAggregatesFilter<"ChecklistItem"> | string
   checkPoint?: Prisma.StringWithAggregatesFilter<"ChecklistItem"> | string
-  category?: Prisma.EnumChecklistItemCategoryNullableWithAggregatesFilter<"ChecklistItem"> | $Enums.ChecklistItemCategory | null
   requiresScore?: Prisma.BoolWithAggregatesFilter<"ChecklistItem"> | boolean
-  requiresEvidence?: Prisma.BoolWithAggregatesFilter<"ChecklistItem"> | boolean
   maxScore?: Prisma.FloatNullableWithAggregatesFilter<"ChecklistItem"> | number | null
-  scoringGuidance?: Prisma.StringNullableWithAggregatesFilter<"ChecklistItem"> | string | null
+  scoreLevels?: Prisma.JsonWithAggregatesFilter<"ChecklistItem">
+  allowNotApplicable?: Prisma.BoolWithAggregatesFilter<"ChecklistItem"> | boolean
+  requiresEvidence?: Prisma.BoolWithAggregatesFilter<"ChecklistItem"> | boolean
+  minEvidence?: Prisma.IntNullableWithAggregatesFilter<"ChecklistItem"> | number | null
+  maxEvidence?: Prisma.IntNullableWithAggregatesFilter<"ChecklistItem"> | number | null
+  referencePhotoKey?: Prisma.StringNullableWithAggregatesFilter<"ChecklistItem"> | string | null
 }
 
 export type ChecklistItemCreateInput = {
   id?: string
-  sectionName: string
   order: number
+  functionName?: string | null
+  categoryName?: string | null
   label: string
   checkPoint: string
-  category?: $Enums.ChecklistItemCategory | null
   requiresScore?: boolean
-  requiresEvidence?: boolean
   maxScore?: number | null
-  scoringGuidance?: string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: boolean
+  requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
+  referencePhotoKey?: string | null
   template: Prisma.ChecklistTemplateCreateNestedOneWithoutItemsInput
   responses?: Prisma.AuditItemResponseCreateNestedManyWithoutItemInput
 }
@@ -362,29 +418,37 @@ export type ChecklistItemCreateInput = {
 export type ChecklistItemUncheckedCreateInput = {
   id?: string
   templateId: string
-  sectionName: string
   order: number
+  functionName?: string | null
+  categoryName?: string | null
   label: string
   checkPoint: string
-  category?: $Enums.ChecklistItemCategory | null
   requiresScore?: boolean
-  requiresEvidence?: boolean
   maxScore?: number | null
-  scoringGuidance?: string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: boolean
+  requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
+  referencePhotoKey?: string | null
   responses?: Prisma.AuditItemResponseUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ChecklistItemUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  sectionName?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  functionName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.NullableEnumChecklistItemCategoryFieldUpdateOperationsInput | $Enums.ChecklistItemCategory | null
   requiresScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  scoringGuidance?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  referencePhotoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   template?: Prisma.ChecklistTemplateUpdateOneRequiredWithoutItemsNestedInput
   responses?: Prisma.AuditItemResponseUpdateManyWithoutItemNestedInput
 }
@@ -392,57 +456,73 @@ export type ChecklistItemUpdateInput = {
 export type ChecklistItemUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  sectionName?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  functionName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.NullableEnumChecklistItemCategoryFieldUpdateOperationsInput | $Enums.ChecklistItemCategory | null
   requiresScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  scoringGuidance?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  referencePhotoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   responses?: Prisma.AuditItemResponseUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ChecklistItemCreateManyInput = {
   id?: string
   templateId: string
-  sectionName: string
   order: number
+  functionName?: string | null
+  categoryName?: string | null
   label: string
   checkPoint: string
-  category?: $Enums.ChecklistItemCategory | null
   requiresScore?: boolean
-  requiresEvidence?: boolean
   maxScore?: number | null
-  scoringGuidance?: string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: boolean
+  requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
+  referencePhotoKey?: string | null
 }
 
 export type ChecklistItemUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  sectionName?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  functionName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.NullableEnumChecklistItemCategoryFieldUpdateOperationsInput | $Enums.ChecklistItemCategory | null
   requiresScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  scoringGuidance?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  referencePhotoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ChecklistItemUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  sectionName?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  functionName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.NullableEnumChecklistItemCategoryFieldUpdateOperationsInput | $Enums.ChecklistItemCategory | null
   requiresScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  scoringGuidance?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  referencePhotoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ChecklistItemListRelationFilter = {
@@ -463,53 +543,67 @@ export type ChecklistItemTemplateIdOrderCompoundUniqueInput = {
 export type ChecklistItemCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  sectionName?: Prisma.SortOrder
   order?: Prisma.SortOrder
+  functionName?: Prisma.SortOrder
+  categoryName?: Prisma.SortOrder
   label?: Prisma.SortOrder
   checkPoint?: Prisma.SortOrder
-  category?: Prisma.SortOrder
   requiresScore?: Prisma.SortOrder
-  requiresEvidence?: Prisma.SortOrder
   maxScore?: Prisma.SortOrder
-  scoringGuidance?: Prisma.SortOrder
+  scoreLevels?: Prisma.SortOrder
+  allowNotApplicable?: Prisma.SortOrder
+  requiresEvidence?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrder
+  referencePhotoKey?: Prisma.SortOrder
 }
 
 export type ChecklistItemAvgOrderByAggregateInput = {
   order?: Prisma.SortOrder
   maxScore?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrder
 }
 
 export type ChecklistItemMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  sectionName?: Prisma.SortOrder
   order?: Prisma.SortOrder
+  functionName?: Prisma.SortOrder
+  categoryName?: Prisma.SortOrder
   label?: Prisma.SortOrder
   checkPoint?: Prisma.SortOrder
-  category?: Prisma.SortOrder
   requiresScore?: Prisma.SortOrder
-  requiresEvidence?: Prisma.SortOrder
   maxScore?: Prisma.SortOrder
-  scoringGuidance?: Prisma.SortOrder
+  allowNotApplicable?: Prisma.SortOrder
+  requiresEvidence?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrder
+  referencePhotoKey?: Prisma.SortOrder
 }
 
 export type ChecklistItemMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  sectionName?: Prisma.SortOrder
   order?: Prisma.SortOrder
+  functionName?: Prisma.SortOrder
+  categoryName?: Prisma.SortOrder
   label?: Prisma.SortOrder
   checkPoint?: Prisma.SortOrder
-  category?: Prisma.SortOrder
   requiresScore?: Prisma.SortOrder
-  requiresEvidence?: Prisma.SortOrder
   maxScore?: Prisma.SortOrder
-  scoringGuidance?: Prisma.SortOrder
+  allowNotApplicable?: Prisma.SortOrder
+  requiresEvidence?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrder
+  referencePhotoKey?: Prisma.SortOrder
 }
 
 export type ChecklistItemSumOrderByAggregateInput = {
   order?: Prisma.SortOrder
   maxScore?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrder
 }
 
 export type ChecklistItemScalarRelationFilter = {
@@ -559,10 +653,6 @@ export type ChecklistItemUncheckedUpdateManyWithoutTemplateNestedInput = {
   deleteMany?: Prisma.ChecklistItemScalarWhereInput | Prisma.ChecklistItemScalarWhereInput[]
 }
 
-export type NullableEnumChecklistItemCategoryFieldUpdateOperationsInput = {
-  set?: $Enums.ChecklistItemCategory | null
-}
-
 export type ChecklistItemCreateNestedOneWithoutResponsesInput = {
   create?: Prisma.XOR<Prisma.ChecklistItemCreateWithoutResponsesInput, Prisma.ChecklistItemUncheckedCreateWithoutResponsesInput>
   connectOrCreate?: Prisma.ChecklistItemCreateOrConnectWithoutResponsesInput
@@ -579,29 +669,37 @@ export type ChecklistItemUpdateOneRequiredWithoutResponsesNestedInput = {
 
 export type ChecklistItemCreateWithoutTemplateInput = {
   id?: string
-  sectionName: string
   order: number
+  functionName?: string | null
+  categoryName?: string | null
   label: string
   checkPoint: string
-  category?: $Enums.ChecklistItemCategory | null
   requiresScore?: boolean
-  requiresEvidence?: boolean
   maxScore?: number | null
-  scoringGuidance?: string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: boolean
+  requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
+  referencePhotoKey?: string | null
   responses?: Prisma.AuditItemResponseCreateNestedManyWithoutItemInput
 }
 
 export type ChecklistItemUncheckedCreateWithoutTemplateInput = {
   id?: string
-  sectionName: string
   order: number
+  functionName?: string | null
+  categoryName?: string | null
   label: string
   checkPoint: string
-  category?: $Enums.ChecklistItemCategory | null
   requiresScore?: boolean
-  requiresEvidence?: boolean
   maxScore?: number | null
-  scoringGuidance?: string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: boolean
+  requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
+  referencePhotoKey?: string | null
   responses?: Prisma.AuditItemResponseUncheckedCreateNestedManyWithoutItemInput
 }
 
@@ -637,43 +735,55 @@ export type ChecklistItemScalarWhereInput = {
   NOT?: Prisma.ChecklistItemScalarWhereInput | Prisma.ChecklistItemScalarWhereInput[]
   id?: Prisma.StringFilter<"ChecklistItem"> | string
   templateId?: Prisma.StringFilter<"ChecklistItem"> | string
-  sectionName?: Prisma.StringFilter<"ChecklistItem"> | string
   order?: Prisma.IntFilter<"ChecklistItem"> | number
+  functionName?: Prisma.StringNullableFilter<"ChecklistItem"> | string | null
+  categoryName?: Prisma.StringNullableFilter<"ChecklistItem"> | string | null
   label?: Prisma.StringFilter<"ChecklistItem"> | string
   checkPoint?: Prisma.StringFilter<"ChecklistItem"> | string
-  category?: Prisma.EnumChecklistItemCategoryNullableFilter<"ChecklistItem"> | $Enums.ChecklistItemCategory | null
   requiresScore?: Prisma.BoolFilter<"ChecklistItem"> | boolean
-  requiresEvidence?: Prisma.BoolFilter<"ChecklistItem"> | boolean
   maxScore?: Prisma.FloatNullableFilter<"ChecklistItem"> | number | null
-  scoringGuidance?: Prisma.StringNullableFilter<"ChecklistItem"> | string | null
+  scoreLevels?: Prisma.JsonFilter<"ChecklistItem">
+  allowNotApplicable?: Prisma.BoolFilter<"ChecklistItem"> | boolean
+  requiresEvidence?: Prisma.BoolFilter<"ChecklistItem"> | boolean
+  minEvidence?: Prisma.IntNullableFilter<"ChecklistItem"> | number | null
+  maxEvidence?: Prisma.IntNullableFilter<"ChecklistItem"> | number | null
+  referencePhotoKey?: Prisma.StringNullableFilter<"ChecklistItem"> | string | null
 }
 
 export type ChecklistItemCreateWithoutResponsesInput = {
   id?: string
-  sectionName: string
   order: number
+  functionName?: string | null
+  categoryName?: string | null
   label: string
   checkPoint: string
-  category?: $Enums.ChecklistItemCategory | null
   requiresScore?: boolean
-  requiresEvidence?: boolean
   maxScore?: number | null
-  scoringGuidance?: string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: boolean
+  requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
+  referencePhotoKey?: string | null
   template: Prisma.ChecklistTemplateCreateNestedOneWithoutItemsInput
 }
 
 export type ChecklistItemUncheckedCreateWithoutResponsesInput = {
   id?: string
   templateId: string
-  sectionName: string
   order: number
+  functionName?: string | null
+  categoryName?: string | null
   label: string
   checkPoint: string
-  category?: $Enums.ChecklistItemCategory | null
   requiresScore?: boolean
-  requiresEvidence?: boolean
   maxScore?: number | null
-  scoringGuidance?: string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: boolean
+  requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
+  referencePhotoKey?: string | null
 }
 
 export type ChecklistItemCreateOrConnectWithoutResponsesInput = {
@@ -694,84 +804,108 @@ export type ChecklistItemUpdateToOneWithWhereWithoutResponsesInput = {
 
 export type ChecklistItemUpdateWithoutResponsesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  sectionName?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  functionName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.NullableEnumChecklistItemCategoryFieldUpdateOperationsInput | $Enums.ChecklistItemCategory | null
   requiresScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  scoringGuidance?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  referencePhotoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   template?: Prisma.ChecklistTemplateUpdateOneRequiredWithoutItemsNestedInput
 }
 
 export type ChecklistItemUncheckedUpdateWithoutResponsesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  sectionName?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  functionName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.NullableEnumChecklistItemCategoryFieldUpdateOperationsInput | $Enums.ChecklistItemCategory | null
   requiresScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  scoringGuidance?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  referencePhotoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ChecklistItemCreateManyTemplateInput = {
   id?: string
-  sectionName: string
   order: number
+  functionName?: string | null
+  categoryName?: string | null
   label: string
   checkPoint: string
-  category?: $Enums.ChecklistItemCategory | null
   requiresScore?: boolean
-  requiresEvidence?: boolean
   maxScore?: number | null
-  scoringGuidance?: string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: boolean
+  requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
+  referencePhotoKey?: string | null
 }
 
 export type ChecklistItemUpdateWithoutTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  sectionName?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  functionName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.NullableEnumChecklistItemCategoryFieldUpdateOperationsInput | $Enums.ChecklistItemCategory | null
   requiresScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  scoringGuidance?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  referencePhotoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   responses?: Prisma.AuditItemResponseUpdateManyWithoutItemNestedInput
 }
 
 export type ChecklistItemUncheckedUpdateWithoutTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  sectionName?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  functionName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.NullableEnumChecklistItemCategoryFieldUpdateOperationsInput | $Enums.ChecklistItemCategory | null
   requiresScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  scoringGuidance?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  referencePhotoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   responses?: Prisma.AuditItemResponseUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ChecklistItemUncheckedUpdateManyWithoutTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  sectionName?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  functionName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.NullableEnumChecklistItemCategoryFieldUpdateOperationsInput | $Enums.ChecklistItemCategory | null
   requiresScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  scoringGuidance?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scoreLevels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  allowNotApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  referencePhotoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -808,15 +942,19 @@ export type ChecklistItemCountOutputTypeCountResponsesArgs<ExtArgs extends runti
 export type ChecklistItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   templateId?: boolean
-  sectionName?: boolean
   order?: boolean
+  functionName?: boolean
+  categoryName?: boolean
   label?: boolean
   checkPoint?: boolean
-  category?: boolean
   requiresScore?: boolean
-  requiresEvidence?: boolean
   maxScore?: boolean
-  scoringGuidance?: boolean
+  scoreLevels?: boolean
+  allowNotApplicable?: boolean
+  requiresEvidence?: boolean
+  minEvidence?: boolean
+  maxEvidence?: boolean
+  referencePhotoKey?: boolean
   template?: boolean | Prisma.ChecklistTemplateDefaultArgs<ExtArgs>
   responses?: boolean | Prisma.ChecklistItem$responsesArgs<ExtArgs>
   _count?: boolean | Prisma.ChecklistItemCountOutputTypeDefaultArgs<ExtArgs>
@@ -825,48 +963,60 @@ export type ChecklistItemSelect<ExtArgs extends runtime.Types.Extensions.Interna
 export type ChecklistItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   templateId?: boolean
-  sectionName?: boolean
   order?: boolean
+  functionName?: boolean
+  categoryName?: boolean
   label?: boolean
   checkPoint?: boolean
-  category?: boolean
   requiresScore?: boolean
-  requiresEvidence?: boolean
   maxScore?: boolean
-  scoringGuidance?: boolean
+  scoreLevels?: boolean
+  allowNotApplicable?: boolean
+  requiresEvidence?: boolean
+  minEvidence?: boolean
+  maxEvidence?: boolean
+  referencePhotoKey?: boolean
   template?: boolean | Prisma.ChecklistTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["checklistItem"]>
 
 export type ChecklistItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   templateId?: boolean
-  sectionName?: boolean
   order?: boolean
+  functionName?: boolean
+  categoryName?: boolean
   label?: boolean
   checkPoint?: boolean
-  category?: boolean
   requiresScore?: boolean
-  requiresEvidence?: boolean
   maxScore?: boolean
-  scoringGuidance?: boolean
+  scoreLevels?: boolean
+  allowNotApplicable?: boolean
+  requiresEvidence?: boolean
+  minEvidence?: boolean
+  maxEvidence?: boolean
+  referencePhotoKey?: boolean
   template?: boolean | Prisma.ChecklistTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["checklistItem"]>
 
 export type ChecklistItemSelectScalar = {
   id?: boolean
   templateId?: boolean
-  sectionName?: boolean
   order?: boolean
+  functionName?: boolean
+  categoryName?: boolean
   label?: boolean
   checkPoint?: boolean
-  category?: boolean
   requiresScore?: boolean
-  requiresEvidence?: boolean
   maxScore?: boolean
-  scoringGuidance?: boolean
+  scoreLevels?: boolean
+  allowNotApplicable?: boolean
+  requiresEvidence?: boolean
+  minEvidence?: boolean
+  maxEvidence?: boolean
+  referencePhotoKey?: boolean
 }
 
-export type ChecklistItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "templateId" | "sectionName" | "order" | "label" | "checkPoint" | "category" | "requiresScore" | "requiresEvidence" | "maxScore" | "scoringGuidance", ExtArgs["result"]["checklistItem"]>
+export type ChecklistItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "templateId" | "order" | "functionName" | "categoryName" | "label" | "checkPoint" | "requiresScore" | "maxScore" | "scoreLevels" | "allowNotApplicable" | "requiresEvidence" | "minEvidence" | "maxEvidence" | "referencePhotoKey", ExtArgs["result"]["checklistItem"]>
 export type ChecklistItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   template?: boolean | Prisma.ChecklistTemplateDefaultArgs<ExtArgs>
   responses?: boolean | Prisma.ChecklistItem$responsesArgs<ExtArgs>
@@ -888,15 +1038,19 @@ export type $ChecklistItemPayload<ExtArgs extends runtime.Types.Extensions.Inter
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     templateId: string
-    sectionName: string
     order: number
+    functionName: string | null
+    categoryName: string | null
     label: string
     checkPoint: string
-    category: $Enums.ChecklistItemCategory | null
     requiresScore: boolean
-    requiresEvidence: boolean
     maxScore: number | null
-    scoringGuidance: string | null
+    scoreLevels: runtime.JsonValue
+    allowNotApplicable: boolean
+    requiresEvidence: boolean
+    minEvidence: number | null
+    maxEvidence: number | null
+    referencePhotoKey: string | null
   }, ExtArgs["result"]["checklistItem"]>
   composites: {}
 }
@@ -1324,15 +1478,19 @@ export interface Prisma__ChecklistItemClient<T, Null = never, ExtArgs extends ru
 export interface ChecklistItemFieldRefs {
   readonly id: Prisma.FieldRef<"ChecklistItem", 'String'>
   readonly templateId: Prisma.FieldRef<"ChecklistItem", 'String'>
-  readonly sectionName: Prisma.FieldRef<"ChecklistItem", 'String'>
   readonly order: Prisma.FieldRef<"ChecklistItem", 'Int'>
+  readonly functionName: Prisma.FieldRef<"ChecklistItem", 'String'>
+  readonly categoryName: Prisma.FieldRef<"ChecklistItem", 'String'>
   readonly label: Prisma.FieldRef<"ChecklistItem", 'String'>
   readonly checkPoint: Prisma.FieldRef<"ChecklistItem", 'String'>
-  readonly category: Prisma.FieldRef<"ChecklistItem", 'ChecklistItemCategory'>
   readonly requiresScore: Prisma.FieldRef<"ChecklistItem", 'Boolean'>
-  readonly requiresEvidence: Prisma.FieldRef<"ChecklistItem", 'Boolean'>
   readonly maxScore: Prisma.FieldRef<"ChecklistItem", 'Float'>
-  readonly scoringGuidance: Prisma.FieldRef<"ChecklistItem", 'String'>
+  readonly scoreLevels: Prisma.FieldRef<"ChecklistItem", 'Json'>
+  readonly allowNotApplicable: Prisma.FieldRef<"ChecklistItem", 'Boolean'>
+  readonly requiresEvidence: Prisma.FieldRef<"ChecklistItem", 'Boolean'>
+  readonly minEvidence: Prisma.FieldRef<"ChecklistItem", 'Int'>
+  readonly maxEvidence: Prisma.FieldRef<"ChecklistItem", 'Int'>
+  readonly referencePhotoKey: Prisma.FieldRef<"ChecklistItem", 'String'>
 }
     
 

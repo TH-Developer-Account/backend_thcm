@@ -1,16 +1,18 @@
 import type { TDocumentDefinitions } from "pdfmake/interfaces";
 import {
   assembleVendorOnboardingPdfData,
+  computeVendorOnboardingDocumentsCacheVersion,
   VendorOnboardingPdfData,
 } from "@vendor-onboarding/vendorOnboardingAssembler";
-import { buildVendorOnboardingDocDefinition } from "@vendor-onboarding/vendorOnboardingDocDofination";
+import {
+  buildVendorOnboardingDocDefinition,
+  buildVendorOnboardingVendorCopyDocDefinition,
+} from "@vendor-onboarding/vendorOnboardingDocDofination";
 import {
   assembleMedicalClaimPdfData,
   MedicalClaimPdfData,
 } from "@medi-claim/mediclaimAssembler";
 import { buildMedicalClaimDocDefinition } from "@medi-claim/mediclaimDocDefination";
-import { assembleEpcPdfData, EpcPdfData } from "@map/epcAssembler";
-import { buildEpcDocDefinition } from "@map/epcDocDefination";
 import {
   assembleDealerAuditPdfData,
   DealerAuditPdfData,
@@ -21,6 +23,13 @@ import {
   FactoryAuditPdfData,
 } from "@factoryAudit/factoryAuditAssembler";
 import { buildFactoryAuditDocDefinition } from "@factoryAudit/factoryAuditDocDefination";
+import {
+  assembleCppPdfData,
+  computeCppCacheVersion,
+  getCppAttachmentS3Keys,
+  CppPdfData,
+} from "@modules/cpp/cppAssembler";
+import { buildCppDocDefinition } from "@modules/cpp/cppDocDefinition";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PDF DOCUMENT REGISTRY
@@ -29,32 +38,68 @@ import { buildFactoryAuditDocDefinition } from "@factoryAudit/factoryAuditDocDef
 // means adding one entry here, not touching pdf.service.ts. Each entry wires
 // together an assembler (data fetch), a docDefinition builder (layout), and
 // an S3 key builder (storage location) for exactly one document type.
+//
+// VENDOR_ONBOARDING and VENDOR_ONBOARDING_VENDOR_COPY intentionally share
+// the same assembler — the underlying data is identical, only the layout
+// (which sections get rendered) differs between the internal and
+// vendor-facing copies.
+//
+// getAttachmentS3Keys / computeCacheVersion are both optional, per-type
+// hooks (see pdf.services.ts for how they're used). Most document types
+// define neither — MEDICAL_CLAIM and the vendor copy keep the original,
+// zero-extra-cost cache-hit path untouched. VENDOR_ONBOARDING (the internal
+// copy) and CPP_REQUEST define both, to append uploaded documents as extra
+// pages and invalidate the cached PDF whenever those documents, the status or
+// an approval changes.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type PdfDocumentType =
   | "VENDOR_ONBOARDING"
   | "MEDICAL_CLAIM"
-  | "EVENT_PROPOSAL"
   | "DEALER_AUDIT"
-  | "FACTORY_AUDIT";
-
+  | "FACTORY_AUDIT"
+  | "VENDOR_ONBOARDING_VENDOR_COPY"
+  | "CPP_REQUEST";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-interface PdfDocumentDefinition<TData = any> {
+export interface PdfDocumentDefinition<TData = any> {
   assembleData: (id: string) => Promise<TData>;
   buildDocDefinition: (data: TData) => TDocumentDefinitions;
   buildS3Key: (id: string) => string;
+  // S3 keys of user-uploaded files to append as extra pages after the
+  // generated record pages. Omit (or return []) to skip merging entirely.
+  getAttachmentS3Keys?: (data: TData) => string[];
+  // Derives a short cache-key suffix from data that can change between
+  // generations (e.g. the attached documents). Omit for types whose cached
+  // PDF never needs invalidating beyond "does one already exist for this id".
+  computeCacheVersion?: (data: TData) => string;
 }
 
 export const pdfDocumentRegistry: Record<
   PdfDocumentType,
   PdfDocumentDefinition
 > = {
+  FACTORY_AUDIT: {
+    assembleData: assembleFactoryAuditPdfData,
+    buildDocDefinition: (data: FactoryAuditPdfData) =>
+      buildFactoryAuditDocDefinition(data),
+    buildS3Key: (instanceId: string) => `factory-audit-pdfs/${instanceId}.pdf`,
+  },
   VENDOR_ONBOARDING: {
     assembleData: assembleVendorOnboardingPdfData,
     buildDocDefinition: (data: VendorOnboardingPdfData) =>
       buildVendorOnboardingDocDefinition(data),
     buildS3Key: (onboardingId: string) =>
       `vendor-onboarding-pdfs/${onboardingId}.pdf`,
+    getAttachmentS3Keys: (data: VendorOnboardingPdfData) =>
+      data.documents.map((doc) => doc.s3Key),
+    computeCacheVersion: computeVendorOnboardingDocumentsCacheVersion,
+  },
+  VENDOR_ONBOARDING_VENDOR_COPY: {
+    assembleData: assembleVendorOnboardingPdfData,
+    buildDocDefinition: (data: VendorOnboardingPdfData) =>
+      buildVendorOnboardingVendorCopyDocDefinition(data),
+    buildS3Key: (onboardingId: string) =>
+      `vendor-onboarding-pdfs/${onboardingId}-vendor-copy.pdf`,
   },
   MEDICAL_CLAIM: {
     assembleData: assembleMedicalClaimPdfData,
@@ -62,22 +107,18 @@ export const pdfDocumentRegistry: Record<
       buildMedicalClaimDocDefinition(data),
     buildS3Key: (claimId: string) => `medical-claim-pdfs/${claimId}.pdf`,
   },
-  EVENT_PROPOSAL: {
-    assembleData: assembleEpcPdfData,
-    buildDocDefinition: (data: EpcPdfData) => buildEpcDocDefinition(data),
-    buildS3Key: (epcId: string) => `epc-pdfs/${epcId}.pdf`,
-  },
   DEALER_AUDIT: {
     assembleData: assembleDealerAuditPdfData,
     buildDocDefinition: (data: DealerAuditPdfData) =>
       buildDealerAuditDocDefinition(data),
     buildS3Key: (instanceId: string) => `dealer-audit-pdfs/${instanceId}.pdf`,
   },
-  FACTORY_AUDIT: {
-    assembleData: assembleFactoryAuditPdfData,
-    buildDocDefinition: (data: FactoryAuditPdfData) =>
-      buildFactoryAuditDocDefinition(data),
-    buildS3Key: (instanceId: string) => `factory-audit-pdfs/${instanceId}.pdf`,
+  CPP_REQUEST: {
+    assembleData: assembleCppPdfData,
+    buildDocDefinition: (data: CppPdfData) => buildCppDocDefinition(data),
+    buildS3Key: (cppId: string) => `cpp-pdfs/${cppId}.pdf`,
+    getAttachmentS3Keys: (data: CppPdfData) => getCppAttachmentS3Keys(data),
+    computeCacheVersion: (data: CppPdfData) => computeCppCacheVersion(data),
   },
 };
 

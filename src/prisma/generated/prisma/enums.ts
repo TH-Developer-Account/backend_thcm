@@ -25,14 +25,6 @@ export const TemplateOwnerType = {
 export type TemplateOwnerType = (typeof TemplateOwnerType)[keyof typeof TemplateOwnerType]
 
 
-export const ScopeType = {
-  MODULE: 'MODULE',
-  APP: 'APP'
-} as const
-
-export type ScopeType = (typeof ScopeType)[keyof typeof ScopeType]
-
-
 export const StrategyType = {
   ALL: 'ALL',
   ANY: 'ANY',
@@ -82,46 +74,11 @@ export type WorkflowType = (typeof WorkflowType)[keyof typeof WorkflowType]
 
 export const AccessTokenSubjectType = {
   VENDOR_ONBOARDING: 'VENDOR_ONBOARDING',
-  MEDICAL_CLAIM: 'MEDICAL_CLAIM'
+  MEDICAL_CLAIM: 'MEDICAL_CLAIM',
+  CPP_REQUEST: 'CPP_REQUEST'
 } as const
 
 export type AccessTokenSubjectType = (typeof AccessTokenSubjectType)[keyof typeof AccessTokenSubjectType]
-
-
-export const ActivityAction = {
-  EPC_CREATED: 'EPC_CREATED',
-  EPC_UPDATED: 'EPC_UPDATED',
-  EPF_CREATED: 'EPF_CREATED',
-  EPF_UPDATED: 'EPF_UPDATED',
-  CRF_CREATED: 'CRF_CREATED',
-  CRF_UPDATED: 'CRF_UPDATED',
-  EPC_RESUBMITTED: 'EPC_RESUBMITTED',
-  EPC_CONDUCTED: 'EPC_CONDUCTED',
-  EPC_CANCELLED: 'EPC_CANCELLED',
-  REPORT_SUBMITTED: 'REPORT_SUBMITTED',
-  REPORT_RESUBMITTED: 'REPORT_RESUBMITTED',
-  REPORT_VALIDATED: 'REPORT_VALIDATED',
-  REPORT_REJECTED: 'REPORT_REJECTED',
-  REPORT_CLARIFICATION_REQUESTED: 'REPORT_CLARIFICATION_REQUESTED',
-  EPC_CLOSED: 'EPC_CLOSED',
-  VENDOR_ONBOARDING_INITIATED: 'VENDOR_ONBOARDING_INITIATED',
-  VENDOR_FORM_SUBMITTED: 'VENDOR_FORM_SUBMITTED',
-  VENDOR_ONBOARDING_SENT_FOR_APPROVAL: 'VENDOR_ONBOARDING_SENT_FOR_APPROVAL',
-  VENDOR_ONBOARDING_CLOSED: 'VENDOR_ONBOARDING_CLOSED',
-  MEDICAL_CLAIM_INITIATED: 'MEDICAL_CLAIM_INITIATED',
-  MEDICAL_CLAIM_SUBMITTED: 'MEDICAL_CLAIM_SUBMITTED',
-  MEDICAL_CLAIM_RESUBMITTED: 'MEDICAL_CLAIM_RESUBMITTED',
-  MEDICAL_CLAIM_SENT_FOR_APPROVAL: 'MEDICAL_CLAIM_SENT_FOR_APPROVAL',
-  MEDICAL_CLAIM_CLOSED: 'MEDICAL_CLAIM_CLOSED',
-  DEALER_AUDIT_RESUBMITTED: 'DEALER_AUDIT_RESUBMITTED',
-  FACTORY_AUDIT_RESUBMITTED: 'FACTORY_AUDIT_RESUBMITTED',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-  CLARIFY: 'CLARIFY',
-  DEVIATION_RAISED: 'DEVIATION_RAISED'
-} as const
-
-export type ActivityAction = (typeof ActivityAction)[keyof typeof ActivityAction]
 
 
 export const ProductType = {
@@ -143,6 +100,8 @@ export type ProductCategory = (typeof ProductCategory)[keyof typeof ProductCateg
 
 
 export const ReportStatus = {
+  GENERATING: 'GENERATING',
+  GENERATION_FAILED: 'GENERATION_FAILED',
   SUBMITTED: 'SUBMITTED',
   VALIDATED: 'VALIDATED',
   REJECTED: 'REJECTED',
@@ -175,7 +134,8 @@ export type ImportExportType = (typeof ImportExportType)[keyof typeof ImportExpo
 
 export const TemplateLifecycleStatus = {
   DRAFT: 'DRAFT',
-  PUBLISHED: 'PUBLISHED'
+  PUBLISHED: 'PUBLISHED',
+  ARCHIVED: 'ARCHIVED'
 } as const
 
 export type TemplateLifecycleStatus = (typeof TemplateLifecycleStatus)[keyof typeof TemplateLifecycleStatus]
@@ -196,7 +156,9 @@ export const WorkflowSubjectType = {
   VENDOR_ONBOARDING: 'VENDOR_ONBOARDING',
   MEDICAL_CLAIM: 'MEDICAL_CLAIM',
   DEALER_AUDIT_INSTANCE: 'DEALER_AUDIT_INSTANCE',
-  FACTORY_AUDIT_INSTANCE: 'FACTORY_AUDIT_INSTANCE'
+  FACTORY_AUDIT_INSTANCE: 'FACTORY_AUDIT_INSTANCE',
+  CPP_REQUEST: 'CPP_REQUEST',
+  HANDOUT_REQUEST: 'HANDOUT_REQUEST'
 } as const
 
 export type WorkflowSubjectType = (typeof WorkflowSubjectType)[keyof typeof WorkflowSubjectType]
@@ -300,6 +262,112 @@ export const ClaimHead = {
 } as const
 
 export type ClaimHead = (typeof ClaimHead)[keyof typeof ClaimHead]
+
+
+export const ParticipantType = {
+  CUSTOMER: 'CUSTOMER',
+  CUSTOMER_KEY_ACCOUNT: 'CUSTOMER_KEY_ACCOUNT',
+  CUSTOMER_STAFF: 'CUSTOMER_STAFF',
+  VENDOR_PARTNER: 'VENDOR_PARTNER',
+  HITACHI_REPRESENTATIVE: 'HITACHI_REPRESENTATIVE',
+  TATA_HITACHI_EXECUTIVE: 'TATA_HITACHI_EXECUTIVE',
+  DEALERSHIP_EXECUTIVE: 'DEALERSHIP_EXECUTIVE',
+  FINANCIER_EXECUTIVE: 'FINANCIER_EXECUTIVE',
+  MACHINE_OPERATOR: 'MACHINE_OPERATOR',
+  MACHINE_MECHANIC: 'MACHINE_MECHANIC',
+  OTHER: 'OTHER'
+} as const
+
+export type ParticipantType = (typeof ParticipantType)[keyof typeof ParticipantType]
+
+
+export const ParticipantStatus = {
+  COLD_ENQUIRY: 'COLD_ENQUIRY',
+  WARM_ENQUIRY: 'WARM_ENQUIRY',
+  HOT_ENQUIRY: 'HOT_ENQUIRY',
+  EVENT_ATTENDEE: 'EVENT_ATTENDEE',
+  FELICITATION: 'FELICITATION',
+  KEY_HANDOVER: 'KEY_HANDOVER',
+  BOOKING: 'BOOKING'
+} as const
+
+export type ParticipantStatus = (typeof ParticipantStatus)[keyof typeof ParticipantStatus]
+
+
+export const FuelType = {
+  DIESEL: 'DIESEL',
+  ELECTRIC: 'ELECTRIC'
+} as const
+
+export type FuelType = (typeof FuelType)[keyof typeof FuelType]
+
+
+export const CrfStatus = {
+  OPEN: 'OPEN',
+  APPROVED: 'APPROVED',
+  STOCK_SHORTFALL: 'STOCK_SHORTFALL',
+  STOCK_CHECK_FAILED: 'STOCK_CHECK_FAILED',
+  ORDER_FAILED: 'ORDER_FAILED',
+  ORDERED: 'ORDERED',
+  CANCELLED: 'CANCELLED',
+  CLOSED: 'CLOSED'
+} as const
+
+export type CrfStatus = (typeof CrfStatus)[keyof typeof CrfStatus]
+
+
+export const CrfRecipientType = {
+  SELF: 'SELF',
+  EMPLOYEE: 'EMPLOYEE',
+  DEALER_CONTACT: 'DEALER_CONTACT',
+  OTHER: 'OTHER'
+} as const
+
+export type CrfRecipientType = (typeof CrfRecipientType)[keyof typeof CrfRecipientType]
+
+
+export const CrfAddressSource = {
+  MANUAL: 'MANUAL',
+  USER_PROFILE: 'USER_PROFILE',
+  BUSINESS_PARTNER_ADDRESS: 'BUSINESS_PARTNER_ADDRESS'
+} as const
+
+export type CrfAddressSource = (typeof CrfAddressSource)[keyof typeof CrfAddressSource]
+
+
+export const CrfItemSource = {
+  CATALOG: 'CATALOG',
+  SHOPIFY: 'SHOPIFY'
+} as const
+
+export type CrfItemSource = (typeof CrfItemSource)[keyof typeof CrfItemSource]
+
+
+export const CrfItemStatus = {
+  REQUESTED: 'REQUESTED',
+  OUT_OF_STOCK: 'OUT_OF_STOCK',
+  REMOVED: 'REMOVED',
+  ORDERED: 'ORDERED',
+  DEBITED: 'DEBITED'
+} as const
+
+export type CrfItemStatus = (typeof CrfItemStatus)[keyof typeof CrfItemStatus]
+
+
+export const CrfOrderStatus = {
+  ACTIVE: 'ACTIVE',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type CrfOrderStatus = (typeof CrfOrderStatus)[keyof typeof CrfOrderStatus]
+
+
+export const BudgetTransactionType = {
+  COMMIT: 'COMMIT',
+  REPLENISH: 'REPLENISH'
+} as const
+
+export type BudgetTransactionType = (typeof BudgetTransactionType)[keyof typeof BudgetTransactionType]
 
 
 export const BusinessPartnerOfficeType = {

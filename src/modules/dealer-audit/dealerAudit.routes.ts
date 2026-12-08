@@ -3,34 +3,57 @@ import multer from "multer";
 import asyncHandler from "@shared/middleware/async.middleware";
 import { requireAuth, authorize } from "@kernel/auth/auth.middleware";
 import {
-  // ── Templates (Admin) ──
-  createChecklistTemplate,
-  listChecklistTemplates,
-  getChecklistTemplateById,
-  updateChecklistTemplateDraft,
-  createTemplateDraftVersion,
-  publishChecklistTemplate,
+	// ── Templates (Admin) ──
+	createChecklistTemplate,
+	listChecklistTemplates,
+	getChecklistTemplateById,
+	updateChecklistTemplateDraft,
+	createTemplateDraftVersion,
+	publishChecklistTemplate,
+	archiveChecklistTemplate,
+	deleteChecklistTemplate,
+	uploadChecklistReferencePhoto,
 
-  // ── Cycles (Admin, read-only for now — scheduler wiring comes later) ──
-  // Removed — see note in dealerAudit.service.ts on why DealerAuditCycle
-  // itself was collapsed; nothing left to list.
-
-  // ── Internal staff surface: Admin/Reviewer view any instance, Reviewer acts ──
-  triggerDealerAuditInstance,
-  listDealerAuditInstances,
-  getDealerAuditInstanceById,
-  setDealerAuditReviewerNotes,
-  setDealerAuditReviewStatus,
-  generateAndSendDealerAuditReport,
-
-  // ── Dealer surface: own instances only ──
-  listMyDealerAuditInstances,
-  getMyDealerAuditInstanceById,
-  saveMyDealerAuditResponses,
-  submitMyDealerAuditInstance,
-  resubmitMyDealerAuditInstance,
-  uploadMyDealerAuditItemEvidence,
+	// ── Internal staff surface: Admin views any instance, Reviewer acts ──
+	triggerDealerAuditInstance,
+	listDealerAuditInstances,
+	getDealerAuditInstanceById,
+	generateAndSendDealerAuditReport,
 } from "./dealerAudit.controller";
+import {
+	launchDealerAuditCycle,
+	listReviewerOptions,
+	listDealerOptions,
+} from "./dealerAuditCycle.controller";
+import {
+	// ── Audit reads, scoped per role inside the service ──
+	listAudits,
+	getAudit,
+	getChecklist,
+	getHistory,
+	getReport,
+	getTrackerSummary,
+	getReviewQueueCounts,
+} from "./dealerAuditRead.service";
+import {
+	saveItem,
+	uploadEvidence,
+	deleteEvidence,
+	submitAudit,
+	respondToClarification,
+	startReview,
+	reviewItem,
+	raiseClarification,
+	submitReview,
+	approveAudit,
+	rejectAudit,
+	generateReport,
+	sendForApproval,
+	remindAudits,
+	resendReport,
+	reassignReviewer,
+	createReAudit,
+} from "./dealerAuditWrite.service";
 
 const router = Router();
 export const APP_KEY = "DEALER_AUDIT";
@@ -40,141 +63,227 @@ const MODULE_DEALER = "DEALER_AUDIT_DEALER";
 
 const upload = multer({ storage: multer.memoryStorage() });
 
-// ── Dealer surface (own instances only) ──
-//
-// Two checks now, not one: authorize() gates "does this user hold Dealer
-// access at all" (revocable independently of any row they happen to own),
-// and the service-layer ownership check (req.user's businessPartnerId
-// against the instance's — see getOwnInstanceOrThrow /
-// getOwnInstanceForEditOrThrow in dealerAudit.service.ts) gates "is this
-// specific instance their dealership's, and are they that dealership's
-// primary contact if the action writes." Neither replaces the other —
-// losing the module grant locks a former dealer out completely regardless
-// of what their dealership still owns; the ownership check stops one
-// dealership from ever reaching another's rows regardless of module access.
-
+// ── Audits (all roles) ──
+// No authorize() here: which module applies depends on the user, and
+// authorize() checks only one. The service resolves the user's scope, returns
+// 403 without a grant and 404 for audits outside that scope.
+router.get("/tracker/summary", requireAuth, asyncHandler(getTrackerSummary));
 router.get(
-  "/mine",
-  requireAuth,
-  authorize(APP_KEY, MODULE_DEALER, "read"),
-  asyncHandler(listMyDealerAuditInstances),
+	"/review-queue/counts",
+	requireAuth,
+	asyncHandler(getReviewQueueCounts),
+);
+// Admin (write) or the assigned reviewer; checked in the service.
+router.post("/audits/remind", requireAuth, asyncHandler(remindAudits));
+router.post(
+	"/audits/:id/report/resend",
+	requireAuth,
+	asyncHandler(resendReport),
+);
+router.post(
+	"/audits/:id/reassign",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(reassignReviewer),
+);
+router.post(
+	"/audits/:id/re-audit",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(createReAudit),
+);
+router.get("/audits", requireAuth, asyncHandler(listAudits));
+router.get("/audits/:id", requireAuth, asyncHandler(getAudit));
+router.get("/audits/:id/checklist", requireAuth, asyncHandler(getChecklist));
+router.get("/audits/:id/history", requireAuth, asyncHandler(getHistory));
+router.get("/audits/:id/report", requireAuth, asyncHandler(getReport));
+
+// ── Audit writes ──
+// Dealer and reviewer routes need the module grant here; the service then
+// checks ownership/assignment. Approve and reject are open to whoever the
+// workflow lists on the current stage.
+router.put(
+	"/audits/:id/items/:itemId",
+	requireAuth,
+	authorize(APP_KEY, MODULE_DEALER, "write"),
+	asyncHandler(saveItem),
+);
+router.post(
+	"/audits/:id/evidence",
+	requireAuth,
+	authorize(APP_KEY, MODULE_DEALER, "write"),
+	upload.single("file"),
+	asyncHandler(uploadEvidence),
+);
+router.delete(
+	"/audits/:id/evidence/:evidenceId",
+	requireAuth,
+	authorize(APP_KEY, MODULE_DEALER, "write"),
+	asyncHandler(deleteEvidence),
+);
+router.post(
+	"/audits/:id/submit",
+	requireAuth,
+	authorize(APP_KEY, MODULE_DEALER, "write"),
+	asyncHandler(submitAudit),
+);
+router.post(
+	"/audits/:id/clarifications/respond",
+	requireAuth,
+	authorize(APP_KEY, MODULE_DEALER, "write"),
+	asyncHandler(respondToClarification),
+);
+router.post(
+	"/audits/:id/review/start",
+	requireAuth,
+	authorize(APP_KEY, MODULE_REVIEW, "write"),
+	asyncHandler(startReview),
+);
+router.put(
+	"/audits/:id/items/:itemId/review",
+	requireAuth,
+	authorize(APP_KEY, MODULE_REVIEW, "write"),
+	asyncHandler(reviewItem),
+);
+router.post(
+	"/audits/:id/clarifications",
+	requireAuth,
+	authorize(APP_KEY, MODULE_REVIEW, "write"),
+	asyncHandler(raiseClarification),
+);
+router.post(
+	"/audits/:id/review/submit",
+	requireAuth,
+	authorize(APP_KEY, MODULE_REVIEW, "write"),
+	asyncHandler(submitReview),
+);
+router.post(
+	"/audits/:id/report/generate",
+	requireAuth,
+	authorize(APP_KEY, MODULE_REVIEW, "write"),
+	asyncHandler(generateReport),
+);
+router.post(
+	"/audits/:id/send-for-approval",
+	requireAuth,
+	authorize(APP_KEY, MODULE_REVIEW, "write"),
+	asyncHandler(sendForApproval),
+);
+router.post("/audits/:id/approve", requireAuth, asyncHandler(approveAudit));
+router.post("/audits/:id/reject", requireAuth, asyncHandler(rejectAudit));
+
+// ── Admin surface ──
+// Everything below needs the admin WRITE grant. Reviewers hold only the admin
+// read grant, so they cannot reach checklists or unscoped instance lists; they
+// read their audits through /audits above.
+
+// ── Audit cycles ──
+// One POST creates the cycle and every dealer's audit in one transaction.
+// The option lists feed the wizard's "Select dealers" / "Assign reviewers"
+// steps.
+router.post(
+	"/cycles",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(launchDealerAuditCycle),
 );
 router.get(
-  "/mine/:id",
-  requireAuth,
-  authorize(APP_KEY, MODULE_DEALER, "read"),
-  asyncHandler(getMyDealerAuditInstanceById),
+	"/options/reviewers",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(listReviewerOptions),
+);
+router.get(
+	"/options/dealers",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(listDealerOptions),
+);
+
+// ── Checklist templates ──
+router.post(
+	"/templates/reference-photos",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	upload.single("file"),
+	asyncHandler(uploadChecklistReferencePhoto),
+);
+router.post(
+	"/templates",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(createChecklistTemplate),
+);
+router.get(
+	"/templates",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(listChecklistTemplates),
+);
+router.get(
+	"/templates/:id",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(getChecklistTemplateById),
 );
 router.patch(
-  "/mine/:id/responses",
-  requireAuth,
-  authorize(APP_KEY, MODULE_DEALER, "write"),
-  asyncHandler(saveMyDealerAuditResponses),
+	"/templates/:id",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(updateChecklistTemplateDraft),
+);
+router.delete(
+	"/templates/:id",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(deleteChecklistTemplate),
 );
 router.post(
-  "/mine/:id/submit",
-  requireAuth,
-  authorize(APP_KEY, MODULE_DEALER, "write"),
-  asyncHandler(submitMyDealerAuditInstance),
+	"/templates/:id/new-draft",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(createTemplateDraftVersion),
 );
 router.post(
-  "/mine/:id/resubmit",
-  requireAuth,
-  authorize(APP_KEY, MODULE_DEALER, "write"),
-  asyncHandler(resubmitMyDealerAuditInstance),
+	"/templates/:id/publish",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(publishChecklistTemplate),
 );
 router.post(
-  "/mine/:id/items/:itemId/evidence",
-  requireAuth,
-  authorize(APP_KEY, MODULE_DEALER, "write"),
-  upload.array("files"),
-  asyncHandler(uploadMyDealerAuditItemEvidence),
+	"/templates/:id/archive",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(archiveChecklistTemplate),
 );
 
-// ── Internal staff surface ──
-// Admin: templates, cycles, and instance listing/viewing.
-// Reviewer: the two review-action routes, plus a read grant on
-// DEALER_AUDIT_ADMIN (seeded separately) so they can view the instances
-// they're reviewing — authorize() only checks one module per call, so
-// that cross-need is handled via the Reviewer profile's permissions,
-// not by this route accepting two modules.
-
+// ── Older instance routes ──
 router.post(
-  "/templates",
-  requireAuth,
-  authorize(APP_KEY, MODULE_ADMIN, "write"),
-  asyncHandler(createChecklistTemplate),
+	"/instances",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(triggerDealerAuditInstance),
 );
 router.get(
-  "/templates",
-  requireAuth,
-  authorize(APP_KEY, MODULE_ADMIN, "read"),
-  asyncHandler(listChecklistTemplates),
+	"/instances",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(listDealerAuditInstances),
 );
 router.get(
-  "/templates/:id",
-  requireAuth,
-  authorize(APP_KEY, MODULE_ADMIN, "read"),
-  asyncHandler(getChecklistTemplateById),
-);
-router.patch(
-  "/templates/:id",
-  requireAuth,
-  authorize(APP_KEY, MODULE_ADMIN, "write"),
-  asyncHandler(updateChecklistTemplateDraft),
+	"/instances/:id",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(getDealerAuditInstanceById),
 );
 router.post(
-  "/templates/:id/new-draft",
-  requireAuth,
-  authorize(APP_KEY, MODULE_ADMIN, "write"),
-  asyncHandler(createTemplateDraftVersion),
-);
-router.post(
-  "/templates/:id/publish",
-  requireAuth,
-  authorize(APP_KEY, MODULE_ADMIN, "write"),
-  asyncHandler(publishChecklistTemplate),
+	"/instances/:id/report",
+	requireAuth,
+	authorize(APP_KEY, MODULE_REVIEW, "write"),
+	asyncHandler(generateAndSendDealerAuditReport),
 );
 
-router.post(
-  "/instances",
-  requireAuth,
-  authorize(APP_KEY, MODULE_ADMIN, "write"),
-  asyncHandler(triggerDealerAuditInstance),
-);
-router.get(
-  "/instances",
-  requireAuth,
-  authorize(APP_KEY, MODULE_ADMIN, "read"),
-  asyncHandler(listDealerAuditInstances),
-);
-router.get(
-  "/instances/:id",
-  requireAuth,
-  authorize(APP_KEY, MODULE_ADMIN, "read"),
-  asyncHandler(getDealerAuditInstanceById),
-);
-router.patch(
-  "/instances/:id/reviewer-notes",
-  requireAuth,
-  authorize(APP_KEY, MODULE_REVIEW, "write"),
-  asyncHandler(setDealerAuditReviewerNotes),
-);
-router.patch(
-  "/instances/:id/review-status",
-  requireAuth,
-  authorize(APP_KEY, MODULE_REVIEW, "write"),
-  asyncHandler(setDealerAuditReviewStatus),
-);
-router.post(
-  "/instances/:id/report",
-  requireAuth,
-  authorize(APP_KEY, MODULE_REVIEW, "write"),
-  asyncHandler(generateAndSendDealerAuditReport),
-);
-
-// No approve/reject/clarify routes here — those go through the existing
-// generic workflow routes (mounted at /api/v1/soa) with
-// subjectType: "DEALER_AUDIT_INSTANCE", same as MEDICAL_CLAIM today.
+// Sending an audit back to the reviewer (clarify) uses the generic workflow
+// routes at /api/v1/soa with subjectType "DEALER_AUDIT_INSTANCE".
 
 export default router;

@@ -85,6 +85,11 @@ export type WorkspaceApp = Prisma.WorkspaceAppModel
  */
 export type Module = Prisma.ModuleModel
 /**
+ * Model AppAdministrator
+ * 
+ */
+export type AppAdministrator = Prisma.AppAdministratorModel
+/**
  * Model Profile
  * 
  */
@@ -145,20 +150,15 @@ export type WorkFlowTemplateUser = Prisma.WorkFlowTemplateUserModel
  */
 export type ActivityLog = Prisma.ActivityLogModel
 /**
- * Model Department
- * 
- */
-export type Department = Prisma.DepartmentModel
-/**
  * Model Vertical
  * 
  */
 export type Vertical = Prisma.VerticalModel
 /**
- * Model Region
+ * Model Zone
  * 
  */
-export type Region = Prisma.RegionModel
+export type Zone = Prisma.ZoneModel
 /**
  * Model Branch
  * 
@@ -170,10 +170,30 @@ export type Branch = Prisma.BranchModel
  */
 export type BudgetMaster = Prisma.BudgetMasterModel
 /**
+ * Model BudgetTransaction
+ * 
+ */
+export type BudgetTransaction = Prisma.BudgetTransactionModel
+/**
  * Model EventName
  * 
  */
 export type EventName = Prisma.EventNameModel
+/**
+ * Model Division
+ * 
+ */
+export type Division = Prisma.DivisionModel
+/**
+ * Model Designation
+ * 
+ */
+export type Designation = Prisma.DesignationModel
+/**
+ * Model CostCenter
+ * 
+ */
+export type CostCenter = Prisma.CostCenterModel
 /**
  * Model ProductMaster
  * 
@@ -189,6 +209,31 @@ export type EPF = Prisma.EPFModel
  * 
  */
 export type CRF = Prisma.CRFModel
+/**
+ * Model CrfItem
+ * 
+ */
+export type CrfItem = Prisma.CrfItemModel
+/**
+ * Model CrfOrder
+ * 
+ */
+export type CrfOrder = Prisma.CrfOrderModel
+/**
+ * Model HandoutRequest
+ * 
+ */
+export type HandoutRequest = Prisma.HandoutRequestModel
+/**
+ * Model HandoutItem
+ * 
+ */
+export type HandoutItem = Prisma.HandoutItemModel
+/**
+ * Model HandoutOrder
+ * 
+ */
+export type HandoutOrder = Prisma.HandoutOrderModel
 /**
  * Model LineItem
  * 
@@ -265,10 +310,10 @@ export type MedicalClaim = Prisma.MedicalClaimModel
  */
 export type MedicalClaimBill = Prisma.MedicalClaimBillModel
 /**
- * Model MedicalClaimGradeEligibility
+ * Model GradeEligibility
  * 
  */
-export type MedicalClaimGradeEligibility = Prisma.MedicalClaimGradeEligibilityModel
+export type GradeEligibility = Prisma.GradeEligibilityModel
 /**
  * Model Guest
  * 
@@ -304,6 +349,11 @@ export type ChecklistTemplate = Prisma.ChecklistTemplateModel
  * 
  */
 export type ChecklistItem = Prisma.ChecklistItemModel
+/**
+ * Model DealerAuditCycle
+ * 
+ */
+export type DealerAuditCycle = Prisma.DealerAuditCycleModel
 /**
  * Model DealerAuditInstance
  * 
@@ -359,3 +409,38 @@ export type AuditCheckpointResult = Prisma.AuditCheckpointResultModel
  * 
  */
 export type VendorClassificationHistory = Prisma.VendorClassificationHistoryModel
+/**
+ * Model MachineStudy
+ * 
+ */
+export type MachineStudy = Prisma.MachineStudyModel
+/**
+ * Model MachineStudyCycle
+ * 
+ */
+export type MachineStudyCycle = Prisma.MachineStudyCycleModel
+/**
+ * Model Machine
+ * 
+ */
+export type Machine = Prisma.MachineModel
+/**
+ * Model MachineTelemetry
+ * 
+ */
+export type MachineTelemetry = Prisma.MachineTelemetryModel
+/**
+ * Model CppRequest
+ * 
+ */
+export type CppRequest = Prisma.CppRequestModel
+/**
+ * Model CppAttachment
+ * 
+ */
+export type CppAttachment = Prisma.CppAttachmentModel
+/**
+ * Model CppSlotAssignment
+ * 
+ */
+export type CppSlotAssignment = Prisma.CppSlotAssignmentModel

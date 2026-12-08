@@ -28,19 +28,29 @@ export type AggregateChecklistTemplate = {
 
 export type ChecklistTemplateAvgAggregateOutputType = {
   version: number | null
+  totalScore: number | null
+  passPercent: number | null
 }
 
 export type ChecklistTemplateSumAggregateOutputType = {
   version: number | null
+  totalScore: number | null
+  passPercent: number | null
 }
 
 export type ChecklistTemplateMinAggregateOutputType = {
   id: string | null
   name: string | null
+  description: string | null
   officeType: $Enums.BusinessPartnerOfficeType | null
   version: number | null
   status: $Enums.TemplateLifecycleStatus | null
   isActive: boolean | null
+  totalScore: number | null
+  passPercent: number | null
+  publishedAt: Date | null
+  createdById: string | null
+  updatedById: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -48,10 +58,16 @@ export type ChecklistTemplateMinAggregateOutputType = {
 export type ChecklistTemplateMaxAggregateOutputType = {
   id: string | null
   name: string | null
+  description: string | null
   officeType: $Enums.BusinessPartnerOfficeType | null
   version: number | null
   status: $Enums.TemplateLifecycleStatus | null
   isActive: boolean | null
+  totalScore: number | null
+  passPercent: number | null
+  publishedAt: Date | null
+  createdById: string | null
+  updatedById: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -59,10 +75,17 @@ export type ChecklistTemplateMaxAggregateOutputType = {
 export type ChecklistTemplateCountAggregateOutputType = {
   id: number
   name: number
+  description: number
   officeType: number
   version: number
   status: number
   isActive: number
+  totalScore: number
+  passPercent: number
+  gradeBands: number
+  publishedAt: number
+  createdById: number
+  updatedById: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -71,19 +94,29 @@ export type ChecklistTemplateCountAggregateOutputType = {
 
 export type ChecklistTemplateAvgAggregateInputType = {
   version?: true
+  totalScore?: true
+  passPercent?: true
 }
 
 export type ChecklistTemplateSumAggregateInputType = {
   version?: true
+  totalScore?: true
+  passPercent?: true
 }
 
 export type ChecklistTemplateMinAggregateInputType = {
   id?: true
   name?: true
+  description?: true
   officeType?: true
   version?: true
   status?: true
   isActive?: true
+  totalScore?: true
+  passPercent?: true
+  publishedAt?: true
+  createdById?: true
+  updatedById?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -91,10 +124,16 @@ export type ChecklistTemplateMinAggregateInputType = {
 export type ChecklistTemplateMaxAggregateInputType = {
   id?: true
   name?: true
+  description?: true
   officeType?: true
   version?: true
   status?: true
   isActive?: true
+  totalScore?: true
+  passPercent?: true
+  publishedAt?: true
+  createdById?: true
+  updatedById?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -102,10 +141,17 @@ export type ChecklistTemplateMaxAggregateInputType = {
 export type ChecklistTemplateCountAggregateInputType = {
   id?: true
   name?: true
+  description?: true
   officeType?: true
   version?: true
   status?: true
   isActive?: true
+  totalScore?: true
+  passPercent?: true
+  gradeBands?: true
+  publishedAt?: true
+  createdById?: true
+  updatedById?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -200,10 +246,17 @@ export type ChecklistTemplateGroupByArgs<ExtArgs extends runtime.Types.Extension
 export type ChecklistTemplateGroupByOutputType = {
   id: string
   name: string
+  description: string | null
   officeType: $Enums.BusinessPartnerOfficeType
   version: number
   status: $Enums.TemplateLifecycleStatus
   isActive: boolean
+  totalScore: number
+  passPercent: number | null
+  gradeBands: runtime.JsonValue | null
+  publishedAt: Date | null
+  createdById: string | null
+  updatedById: string | null
   createdAt: Date
   updatedAt: Date
   _count: ChecklistTemplateCountAggregateOutputType | null
@@ -234,27 +287,43 @@ export type ChecklistTemplateWhereInput = {
   NOT?: Prisma.ChecklistTemplateWhereInput | Prisma.ChecklistTemplateWhereInput[]
   id?: Prisma.StringFilter<"ChecklistTemplate"> | string
   name?: Prisma.StringFilter<"ChecklistTemplate"> | string
+  description?: Prisma.StringNullableFilter<"ChecklistTemplate"> | string | null
   officeType?: Prisma.EnumBusinessPartnerOfficeTypeFilter<"ChecklistTemplate"> | $Enums.BusinessPartnerOfficeType
   version?: Prisma.IntFilter<"ChecklistTemplate"> | number
   status?: Prisma.EnumTemplateLifecycleStatusFilter<"ChecklistTemplate"> | $Enums.TemplateLifecycleStatus
   isActive?: Prisma.BoolFilter<"ChecklistTemplate"> | boolean
+  totalScore?: Prisma.FloatFilter<"ChecklistTemplate"> | number
+  passPercent?: Prisma.FloatNullableFilter<"ChecklistTemplate"> | number | null
+  gradeBands?: Prisma.JsonNullableFilter<"ChecklistTemplate">
+  publishedAt?: Prisma.DateTimeNullableFilter<"ChecklistTemplate"> | Date | string | null
+  createdById?: Prisma.StringNullableFilter<"ChecklistTemplate"> | string | null
+  updatedById?: Prisma.StringNullableFilter<"ChecklistTemplate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ChecklistTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ChecklistTemplate"> | Date | string
   items?: Prisma.ChecklistItemListRelationFilter
   auditInstances?: Prisma.DealerAuditInstanceListRelationFilter
+  dealerAuditCycles?: Prisma.DealerAuditCycleListRelationFilter
 }
 
 export type ChecklistTemplateOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   officeType?: Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  totalScore?: Prisma.SortOrder
+  passPercent?: Prisma.SortOrderInput | Prisma.SortOrder
+  gradeBands?: Prisma.SortOrderInput | Prisma.SortOrder
+  publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdById?: Prisma.SortOrderInput | Prisma.SortOrder
+  updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   items?: Prisma.ChecklistItemOrderByRelationAggregateInput
   auditInstances?: Prisma.DealerAuditInstanceOrderByRelationAggregateInput
+  dealerAuditCycles?: Prisma.DealerAuditCycleOrderByRelationAggregateInput
 }
 
 export type ChecklistTemplateWhereUniqueInput = Prisma.AtLeast<{
@@ -264,23 +333,38 @@ export type ChecklistTemplateWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ChecklistTemplateWhereInput[]
   NOT?: Prisma.ChecklistTemplateWhereInput | Prisma.ChecklistTemplateWhereInput[]
   name?: Prisma.StringFilter<"ChecklistTemplate"> | string
+  description?: Prisma.StringNullableFilter<"ChecklistTemplate"> | string | null
   officeType?: Prisma.EnumBusinessPartnerOfficeTypeFilter<"ChecklistTemplate"> | $Enums.BusinessPartnerOfficeType
   version?: Prisma.IntFilter<"ChecklistTemplate"> | number
   status?: Prisma.EnumTemplateLifecycleStatusFilter<"ChecklistTemplate"> | $Enums.TemplateLifecycleStatus
   isActive?: Prisma.BoolFilter<"ChecklistTemplate"> | boolean
+  totalScore?: Prisma.FloatFilter<"ChecklistTemplate"> | number
+  passPercent?: Prisma.FloatNullableFilter<"ChecklistTemplate"> | number | null
+  gradeBands?: Prisma.JsonNullableFilter<"ChecklistTemplate">
+  publishedAt?: Prisma.DateTimeNullableFilter<"ChecklistTemplate"> | Date | string | null
+  createdById?: Prisma.StringNullableFilter<"ChecklistTemplate"> | string | null
+  updatedById?: Prisma.StringNullableFilter<"ChecklistTemplate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ChecklistTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ChecklistTemplate"> | Date | string
   items?: Prisma.ChecklistItemListRelationFilter
   auditInstances?: Prisma.DealerAuditInstanceListRelationFilter
+  dealerAuditCycles?: Prisma.DealerAuditCycleListRelationFilter
 }, "id" | "name_officeType_version">
 
 export type ChecklistTemplateOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   officeType?: Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  totalScore?: Prisma.SortOrder
+  passPercent?: Prisma.SortOrderInput | Prisma.SortOrder
+  gradeBands?: Prisma.SortOrderInput | Prisma.SortOrder
+  publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdById?: Prisma.SortOrderInput | Prisma.SortOrder
+  updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ChecklistTemplateCountOrderByAggregateInput
@@ -296,10 +380,17 @@ export type ChecklistTemplateScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ChecklistTemplateScalarWhereWithAggregatesInput | Prisma.ChecklistTemplateScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"ChecklistTemplate"> | string
   name?: Prisma.StringWithAggregatesFilter<"ChecklistTemplate"> | string
+  description?: Prisma.StringNullableWithAggregatesFilter<"ChecklistTemplate"> | string | null
   officeType?: Prisma.EnumBusinessPartnerOfficeTypeWithAggregatesFilter<"ChecklistTemplate"> | $Enums.BusinessPartnerOfficeType
   version?: Prisma.IntWithAggregatesFilter<"ChecklistTemplate"> | number
   status?: Prisma.EnumTemplateLifecycleStatusWithAggregatesFilter<"ChecklistTemplate"> | $Enums.TemplateLifecycleStatus
   isActive?: Prisma.BoolWithAggregatesFilter<"ChecklistTemplate"> | boolean
+  totalScore?: Prisma.FloatWithAggregatesFilter<"ChecklistTemplate"> | number
+  passPercent?: Prisma.FloatNullableWithAggregatesFilter<"ChecklistTemplate"> | number | null
+  gradeBands?: Prisma.JsonNullableWithAggregatesFilter<"ChecklistTemplate">
+  publishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ChecklistTemplate"> | Date | string | null
+  createdById?: Prisma.StringNullableWithAggregatesFilter<"ChecklistTemplate"> | string | null
+  updatedById?: Prisma.StringNullableWithAggregatesFilter<"ChecklistTemplate"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ChecklistTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ChecklistTemplate"> | Date | string
 }
@@ -307,62 +398,101 @@ export type ChecklistTemplateScalarWhereWithAggregatesInput = {
 export type ChecklistTemplateCreateInput = {
   id?: string
   name: string
+  description?: string | null
   officeType: $Enums.BusinessPartnerOfficeType
   version?: number
   status?: $Enums.TemplateLifecycleStatus
   isActive?: boolean
+  totalScore?: number
+  passPercent?: number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Date | string | null
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ChecklistItemCreateNestedManyWithoutTemplateInput
   auditInstances?: Prisma.DealerAuditInstanceCreateNestedManyWithoutTemplateInput
+  dealerAuditCycles?: Prisma.DealerAuditCycleCreateNestedManyWithoutTemplateInput
 }
 
 export type ChecklistTemplateUncheckedCreateInput = {
   id?: string
   name: string
+  description?: string | null
   officeType: $Enums.BusinessPartnerOfficeType
   version?: number
   status?: $Enums.TemplateLifecycleStatus
   isActive?: boolean
+  totalScore?: number
+  passPercent?: number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Date | string | null
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutTemplateInput
   auditInstances?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutTemplateInput
+  dealerAuditCycles?: Prisma.DealerAuditCycleUncheckedCreateNestedManyWithoutTemplateInput
 }
 
 export type ChecklistTemplateUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumTemplateLifecycleStatusFieldUpdateOperationsInput | $Enums.TemplateLifecycleStatus
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalScore?: Prisma.FloatFieldUpdateOperationsInput | number
+  passPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ChecklistItemUpdateManyWithoutTemplateNestedInput
   auditInstances?: Prisma.DealerAuditInstanceUpdateManyWithoutTemplateNestedInput
+  dealerAuditCycles?: Prisma.DealerAuditCycleUpdateManyWithoutTemplateNestedInput
 }
 
 export type ChecklistTemplateUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumTemplateLifecycleStatusFieldUpdateOperationsInput | $Enums.TemplateLifecycleStatus
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalScore?: Prisma.FloatFieldUpdateOperationsInput | number
+  passPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ChecklistItemUncheckedUpdateManyWithoutTemplateNestedInput
   auditInstances?: Prisma.DealerAuditInstanceUncheckedUpdateManyWithoutTemplateNestedInput
+  dealerAuditCycles?: Prisma.DealerAuditCycleUncheckedUpdateManyWithoutTemplateNestedInput
 }
 
 export type ChecklistTemplateCreateManyInput = {
   id?: string
   name: string
+  description?: string | null
   officeType: $Enums.BusinessPartnerOfficeType
   version?: number
   status?: $Enums.TemplateLifecycleStatus
   isActive?: boolean
+  totalScore?: number
+  passPercent?: number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Date | string | null
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -370,10 +500,17 @@ export type ChecklistTemplateCreateManyInput = {
 export type ChecklistTemplateUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumTemplateLifecycleStatusFieldUpdateOperationsInput | $Enums.TemplateLifecycleStatus
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalScore?: Prisma.FloatFieldUpdateOperationsInput | number
+  passPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -381,10 +518,17 @@ export type ChecklistTemplateUpdateManyMutationInput = {
 export type ChecklistTemplateUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumTemplateLifecycleStatusFieldUpdateOperationsInput | $Enums.TemplateLifecycleStatus
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalScore?: Prisma.FloatFieldUpdateOperationsInput | number
+  passPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -398,25 +542,40 @@ export type ChecklistTemplateNameOfficeTypeVersionCompoundUniqueInput = {
 export type ChecklistTemplateCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   officeType?: Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  totalScore?: Prisma.SortOrder
+  passPercent?: Prisma.SortOrder
+  gradeBands?: Prisma.SortOrder
+  publishedAt?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ChecklistTemplateAvgOrderByAggregateInput = {
   version?: Prisma.SortOrder
+  totalScore?: Prisma.SortOrder
+  passPercent?: Prisma.SortOrder
 }
 
 export type ChecklistTemplateMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   officeType?: Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  totalScore?: Prisma.SortOrder
+  passPercent?: Prisma.SortOrder
+  publishedAt?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -424,16 +583,24 @@ export type ChecklistTemplateMaxOrderByAggregateInput = {
 export type ChecklistTemplateMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   officeType?: Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  totalScore?: Prisma.SortOrder
+  passPercent?: Prisma.SortOrder
+  publishedAt?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ChecklistTemplateSumOrderByAggregateInput = {
   version?: Prisma.SortOrder
+  totalScore?: Prisma.SortOrder
+  passPercent?: Prisma.SortOrder
 }
 
 export type ChecklistTemplateScalarRelationFilter = {
@@ -459,6 +626,20 @@ export type ChecklistTemplateUpdateOneRequiredWithoutItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ChecklistTemplateUpdateToOneWithWhereWithoutItemsInput, Prisma.ChecklistTemplateUpdateWithoutItemsInput>, Prisma.ChecklistTemplateUncheckedUpdateWithoutItemsInput>
 }
 
+export type ChecklistTemplateCreateNestedOneWithoutDealerAuditCyclesInput = {
+  create?: Prisma.XOR<Prisma.ChecklistTemplateCreateWithoutDealerAuditCyclesInput, Prisma.ChecklistTemplateUncheckedCreateWithoutDealerAuditCyclesInput>
+  connectOrCreate?: Prisma.ChecklistTemplateCreateOrConnectWithoutDealerAuditCyclesInput
+  connect?: Prisma.ChecklistTemplateWhereUniqueInput
+}
+
+export type ChecklistTemplateUpdateOneRequiredWithoutDealerAuditCyclesNestedInput = {
+  create?: Prisma.XOR<Prisma.ChecklistTemplateCreateWithoutDealerAuditCyclesInput, Prisma.ChecklistTemplateUncheckedCreateWithoutDealerAuditCyclesInput>
+  connectOrCreate?: Prisma.ChecklistTemplateCreateOrConnectWithoutDealerAuditCyclesInput
+  upsert?: Prisma.ChecklistTemplateUpsertWithoutDealerAuditCyclesInput
+  connect?: Prisma.ChecklistTemplateWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ChecklistTemplateUpdateToOneWithWhereWithoutDealerAuditCyclesInput, Prisma.ChecklistTemplateUpdateWithoutDealerAuditCyclesInput>, Prisma.ChecklistTemplateUncheckedUpdateWithoutDealerAuditCyclesInput>
+}
+
 export type ChecklistTemplateCreateNestedOneWithoutAuditInstancesInput = {
   create?: Prisma.XOR<Prisma.ChecklistTemplateCreateWithoutAuditInstancesInput, Prisma.ChecklistTemplateUncheckedCreateWithoutAuditInstancesInput>
   connectOrCreate?: Prisma.ChecklistTemplateCreateOrConnectWithoutAuditInstancesInput
@@ -476,25 +657,41 @@ export type ChecklistTemplateUpdateOneRequiredWithoutAuditInstancesNestedInput =
 export type ChecklistTemplateCreateWithoutItemsInput = {
   id?: string
   name: string
+  description?: string | null
   officeType: $Enums.BusinessPartnerOfficeType
   version?: number
   status?: $Enums.TemplateLifecycleStatus
   isActive?: boolean
+  totalScore?: number
+  passPercent?: number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Date | string | null
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   auditInstances?: Prisma.DealerAuditInstanceCreateNestedManyWithoutTemplateInput
+  dealerAuditCycles?: Prisma.DealerAuditCycleCreateNestedManyWithoutTemplateInput
 }
 
 export type ChecklistTemplateUncheckedCreateWithoutItemsInput = {
   id?: string
   name: string
+  description?: string | null
   officeType: $Enums.BusinessPartnerOfficeType
   version?: number
   status?: $Enums.TemplateLifecycleStatus
   isActive?: boolean
+  totalScore?: number
+  passPercent?: number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Date | string | null
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   auditInstances?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutTemplateInput
+  dealerAuditCycles?: Prisma.DealerAuditCycleUncheckedCreateNestedManyWithoutTemplateInput
 }
 
 export type ChecklistTemplateCreateOrConnectWithoutItemsInput = {
@@ -516,49 +713,177 @@ export type ChecklistTemplateUpdateToOneWithWhereWithoutItemsInput = {
 export type ChecklistTemplateUpdateWithoutItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumTemplateLifecycleStatusFieldUpdateOperationsInput | $Enums.TemplateLifecycleStatus
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalScore?: Prisma.FloatFieldUpdateOperationsInput | number
+  passPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   auditInstances?: Prisma.DealerAuditInstanceUpdateManyWithoutTemplateNestedInput
+  dealerAuditCycles?: Prisma.DealerAuditCycleUpdateManyWithoutTemplateNestedInput
 }
 
 export type ChecklistTemplateUncheckedUpdateWithoutItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumTemplateLifecycleStatusFieldUpdateOperationsInput | $Enums.TemplateLifecycleStatus
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalScore?: Prisma.FloatFieldUpdateOperationsInput | number
+  passPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  auditInstances?: Prisma.DealerAuditInstanceUncheckedUpdateManyWithoutTemplateNestedInput
+  dealerAuditCycles?: Prisma.DealerAuditCycleUncheckedUpdateManyWithoutTemplateNestedInput
+}
+
+export type ChecklistTemplateCreateWithoutDealerAuditCyclesInput = {
+  id?: string
+  name: string
+  description?: string | null
+  officeType: $Enums.BusinessPartnerOfficeType
+  version?: number
+  status?: $Enums.TemplateLifecycleStatus
+  isActive?: boolean
+  totalScore?: number
+  passPercent?: number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Date | string | null
+  createdById?: string | null
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.ChecklistItemCreateNestedManyWithoutTemplateInput
+  auditInstances?: Prisma.DealerAuditInstanceCreateNestedManyWithoutTemplateInput
+}
+
+export type ChecklistTemplateUncheckedCreateWithoutDealerAuditCyclesInput = {
+  id?: string
+  name: string
+  description?: string | null
+  officeType: $Enums.BusinessPartnerOfficeType
+  version?: number
+  status?: $Enums.TemplateLifecycleStatus
+  isActive?: boolean
+  totalScore?: number
+  passPercent?: number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Date | string | null
+  createdById?: string | null
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutTemplateInput
+  auditInstances?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutTemplateInput
+}
+
+export type ChecklistTemplateCreateOrConnectWithoutDealerAuditCyclesInput = {
+  where: Prisma.ChecklistTemplateWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChecklistTemplateCreateWithoutDealerAuditCyclesInput, Prisma.ChecklistTemplateUncheckedCreateWithoutDealerAuditCyclesInput>
+}
+
+export type ChecklistTemplateUpsertWithoutDealerAuditCyclesInput = {
+  update: Prisma.XOR<Prisma.ChecklistTemplateUpdateWithoutDealerAuditCyclesInput, Prisma.ChecklistTemplateUncheckedUpdateWithoutDealerAuditCyclesInput>
+  create: Prisma.XOR<Prisma.ChecklistTemplateCreateWithoutDealerAuditCyclesInput, Prisma.ChecklistTemplateUncheckedCreateWithoutDealerAuditCyclesInput>
+  where?: Prisma.ChecklistTemplateWhereInput
+}
+
+export type ChecklistTemplateUpdateToOneWithWhereWithoutDealerAuditCyclesInput = {
+  where?: Prisma.ChecklistTemplateWhereInput
+  data: Prisma.XOR<Prisma.ChecklistTemplateUpdateWithoutDealerAuditCyclesInput, Prisma.ChecklistTemplateUncheckedUpdateWithoutDealerAuditCyclesInput>
+}
+
+export type ChecklistTemplateUpdateWithoutDealerAuditCyclesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumTemplateLifecycleStatusFieldUpdateOperationsInput | $Enums.TemplateLifecycleStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalScore?: Prisma.FloatFieldUpdateOperationsInput | number
+  passPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.ChecklistItemUpdateManyWithoutTemplateNestedInput
+  auditInstances?: Prisma.DealerAuditInstanceUpdateManyWithoutTemplateNestedInput
+}
+
+export type ChecklistTemplateUncheckedUpdateWithoutDealerAuditCyclesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumTemplateLifecycleStatusFieldUpdateOperationsInput | $Enums.TemplateLifecycleStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalScore?: Prisma.FloatFieldUpdateOperationsInput | number
+  passPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.ChecklistItemUncheckedUpdateManyWithoutTemplateNestedInput
   auditInstances?: Prisma.DealerAuditInstanceUncheckedUpdateManyWithoutTemplateNestedInput
 }
 
 export type ChecklistTemplateCreateWithoutAuditInstancesInput = {
   id?: string
   name: string
+  description?: string | null
   officeType: $Enums.BusinessPartnerOfficeType
   version?: number
   status?: $Enums.TemplateLifecycleStatus
   isActive?: boolean
+  totalScore?: number
+  passPercent?: number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Date | string | null
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ChecklistItemCreateNestedManyWithoutTemplateInput
+  dealerAuditCycles?: Prisma.DealerAuditCycleCreateNestedManyWithoutTemplateInput
 }
 
 export type ChecklistTemplateUncheckedCreateWithoutAuditInstancesInput = {
   id?: string
   name: string
+  description?: string | null
   officeType: $Enums.BusinessPartnerOfficeType
   version?: number
   status?: $Enums.TemplateLifecycleStatus
   isActive?: boolean
+  totalScore?: number
+  passPercent?: number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Date | string | null
+  createdById?: string | null
+  updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutTemplateInput
+  dealerAuditCycles?: Prisma.DealerAuditCycleUncheckedCreateNestedManyWithoutTemplateInput
 }
 
 export type ChecklistTemplateCreateOrConnectWithoutAuditInstancesInput = {
@@ -580,25 +905,41 @@ export type ChecklistTemplateUpdateToOneWithWhereWithoutAuditInstancesInput = {
 export type ChecklistTemplateUpdateWithoutAuditInstancesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumTemplateLifecycleStatusFieldUpdateOperationsInput | $Enums.TemplateLifecycleStatus
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalScore?: Prisma.FloatFieldUpdateOperationsInput | number
+  passPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ChecklistItemUpdateManyWithoutTemplateNestedInput
+  dealerAuditCycles?: Prisma.DealerAuditCycleUpdateManyWithoutTemplateNestedInput
 }
 
 export type ChecklistTemplateUncheckedUpdateWithoutAuditInstancesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumTemplateLifecycleStatusFieldUpdateOperationsInput | $Enums.TemplateLifecycleStatus
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalScore?: Prisma.FloatFieldUpdateOperationsInput | number
+  passPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  gradeBands?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ChecklistItemUncheckedUpdateManyWithoutTemplateNestedInput
+  dealerAuditCycles?: Prisma.DealerAuditCycleUncheckedUpdateManyWithoutTemplateNestedInput
 }
 
 
@@ -609,11 +950,13 @@ export type ChecklistTemplateUncheckedUpdateWithoutAuditInstancesInput = {
 export type ChecklistTemplateCountOutputType = {
   items: number
   auditInstances: number
+  dealerAuditCycles: number
 }
 
 export type ChecklistTemplateCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   items?: boolean | ChecklistTemplateCountOutputTypeCountItemsArgs
   auditInstances?: boolean | ChecklistTemplateCountOutputTypeCountAuditInstancesArgs
+  dealerAuditCycles?: boolean | ChecklistTemplateCountOutputTypeCountDealerAuditCyclesArgs
 }
 
 /**
@@ -640,28 +983,50 @@ export type ChecklistTemplateCountOutputTypeCountAuditInstancesArgs<ExtArgs exte
   where?: Prisma.DealerAuditInstanceWhereInput
 }
 
+/**
+ * ChecklistTemplateCountOutputType without action
+ */
+export type ChecklistTemplateCountOutputTypeCountDealerAuditCyclesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DealerAuditCycleWhereInput
+}
+
 
 export type ChecklistTemplateSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  description?: boolean
   officeType?: boolean
   version?: boolean
   status?: boolean
   isActive?: boolean
+  totalScore?: boolean
+  passPercent?: boolean
+  gradeBands?: boolean
+  publishedAt?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   items?: boolean | Prisma.ChecklistTemplate$itemsArgs<ExtArgs>
   auditInstances?: boolean | Prisma.ChecklistTemplate$auditInstancesArgs<ExtArgs>
+  dealerAuditCycles?: boolean | Prisma.ChecklistTemplate$dealerAuditCyclesArgs<ExtArgs>
   _count?: boolean | Prisma.ChecklistTemplateCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["checklistTemplate"]>
 
 export type ChecklistTemplateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  description?: boolean
   officeType?: boolean
   version?: boolean
   status?: boolean
   isActive?: boolean
+  totalScore?: boolean
+  passPercent?: boolean
+  gradeBands?: boolean
+  publishedAt?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["checklistTemplate"]>
@@ -669,10 +1034,17 @@ export type ChecklistTemplateSelectCreateManyAndReturn<ExtArgs extends runtime.T
 export type ChecklistTemplateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  description?: boolean
   officeType?: boolean
   version?: boolean
   status?: boolean
   isActive?: boolean
+  totalScore?: boolean
+  passPercent?: boolean
+  gradeBands?: boolean
+  publishedAt?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["checklistTemplate"]>
@@ -680,18 +1052,26 @@ export type ChecklistTemplateSelectUpdateManyAndReturn<ExtArgs extends runtime.T
 export type ChecklistTemplateSelectScalar = {
   id?: boolean
   name?: boolean
+  description?: boolean
   officeType?: boolean
   version?: boolean
   status?: boolean
   isActive?: boolean
+  totalScore?: boolean
+  passPercent?: boolean
+  gradeBands?: boolean
+  publishedAt?: boolean
+  createdById?: boolean
+  updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ChecklistTemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "officeType" | "version" | "status" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["checklistTemplate"]>
+export type ChecklistTemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "officeType" | "version" | "status" | "isActive" | "totalScore" | "passPercent" | "gradeBands" | "publishedAt" | "createdById" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["checklistTemplate"]>
 export type ChecklistTemplateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   items?: boolean | Prisma.ChecklistTemplate$itemsArgs<ExtArgs>
   auditInstances?: boolean | Prisma.ChecklistTemplate$auditInstancesArgs<ExtArgs>
+  dealerAuditCycles?: boolean | Prisma.ChecklistTemplate$dealerAuditCyclesArgs<ExtArgs>
   _count?: boolean | Prisma.ChecklistTemplateCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ChecklistTemplateIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -702,14 +1082,22 @@ export type $ChecklistTemplatePayload<ExtArgs extends runtime.Types.Extensions.I
   objects: {
     items: Prisma.$ChecklistItemPayload<ExtArgs>[]
     auditInstances: Prisma.$DealerAuditInstancePayload<ExtArgs>[]
+    dealerAuditCycles: Prisma.$DealerAuditCyclePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
+    description: string | null
     officeType: $Enums.BusinessPartnerOfficeType
     version: number
     status: $Enums.TemplateLifecycleStatus
     isActive: boolean
+    totalScore: number
+    passPercent: number | null
+    gradeBands: runtime.JsonValue | null
+    publishedAt: Date | null
+    createdById: string | null
+    updatedById: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["checklistTemplate"]>
@@ -1108,6 +1496,7 @@ export interface Prisma__ChecklistTemplateClient<T, Null = never, ExtArgs extend
   readonly [Symbol.toStringTag]: "PrismaPromise"
   items<T extends Prisma.ChecklistTemplate$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChecklistTemplate$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChecklistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditInstances<T extends Prisma.ChecklistTemplate$auditInstancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChecklistTemplate$auditInstancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DealerAuditInstancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dealerAuditCycles<T extends Prisma.ChecklistTemplate$dealerAuditCyclesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChecklistTemplate$dealerAuditCyclesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DealerAuditCyclePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1139,10 +1528,17 @@ export interface Prisma__ChecklistTemplateClient<T, Null = never, ExtArgs extend
 export interface ChecklistTemplateFieldRefs {
   readonly id: Prisma.FieldRef<"ChecklistTemplate", 'String'>
   readonly name: Prisma.FieldRef<"ChecklistTemplate", 'String'>
+  readonly description: Prisma.FieldRef<"ChecklistTemplate", 'String'>
   readonly officeType: Prisma.FieldRef<"ChecklistTemplate", 'BusinessPartnerOfficeType'>
   readonly version: Prisma.FieldRef<"ChecklistTemplate", 'Int'>
   readonly status: Prisma.FieldRef<"ChecklistTemplate", 'TemplateLifecycleStatus'>
   readonly isActive: Prisma.FieldRef<"ChecklistTemplate", 'Boolean'>
+  readonly totalScore: Prisma.FieldRef<"ChecklistTemplate", 'Float'>
+  readonly passPercent: Prisma.FieldRef<"ChecklistTemplate", 'Float'>
+  readonly gradeBands: Prisma.FieldRef<"ChecklistTemplate", 'Json'>
+  readonly publishedAt: Prisma.FieldRef<"ChecklistTemplate", 'DateTime'>
+  readonly createdById: Prisma.FieldRef<"ChecklistTemplate", 'String'>
+  readonly updatedById: Prisma.FieldRef<"ChecklistTemplate", 'String'>
   readonly createdAt: Prisma.FieldRef<"ChecklistTemplate", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ChecklistTemplate", 'DateTime'>
 }
@@ -1583,6 +1979,30 @@ export type ChecklistTemplate$auditInstancesArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   distinct?: Prisma.DealerAuditInstanceScalarFieldEnum | Prisma.DealerAuditInstanceScalarFieldEnum[]
+}
+
+/**
+ * ChecklistTemplate.dealerAuditCycles
+ */
+export type ChecklistTemplate$dealerAuditCyclesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DealerAuditCycle
+   */
+  select?: Prisma.DealerAuditCycleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DealerAuditCycle
+   */
+  omit?: Prisma.DealerAuditCycleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DealerAuditCycleInclude<ExtArgs> | null
+  where?: Prisma.DealerAuditCycleWhereInput
+  orderBy?: Prisma.DealerAuditCycleOrderByWithRelationInput | Prisma.DealerAuditCycleOrderByWithRelationInput[]
+  cursor?: Prisma.DealerAuditCycleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DealerAuditCycleScalarFieldEnum | Prisma.DealerAuditCycleScalarFieldEnum[]
 }
 
 /**

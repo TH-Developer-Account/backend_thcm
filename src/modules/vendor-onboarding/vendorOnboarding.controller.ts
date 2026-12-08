@@ -5,7 +5,6 @@ import { Prisma } from "../../prisma/generated/prisma/client";
 import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
 import {
-  REQUIRED_VENDOR_DOCUMENT_TYPES,
   ALL_VENDOR_DOCUMENT_TYPES,
   getRequiredVendorDocumentTypes,
   parseBooleanFormField,
@@ -15,16 +14,25 @@ import { getSignedImageUrl, uploadToS3 } from "@shared/utils/aws-s3.services";
 import { notify } from "@notifications/notification.services";
 import { resolveWorkspaceId } from "@import-export/export.controller";
 import { getOrGeneratePdfUrl } from "@pdf/pdf.services";
-import { buildXlsxBuffer, XlsxRow } from "@import-export/utils/xlsxWriter";
+import { buildXlsxBuffer } from "@import-export/utils/xlsxWriter";
 
 import { addMailJob } from "@mail/mail.service";
+import {
+  withInitiatorCc,
+  sendWorkflowMail,
+} from "@mail/workFlowEmail.services";
 
 import {
   issueAccessToken,
   markAccessTokenUsed,
 } from "@shared/services/accessToken.services";
 
-import { getActiveWorkflowForSubject } from "@workflow/workflowSubject.helper";
+import {
+  getActiveWorkflowForSubject,
+  getPendingOnForMany,
+  resolveVendorOnboardingPendingOn,
+  computePendingOn,
+} from "@workflow/workflowSubject.helper";
 import {
   buildVendorOnboardingWhereClause,
   parseVendorListingPaginationParams,
@@ -48,9 +56,77 @@ const VENDOR_DOCUMENT_EXTENSIONS_BY_MIME_TYPE: Record<string, string> = {
   "image/png": "png",
   "image/jpeg": "jpeg",
   "image/jpg": "jpg",
-  "image/webp": "webp",
   "application/pdf": "pdf",
 };
+
+// Drops the certificates the vendor marked N/A from the required list.
+const withoutNotApplicable = (
+  types: readonly string[],
+  gstApplicability?: boolean | null,
+  incorporationApplicability?: boolean | null,
+) =>
+  types.filter(
+    (type) =>
+      !(type === "GST_CERTIFICATE" && gstApplicability === false) &&
+      !(
+        type === "INCORPORATION_CERTIFICATE" &&
+        incorporationApplicability === false
+      ),
+  );
+
+const EMPLOYEE_UPDATABLE_ONBOARDING_FIELDS = [
+  // vendor-filled fields (employee corrections)
+  "vendorName",
+  "state",
+  "city",
+  "pinCode",
+  "address",
+  "mobile",
+  "email",
+  "msmeVendor",
+  "bankName",
+  "bankBranch",
+  "ifscCode",
+  "bankAddress",
+  "accountNumber",
+  "gstin",
+  "pan",
+  "entityRegNo",
+  "gstApplicability",
+  "incorporationApplicability",
+
+  // employee-owned fields
+  "vendorCode",
+  "vendorType",
+  "companyCode",
+  "purchaseOrg",
+  "paymentTerm",
+  "tds",
+  "vendorCategory",
+  "materialType",
+  "materialSubType",
+  "selfAssessmentObtained",
+  "ndaObtained",
+  "gpaObtained",
+  "isRelatedParty",
+  "vendorAuditReportPrepared",
+  "natureOfService",
+  "onboardingReason",
+] as const;
+
+// Columns stored as Boolean? — multipart sends "true" / "false" as strings,
+// JSON sends real booleans. parseBooleanFormField (same parser as
+// submitVendorForm / saveVendorFormDraft) handles both.
+const EMPLOYEE_BOOLEAN_FIELDS = new Set<string>([
+  "msmeVendor",
+  "ndaObtained",
+  "gstApplicability",
+  "incorporationApplicability",
+  "selfAssessmentObtained",
+  "gpaObtained",
+  "isRelatedParty",
+  "vendorAuditReportPrepared",
+]);
 
 // Throws a field-specific error so the vendor knows exactly which
 // document failed, rather than a generic "invalid file" message.
@@ -76,21 +152,67 @@ function getExtensionForMimeType(mimetype: string): string {
   return VENDOR_DOCUMENT_EXTENSIONS_BY_MIME_TYPE[mimetype];
 }
 
-async function persistVendorDocuments(
-  tx: Prisma.TransactionClient,
+type UploadedVendorDocument = { documentType: string; s3Key: string };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// uploadVendorDocumentFiles
+//
+// Validates and uploads every provided file to S3, OUTSIDE of any DB
+// transaction. This used to happen inside persistVendorDocuments, called
+// from within prisma.$transaction at all three call sites below — but an
+// S3 round-trip per file is slow enough (especially with several documents)
+// that the combined latency routinely exceeded Prisma's 5s interactive-
+// transaction timeout:
+//
+//   "Transaction API error: ... timeout for this transaction was 5000ms,
+//   however 6496ms passed since the start of the transaction."
+//
+// A DB transaction should only ever hold fast, local work. Network calls —
+// S3, in this case — must happen before it starts; persistVendorDocumentRecords
+// below then only writes rows for files that are already safely uploaded.
+//
+// Validated up front, before any upload starts, so a late validation
+// failure (e.g. document 5 of 6 is oversized) can't leave documents 1-4
+// already sitting in S3 with no DB record ever created for them. Uploads
+// then run in parallel — they're independent of each other, and this is
+// what actually keeps total latency down.
+// ─────────────────────────────────────────────────────────────────────────────
+async function uploadVendorDocumentFiles(
   onboardingId: string,
   files: Record<string, Express.Multer.File[]> | undefined,
-) {
-  for (const documentType of ALL_VENDOR_DOCUMENT_TYPES) {
+): Promise<UploadedVendorDocument[]> {
+  const filesToUpload = ALL_VENDOR_DOCUMENT_TYPES.flatMap((documentType) => {
     const file = files?.[documentType]?.[0];
-    if (!file) continue; // untouched — keep whatever's already there, if anything
+    return file ? [{ documentType, file }] : []; // untouched — keep whatever's already there, if anything
+  });
 
-    validateVendorDocumentFile(file, documentType);
+  filesToUpload.forEach(({ documentType, file }) =>
+    validateVendorDocumentFile(file, documentType),
+  );
 
-    const extension = getExtensionForMimeType(file.mimetype);
-    const s3Key = `vendor-onboarding-docs/${onboardingId}/${documentType}.${extension}`;
-    await uploadToS3(s3Key, file.buffer, file.mimetype);
+  return Promise.all(
+    filesToUpload.map(async ({ documentType, file }) => {
+      const extension = getExtensionForMimeType(file.mimetype);
+      const s3Key = `vendor-onboarding-docs/${onboardingId}/${documentType}.${extension}`;
+      await uploadToS3(s3Key, file.buffer, file.mimetype);
+      return { documentType, s3Key };
+    }),
+  );
+}
 
+// ─────────────────────────────────────────────────────────────────────────────
+// persistVendorDocumentRecords
+//
+// DB-only half of the old persistVendorDocuments: writes one row per
+// already-uploaded document. Safe to run inside a transaction — no network
+// I/O left here, just upserts.
+// ─────────────────────────────────────────────────────────────────────────────
+async function persistVendorDocumentRecords(
+  tx: Prisma.TransactionClient,
+  onboardingId: string,
+  uploadedDocuments: UploadedVendorDocument[],
+) {
+  for (const { documentType, s3Key } of uploadedDocuments) {
     await tx.vendorOnboardingDocument.upsert({
       where: {
         onboardingId_documentType: { onboardingId, documentType },
@@ -99,6 +221,34 @@ async function persistVendorDocuments(
       update: { s3Key, uploadedAt: new Date() },
     });
   }
+}
+
+// Picks only the whitelisted keys off the body (explicit whitelist, not raw
+// pass-through) and normalises multipart string values:
+//   booleans: "true" / "false" → true / false (via parseBooleanFormField)
+//   strings:  "" → null (a cleared field is sent as "" in multipart)
+// `body` can be undefined when no body parser ran, hence the default.
+function pickEmployeeUpdatableFields(
+  body: Record<string, unknown> | undefined,
+): Record<string, unknown> {
+  const source = body ?? {};
+  const picked: Record<string, unknown> = {};
+
+  for (const field of EMPLOYEE_UPDATABLE_ONBOARDING_FIELDS) {
+    if (!(field in source)) continue;
+
+    const value = source[field];
+
+    if (EMPLOYEE_BOOLEAN_FIELDS.has(field)) {
+      picked[field] = parseBooleanFormField(value);
+    } else if (typeof value === "string") {
+      picked[field] = value.trim() === "" ? null : value;
+    } else {
+      picked[field] = value;
+    }
+  }
+
+  return picked;
 }
 
 // POST /vendor-onboarding
@@ -151,15 +301,18 @@ export const initiateVendorOnboarding = async (
       return { created, tokenRecord };
     });
 
-    await addMailJob({
-      to: email,
-      subject: "Vendor Onboarding — Action Required",
-      templateName: "vendor-onboarding",
-      templateData: {
-        vendorReferenceName,
-        formUrl: `${process.env.FRONTEND_URL}/vendor-form/${onboarding.tokenRecord.token}`,
+    await sendWorkflowMail(
+      {
+        to: email,
+        subject: "Vendor Onboarding - Action Required",
+        templateName: "vendor-onboarding",
+        templateData: {
+          vendorReferenceName,
+          formUrl: `${process.env.FRONTEND_URL}/vendor-form/${onboarding.tokenRecord.token}`,
+        },
       },
-    });
+      userId,
+    );
 
     res.status(201).json({
       success: true,
@@ -233,6 +386,7 @@ export const listVendorOnboardings = async (
         select: {
           id: true,
           referenceNumber: true,
+          vendorReferenceName: true,
           vendorName: true,
           mobile: true,
           email: true,
@@ -250,9 +404,22 @@ export const listVendorOnboardings = async (
       prisma.vendorOnboarding.count({ where }),
     ]);
 
+    const pendingOnBySubjectId = await getPendingOnForMany(
+      "VENDOR_ONBOARDING",
+      rows.map((r) => r.id),
+    );
+
+    const rowsWithPendingOn = rows.map((row) => ({
+      ...row,
+      pendingOn: resolveVendorOnboardingPendingOn(
+        row.status,
+        pendingOnBySubjectId[row.id],
+      ),
+    }));
+
     res.status(200).json({
       success: true,
-      data: { rows, totalCount, pageIndex, pageSize },
+      data: { rows: rowsWithPendingOn, totalCount, pageIndex, pageSize },
     });
   } catch (error) {
     next(error);
@@ -293,6 +460,11 @@ export const getVendorOnboardingById = async (
       id as string,
     );
 
+    const pendingOn = resolveVendorOnboardingPendingOn(
+      onboarding.status,
+      computePendingOn(activeWorkflow),
+    );
+
     // Vendor hasn't submitted yet (still drafting or hasn't started) — no
     // point signing S3 URLs for documents that shouldn't be shown, and a
     // pre-submission record has none attached via the draft path anyway.
@@ -322,6 +494,7 @@ export const getVendorOnboardingById = async (
         documents: documentsWithSignedUrls,
         created_by: initiatedBy,
         activeWorkflow,
+        pendingOn,
       },
     });
   } catch (error) {
@@ -354,15 +527,18 @@ export const resendVendorLink = async (
       onboarding.id,
     );
 
-    await addMailJob({
-      to: onboarding.email as string,
-      subject: "Vendor Onboarding — Action Required (Resent)",
-      templateName: "vendor-onboarding-resubmit",
-      templateData: {
-        vendorName: onboarding.vendorName,
-        formUrl: `${process.env.VENDOR_FORM_BASE_URL}/${tokenRecord.token}`,
+    await sendWorkflowMail(
+      {
+        to: onboarding.email as string,
+        subject: "Vendor Onboarding - Action Required (Resent)",
+        templateName: "vendor-onboarding-resubmit",
+        templateData: {
+          vendorName: onboarding.vendorName,
+          formUrl: `${process.env.FRONTEND_URL}/vendor-form/${tokenRecord.token}`,
+        },
       },
-    });
+      onboarding.initiatedById,
+    );
 
     res.status(200).json({ success: true, message: "Link resent" });
   } catch (error) {
@@ -375,6 +551,19 @@ export const resendVendorLink = async (
 // details, in one call, after vendor submission (IN_REVIEW state).
 // Deliberately does NOT touch status — separate endpoint below moves it forward,
 // mirroring EPC's separate "resubmit" vs "advance" actions.
+// Single source of truth for which fields an employee is allowed to write
+// via this endpoint — used to both read them off req.body and build the
+// Prisma update payload, so a field added/removed here can't drift between
+// the two (previously the same ~25 names were hand-duplicated in both
+// places). msmeCertAttached intentionally excluded — it was accepted but
+// never persisted, and has no corresponding schema field to write to.
+
+// PATCH /vendor-onboarding/:id
+// Employee fills in their own fields AND can correct the vendor's submitted
+// details — including replacing any of the vendor's document images — in
+// one call, after vendor submission (IN_REVIEW state). Deliberately does
+// NOT touch status beyond forcing IN_REVIEW — a separate endpoint moves it
+// forward, mirroring EPC's separate "resubmit" vs "advance" actions.
 export const updateEmployeeFields = async (
   req: Request,
   res: Response,
@@ -384,45 +573,6 @@ export const updateEmployeeFields = async (
     const userId = req.user?.id;
     const { id } = req.params;
     if (!userId) throw new ApiError(401, "Unauthorized");
-
-    const {
-      // ── vendor-filled fields (employee corrections) ──
-      vendorName,
-      state,
-      city,
-      pinCode,
-      address,
-      mobile,
-      email,
-      msmeVendor,
-      msmeCertAttached,
-      bankName,
-      bankBranch,
-      ifscCode,
-      bankAddress,
-      accountNumber,
-      gstin,
-      pan,
-      entityRegNo,
-
-      // ── employee-owned fields ──
-      vendorCode,
-      vendorType,
-      companyCode,
-      purchaseOrg,
-      paymentTerm,
-      tds,
-      vendorCategory,
-      materialType,
-      materialSubType,
-      selfAssessmentObtained,
-      ndaObtained,
-      gpaObtained,
-      isRelatedParty,
-      vendorAuditReportPrepared,
-      natureOfService,
-      onboardingReason,
-    } = req.body;
 
     // if (materialType && materialSubType) {
     //   const validSubTypes = MATERIAL_SUBTYPES_BY_TYPE[materialType] ?? [];
@@ -438,6 +588,15 @@ export const updateEmployeeFields = async (
       where: { id: id as string },
     });
     if (!onboarding) throw new ApiError(404, "Vendor onboarding not found");
+
+    // A closed request can't be edited again (this endpoint would also
+    // reset its status to IN_REVIEW). closeVendorOnboarding sets COMPLETED.
+    if (["COMPLETED", "CLOSED"].includes(onboarding.status)) {
+      throw new ApiError(
+        400,
+        "This request is closed and can no longer be edited",
+      );
+    }
 
     const activeWorkflow = await getActiveWorkflowForSubject(
       "VENDOR_ONBOARDING",
@@ -457,52 +616,43 @@ export const updateEmployeeFields = async (
     }
 
     if (
-      onboarding.status !== "VENDOR_SUBMITTED" &&
-      onboarding.status !== "IN_REVIEW" &&
-      !isExternal
+      !isExternal &&
+      !["VENDOR_SUBMITTED", "IN_REVIEW", "IN_PROGRESS"].includes(
+        onboarding.status,
+      )
     ) {
       throw new ApiError(400, "This request is not awaiting employee review");
     }
 
-    const updated = await prisma.vendorOnboarding.update({
-      where: { id: id as string },
-      data: {
-        status: "IN_REVIEW",
-        vendorName,
-        state,
-        city,
-        pinCode,
-        address,
-        mobile,
-        email,
-        msmeVendor,
-        bankName,
-        bankBranch,
-        ifscCode,
-        bankAddress,
-        accountNumber,
-        gstin,
-        pan,
-        entityRegNo,
+    const files = req.files as
+      | Record<string, Express.Multer.File[]>
+      | undefined;
 
-        // employee-owned fields
-        vendorCode,
-        vendorType,
-        companyCode,
-        purchaseOrg,
-        paymentTerm,
-        tds,
-        vendorCategory,
-        materialType,
-        materialSubType,
-        selfAssessmentObtained,
-        ndaObtained,
-        gpaObtained,
-        isRelatedParty,
-        vendorAuditReportPrepared,
-        natureOfService,
-        onboardingReason,
-      },
+    // Uploaded to S3 *before* the transaction starts — see
+    // uploadVendorDocumentFiles's doc comment for why this can't live
+    // inside prisma.$transaction below.
+    const uploadedDocuments = await uploadVendorDocumentFiles(
+      id as string,
+      files,
+    );
+
+    // Field updates and any replaced document images succeed or fail
+    // together — a partial write here (fields saved, upload failed, or vice
+    // versa) would leave the record in a state neither the employee nor the
+    // vendor asked for. The upload itself already happened above; this
+    // transaction only writes the resulting DB rows, so it stays fast.
+    const updated = await prisma.$transaction(async (tx) => {
+      const result = await tx.vendorOnboarding.update({
+        where: { id: id as string },
+        data: {
+          status: "IN_REVIEW",
+          ...pickEmployeeUpdatableFields(req.body),
+        },
+      });
+
+      await persistVendorDocumentRecords(tx, id as string, uploadedDocuments);
+
+      return result;
     });
 
     res.status(200).json({
@@ -536,7 +686,10 @@ export const sendForApproval = async (
       include: { documents: true },
     });
     if (!onboarding) throw new ApiError(404, "Vendor onboarding not found");
-    if (onboarding.status !== "IN_REVIEW") {
+    if (
+      onboarding.status !== "IN_REVIEW" &&
+      onboarding.status !== "FORM_SUBMITTED"
+    ) {
       throw new ApiError(400, "Employee review must be completed first");
     }
 
@@ -544,10 +697,14 @@ export const sendForApproval = async (
       onboarding.documents.map((d) => d.documentType),
     );
 
-    const requiredDocumentTypes = getRequiredVendorDocumentTypes({
-      msmeVendor: onboarding.msmeVendor ?? false,
-      ndaObtained: onboarding.ndaObtained ?? false,
-    });
+    const requiredDocumentTypes = withoutNotApplicable(
+      getRequiredVendorDocumentTypes({
+        msmeVendor: onboarding.msmeVendor ?? false,
+        ndaObtained: onboarding.ndaObtained ?? false,
+      }),
+      onboarding.gstApplicability,
+      onboarding.incorporationApplicability,
+    );
     const missing = requiredDocumentTypes.filter((t) => !uploadedTypes.has(t));
     if (missing.length > 0) {
       throw new ApiError(
@@ -572,14 +729,14 @@ export const sendForApproval = async (
         where: { id: id as string },
         data: { status: "IN_PROGRESS" },
       });
-      await tx.activityLog.create({
-        data: {
-          subjectType: "VENDOR_ONBOARDING",
-          subjectId: id as string,
-          actorId: userId,
-          action: "VENDOR_ONBOARDING_SENT_FOR_APPROVAL",
-        },
-      });
+      // await tx.activityLog.create({
+      //   data: {
+      //     subjectType: "VENDOR_ONBOARDING",
+      //     subjectId: id as string,
+      //     actorId: userId,
+      //     action: "VENDOR_ONBOARDING_SENT_FOR_APPROVAL",
+      //   },
+      // });
     });
 
     res.status(200).json({ success: true, message: "Sent for approval" });
@@ -588,9 +745,6 @@ export const sendForApproval = async (
   }
 };
 
-// POST /vendor-onboarding/:id/close
-// Final approver's explicit close action, after WorkflowInstance reaches APPROVED —
-// same two-step shape as EPC_CLOSED.
 // POST /vendor-onboarding/:id/close
 // Final approver's explicit close action, after WorkflowInstance reaches APPROVED —
 // same two-step shape as EPC_CLOSED.
@@ -651,7 +805,7 @@ export const closeVendorOnboarding = async (
     await prisma.$transaction(async (tx) => {
       await tx.vendorOnboarding.update({
         where: { id: id as string },
-        data: { status: "CLOSED" },
+        data: { status: "COMPLETED" },
       });
       await tx.activityLog.create({
         data: {
@@ -677,7 +831,7 @@ export const closeVendorOnboarding = async (
       await addMailJob({
         to: initiatorEmail,
         cc: ccEmails.length ? ccEmails : undefined,
-        subject: `Vendor Onboarding Closed — ${onboarding.vendorName ?? ""}`,
+        subject: `Vendor Onboarding - Completed - ${onboarding.vendorName ?? ""}`,
         templateName: "vendor-onboarding-closed",
         templateData: {
           vendorName: onboarding.vendorName,
@@ -688,16 +842,24 @@ export const closeVendorOnboarding = async (
     }
 
     if (onboarding.email) {
-      await addMailJob({
-        to: onboarding.email,
-        subject: "Your Vendor Onboarding Is Complete — Tata Hitachi",
-        templateName: "vendor-onboarding-closed",
-        templateData: {
-          vendorName: onboarding.vendorName,
-          vendorCode: onboarding.vendorCode,
-          referenceNumber: onboarding.referenceNumber,
-        },
-      });
+      // initiatorEmail was already resolved above for the internal notice —
+      // reused here via the pure merge so this external mail doesn't need
+      // its own DB round trip.
+      await addMailJob(
+        withInitiatorCc(
+          {
+            to: onboarding.email,
+            subject: "Your Vendor Onboarding Is Complete — Tata Hitachi",
+            templateName: "vendor-onboarding-closed",
+            templateData: {
+              vendorName: onboarding.vendorName,
+              vendorCode: onboarding.vendorCode,
+              referenceNumber: onboarding.referenceNumber,
+            },
+          },
+          initiatorEmail,
+        ),
+      );
     }
 
     res
@@ -762,6 +924,8 @@ export const getVendorFormByToken = async (
         bankAddress: onboarding.bankAddress,
         accountNumber: onboarding.accountNumber,
         gstin: onboarding.gstin,
+        gstApplicability: onboarding.gstApplicability,
+        incorporationApplicability: onboarding.incorporationApplicability,
         pan: onboarding.pan,
         entityRegNo: onboarding.entityRegNo,
         ndaObtained: onboarding.ndaObtained,
@@ -806,6 +970,8 @@ export const submitVendorForm = async (
       bankAddress,
       accountNumber,
       gstin,
+      gstApplicability,
+      incorporationApplicability,
       pan,
       entityRegNo,
       dpdpConsent,
@@ -817,6 +983,10 @@ export const submitVendorForm = async (
 
     const isMsmeVendor = parseBooleanFormField(msmeVendor);
     const isNdaObtained = parseBooleanFormField(ndaObtained);
+    const isGstApplicable = parseBooleanFormField(gstApplicability);
+    const isIncorpApplicable = parseBooleanFormField(
+      incorporationApplicability,
+    );
 
     const files = req.files as
       | Record<string, Express.Multer.File[]>
@@ -832,10 +1002,20 @@ export const submitVendorForm = async (
     });
     const existingTypes = new Set(existingDocuments.map((d) => d.documentType));
 
-    const requiredDocumentTypes = getRequiredVendorDocumentTypes({
-      msmeVendor: isMsmeVendor,
-      ndaObtained: isNdaObtained,
-    });
+    // Not sent → keep what an earlier draft saved.
+    const gstApplicable = parseBooleanFormField(gstApplicability);
+    const incorporationApplicable = parseBooleanFormField(
+      incorporationApplicability,
+    );
+
+    const requiredDocumentTypes = withoutNotApplicable(
+      getRequiredVendorDocumentTypes({
+        msmeVendor: isMsmeVendor,
+        ndaObtained: isNdaObtained,
+      }),
+      gstApplicable ?? onboarding.gstApplicability,
+      incorporationApplicable ?? onboarding.incorporationApplicability,
+    );
 
     const missing = requiredDocumentTypes.filter(
       (t) => !existingTypes.has(t) && !files?.[t]?.[0],
@@ -846,6 +1026,14 @@ export const submitVendorForm = async (
         `Missing required documents: ${missing.join(", ")}`,
       );
     }
+
+    // Uploaded to S3 *before* the transaction starts — see
+    // uploadVendorDocumentFiles's doc comment for why this can't live
+    // inside prisma.$transaction below.
+    const uploadedDocuments = await uploadVendorDocumentFiles(
+      onboarding.id,
+      files,
+    );
 
     await prisma.$transaction(async (tx) => {
       const referenceNumber =
@@ -876,17 +1064,19 @@ export const submitVendorForm = async (
           dpdpConsentedAt: new Date(),
           dpdpConsentIp: req.ip,
           vendorSubmittedAt: new Date(),
+          gstApplicability: isGstApplicable,
+          incorporationApplicability: isIncorpApplicable,
         },
       });
 
-      await persistVendorDocuments(tx, onboarding.id, files);
+      await persistVendorDocumentRecords(tx, onboarding.id, uploadedDocuments);
       await markAccessTokenUsed(tokenId, tx);
 
       await tx.activityLog.create({
         data: {
           subjectType: "VENDOR_ONBOARDING",
           subjectId: onboarding.id,
-          actorId: onboarding.initiatedById,
+          actorId: null,
           action: "VENDOR_FORM_SUBMITTED",
         },
       });
@@ -907,15 +1097,20 @@ export const submitVendorForm = async (
       "VIEW_PDF",
     );
 
-    await addMailJob({
-      to: onboarding.email as string,
-      subject: "Vendor Onboarding — Submission Received",
-      templateName: "vendor-onboarding-submitted",
-      templateData: {
-        vendorName: onboarding.vendorName,
-        pdfViewUrl: `${process.env.BACKEND_URL}/api/v1/vendor-onboarding/public/pdf/${viewToken.token}`,
+    // Initiator CC is resolved by sendWorkflowMail itself now (single seam
+    // for every workflow mail) — no need for a one-off lookup here.
+    await sendWorkflowMail(
+      {
+        to: onboarding.email as string,
+        subject: `Vendor Onboarding - Submission Received ${onboarding.vendorName || onboarding.vendorReferenceName}`,
+        templateName: "vendor-onboarding-submitted",
+        templateData: {
+          vendorName: onboarding.vendorName,
+          pdfViewUrl: `${process.env.BACKEND_URL}/api/v1/vendor-onboarding/public/pdf/${viewToken.token}`,
+        },
       },
-    });
+      onboarding.initiatedById,
+    );
 
     res
       .status(200)
@@ -983,16 +1178,19 @@ export const sendBackToVendor = async (
       return token;
     });
 
-    await addMailJob({
-      to: onboarding.email as string,
-      subject: "Vendor Onboarding — Correction Required",
-      templateName: "vendor-onboarding-resubmit",
-      templateData: {
-        vendorName: onboarding.vendorName,
-        formUrl: `${process.env.VENDOR_FORM_BASE_URL}/${tokenRecord.token}`,
-        currentYear: new Date().getFullYear(),
+    await sendWorkflowMail(
+      {
+        to: onboarding.email as string,
+        subject: "Vendor Onboarding - Correction Required",
+        templateName: "vendor-onboarding-resubmit",
+        templateData: {
+          vendorName: onboarding.vendorName,
+          formUrl: `${process.env.FRONTEND_URL}/vendor-form/${tokenRecord.token}`,
+          currentYear: new Date().getFullYear(),
+        },
       },
-    });
+      onboarding.initiatedById,
+    );
 
     res
       .status(200)
@@ -1004,6 +1202,9 @@ export const sendBackToVendor = async (
 
 // GET /public/vendor-onboarding/pdf/:token
 // Long-lived view link — never marked "used", so it works indefinitely.
+// Serves the vendor-copy PDF (vendor-submitted fields only): this link is
+// unauthenticated and now also reaches the vendor via the submission-received
+// mail's cc, so it must never carry internal procurement data.
 export const getVendorOnboardingPdfByToken = async (
   req: Request,
   res: Response,
@@ -1025,7 +1226,7 @@ export const getVendorOnboardingPdfByToken = async (
     }
 
     const url = await getOrGeneratePdfUrl(
-      "VENDOR_ONBOARDING",
+      "VENDOR_ONBOARDING_VENDOR_COPY",
       tokenRecord.subjectId,
     );
 
@@ -1057,6 +1258,8 @@ export const saveVendorFormDraft = async (
       bankAddress,
       accountNumber,
       gstin,
+      gstApplicability,
+      incorporationApplicability,
       pan,
       entityRegNo,
     } = req.body;
@@ -1064,6 +1267,13 @@ export const saveVendorFormDraft = async (
     const files = req.files as
       | Record<string, Express.Multer.File[]>
       | undefined;
+
+    // Uploaded to S3 *before* the transaction starts — same reasoning as
+    // submitVendorForm/updateEmployeeFields above.
+    const uploadedDocuments = await uploadVendorDocumentFiles(
+      onboarding.id,
+      files,
+    );
 
     // No dpdpConsent requirement and no missing-document check — a draft
     // is allowed to be partial. Status and access token are untouched so
@@ -1090,12 +1300,16 @@ export const saveVendorFormDraft = async (
           bankAddress,
           accountNumber,
           gstin,
+          gstApplicability: parseBooleanFormField(gstApplicability),
+          incorporationApplicability: parseBooleanFormField(
+            incorporationApplicability,
+          ),
           pan,
           entityRegNo,
         },
       });
 
-      await persistVendorDocuments(tx, onboarding.id, files);
+      await persistVendorDocumentRecords(tx, onboarding.id, uploadedDocuments);
     });
 
     res.status(200).json({ success: true, message: "Draft saved" });

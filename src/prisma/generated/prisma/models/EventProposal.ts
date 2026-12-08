@@ -368,9 +368,9 @@ export type EventProposalWhereInput = {
   locationMeta?: Prisma.JsonNullableFilter<"EventProposal">
   created_at?: Prisma.DateTimeFilter<"EventProposal"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"EventProposal"> | Date | string
-  department?: Prisma.XOR<Prisma.DepartmentScalarRelationFilter, Prisma.DepartmentWhereInput>
+  department?: Prisma.XOR<Prisma.DivisionScalarRelationFilter, Prisma.DivisionWhereInput>
   vertical?: Prisma.XOR<Prisma.VerticalScalarRelationFilter, Prisma.VerticalWhereInput>
-  region?: Prisma.XOR<Prisma.RegionScalarRelationFilter, Prisma.RegionWhereInput>
+  region?: Prisma.XOR<Prisma.ZoneScalarRelationFilter, Prisma.ZoneWhereInput>
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   budget_master?: Prisma.XOR<Prisma.BudgetMasterScalarRelationFilter, Prisma.BudgetMasterWhereInput>
   event_name?: Prisma.XOR<Prisma.EventNameScalarRelationFilter, Prisma.EventNameWhereInput>
@@ -381,6 +381,7 @@ export type EventProposalWhereInput = {
   report?: Prisma.XOR<Prisma.EventReportNullableScalarRelationFilter, Prisma.EventReportWhereInput> | null
   leads?: Prisma.LeadListRelationFilter
   importExportLogs?: Prisma.ImportExportLogListRelationFilter
+  machineStudies?: Prisma.MachineStudyListRelationFilter
 }
 
 export type EventProposalOrderByWithRelationInput = {
@@ -408,9 +409,9 @@ export type EventProposalOrderByWithRelationInput = {
   locationMeta?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
-  department?: Prisma.DepartmentOrderByWithRelationInput
+  department?: Prisma.DivisionOrderByWithRelationInput
   vertical?: Prisma.VerticalOrderByWithRelationInput
-  region?: Prisma.RegionOrderByWithRelationInput
+  region?: Prisma.ZoneOrderByWithRelationInput
   branch?: Prisma.BranchOrderByWithRelationInput
   budget_master?: Prisma.BudgetMasterOrderByWithRelationInput
   event_name?: Prisma.EventNameOrderByWithRelationInput
@@ -421,6 +422,7 @@ export type EventProposalOrderByWithRelationInput = {
   report?: Prisma.EventReportOrderByWithRelationInput
   leads?: Prisma.LeadOrderByRelationAggregateInput
   importExportLogs?: Prisma.ImportExportLogOrderByRelationAggregateInput
+  machineStudies?: Prisma.MachineStudyOrderByRelationAggregateInput
 }
 
 export type EventProposalWhereUniqueInput = Prisma.AtLeast<{
@@ -451,9 +453,9 @@ export type EventProposalWhereUniqueInput = Prisma.AtLeast<{
   locationMeta?: Prisma.JsonNullableFilter<"EventProposal">
   created_at?: Prisma.DateTimeFilter<"EventProposal"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"EventProposal"> | Date | string
-  department?: Prisma.XOR<Prisma.DepartmentScalarRelationFilter, Prisma.DepartmentWhereInput>
+  department?: Prisma.XOR<Prisma.DivisionScalarRelationFilter, Prisma.DivisionWhereInput>
   vertical?: Prisma.XOR<Prisma.VerticalScalarRelationFilter, Prisma.VerticalWhereInput>
-  region?: Prisma.XOR<Prisma.RegionScalarRelationFilter, Prisma.RegionWhereInput>
+  region?: Prisma.XOR<Prisma.ZoneScalarRelationFilter, Prisma.ZoneWhereInput>
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   budget_master?: Prisma.XOR<Prisma.BudgetMasterScalarRelationFilter, Prisma.BudgetMasterWhereInput>
   event_name?: Prisma.XOR<Prisma.EventNameScalarRelationFilter, Prisma.EventNameWhereInput>
@@ -464,6 +466,7 @@ export type EventProposalWhereUniqueInput = Prisma.AtLeast<{
   report?: Prisma.XOR<Prisma.EventReportNullableScalarRelationFilter, Prisma.EventReportWhereInput> | null
   leads?: Prisma.LeadListRelationFilter
   importExportLogs?: Prisma.ImportExportLogListRelationFilter
+  machineStudies?: Prisma.MachineStudyListRelationFilter
 }, "id" | "proposal_number">
 
 export type EventProposalOrderByWithAggregationInput = {
@@ -545,9 +548,9 @@ export type EventProposalCreateInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
-  department: Prisma.DepartmentCreateNestedOneWithoutEvent_proposalsInput
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
   vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
-  region: Prisma.RegionCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
   branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
   budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
   event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
@@ -558,6 +561,7 @@ export type EventProposalCreateInput = {
   report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUncheckedCreateInput = {
@@ -590,6 +594,7 @@ export type EventProposalUncheckedCreateInput = {
   report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUpdateInput = {
@@ -609,9 +614,9 @@ export type EventProposalUpdateInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  department?: Prisma.DepartmentUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
   vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  region?: Prisma.RegionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
   budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
   event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
@@ -622,6 +627,7 @@ export type EventProposalUpdateInput = {
   report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateInput = {
@@ -654,6 +660,7 @@ export type EventProposalUncheckedUpdateInput = {
   report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalCreateManyInput = {
@@ -930,48 +937,6 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
-export type EventProposalCreateNestedManyWithoutDepartmentInput = {
-  create?: Prisma.XOR<Prisma.EventProposalCreateWithoutDepartmentInput, Prisma.EventProposalUncheckedCreateWithoutDepartmentInput> | Prisma.EventProposalCreateWithoutDepartmentInput[] | Prisma.EventProposalUncheckedCreateWithoutDepartmentInput[]
-  connectOrCreate?: Prisma.EventProposalCreateOrConnectWithoutDepartmentInput | Prisma.EventProposalCreateOrConnectWithoutDepartmentInput[]
-  createMany?: Prisma.EventProposalCreateManyDepartmentInputEnvelope
-  connect?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
-}
-
-export type EventProposalUncheckedCreateNestedManyWithoutDepartmentInput = {
-  create?: Prisma.XOR<Prisma.EventProposalCreateWithoutDepartmentInput, Prisma.EventProposalUncheckedCreateWithoutDepartmentInput> | Prisma.EventProposalCreateWithoutDepartmentInput[] | Prisma.EventProposalUncheckedCreateWithoutDepartmentInput[]
-  connectOrCreate?: Prisma.EventProposalCreateOrConnectWithoutDepartmentInput | Prisma.EventProposalCreateOrConnectWithoutDepartmentInput[]
-  createMany?: Prisma.EventProposalCreateManyDepartmentInputEnvelope
-  connect?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
-}
-
-export type EventProposalUpdateManyWithoutDepartmentNestedInput = {
-  create?: Prisma.XOR<Prisma.EventProposalCreateWithoutDepartmentInput, Prisma.EventProposalUncheckedCreateWithoutDepartmentInput> | Prisma.EventProposalCreateWithoutDepartmentInput[] | Prisma.EventProposalUncheckedCreateWithoutDepartmentInput[]
-  connectOrCreate?: Prisma.EventProposalCreateOrConnectWithoutDepartmentInput | Prisma.EventProposalCreateOrConnectWithoutDepartmentInput[]
-  upsert?: Prisma.EventProposalUpsertWithWhereUniqueWithoutDepartmentInput | Prisma.EventProposalUpsertWithWhereUniqueWithoutDepartmentInput[]
-  createMany?: Prisma.EventProposalCreateManyDepartmentInputEnvelope
-  set?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
-  disconnect?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
-  delete?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
-  connect?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
-  update?: Prisma.EventProposalUpdateWithWhereUniqueWithoutDepartmentInput | Prisma.EventProposalUpdateWithWhereUniqueWithoutDepartmentInput[]
-  updateMany?: Prisma.EventProposalUpdateManyWithWhereWithoutDepartmentInput | Prisma.EventProposalUpdateManyWithWhereWithoutDepartmentInput[]
-  deleteMany?: Prisma.EventProposalScalarWhereInput | Prisma.EventProposalScalarWhereInput[]
-}
-
-export type EventProposalUncheckedUpdateManyWithoutDepartmentNestedInput = {
-  create?: Prisma.XOR<Prisma.EventProposalCreateWithoutDepartmentInput, Prisma.EventProposalUncheckedCreateWithoutDepartmentInput> | Prisma.EventProposalCreateWithoutDepartmentInput[] | Prisma.EventProposalUncheckedCreateWithoutDepartmentInput[]
-  connectOrCreate?: Prisma.EventProposalCreateOrConnectWithoutDepartmentInput | Prisma.EventProposalCreateOrConnectWithoutDepartmentInput[]
-  upsert?: Prisma.EventProposalUpsertWithWhereUniqueWithoutDepartmentInput | Prisma.EventProposalUpsertWithWhereUniqueWithoutDepartmentInput[]
-  createMany?: Prisma.EventProposalCreateManyDepartmentInputEnvelope
-  set?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
-  disconnect?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
-  delete?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
-  connect?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
-  update?: Prisma.EventProposalUpdateWithWhereUniqueWithoutDepartmentInput | Prisma.EventProposalUpdateWithWhereUniqueWithoutDepartmentInput[]
-  updateMany?: Prisma.EventProposalUpdateManyWithWhereWithoutDepartmentInput | Prisma.EventProposalUpdateManyWithWhereWithoutDepartmentInput[]
-  deleteMany?: Prisma.EventProposalScalarWhereInput | Prisma.EventProposalScalarWhereInput[]
-}
-
 export type EventProposalCreateNestedManyWithoutVerticalInput = {
   create?: Prisma.XOR<Prisma.EventProposalCreateWithoutVerticalInput, Prisma.EventProposalUncheckedCreateWithoutVerticalInput> | Prisma.EventProposalCreateWithoutVerticalInput[] | Prisma.EventProposalUncheckedCreateWithoutVerticalInput[]
   connectOrCreate?: Prisma.EventProposalCreateOrConnectWithoutVerticalInput | Prisma.EventProposalCreateOrConnectWithoutVerticalInput[]
@@ -1182,6 +1147,48 @@ export type EventProposalUncheckedUpdateManyWithoutEvent_nameNestedInput = {
   deleteMany?: Prisma.EventProposalScalarWhereInput | Prisma.EventProposalScalarWhereInput[]
 }
 
+export type EventProposalCreateNestedManyWithoutDepartmentInput = {
+  create?: Prisma.XOR<Prisma.EventProposalCreateWithoutDepartmentInput, Prisma.EventProposalUncheckedCreateWithoutDepartmentInput> | Prisma.EventProposalCreateWithoutDepartmentInput[] | Prisma.EventProposalUncheckedCreateWithoutDepartmentInput[]
+  connectOrCreate?: Prisma.EventProposalCreateOrConnectWithoutDepartmentInput | Prisma.EventProposalCreateOrConnectWithoutDepartmentInput[]
+  createMany?: Prisma.EventProposalCreateManyDepartmentInputEnvelope
+  connect?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
+}
+
+export type EventProposalUncheckedCreateNestedManyWithoutDepartmentInput = {
+  create?: Prisma.XOR<Prisma.EventProposalCreateWithoutDepartmentInput, Prisma.EventProposalUncheckedCreateWithoutDepartmentInput> | Prisma.EventProposalCreateWithoutDepartmentInput[] | Prisma.EventProposalUncheckedCreateWithoutDepartmentInput[]
+  connectOrCreate?: Prisma.EventProposalCreateOrConnectWithoutDepartmentInput | Prisma.EventProposalCreateOrConnectWithoutDepartmentInput[]
+  createMany?: Prisma.EventProposalCreateManyDepartmentInputEnvelope
+  connect?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
+}
+
+export type EventProposalUpdateManyWithoutDepartmentNestedInput = {
+  create?: Prisma.XOR<Prisma.EventProposalCreateWithoutDepartmentInput, Prisma.EventProposalUncheckedCreateWithoutDepartmentInput> | Prisma.EventProposalCreateWithoutDepartmentInput[] | Prisma.EventProposalUncheckedCreateWithoutDepartmentInput[]
+  connectOrCreate?: Prisma.EventProposalCreateOrConnectWithoutDepartmentInput | Prisma.EventProposalCreateOrConnectWithoutDepartmentInput[]
+  upsert?: Prisma.EventProposalUpsertWithWhereUniqueWithoutDepartmentInput | Prisma.EventProposalUpsertWithWhereUniqueWithoutDepartmentInput[]
+  createMany?: Prisma.EventProposalCreateManyDepartmentInputEnvelope
+  set?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
+  disconnect?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
+  delete?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
+  connect?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
+  update?: Prisma.EventProposalUpdateWithWhereUniqueWithoutDepartmentInput | Prisma.EventProposalUpdateWithWhereUniqueWithoutDepartmentInput[]
+  updateMany?: Prisma.EventProposalUpdateManyWithWhereWithoutDepartmentInput | Prisma.EventProposalUpdateManyWithWhereWithoutDepartmentInput[]
+  deleteMany?: Prisma.EventProposalScalarWhereInput | Prisma.EventProposalScalarWhereInput[]
+}
+
+export type EventProposalUncheckedUpdateManyWithoutDepartmentNestedInput = {
+  create?: Prisma.XOR<Prisma.EventProposalCreateWithoutDepartmentInput, Prisma.EventProposalUncheckedCreateWithoutDepartmentInput> | Prisma.EventProposalCreateWithoutDepartmentInput[] | Prisma.EventProposalUncheckedCreateWithoutDepartmentInput[]
+  connectOrCreate?: Prisma.EventProposalCreateOrConnectWithoutDepartmentInput | Prisma.EventProposalCreateOrConnectWithoutDepartmentInput[]
+  upsert?: Prisma.EventProposalUpsertWithWhereUniqueWithoutDepartmentInput | Prisma.EventProposalUpsertWithWhereUniqueWithoutDepartmentInput[]
+  createMany?: Prisma.EventProposalCreateManyDepartmentInputEnvelope
+  set?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
+  disconnect?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
+  delete?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
+  connect?: Prisma.EventProposalWhereUniqueInput | Prisma.EventProposalWhereUniqueInput[]
+  update?: Prisma.EventProposalUpdateWithWhereUniqueWithoutDepartmentInput | Prisma.EventProposalUpdateWithWhereUniqueWithoutDepartmentInput[]
+  updateMany?: Prisma.EventProposalUpdateManyWithWhereWithoutDepartmentInput | Prisma.EventProposalUpdateManyWithWhereWithoutDepartmentInput[]
+  deleteMany?: Prisma.EventProposalScalarWhereInput | Prisma.EventProposalScalarWhereInput[]
+}
+
 export type EventProposalCreateNestedOneWithoutEpfInput = {
   create?: Prisma.XOR<Prisma.EventProposalCreateWithoutEpfInput, Prisma.EventProposalUncheckedCreateWithoutEpfInput>
   connectOrCreate?: Prisma.EventProposalCreateOrConnectWithoutEpfInput
@@ -1254,6 +1261,20 @@ export type EventProposalUpdateOneWithoutImportExportLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EventProposalUpdateToOneWithWhereWithoutImportExportLogsInput, Prisma.EventProposalUpdateWithoutImportExportLogsInput>, Prisma.EventProposalUncheckedUpdateWithoutImportExportLogsInput>
 }
 
+export type EventProposalCreateNestedOneWithoutMachineStudiesInput = {
+  create?: Prisma.XOR<Prisma.EventProposalCreateWithoutMachineStudiesInput, Prisma.EventProposalUncheckedCreateWithoutMachineStudiesInput>
+  connectOrCreate?: Prisma.EventProposalCreateOrConnectWithoutMachineStudiesInput
+  connect?: Prisma.EventProposalWhereUniqueInput
+}
+
+export type EventProposalUpdateOneRequiredWithoutMachineStudiesNestedInput = {
+  create?: Prisma.XOR<Prisma.EventProposalCreateWithoutMachineStudiesInput, Prisma.EventProposalUncheckedCreateWithoutMachineStudiesInput>
+  connectOrCreate?: Prisma.EventProposalCreateOrConnectWithoutMachineStudiesInput
+  upsert?: Prisma.EventProposalUpsertWithoutMachineStudiesInput
+  connect?: Prisma.EventProposalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EventProposalUpdateToOneWithWhereWithoutMachineStudiesInput, Prisma.EventProposalUpdateWithoutMachineStudiesInput>, Prisma.EventProposalUncheckedUpdateWithoutMachineStudiesInput>
+}
+
 export type EventProposalCreateWithoutCreated_byInput = {
   id?: string
   proposal_number: string
@@ -1271,9 +1292,9 @@ export type EventProposalCreateWithoutCreated_byInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
-  department: Prisma.DepartmentCreateNestedOneWithoutEvent_proposalsInput
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
   vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
-  region: Prisma.RegionCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
   branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
   budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
   event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
@@ -1283,6 +1304,7 @@ export type EventProposalCreateWithoutCreated_byInput = {
   report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUncheckedCreateWithoutCreated_byInput = {
@@ -1314,6 +1336,7 @@ export type EventProposalUncheckedCreateWithoutCreated_byInput = {
   report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalCreateOrConnectWithoutCreated_byInput = {
@@ -1343,9 +1366,9 @@ export type EventProposalCreateWithoutUpdated_byInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
-  department: Prisma.DepartmentCreateNestedOneWithoutEvent_proposalsInput
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
   vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
-  region: Prisma.RegionCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
   branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
   budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
   event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
@@ -1355,6 +1378,7 @@ export type EventProposalCreateWithoutUpdated_byInput = {
   report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUncheckedCreateWithoutUpdated_byInput = {
@@ -1386,6 +1410,7 @@ export type EventProposalUncheckedCreateWithoutUpdated_byInput = {
   report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalCreateOrConnectWithoutUpdated_byInput = {
@@ -1460,94 +1485,6 @@ export type EventProposalUpdateManyWithWhereWithoutUpdated_byInput = {
   data: Prisma.XOR<Prisma.EventProposalUpdateManyMutationInput, Prisma.EventProposalUncheckedUpdateManyWithoutUpdated_byInput>
 }
 
-export type EventProposalCreateWithoutDepartmentInput = {
-  id?: string
-  proposal_number: string
-  event_from_date: Date | string
-  event_to_date: Date | string
-  event_description: string
-  location: string
-  event_objective: string
-  status?: string
-  event_scale: number
-  deviationReason?: string | null
-  deviationAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  deviationDocUrl?: string | null
-  deviationDocS3Key?: string | null
-  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  created_at?: Date | string
-  updated_at?: Date | string
-  vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
-  region: Prisma.RegionCreateNestedOneWithoutEvent_proposalsInput
-  branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
-  budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
-  event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
-  created_by: Prisma.UserCreateNestedOneWithoutCreated_event_proposalsInput
-  updated_by: Prisma.UserCreateNestedOneWithoutUpdated_event_proposalsInput
-  epf?: Prisma.EPFCreateNestedOneWithoutEpcInput
-  crf?: Prisma.CRFCreateNestedOneWithoutEpcInput
-  report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
-  leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
-  importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
-}
-
-export type EventProposalUncheckedCreateWithoutDepartmentInput = {
-  id?: string
-  proposal_number: string
-  event_from_date: Date | string
-  event_to_date: Date | string
-  event_description: string
-  location: string
-  event_objective: string
-  status?: string
-  created_by_id: string
-  updated_by_id: string
-  region_id: string
-  branch_id: string
-  event_scale: number
-  budget_master_id: string
-  event_name_id: string
-  vertical_id: string
-  deviationReason?: string | null
-  deviationAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  deviationDocUrl?: string | null
-  deviationDocS3Key?: string | null
-  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  created_at?: Date | string
-  updated_at?: Date | string
-  epf?: Prisma.EPFUncheckedCreateNestedOneWithoutEpcInput
-  crf?: Prisma.CRFUncheckedCreateNestedOneWithoutEpcInput
-  report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
-  leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
-  importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
-}
-
-export type EventProposalCreateOrConnectWithoutDepartmentInput = {
-  where: Prisma.EventProposalWhereUniqueInput
-  create: Prisma.XOR<Prisma.EventProposalCreateWithoutDepartmentInput, Prisma.EventProposalUncheckedCreateWithoutDepartmentInput>
-}
-
-export type EventProposalCreateManyDepartmentInputEnvelope = {
-  data: Prisma.EventProposalCreateManyDepartmentInput | Prisma.EventProposalCreateManyDepartmentInput[]
-  skipDuplicates?: boolean
-}
-
-export type EventProposalUpsertWithWhereUniqueWithoutDepartmentInput = {
-  where: Prisma.EventProposalWhereUniqueInput
-  update: Prisma.XOR<Prisma.EventProposalUpdateWithoutDepartmentInput, Prisma.EventProposalUncheckedUpdateWithoutDepartmentInput>
-  create: Prisma.XOR<Prisma.EventProposalCreateWithoutDepartmentInput, Prisma.EventProposalUncheckedCreateWithoutDepartmentInput>
-}
-
-export type EventProposalUpdateWithWhereUniqueWithoutDepartmentInput = {
-  where: Prisma.EventProposalWhereUniqueInput
-  data: Prisma.XOR<Prisma.EventProposalUpdateWithoutDepartmentInput, Prisma.EventProposalUncheckedUpdateWithoutDepartmentInput>
-}
-
-export type EventProposalUpdateManyWithWhereWithoutDepartmentInput = {
-  where: Prisma.EventProposalScalarWhereInput
-  data: Prisma.XOR<Prisma.EventProposalUpdateManyMutationInput, Prisma.EventProposalUncheckedUpdateManyWithoutDepartmentInput>
-}
-
 export type EventProposalCreateWithoutVerticalInput = {
   id?: string
   proposal_number: string
@@ -1565,8 +1502,8 @@ export type EventProposalCreateWithoutVerticalInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
-  department: Prisma.DepartmentCreateNestedOneWithoutEvent_proposalsInput
-  region: Prisma.RegionCreateNestedOneWithoutEvent_proposalsInput
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
   branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
   budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
   event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
@@ -1577,6 +1514,7 @@ export type EventProposalCreateWithoutVerticalInput = {
   report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUncheckedCreateWithoutVerticalInput = {
@@ -1608,6 +1546,7 @@ export type EventProposalUncheckedCreateWithoutVerticalInput = {
   report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalCreateOrConnectWithoutVerticalInput = {
@@ -1653,7 +1592,7 @@ export type EventProposalCreateWithoutRegionInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
-  department: Prisma.DepartmentCreateNestedOneWithoutEvent_proposalsInput
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
   vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
   branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
   budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
@@ -1665,6 +1604,7 @@ export type EventProposalCreateWithoutRegionInput = {
   report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUncheckedCreateWithoutRegionInput = {
@@ -1696,6 +1636,7 @@ export type EventProposalUncheckedCreateWithoutRegionInput = {
   report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalCreateOrConnectWithoutRegionInput = {
@@ -1741,9 +1682,9 @@ export type EventProposalCreateWithoutBranchInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
-  department: Prisma.DepartmentCreateNestedOneWithoutEvent_proposalsInput
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
   vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
-  region: Prisma.RegionCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
   budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
   event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
   created_by: Prisma.UserCreateNestedOneWithoutCreated_event_proposalsInput
@@ -1753,6 +1694,7 @@ export type EventProposalCreateWithoutBranchInput = {
   report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUncheckedCreateWithoutBranchInput = {
@@ -1784,6 +1726,7 @@ export type EventProposalUncheckedCreateWithoutBranchInput = {
   report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalCreateOrConnectWithoutBranchInput = {
@@ -1829,9 +1772,9 @@ export type EventProposalCreateWithoutBudget_masterInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
-  department: Prisma.DepartmentCreateNestedOneWithoutEvent_proposalsInput
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
   vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
-  region: Prisma.RegionCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
   branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
   event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
   created_by: Prisma.UserCreateNestedOneWithoutCreated_event_proposalsInput
@@ -1841,6 +1784,7 @@ export type EventProposalCreateWithoutBudget_masterInput = {
   report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUncheckedCreateWithoutBudget_masterInput = {
@@ -1872,6 +1816,7 @@ export type EventProposalUncheckedCreateWithoutBudget_masterInput = {
   report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalCreateOrConnectWithoutBudget_masterInput = {
@@ -1917,9 +1862,9 @@ export type EventProposalCreateWithoutEvent_nameInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
-  department: Prisma.DepartmentCreateNestedOneWithoutEvent_proposalsInput
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
   vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
-  region: Prisma.RegionCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
   branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
   budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
   created_by: Prisma.UserCreateNestedOneWithoutCreated_event_proposalsInput
@@ -1929,6 +1874,7 @@ export type EventProposalCreateWithoutEvent_nameInput = {
   report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUncheckedCreateWithoutEvent_nameInput = {
@@ -1960,6 +1906,7 @@ export type EventProposalUncheckedCreateWithoutEvent_nameInput = {
   report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalCreateOrConnectWithoutEvent_nameInput = {
@@ -1988,6 +1935,96 @@ export type EventProposalUpdateManyWithWhereWithoutEvent_nameInput = {
   data: Prisma.XOR<Prisma.EventProposalUpdateManyMutationInput, Prisma.EventProposalUncheckedUpdateManyWithoutEvent_nameInput>
 }
 
+export type EventProposalCreateWithoutDepartmentInput = {
+  id?: string
+  proposal_number: string
+  event_from_date: Date | string
+  event_to_date: Date | string
+  event_description: string
+  location: string
+  event_objective: string
+  status?: string
+  event_scale: number
+  deviationReason?: string | null
+  deviationAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deviationDocUrl?: string | null
+  deviationDocS3Key?: string | null
+  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string
+  updated_at?: Date | string
+  vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
+  branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
+  budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
+  event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
+  created_by: Prisma.UserCreateNestedOneWithoutCreated_event_proposalsInput
+  updated_by: Prisma.UserCreateNestedOneWithoutUpdated_event_proposalsInput
+  epf?: Prisma.EPFCreateNestedOneWithoutEpcInput
+  crf?: Prisma.CRFCreateNestedOneWithoutEpcInput
+  report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
+  leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
+  importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
+}
+
+export type EventProposalUncheckedCreateWithoutDepartmentInput = {
+  id?: string
+  proposal_number: string
+  event_from_date: Date | string
+  event_to_date: Date | string
+  event_description: string
+  location: string
+  event_objective: string
+  status?: string
+  created_by_id: string
+  updated_by_id: string
+  region_id: string
+  branch_id: string
+  event_scale: number
+  budget_master_id: string
+  event_name_id: string
+  vertical_id: string
+  deviationReason?: string | null
+  deviationAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deviationDocUrl?: string | null
+  deviationDocS3Key?: string | null
+  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string
+  updated_at?: Date | string
+  epf?: Prisma.EPFUncheckedCreateNestedOneWithoutEpcInput
+  crf?: Prisma.CRFUncheckedCreateNestedOneWithoutEpcInput
+  report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
+  leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
+  importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
+}
+
+export type EventProposalCreateOrConnectWithoutDepartmentInput = {
+  where: Prisma.EventProposalWhereUniqueInput
+  create: Prisma.XOR<Prisma.EventProposalCreateWithoutDepartmentInput, Prisma.EventProposalUncheckedCreateWithoutDepartmentInput>
+}
+
+export type EventProposalCreateManyDepartmentInputEnvelope = {
+  data: Prisma.EventProposalCreateManyDepartmentInput | Prisma.EventProposalCreateManyDepartmentInput[]
+  skipDuplicates?: boolean
+}
+
+export type EventProposalUpsertWithWhereUniqueWithoutDepartmentInput = {
+  where: Prisma.EventProposalWhereUniqueInput
+  update: Prisma.XOR<Prisma.EventProposalUpdateWithoutDepartmentInput, Prisma.EventProposalUncheckedUpdateWithoutDepartmentInput>
+  create: Prisma.XOR<Prisma.EventProposalCreateWithoutDepartmentInput, Prisma.EventProposalUncheckedCreateWithoutDepartmentInput>
+}
+
+export type EventProposalUpdateWithWhereUniqueWithoutDepartmentInput = {
+  where: Prisma.EventProposalWhereUniqueInput
+  data: Prisma.XOR<Prisma.EventProposalUpdateWithoutDepartmentInput, Prisma.EventProposalUncheckedUpdateWithoutDepartmentInput>
+}
+
+export type EventProposalUpdateManyWithWhereWithoutDepartmentInput = {
+  where: Prisma.EventProposalScalarWhereInput
+  data: Prisma.XOR<Prisma.EventProposalUpdateManyMutationInput, Prisma.EventProposalUncheckedUpdateManyWithoutDepartmentInput>
+}
+
 export type EventProposalCreateWithoutEpfInput = {
   id?: string
   proposal_number: string
@@ -2005,9 +2042,9 @@ export type EventProposalCreateWithoutEpfInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
-  department: Prisma.DepartmentCreateNestedOneWithoutEvent_proposalsInput
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
   vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
-  region: Prisma.RegionCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
   branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
   budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
   event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
@@ -2017,6 +2054,7 @@ export type EventProposalCreateWithoutEpfInput = {
   report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUncheckedCreateWithoutEpfInput = {
@@ -2048,6 +2086,7 @@ export type EventProposalUncheckedCreateWithoutEpfInput = {
   report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalCreateOrConnectWithoutEpfInput = {
@@ -2083,9 +2122,9 @@ export type EventProposalUpdateWithoutEpfInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  department?: Prisma.DepartmentUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
   vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  region?: Prisma.RegionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
   budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
   event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
@@ -2095,6 +2134,7 @@ export type EventProposalUpdateWithoutEpfInput = {
   report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateWithoutEpfInput = {
@@ -2126,6 +2166,7 @@ export type EventProposalUncheckedUpdateWithoutEpfInput = {
   report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalCreateWithoutCrfInput = {
@@ -2145,9 +2186,9 @@ export type EventProposalCreateWithoutCrfInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
-  department: Prisma.DepartmentCreateNestedOneWithoutEvent_proposalsInput
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
   vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
-  region: Prisma.RegionCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
   branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
   budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
   event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
@@ -2157,6 +2198,7 @@ export type EventProposalCreateWithoutCrfInput = {
   report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUncheckedCreateWithoutCrfInput = {
@@ -2188,6 +2230,7 @@ export type EventProposalUncheckedCreateWithoutCrfInput = {
   report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalCreateOrConnectWithoutCrfInput = {
@@ -2223,9 +2266,9 @@ export type EventProposalUpdateWithoutCrfInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  department?: Prisma.DepartmentUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
   vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  region?: Prisma.RegionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
   budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
   event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
@@ -2235,6 +2278,7 @@ export type EventProposalUpdateWithoutCrfInput = {
   report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateWithoutCrfInput = {
@@ -2266,6 +2310,7 @@ export type EventProposalUncheckedUpdateWithoutCrfInput = {
   report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalCreateWithoutLeadsInput = {
@@ -2285,9 +2330,9 @@ export type EventProposalCreateWithoutLeadsInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
-  department: Prisma.DepartmentCreateNestedOneWithoutEvent_proposalsInput
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
   vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
-  region: Prisma.RegionCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
   branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
   budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
   event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
@@ -2297,6 +2342,7 @@ export type EventProposalCreateWithoutLeadsInput = {
   crf?: Prisma.CRFCreateNestedOneWithoutEpcInput
   report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUncheckedCreateWithoutLeadsInput = {
@@ -2328,6 +2374,7 @@ export type EventProposalUncheckedCreateWithoutLeadsInput = {
   crf?: Prisma.CRFUncheckedCreateNestedOneWithoutEpcInput
   report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalCreateOrConnectWithoutLeadsInput = {
@@ -2363,9 +2410,9 @@ export type EventProposalUpdateWithoutLeadsInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  department?: Prisma.DepartmentUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
   vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  region?: Prisma.RegionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
   budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
   event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
@@ -2375,6 +2422,7 @@ export type EventProposalUpdateWithoutLeadsInput = {
   crf?: Prisma.CRFUpdateOneWithoutEpcNestedInput
   report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateWithoutLeadsInput = {
@@ -2406,6 +2454,7 @@ export type EventProposalUncheckedUpdateWithoutLeadsInput = {
   crf?: Prisma.CRFUncheckedUpdateOneWithoutEpcNestedInput
   report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalCreateWithoutReportInput = {
@@ -2425,9 +2474,9 @@ export type EventProposalCreateWithoutReportInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
-  department: Prisma.DepartmentCreateNestedOneWithoutEvent_proposalsInput
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
   vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
-  region: Prisma.RegionCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
   branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
   budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
   event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
@@ -2437,6 +2486,7 @@ export type EventProposalCreateWithoutReportInput = {
   crf?: Prisma.CRFCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUncheckedCreateWithoutReportInput = {
@@ -2468,6 +2518,7 @@ export type EventProposalUncheckedCreateWithoutReportInput = {
   crf?: Prisma.CRFUncheckedCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalCreateOrConnectWithoutReportInput = {
@@ -2503,9 +2554,9 @@ export type EventProposalUpdateWithoutReportInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  department?: Prisma.DepartmentUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
   vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  region?: Prisma.RegionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
   budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
   event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
@@ -2515,6 +2566,7 @@ export type EventProposalUpdateWithoutReportInput = {
   crf?: Prisma.CRFUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateWithoutReportInput = {
@@ -2546,6 +2598,7 @@ export type EventProposalUncheckedUpdateWithoutReportInput = {
   crf?: Prisma.CRFUncheckedUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalCreateWithoutImportExportLogsInput = {
@@ -2565,9 +2618,9 @@ export type EventProposalCreateWithoutImportExportLogsInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
-  department: Prisma.DepartmentCreateNestedOneWithoutEvent_proposalsInput
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
   vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
-  region: Prisma.RegionCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
   branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
   budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
   event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
@@ -2577,6 +2630,7 @@ export type EventProposalCreateWithoutImportExportLogsInput = {
   crf?: Prisma.CRFCreateNestedOneWithoutEpcInput
   report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalUncheckedCreateWithoutImportExportLogsInput = {
@@ -2608,6 +2662,7 @@ export type EventProposalUncheckedCreateWithoutImportExportLogsInput = {
   crf?: Prisma.CRFUncheckedCreateNestedOneWithoutEpcInput
   report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
   leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
+  machineStudies?: Prisma.MachineStudyUncheckedCreateNestedManyWithoutEpcInput
 }
 
 export type EventProposalCreateOrConnectWithoutImportExportLogsInput = {
@@ -2643,9 +2698,9 @@ export type EventProposalUpdateWithoutImportExportLogsInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  department?: Prisma.DepartmentUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
   vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  region?: Prisma.RegionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
   budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
   event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
@@ -2655,6 +2710,7 @@ export type EventProposalUpdateWithoutImportExportLogsInput = {
   crf?: Prisma.CRFUpdateOneWithoutEpcNestedInput
   report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateWithoutImportExportLogsInput = {
@@ -2686,6 +2742,151 @@ export type EventProposalUncheckedUpdateWithoutImportExportLogsInput = {
   crf?: Prisma.CRFUncheckedUpdateOneWithoutEpcNestedInput
   report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
+}
+
+export type EventProposalCreateWithoutMachineStudiesInput = {
+  id?: string
+  proposal_number: string
+  event_from_date: Date | string
+  event_to_date: Date | string
+  event_description: string
+  location: string
+  event_objective: string
+  status?: string
+  event_scale: number
+  deviationReason?: string | null
+  deviationAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deviationDocUrl?: string | null
+  deviationDocS3Key?: string | null
+  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string
+  updated_at?: Date | string
+  department: Prisma.DivisionCreateNestedOneWithoutEvent_proposalsInput
+  vertical: Prisma.VerticalCreateNestedOneWithoutEvent_proposalsInput
+  region: Prisma.ZoneCreateNestedOneWithoutEvent_proposalsInput
+  branch: Prisma.BranchCreateNestedOneWithoutEvent_proposalsInput
+  budget_master: Prisma.BudgetMasterCreateNestedOneWithoutEvent_proposalsInput
+  event_name: Prisma.EventNameCreateNestedOneWithoutEventsInput
+  created_by: Prisma.UserCreateNestedOneWithoutCreated_event_proposalsInput
+  updated_by: Prisma.UserCreateNestedOneWithoutUpdated_event_proposalsInput
+  epf?: Prisma.EPFCreateNestedOneWithoutEpcInput
+  crf?: Prisma.CRFCreateNestedOneWithoutEpcInput
+  report?: Prisma.EventReportCreateNestedOneWithoutEpcInput
+  leads?: Prisma.LeadCreateNestedManyWithoutEpcInput
+  importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutEpcInput
+}
+
+export type EventProposalUncheckedCreateWithoutMachineStudiesInput = {
+  id?: string
+  proposal_number: string
+  event_from_date: Date | string
+  event_to_date: Date | string
+  event_description: string
+  location: string
+  event_objective: string
+  status?: string
+  created_by_id: string
+  updated_by_id: string
+  department_id: string
+  region_id: string
+  branch_id: string
+  event_scale: number
+  budget_master_id: string
+  event_name_id: string
+  vertical_id: string
+  deviationReason?: string | null
+  deviationAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deviationDocUrl?: string | null
+  deviationDocS3Key?: string | null
+  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string
+  updated_at?: Date | string
+  epf?: Prisma.EPFUncheckedCreateNestedOneWithoutEpcInput
+  crf?: Prisma.CRFUncheckedCreateNestedOneWithoutEpcInput
+  report?: Prisma.EventReportUncheckedCreateNestedOneWithoutEpcInput
+  leads?: Prisma.LeadUncheckedCreateNestedManyWithoutEpcInput
+  importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutEpcInput
+}
+
+export type EventProposalCreateOrConnectWithoutMachineStudiesInput = {
+  where: Prisma.EventProposalWhereUniqueInput
+  create: Prisma.XOR<Prisma.EventProposalCreateWithoutMachineStudiesInput, Prisma.EventProposalUncheckedCreateWithoutMachineStudiesInput>
+}
+
+export type EventProposalUpsertWithoutMachineStudiesInput = {
+  update: Prisma.XOR<Prisma.EventProposalUpdateWithoutMachineStudiesInput, Prisma.EventProposalUncheckedUpdateWithoutMachineStudiesInput>
+  create: Prisma.XOR<Prisma.EventProposalCreateWithoutMachineStudiesInput, Prisma.EventProposalUncheckedCreateWithoutMachineStudiesInput>
+  where?: Prisma.EventProposalWhereInput
+}
+
+export type EventProposalUpdateToOneWithWhereWithoutMachineStudiesInput = {
+  where?: Prisma.EventProposalWhereInput
+  data: Prisma.XOR<Prisma.EventProposalUpdateWithoutMachineStudiesInput, Prisma.EventProposalUncheckedUpdateWithoutMachineStudiesInput>
+}
+
+export type EventProposalUpdateWithoutMachineStudiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  proposal_number?: Prisma.StringFieldUpdateOperationsInput | string
+  event_from_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_to_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_description?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  event_objective?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  event_scale?: Prisma.IntFieldUpdateOperationsInput | number
+  deviationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviationAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deviationDocUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviationDocS3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
+  created_by?: Prisma.UserUpdateOneRequiredWithoutCreated_event_proposalsNestedInput
+  updated_by?: Prisma.UserUpdateOneRequiredWithoutUpdated_event_proposalsNestedInput
+  epf?: Prisma.EPFUpdateOneWithoutEpcNestedInput
+  crf?: Prisma.CRFUpdateOneWithoutEpcNestedInput
+  report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
+  leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
+  importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+}
+
+export type EventProposalUncheckedUpdateWithoutMachineStudiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  proposal_number?: Prisma.StringFieldUpdateOperationsInput | string
+  event_from_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_to_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_description?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  event_objective?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  created_by_id?: Prisma.StringFieldUpdateOperationsInput | string
+  updated_by_id?: Prisma.StringFieldUpdateOperationsInput | string
+  department_id?: Prisma.StringFieldUpdateOperationsInput | string
+  region_id?: Prisma.StringFieldUpdateOperationsInput | string
+  branch_id?: Prisma.StringFieldUpdateOperationsInput | string
+  event_scale?: Prisma.IntFieldUpdateOperationsInput | number
+  budget_master_id?: Prisma.StringFieldUpdateOperationsInput | string
+  event_name_id?: Prisma.StringFieldUpdateOperationsInput | string
+  vertical_id?: Prisma.StringFieldUpdateOperationsInput | string
+  deviationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviationAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deviationDocUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviationDocS3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  epf?: Prisma.EPFUncheckedUpdateOneWithoutEpcNestedInput
+  crf?: Prisma.CRFUncheckedUpdateOneWithoutEpcNestedInput
+  report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
+  leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
+  importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalCreateManyCreated_byInput = {
@@ -2757,9 +2958,9 @@ export type EventProposalUpdateWithoutCreated_byInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  department?: Prisma.DepartmentUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
   vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  region?: Prisma.RegionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
   budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
   event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
@@ -2769,6 +2970,7 @@ export type EventProposalUpdateWithoutCreated_byInput = {
   report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateWithoutCreated_byInput = {
@@ -2800,6 +3002,7 @@ export type EventProposalUncheckedUpdateWithoutCreated_byInput = {
   report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateManyWithoutCreated_byInput = {
@@ -2845,9 +3048,9 @@ export type EventProposalUpdateWithoutUpdated_byInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  department?: Prisma.DepartmentUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
   vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  region?: Prisma.RegionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
   budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
   event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
@@ -2857,6 +3060,7 @@ export type EventProposalUpdateWithoutUpdated_byInput = {
   report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateWithoutUpdated_byInput = {
@@ -2888,6 +3092,7 @@ export type EventProposalUncheckedUpdateWithoutUpdated_byInput = {
   report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateManyWithoutUpdated_byInput = {
@@ -2901,120 +3106,6 @@ export type EventProposalUncheckedUpdateManyWithoutUpdated_byInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_by_id?: Prisma.StringFieldUpdateOperationsInput | string
   department_id?: Prisma.StringFieldUpdateOperationsInput | string
-  region_id?: Prisma.StringFieldUpdateOperationsInput | string
-  branch_id?: Prisma.StringFieldUpdateOperationsInput | string
-  event_scale?: Prisma.IntFieldUpdateOperationsInput | number
-  budget_master_id?: Prisma.StringFieldUpdateOperationsInput | string
-  event_name_id?: Prisma.StringFieldUpdateOperationsInput | string
-  vertical_id?: Prisma.StringFieldUpdateOperationsInput | string
-  deviationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deviationAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  deviationDocUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deviationDocS3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type EventProposalCreateManyDepartmentInput = {
-  id?: string
-  proposal_number: string
-  event_from_date: Date | string
-  event_to_date: Date | string
-  event_description: string
-  location: string
-  event_objective: string
-  status?: string
-  created_by_id: string
-  updated_by_id: string
-  region_id: string
-  branch_id: string
-  event_scale: number
-  budget_master_id: string
-  event_name_id: string
-  vertical_id: string
-  deviationReason?: string | null
-  deviationAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  deviationDocUrl?: string | null
-  deviationDocS3Key?: string | null
-  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  created_at?: Date | string
-  updated_at?: Date | string
-}
-
-export type EventProposalUpdateWithoutDepartmentInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  proposal_number?: Prisma.StringFieldUpdateOperationsInput | string
-  event_from_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  event_to_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  event_description?: Prisma.StringFieldUpdateOperationsInput | string
-  location?: Prisma.StringFieldUpdateOperationsInput | string
-  event_objective?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  event_scale?: Prisma.IntFieldUpdateOperationsInput | number
-  deviationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deviationAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  deviationDocUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deviationDocS3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  region?: Prisma.RegionUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
-  created_by?: Prisma.UserUpdateOneRequiredWithoutCreated_event_proposalsNestedInput
-  updated_by?: Prisma.UserUpdateOneRequiredWithoutUpdated_event_proposalsNestedInput
-  epf?: Prisma.EPFUpdateOneWithoutEpcNestedInput
-  crf?: Prisma.CRFUpdateOneWithoutEpcNestedInput
-  report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
-  leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
-  importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
-}
-
-export type EventProposalUncheckedUpdateWithoutDepartmentInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  proposal_number?: Prisma.StringFieldUpdateOperationsInput | string
-  event_from_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  event_to_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  event_description?: Prisma.StringFieldUpdateOperationsInput | string
-  location?: Prisma.StringFieldUpdateOperationsInput | string
-  event_objective?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  created_by_id?: Prisma.StringFieldUpdateOperationsInput | string
-  updated_by_id?: Prisma.StringFieldUpdateOperationsInput | string
-  region_id?: Prisma.StringFieldUpdateOperationsInput | string
-  branch_id?: Prisma.StringFieldUpdateOperationsInput | string
-  event_scale?: Prisma.IntFieldUpdateOperationsInput | number
-  budget_master_id?: Prisma.StringFieldUpdateOperationsInput | string
-  event_name_id?: Prisma.StringFieldUpdateOperationsInput | string
-  vertical_id?: Prisma.StringFieldUpdateOperationsInput | string
-  deviationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deviationAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  deviationDocUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deviationDocS3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  epf?: Prisma.EPFUncheckedUpdateOneWithoutEpcNestedInput
-  crf?: Prisma.CRFUncheckedUpdateOneWithoutEpcNestedInput
-  report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
-  leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
-  importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
-}
-
-export type EventProposalUncheckedUpdateManyWithoutDepartmentInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  proposal_number?: Prisma.StringFieldUpdateOperationsInput | string
-  event_from_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  event_to_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  event_description?: Prisma.StringFieldUpdateOperationsInput | string
-  location?: Prisma.StringFieldUpdateOperationsInput | string
-  event_objective?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  created_by_id?: Prisma.StringFieldUpdateOperationsInput | string
-  updated_by_id?: Prisma.StringFieldUpdateOperationsInput | string
   region_id?: Prisma.StringFieldUpdateOperationsInput | string
   branch_id?: Prisma.StringFieldUpdateOperationsInput | string
   event_scale?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3073,8 +3164,8 @@ export type EventProposalUpdateWithoutVerticalInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  department?: Prisma.DepartmentUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  region?: Prisma.RegionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
   budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
   event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
@@ -3085,6 +3176,7 @@ export type EventProposalUpdateWithoutVerticalInput = {
   report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateWithoutVerticalInput = {
@@ -3116,6 +3208,7 @@ export type EventProposalUncheckedUpdateWithoutVerticalInput = {
   report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateManyWithoutVerticalInput = {
@@ -3187,7 +3280,7 @@ export type EventProposalUpdateWithoutRegionInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  department?: Prisma.DepartmentUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
   vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
   budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
@@ -3199,6 +3292,7 @@ export type EventProposalUpdateWithoutRegionInput = {
   report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateWithoutRegionInput = {
@@ -3230,6 +3324,7 @@ export type EventProposalUncheckedUpdateWithoutRegionInput = {
   report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateManyWithoutRegionInput = {
@@ -3301,9 +3396,9 @@ export type EventProposalUpdateWithoutBranchInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  department?: Prisma.DepartmentUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
   vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  region?: Prisma.RegionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
   budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
   event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
   created_by?: Prisma.UserUpdateOneRequiredWithoutCreated_event_proposalsNestedInput
@@ -3313,6 +3408,7 @@ export type EventProposalUpdateWithoutBranchInput = {
   report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateWithoutBranchInput = {
@@ -3344,6 +3440,7 @@ export type EventProposalUncheckedUpdateWithoutBranchInput = {
   report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateManyWithoutBranchInput = {
@@ -3415,9 +3512,9 @@ export type EventProposalUpdateWithoutBudget_masterInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  department?: Prisma.DepartmentUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
   vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  region?: Prisma.RegionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
   event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
   created_by?: Prisma.UserUpdateOneRequiredWithoutCreated_event_proposalsNestedInput
@@ -3427,6 +3524,7 @@ export type EventProposalUpdateWithoutBudget_masterInput = {
   report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateWithoutBudget_masterInput = {
@@ -3458,6 +3556,7 @@ export type EventProposalUncheckedUpdateWithoutBudget_masterInput = {
   report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateManyWithoutBudget_masterInput = {
@@ -3529,9 +3628,9 @@ export type EventProposalUpdateWithoutEvent_nameInput = {
   locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  department?: Prisma.DepartmentUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  department?: Prisma.DivisionUpdateOneRequiredWithoutEvent_proposalsNestedInput
   vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
-  region?: Prisma.RegionUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
   budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
   created_by?: Prisma.UserUpdateOneRequiredWithoutCreated_event_proposalsNestedInput
@@ -3541,6 +3640,7 @@ export type EventProposalUpdateWithoutEvent_nameInput = {
   report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateWithoutEvent_nameInput = {
@@ -3572,6 +3672,7 @@ export type EventProposalUncheckedUpdateWithoutEvent_nameInput = {
   report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
   leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
 }
 
 export type EventProposalUncheckedUpdateManyWithoutEvent_nameInput = {
@@ -3600,6 +3701,122 @@ export type EventProposalUncheckedUpdateManyWithoutEvent_nameInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type EventProposalCreateManyDepartmentInput = {
+  id?: string
+  proposal_number: string
+  event_from_date: Date | string
+  event_to_date: Date | string
+  event_description: string
+  location: string
+  event_objective: string
+  status?: string
+  created_by_id: string
+  updated_by_id: string
+  region_id: string
+  branch_id: string
+  event_scale: number
+  budget_master_id: string
+  event_name_id: string
+  vertical_id: string
+  deviationReason?: string | null
+  deviationAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deviationDocUrl?: string | null
+  deviationDocS3Key?: string | null
+  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string
+  updated_at?: Date | string
+}
+
+export type EventProposalUpdateWithoutDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  proposal_number?: Prisma.StringFieldUpdateOperationsInput | string
+  event_from_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_to_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_description?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  event_objective?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  event_scale?: Prisma.IntFieldUpdateOperationsInput | number
+  deviationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviationAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deviationDocUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviationDocS3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  vertical?: Prisma.VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  region?: Prisma.ZoneUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  budget_master?: Prisma.BudgetMasterUpdateOneRequiredWithoutEvent_proposalsNestedInput
+  event_name?: Prisma.EventNameUpdateOneRequiredWithoutEventsNestedInput
+  created_by?: Prisma.UserUpdateOneRequiredWithoutCreated_event_proposalsNestedInput
+  updated_by?: Prisma.UserUpdateOneRequiredWithoutUpdated_event_proposalsNestedInput
+  epf?: Prisma.EPFUpdateOneWithoutEpcNestedInput
+  crf?: Prisma.CRFUpdateOneWithoutEpcNestedInput
+  report?: Prisma.EventReportUpdateOneWithoutEpcNestedInput
+  leads?: Prisma.LeadUpdateManyWithoutEpcNestedInput
+  importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUpdateManyWithoutEpcNestedInput
+}
+
+export type EventProposalUncheckedUpdateWithoutDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  proposal_number?: Prisma.StringFieldUpdateOperationsInput | string
+  event_from_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_to_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_description?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  event_objective?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  created_by_id?: Prisma.StringFieldUpdateOperationsInput | string
+  updated_by_id?: Prisma.StringFieldUpdateOperationsInput | string
+  region_id?: Prisma.StringFieldUpdateOperationsInput | string
+  branch_id?: Prisma.StringFieldUpdateOperationsInput | string
+  event_scale?: Prisma.IntFieldUpdateOperationsInput | number
+  budget_master_id?: Prisma.StringFieldUpdateOperationsInput | string
+  event_name_id?: Prisma.StringFieldUpdateOperationsInput | string
+  vertical_id?: Prisma.StringFieldUpdateOperationsInput | string
+  deviationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviationAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deviationDocUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviationDocS3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  epf?: Prisma.EPFUncheckedUpdateOneWithoutEpcNestedInput
+  crf?: Prisma.CRFUncheckedUpdateOneWithoutEpcNestedInput
+  report?: Prisma.EventReportUncheckedUpdateOneWithoutEpcNestedInput
+  leads?: Prisma.LeadUncheckedUpdateManyWithoutEpcNestedInput
+  importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutEpcNestedInput
+  machineStudies?: Prisma.MachineStudyUncheckedUpdateManyWithoutEpcNestedInput
+}
+
+export type EventProposalUncheckedUpdateManyWithoutDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  proposal_number?: Prisma.StringFieldUpdateOperationsInput | string
+  event_from_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_to_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_description?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  event_objective?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  created_by_id?: Prisma.StringFieldUpdateOperationsInput | string
+  updated_by_id?: Prisma.StringFieldUpdateOperationsInput | string
+  region_id?: Prisma.StringFieldUpdateOperationsInput | string
+  branch_id?: Prisma.StringFieldUpdateOperationsInput | string
+  event_scale?: Prisma.IntFieldUpdateOperationsInput | number
+  budget_master_id?: Prisma.StringFieldUpdateOperationsInput | string
+  event_name_id?: Prisma.StringFieldUpdateOperationsInput | string
+  vertical_id?: Prisma.StringFieldUpdateOperationsInput | string
+  deviationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviationAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deviationDocUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviationDocS3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 
 /**
  * Count Type EventProposalCountOutputType
@@ -3608,11 +3825,13 @@ export type EventProposalUncheckedUpdateManyWithoutEvent_nameInput = {
 export type EventProposalCountOutputType = {
   leads: number
   importExportLogs: number
+  machineStudies: number
 }
 
 export type EventProposalCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   leads?: boolean | EventProposalCountOutputTypeCountLeadsArgs
   importExportLogs?: boolean | EventProposalCountOutputTypeCountImportExportLogsArgs
+  machineStudies?: boolean | EventProposalCountOutputTypeCountMachineStudiesArgs
 }
 
 /**
@@ -3637,6 +3856,13 @@ export type EventProposalCountOutputTypeCountLeadsArgs<ExtArgs extends runtime.T
  */
 export type EventProposalCountOutputTypeCountImportExportLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ImportExportLogWhereInput
+}
+
+/**
+ * EventProposalCountOutputType without action
+ */
+export type EventProposalCountOutputTypeCountMachineStudiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MachineStudyWhereInput
 }
 
 
@@ -3665,9 +3891,9 @@ export type EventProposalSelect<ExtArgs extends runtime.Types.Extensions.Interna
   locationMeta?: boolean
   created_at?: boolean
   updated_at?: boolean
-  department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+  department?: boolean | Prisma.DivisionDefaultArgs<ExtArgs>
   vertical?: boolean | Prisma.VerticalDefaultArgs<ExtArgs>
-  region?: boolean | Prisma.RegionDefaultArgs<ExtArgs>
+  region?: boolean | Prisma.ZoneDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   budget_master?: boolean | Prisma.BudgetMasterDefaultArgs<ExtArgs>
   event_name?: boolean | Prisma.EventNameDefaultArgs<ExtArgs>
@@ -3678,6 +3904,7 @@ export type EventProposalSelect<ExtArgs extends runtime.Types.Extensions.Interna
   report?: boolean | Prisma.EventProposal$reportArgs<ExtArgs>
   leads?: boolean | Prisma.EventProposal$leadsArgs<ExtArgs>
   importExportLogs?: boolean | Prisma.EventProposal$importExportLogsArgs<ExtArgs>
+  machineStudies?: boolean | Prisma.EventProposal$machineStudiesArgs<ExtArgs>
   _count?: boolean | Prisma.EventProposalCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["eventProposal"]>
 
@@ -3706,9 +3933,9 @@ export type EventProposalSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   locationMeta?: boolean
   created_at?: boolean
   updated_at?: boolean
-  department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+  department?: boolean | Prisma.DivisionDefaultArgs<ExtArgs>
   vertical?: boolean | Prisma.VerticalDefaultArgs<ExtArgs>
-  region?: boolean | Prisma.RegionDefaultArgs<ExtArgs>
+  region?: boolean | Prisma.ZoneDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   budget_master?: boolean | Prisma.BudgetMasterDefaultArgs<ExtArgs>
   event_name?: boolean | Prisma.EventNameDefaultArgs<ExtArgs>
@@ -3741,9 +3968,9 @@ export type EventProposalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   locationMeta?: boolean
   created_at?: boolean
   updated_at?: boolean
-  department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+  department?: boolean | Prisma.DivisionDefaultArgs<ExtArgs>
   vertical?: boolean | Prisma.VerticalDefaultArgs<ExtArgs>
-  region?: boolean | Prisma.RegionDefaultArgs<ExtArgs>
+  region?: boolean | Prisma.ZoneDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   budget_master?: boolean | Prisma.BudgetMasterDefaultArgs<ExtArgs>
   event_name?: boolean | Prisma.EventNameDefaultArgs<ExtArgs>
@@ -3780,9 +4007,9 @@ export type EventProposalSelectScalar = {
 
 export type EventProposalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "proposal_number" | "event_from_date" | "event_to_date" | "event_description" | "location" | "event_objective" | "status" | "created_by_id" | "updated_by_id" | "department_id" | "region_id" | "branch_id" | "event_scale" | "budget_master_id" | "event_name_id" | "vertical_id" | "deviationReason" | "deviationAmount" | "deviationDocUrl" | "deviationDocS3Key" | "locationMeta" | "created_at" | "updated_at", ExtArgs["result"]["eventProposal"]>
 export type EventProposalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+  department?: boolean | Prisma.DivisionDefaultArgs<ExtArgs>
   vertical?: boolean | Prisma.VerticalDefaultArgs<ExtArgs>
-  region?: boolean | Prisma.RegionDefaultArgs<ExtArgs>
+  region?: boolean | Prisma.ZoneDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   budget_master?: boolean | Prisma.BudgetMasterDefaultArgs<ExtArgs>
   event_name?: boolean | Prisma.EventNameDefaultArgs<ExtArgs>
@@ -3793,12 +4020,13 @@ export type EventProposalInclude<ExtArgs extends runtime.Types.Extensions.Intern
   report?: boolean | Prisma.EventProposal$reportArgs<ExtArgs>
   leads?: boolean | Prisma.EventProposal$leadsArgs<ExtArgs>
   importExportLogs?: boolean | Prisma.EventProposal$importExportLogsArgs<ExtArgs>
+  machineStudies?: boolean | Prisma.EventProposal$machineStudiesArgs<ExtArgs>
   _count?: boolean | Prisma.EventProposalCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EventProposalIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+  department?: boolean | Prisma.DivisionDefaultArgs<ExtArgs>
   vertical?: boolean | Prisma.VerticalDefaultArgs<ExtArgs>
-  region?: boolean | Prisma.RegionDefaultArgs<ExtArgs>
+  region?: boolean | Prisma.ZoneDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   budget_master?: boolean | Prisma.BudgetMasterDefaultArgs<ExtArgs>
   event_name?: boolean | Prisma.EventNameDefaultArgs<ExtArgs>
@@ -3806,9 +4034,9 @@ export type EventProposalIncludeCreateManyAndReturn<ExtArgs extends runtime.Type
   updated_by?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type EventProposalIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+  department?: boolean | Prisma.DivisionDefaultArgs<ExtArgs>
   vertical?: boolean | Prisma.VerticalDefaultArgs<ExtArgs>
-  region?: boolean | Prisma.RegionDefaultArgs<ExtArgs>
+  region?: boolean | Prisma.ZoneDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   budget_master?: boolean | Prisma.BudgetMasterDefaultArgs<ExtArgs>
   event_name?: boolean | Prisma.EventNameDefaultArgs<ExtArgs>
@@ -3819,9 +4047,9 @@ export type EventProposalIncludeUpdateManyAndReturn<ExtArgs extends runtime.Type
 export type $EventProposalPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "EventProposal"
   objects: {
-    department: Prisma.$DepartmentPayload<ExtArgs>
+    department: Prisma.$DivisionPayload<ExtArgs>
     vertical: Prisma.$VerticalPayload<ExtArgs>
-    region: Prisma.$RegionPayload<ExtArgs>
+    region: Prisma.$ZonePayload<ExtArgs>
     branch: Prisma.$BranchPayload<ExtArgs>
     budget_master: Prisma.$BudgetMasterPayload<ExtArgs>
     event_name: Prisma.$EventNamePayload<ExtArgs>
@@ -3832,6 +4060,7 @@ export type $EventProposalPayload<ExtArgs extends runtime.Types.Extensions.Inter
     report: Prisma.$EventReportPayload<ExtArgs> | null
     leads: Prisma.$LeadPayload<ExtArgs>[]
     importExportLogs: Prisma.$ImportExportLogPayload<ExtArgs>[]
+    machineStudies: Prisma.$MachineStudyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4252,9 +4481,9 @@ readonly fields: EventProposalFieldRefs;
  */
 export interface Prisma__EventProposalClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  department<T extends Prisma.DepartmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DepartmentDefaultArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  department<T extends Prisma.DivisionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DivisionDefaultArgs<ExtArgs>>): Prisma.Prisma__DivisionClient<runtime.Types.Result.GetResult<Prisma.$DivisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   vertical<T extends Prisma.VerticalDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.VerticalDefaultArgs<ExtArgs>>): Prisma.Prisma__VerticalClient<runtime.Types.Result.GetResult<Prisma.$VerticalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  region<T extends Prisma.RegionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegionDefaultArgs<ExtArgs>>): Prisma.Prisma__RegionClient<runtime.Types.Result.GetResult<Prisma.$RegionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  region<T extends Prisma.ZoneDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ZoneDefaultArgs<ExtArgs>>): Prisma.Prisma__ZoneClient<runtime.Types.Result.GetResult<Prisma.$ZonePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   budget_master<T extends Prisma.BudgetMasterDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BudgetMasterDefaultArgs<ExtArgs>>): Prisma.Prisma__BudgetMasterClient<runtime.Types.Result.GetResult<Prisma.$BudgetMasterPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   event_name<T extends Prisma.EventNameDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventNameDefaultArgs<ExtArgs>>): Prisma.Prisma__EventNameClient<runtime.Types.Result.GetResult<Prisma.$EventNamePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
@@ -4265,6 +4494,7 @@ export interface Prisma__EventProposalClient<T, Null = never, ExtArgs extends ru
   report<T extends Prisma.EventProposal$reportArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventProposal$reportArgs<ExtArgs>>): Prisma.Prisma__EventReportClient<runtime.Types.Result.GetResult<Prisma.$EventReportPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   leads<T extends Prisma.EventProposal$leadsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventProposal$leadsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   importExportLogs<T extends Prisma.EventProposal$importExportLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventProposal$importExportLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImportExportLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  machineStudies<T extends Prisma.EventProposal$machineStudiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventProposal$machineStudiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MachineStudyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4821,6 +5051,30 @@ export type EventProposal$importExportLogsArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.ImportExportLogScalarFieldEnum | Prisma.ImportExportLogScalarFieldEnum[]
+}
+
+/**
+ * EventProposal.machineStudies
+ */
+export type EventProposal$machineStudiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MachineStudy
+   */
+  select?: Prisma.MachineStudySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MachineStudy
+   */
+  omit?: Prisma.MachineStudyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MachineStudyInclude<ExtArgs> | null
+  where?: Prisma.MachineStudyWhereInput
+  orderBy?: Prisma.MachineStudyOrderByWithRelationInput | Prisma.MachineStudyOrderByWithRelationInput[]
+  cursor?: Prisma.MachineStudyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MachineStudyScalarFieldEnum | Prisma.MachineStudyScalarFieldEnum[]
 }
 
 /**
