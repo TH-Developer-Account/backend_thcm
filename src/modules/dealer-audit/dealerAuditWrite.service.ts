@@ -66,6 +66,12 @@ const DEALER_EDITABLE: string[] = [
 	AUDIT_STATUS.IN_PROGRESS,
 ];
 const REVIEWABLE: string[] = [AUDIT_STATUS.UNDER_REVIEW];
+const DECISIONS: string[] = [
+	"PENDING",
+	"ACCEPTED",
+	"CLARIFICATION_REQUIRED",
+	"NOT_APPLICABLE",
+];
 
 type Audit = Awaited<ReturnType<typeof loadAuditOrThrow>>;
 type Item = Audit["template"]["items"][number];
@@ -536,6 +542,9 @@ export async function reviewItem(req: Request, res: Response) {
 	if (!response) throw new ApiError(409, "The dealer has not answered this");
 
 	const decision = String(req.body?.decision ?? "PENDING");
+	if (!DECISIONS.includes(decision)) {
+		throw new ApiError(400, "Choose a valid decision");
+	}
 	const score = assertScore(item, req.body?.reviewer_score);
 	const remarks = text(req.body?.reviewer_remarks, "Remarks");
 	const reason = text(req.body?.score_change_reason, "Reason");

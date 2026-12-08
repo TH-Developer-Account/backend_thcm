@@ -11,13 +11,12 @@ import {
   startMedicalClaimImportWorker,
   startEventReportGenerationWorker,
   startMachineTelemetrySyncWorker,
-  // startMachineBillingSyncWorker, — TEMPORARILY disabled, see note below
+  startMachineBillingSyncWorker,
   startCrfShortfallAutoResolveWorker,
 } from "./workers";
-import { registerMachineTelemetrySyncSchedule } from "@modules/machine-telemetry/machineTelemetry.queue";
-// registerMachineBillingSyncSchedule import also disabled — see note below
-// import { registerMachineBillingSyncSchedule } from "@modules/machine-billing/machineBilling.queue";
 import { registerCrfShortfallAutoResolveSchedule } from "@map/crf/crfShortfallAutoResolve.queue";
+import { registerMachineTelemetrySyncSchedule } from "@modules/machine-telemetry/machineTelemetry.queue";
+import { registerMachineBillingSyncSchedule } from "@modules/machine-billing/machineBilling.queue";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // worker.ts — separate process entry point
@@ -59,8 +58,8 @@ const workers = [
   startMedicalClaimImportWorker(),
   startEventReportGenerationWorker(),
   startMachineTelemetrySyncWorker(),
-  // startMachineBillingSyncWorker(),
   startCrfShortfallAutoResolveWorker(),
+  startMachineBillingSyncWorker(),
 ];
 
 console.info(`[Worker] ${workers.length} workers running`);
@@ -82,12 +81,12 @@ registerMachineTelemetrySyncSchedule().catch((error) => {
 // `workers` array. Not calling this again doesn't remove the schedule
 // that's already registered in Redis from before; it just avoids
 // re-confirming it while the worker that would consume it is also off.
-// registerMachineBillingSyncSchedule().catch((error) => {
-//   console.error(
-//     "[Worker] Failed to register machine billing sync schedule:",
-//     error,
-//   );
-// });
+registerMachineBillingSyncSchedule().catch((error) => {
+  console.error(
+    "[Worker] Failed to register machine billing sync schedule:",
+    error,
+  );
+});
 
 // Registers the hourly repeat rule for the CRF shortfall auto-resolve
 // sweep. Same de-duplication guarantee as above — safe on every restart.

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import ApiError from "@shared/utils/apiError";
 import * as cycleService from "./dealerAuditCycle.service";
+import { notifyDealer } from "./dealerAuditDeadline.job";
 
 // POST /dealer-audit/cycles
 export const launchDealerAuditCycle = async (
@@ -13,6 +14,16 @@ export const launchDealerAuditCycle = async (
 		if (!userId) throw new ApiError(401, "Unauthorized");
 		const result = await cycleService.launchDealerAuditCycle(userId, req.body);
 		res.status(201).json({ success: true, data: result });
+		// Tell each dealer, without holding up the admin. notifyDealer never throws.
+		void (async () => {
+			for (const auditId of result.audit_ids) {
+				await notifyDealer(
+					auditId,
+					"New audit assigned",
+					`Complete your self-assessment by ${String(req.body?.due_date).slice(0, 10)}.`,
+				);
+			}
+		})();
 	} catch (error) {
 		next(error);
 	}

@@ -211,7 +211,8 @@ export const createCppRequest = async (req: Request, res: Response) => {
 				...(data as object),
 				workspaceId,
 				initiatedById: userId,
-				referenceNumber: generateCppReferenceNumber(),
+				// Taken under the transaction's lock, so two drafts cannot share a number.
+				referenceNumber: await generateCppReferenceNumber(tx),
 				status: CPP_STATUS.DRAFT,
 			},
 		});
@@ -254,7 +255,10 @@ export const getCppRequestById = async (req: Request, res: Response) => {
 	const id = idOf(req);
 
 	const detail = await loadDetail(id, workspaceId);
-	const activeWorkflow = await getActiveWorkflowForSubject(CPP_SUBJECT_TYPE, id);
+	const activeWorkflow = await getActiveWorkflowForSubject(
+		CPP_SUBJECT_TYPE,
+		id,
+	);
 	res.status(200).json({ success: true, data: { ...detail, activeWorkflow } });
 };
 
@@ -277,7 +281,9 @@ const approvalSubjectIds = async (
 					: {}),
 			},
 		},
-		select: { stage: { select: { workflow: { select: { subjectId: true } } } } },
+		select: {
+			stage: { select: { workflow: { select: { subjectId: true } } } },
+		},
 	});
 	return [...new Set(approvals.map((a) => a.stage.workflow.subjectId))];
 };
@@ -372,7 +378,11 @@ export const closeCppRequest = async (req: Request, res: Response) => {
 			where: {
 				approverId: userId,
 				stage: {
-					workflow: { subjectType: CPP_SUBJECT_TYPE, subjectId: id, isActive: true },
+					workflow: {
+						subjectType: CPP_SUBJECT_TYPE,
+						subjectId: id,
+						isActive: true,
+					},
 				},
 			},
 			select: { id: true },
@@ -384,7 +394,10 @@ export const closeCppRequest = async (req: Request, res: Response) => {
 		}),
 	]);
 	if (!onWorkflow && !isTcs)
-		throw new ApiError(403, "Only TCS or an approver of this CPP request can close it");
+		throw new ApiError(
+			403,
+			"Only TCS or an approver of this CPP request can close it",
+		);
 
 	await prisma.$transaction(async (tx) => {
 		await tx.cppRequest.update({
@@ -421,7 +434,10 @@ export const uploadCppAttachment = async (req: Request, res: Response) => {
 
 	const type = String(req.body?.type ?? "");
 	if (!(CPP_ATTACHMENT_TYPES as readonly string[]).includes(type))
-		throw new ApiError(400, `type must be one of: ${CPP_ATTACHMENT_TYPES.join(", ")}`);
+		throw new ApiError(
+			400,
+			`type must be one of: ${CPP_ATTACHMENT_TYPES.join(", ")}`,
+		);
 	const attachmentType = type as CppAttachmentType;
 
 	const file = req.file;
@@ -478,7 +494,10 @@ export const uploadCppAttachment = async (req: Request, res: Response) => {
 					parsedData,
 				},
 			});
-			await tx.cppRequest.update({ where: { id }, data: { updated_at: new Date() } });
+			await tx.cppRequest.update({
+				where: { id },
+				data: { updated_at: new Date() },
+			});
 			return row;
 		})
 		.catch(async (error) => {
@@ -512,7 +531,10 @@ export const deleteCppAttachment = async (req: Request, res: Response) => {
 
 	await prisma.$transaction(async (tx) => {
 		await tx.cppAttachment.delete({ where: { id: attachmentId } });
-		await tx.cppRequest.update({ where: { id }, data: { updated_at: new Date() } });
+		await tx.cppRequest.update({
+			where: { id },
+			data: { updated_at: new Date() },
+		});
 	});
 	await deleteReportImage(attachment.s3Key).catch(() => undefined);
 
@@ -531,17 +553,21 @@ export const previewCppApproval = async (req: Request, res: Response) => {
 // POST /cpp/:id/submit
 export const submitCppRequest = async (req: Request, res: Response) => {
 	const data = await submitApproval({ id: idOf(req), ...callerOf(req) });
-	res
-		.status(200)
-		.json({ success: true, message: "CPP request submitted for approval", data });
+	res.status(200).json({
+		success: true,
+		message: "CPP request submitted for approval",
+		data,
+	});
 };
 
 // POST /cpp/:id/resubmit — after a clarification, restarts the approval.
 export const resubmitCppRequest = async (req: Request, res: Response) => {
 	const data = await resubmitApproval({ id: idOf(req), ...callerOf(req) });
-	res
-		.status(200)
-		.json({ success: true, message: "CPP request resubmitted for approval", data });
+	res.status(200).json({
+		success: true,
+		message: "CPP request resubmitted for approval",
+		data,
+	});
 };
 
 /* ================================== export ================================= */
@@ -598,7 +624,11 @@ const loadMatrix = async (workspaceId: string) => {
 	const people = await loadPeople([...new Set(rows.map((r) => r.userId))]);
 	const usage = roleUsage();
 
-	const assignments: Array<{ roleKey: string; scope: string; users: CppPerson[] }> = [];
+	const assignments: Array<{
+		roleKey: string;
+		scope: string;
+		users: CppPerson[];
+	}> = [];
 	for (const row of rows) {
 		let slot = assignments.find(
 			(s) => s.roleKey === row.roleKey && s.scope === row.scope,
@@ -675,9 +705,14 @@ export const saveApprovalMatrix = async (req: Request, res: Response) => {
 	const allIds = [...new Set(updates.flatMap((u) => u.userIds))];
 	const people = await loadPeople(allIds);
 	if (allIds.some((id) => !people.has(id)))
-		throw new ApiError(400, "Some selected users no longer exist. Reload and try again.");
+		throw new ApiError(
+			400,
+			"Some selected users no longer exist. Reload and try again.",
+		);
 
-	const current = await prisma.cppSlotAssignment.findMany({ where: { workspaceId } });
+	const current = await prisma.cppSlotAssignment.findMany({
+		where: { workspaceId },
+	});
 	const before = rowsToSlotMap(current);
 	const after = rowsToSlotMap(current);
 	for (const update of updates)
@@ -708,7 +743,9 @@ export const saveApprovalMatrix = async (req: Request, res: Response) => {
 					})),
 				});
 		}
-		await logAction(tx, workspaceId, userId, "CPP_MATRIX_UPDATED", { target: CPP_MATRIX_LOG_TARGET });
+		await logAction(tx, workspaceId, userId, "CPP_MATRIX_UPDATED", {
+			target: CPP_MATRIX_LOG_TARGET,
+		});
 	});
 
 	const templates = await refreshTemplates(workspaceId, userId, before);
@@ -734,11 +771,14 @@ export const replaceMatrixUser = async (req: Request, res: Response) => {
 		!toUserId
 	)
 		throw new ApiError(400, "fromUserId and toUserId are required");
-	if (fromUserId === toUserId) throw new ApiError(400, "Pick two different people");
+	if (fromUserId === toUserId)
+		throw new ApiError(400, "Pick two different people");
 	if (!(await loadPeople([toUserId])).has(toUserId))
 		throw new ApiError(400, "The replacement user was not found");
 
-	const rows = await prisma.cppSlotAssignment.findMany({ where: { workspaceId } });
+	const rows = await prisma.cppSlotAssignment.findMany({
+		where: { workspaceId },
+	});
 	const plan = planReplaceUser(rows, fromUserId, toUserId);
 	const changed = plan.updates.length + plan.deletes.length;
 	if (changed === 0)
@@ -751,12 +791,20 @@ export const replaceMatrixUser = async (req: Request, res: Response) => {
 				data: { userId: toUserId, updatedById: userId },
 			});
 		if (plan.deletes.length)
-			await tx.cppSlotAssignment.deleteMany({ where: { id: { in: plan.deletes } } });
-		await logAction(tx, workspaceId, userId, "CPP_MATRIX_USER_REPLACED", { target: CPP_MATRIX_LOG_TARGET });
+			await tx.cppSlotAssignment.deleteMany({
+				where: { id: { in: plan.deletes } },
+			});
+		await logAction(tx, workspaceId, userId, "CPP_MATRIX_USER_REPLACED", {
+			target: CPP_MATRIX_LOG_TARGET,
+		});
 	});
 
 	// The new person is swapped into the templates too, and requests still waiting move to them.
-	const templates = await refreshTemplates(workspaceId, userId, rowsToSlotMap(rows));
+	const templates = await refreshTemplates(
+		workspaceId,
+		userId,
+		rowsToSlotMap(rows),
+	);
 	res.status(200).json({
 		success: true,
 		message: `Replaced in ${changed} role(s)`,
@@ -769,7 +817,9 @@ export const replaceMatrixUser = async (req: Request, res: Response) => {
 export const searchMatrixUsers = async (req: Request, res: Response) => {
 	const { workspaceId } = callerOf(req);
 	const search =
-		typeof req.query.search === "string" ? req.query.search.trim().slice(0, 60) : "";
+		typeof req.query.search === "string"
+			? req.query.search.trim().slice(0, 60)
+			: "";
 	const contains = { contains: search, mode: "insensitive" as const };
 
 	const users = await prisma.user.findMany({
@@ -777,7 +827,13 @@ export const searchMatrixUsers = async (req: Request, res: Response) => {
 			is_active: true,
 			workspaceUsers: { some: { workspaceId } },
 			...(search
-				? { OR: [{ first_name: contains }, { last_name: contains }, { email: contains }] }
+				? {
+						OR: [
+							{ first_name: contains },
+							{ last_name: contains },
+							{ email: contains },
+						],
+					}
 				: {}),
 		},
 		select: PERSON_SELECT,
