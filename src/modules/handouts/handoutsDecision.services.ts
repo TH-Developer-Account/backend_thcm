@@ -9,20 +9,46 @@
 // (see handouts.services.ts's createHandout and handoutsAccess.helper.ts).
 // cancel now also closes out the WorkflowInstance (see cancelHandout below)
 // — the same `isActive: false` pattern approveHandout already uses for its
-// stock-shortfall path. clarify/cannot-fulfil/deliver are UNCHANGED — none
-// of them has a generic-engine equivalent (the kernel models approve/
-// reject, not "send back for clarification" as a single-stage
-// no-iteration operation, and has no concept of "delivery" at all), so
-// they stay exactly the Handout-specific side channel they always were,
-// never touching the WorkflowInstance. That boundary is deliberate, not a
-// gap: see the chat history for why clarify/resubmit weren't moved onto
-// clarifyStageController/activateFirstStageController (that logic lives in
-// workflow.controller.ts as request/response-coupled controller code, not
-// as a reusable service function, and Handouts' single fixed stage never
-// needs the iteration-editing it exists for).
+// stock-shortfall path. clarify/cannot-fulfil/deliver are UNCHANGED apart
+// from the budget wiring below — none of them has a generic-engine
+// equivalent (the kernel models approve/reject, not "send back for
+// clarification" as a single-stage no-iteration operation, and has no
+// concept of "delivery" at all), so they stay exactly the Handout-specific
+// side channel they always were, never touching the WorkflowInstance. That
+// boundary is deliberate, not a gap: see the chat history for why clarify/
+// resubmit weren't moved onto clarifyStageController/
+// activateFirstStageController (that logic lives in workflow.controller.ts
+// as request/response-coupled controller code, not as a reusable service
+// function, and Handouts' single fixed stage never needs the
+// iteration-editing it exists for).
+//
+// ✅ NEW (this pass) — budget commit/allocate/replenish, mirroring EPC's
+// three-way mapping in crfOrder.services.ts / epc.controller.ts:
+//   - commitBudget  → runHandoutFinalApprovalHook, on final approval.
+//     Amount is Σ(item.rate × item.quantity), computed here rather than
+//     stored — HandoutItem rows are frozen by this point (resubmitHandout
+//     only ever runs pre-approval), so this is exactly getHandoutDetail's
+//     own totalAmount computation, just at commit time instead of at read
+//     time. budgetMasterId comes off the request itself, resolved at
+//     creation (see handouts.services.ts's resolveHandoutBudget) — never
+//     re-resolved here.
+//   - markAllocated → deliverHandout (APPROVED -> CLOSED), Handouts'
+//     equivalent of EPC's CONDUCTED — "it happened".
+//   - replenishBudget → cannotFulfilHandout (APPROVED -> CANNOT_FULFIL,
+//     manual, post-approval) — budget was already committed by this point,
+//     so it needs giving back. Deliberately NOT called from:
+//       - cancelHandout: only reachable from PENDING_APPROVAL/
+//         CLARIFICATION_REQUESTED (pre-approval), so nothing has been
+//         committed yet.
+//       - approveHandout's own automatic stock-shortfall -> CANNOT_FULFIL
+//         path: that fires BEFORE approveStage/commitBudget ever runs, for
+//         the same reason — nothing committed yet to give back.
+//     Both of those were pre-existing design decisions, confirmed in chat,
+//     not something this pass needed to add.
 
 import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
+import logger from "@shared/utils/logger";
 // Per project convention, import another module's integration only through
 // its barrel (index.ts), never thcmShop.client directly.
 import { thcmShopClient } from "@modules/map/crf/shopify";
@@ -31,6 +57,14 @@ import { thcmShopClient } from "@modules/map/crf/shopify";
 // relative, so there's nothing existing to copy the alias from. Adjust to
 // whatever your tsconfig actually maps kernel/workflow to.
 import { approveStage, rejectStage } from "@kernel/workflow/workflow.service";
+// ✅ NEW — same kernel/ location budgetTransaction.service.ts's own header
+// names (kernel/budget/budgetTransaction.service.ts), alongside kernel/
+// workflow/ above. Adjust the alias if your tsconfig maps it differently.
+import {
+  commitBudget,
+  markAllocated,
+  replenishBudget,
+} from "@kernel/budget/budgetTransaction.service";
 import {
   HANDOUT_STATUS,
   HANDOUT_FULFILLMENT_TYPE,
@@ -152,17 +186,27 @@ const executeHandoutOrderPlacement = async (handoutId: string) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// runHandoutFinalApprovalHook  ✅ NEW
+// runHandoutFinalApprovalHook
 //
 // Wired into kernel/workflow/workflowSubject.helper.ts's
 // postFinalApprovalHooks.HANDOUT_REQUEST — called by the generic engine's
 // approveStage strictly AFTER its own transaction (which already flipped
 // HandoutRequest.status to APPROVED via updateSubjectStatus) has committed.
 //
-// Two things this hook owns that the generic engine has no notion of:
+// Three things this hook owns that the generic engine has no notion of:
 //   1. approvedAt — updateSubjectStatus only ever writes `status`; the
 //      dedicated timestamp column is Handout's own concern.
-//   2. Placing the Shopify order — same post-commit-only, Shopify-can-fail-
+//   2. ✅ NEW — committing against the budget resolved at creation time
+//      (handouts.services.ts's resolveHandoutBudget). commitBudget doesn't
+//      throw on insufficient budget — it returns
+//      { budgetCommitFailed: true, reason } (see
+//      kernel/budget/budgetTransaction.service.ts) — so that's surfaced on
+//      the returned Record rather than caught, same shape as
+//      orderPlacementFailed below. A missing budgetMasterId (shouldn't
+//      happen — resolveHandoutBudget always sets one at creation — but the
+//      column is nullable) is treated the same way rather than crashing
+//      the hook.
+//   3. Placing the Shopify order — same post-commit-only, Shopify-can-fail-
 //      without-failing-the-approval posture EVENT_PROPOSAL's own hook
 //      (runEventProposalFinalApprovalHooks) already follows: approveStage's
 //      caller wraps this call in try/catch and logs a failure rather than
@@ -172,6 +216,11 @@ const executeHandoutOrderPlacement = async (handoutId: string) => {
 //      additionally lets that failure surface to the frontend as a toast
 //      on the approve response itself — same reasoning as EPC's
 //      { stockCheckFailed }.
+//
+// The budget commit and the Shopify order placement are independent of each
+// other — a budget shortfall doesn't block placing the order, and an order
+// failure doesn't block the commit. Both failure flags can come back
+// together on the same response.
 //
 // The stock-availability check itself is NOT repeated here — approveHandout
 // below already ran it, authoritatively, BEFORE ever calling the generic
@@ -188,13 +237,55 @@ export const runHandoutFinalApprovalHook = async (
     data: { approvedAt: new Date() },
   });
 
+  const result: Record<string, unknown> = {};
+
+  // ✅ NEW — commit against the budget resolved at creation time. Amount is
+  // computed here, not stored — mirrors getHandoutDetail's own totalAmount
+  // computation exactly, since items are frozen by the time a handout
+  // reaches approval.
+  const handoutForCommit = await prisma.handoutRequest.findUnique({
+    where: { id: handoutId },
+    select: {
+      budgetMasterId: true,
+      items: { select: { rate: true, quantity: true } },
+    },
+  });
+
+  if (!handoutForCommit?.budgetMasterId) {
+    result.budgetCommitFailed = true;
+    result.budgetCommitError =
+      "Handout has no budgetMasterId resolved — cannot commit budget";
+    logger.error(
+      `[handoutsDecision.services] Handout ${handoutId} has no budgetMasterId at approval — budget commit skipped`,
+    );
+  } else {
+    const amount = handoutForCommit.items.reduce(
+      (sum, item) => sum + item.quantity * Number(item.rate ?? 0),
+      0,
+    );
+    const commitResult = await commitBudget({
+      budgetMasterId: handoutForCommit.budgetMasterId,
+      subjectType: "HANDOUT_REQUEST",
+      subjectId: handoutId,
+      amount,
+    });
+    if (commitResult.budgetCommitFailed) {
+      result.budgetCommitFailed = true;
+      result.budgetCommitError = commitResult.reason;
+      logger.error(
+        `[handoutsDecision.services] Budget commit failed for handout ${handoutId}: ${commitResult.reason}`,
+      );
+    }
+  }
+
   try {
     await executeHandoutOrderPlacement(handoutId);
   } catch (error: any) {
-    return { orderPlacementFailed: true, orderPlacementError: error.message };
+    result.orderPlacementFailed = true;
+    result.orderPlacementError = error.message;
   }
 
-  return {};
+  return result;
 };
 
 // ── Approve ──────────────────────────────────────────────────────────────────
@@ -207,6 +298,10 @@ export const runHandoutFinalApprovalHook = async (
 // shortfall is a Handout-specific terminal outcome the kernel has no
 // concept of, so the WorkflowInstance is explicitly closed out (isActive:
 // false) rather than left dangling IN_PROGRESS forever.
+//
+// No budget action on this shortfall path — it fires BEFORE approveStage
+// (and therefore before runHandoutFinalApprovalHook's commitBudget) ever
+// runs, so nothing has been committed yet to give back. See file header.
 export const approveHandout = async (actor: Actor, handoutId: string) => {
   const access = await getHandoutAccess(actor, handoutId);
   assertHandoutAccess(access);
@@ -290,7 +385,8 @@ export const approveHandout = async (actor: Actor, handoutId: string) => {
   // updateSubjectStatus), writes its own ActivityLog "APPROVED" entry with
   // a real workflowId/stageId, sends the generic "fully approved"
   // notification to the requester, and then — strictly post-commit — runs
-  // runHandoutFinalApprovalHook above (approvedAt + Shopify order).
+  // runHandoutFinalApprovalHook above (approvedAt + budget commit + Shopify
+  // order).
   const hookResult = await approveStage({
     stageId: access.activeStageId,
     userId: actor.id,
@@ -304,11 +400,18 @@ export const approveHandout = async (actor: Actor, handoutId: string) => {
 
   const detail = await getHandoutDetail(actor, handoutId);
   // Surfaced so the approver sees it immediately rather than discovering a
-  // missing Shopify order only when the delivery team later opens the
-  // request — same posture as EPC's stockCheckFailed toast.
-  return hookResult?.orderPlacementFailed
-    ? { ...detail, orderPlacementFailed: true }
-    : detail;
+  // missing Shopify order / failed budget commit only when someone else
+  // later opens the request — same posture as EPC's stockCheckFailed toast.
+  return {
+    ...detail,
+    ...(hookResult?.orderPlacementFailed ? { orderPlacementFailed: true } : {}),
+    ...(hookResult?.budgetCommitFailed
+      ? {
+          budgetCommitFailed: true,
+          budgetCommitError: hookResult.budgetCommitError,
+        }
+      : {}),
+  };
 };
 
 // ── Reject ───────────────────────────────────────────────────────────────────
@@ -337,7 +440,8 @@ export const rejectHandout = async (
   // updateSubjectStatus) and sends the generic "rejected" notification —
   // but it writes no ActivityLog entry of its own (unlike approveStage),
   // and knows nothing of the dedicated rejectionReason column, so both are
-  // still this file's job, as a small follow-up write.
+  // still this file's job, as a small follow-up write. No budget action —
+  // a rejection never reached APPROVED, so nothing was ever committed.
   await rejectStage({
     stageId: access.activeStageId,
     userId: actor.id,
@@ -367,7 +471,8 @@ export const rejectHandout = async (
 // UNCHANGED apart from isApprover now resolving from the active workflow
 // stage (handoutsAccess.helper.ts) instead of a fixed env-var identity —
 // clarify itself stays a pure HandoutRequest status flip, never touching
-// the WorkflowInstance. See file header for why.
+// the WorkflowInstance, and never touches budget either — it only ever
+// fires pre-approval, before any commit exists.
 export const clarifyHandout = async (
   actor: Actor,
   handoutId: string,
@@ -412,16 +517,15 @@ export const clarifyHandout = async (
 };
 
 // ── Cancel (requester, PENDING_APPROVAL or CLARIFICATION_REQUESTED) ────────
-// ✅ CHANGED — now closes out the WorkflowInstance (isActive: false) in the
-// same transaction as the status update, same as approveHandout's
-// stock-shortfall path above. Before this, cancelling left the
-// WorkflowInstance sitting IN_PROGRESS forever: harmless for
-// isApprover/getActiveHandoutStage (both already gate on the
-// HandoutRequest's own status first), but it meant a cancelled request's
-// workflow was indistinguishable, in the WorkflowInstance table alone,
-// from one still genuinely awaiting approval — a trap for any future query
-// written against WorkflowInstance.isActive directly instead of going
-// through HandoutRequest.status.
+// ✅ CHANGED (pre-existing) — closes out the WorkflowInstance (isActive:
+// false) in the same transaction as the status update, same as
+// approveHandout's stock-shortfall path above.
+//
+// No budget action here, same reasoning as clarifyHandout above — this
+// transition is only ever reachable from PENDING_APPROVAL/
+// CLARIFICATION_REQUESTED (see HANDOUT_STATUS_TRANSITIONS), i.e. strictly
+// pre-approval, so nothing has been committed against the budget yet for
+// there to be anything to replenish.
 export const cancelHandout = async (
   actor: Actor,
   handoutId: string,
@@ -473,14 +577,25 @@ export const cancelHandout = async (
 };
 
 // ── Cannot fulfil (manual — delivery team, post-approval) ──────────────────
-// UNCHANGED — isDeliveryTeam stays a fixed identity (see file header), so
-// nothing about the approver-resolution change touches this function. Note
-// this path runs post-approval, when the workflow is already closed out by
+// UNCHANGED apart from the budget wiring below — isDeliveryTeam stays a
+// fixed identity (see file header), so nothing about the approver-
+// resolution change touches this function. Note this path runs
+// post-approval, when the workflow is already closed out by
 // approveHandout — there's nothing left on the WorkflowInstance for this
 // function to close.
 // Distinct entry point from approveHandout()'s automatic transition: this
 // one fires when the delivery team discovers, after approval, that an item
 // can't actually be handed out (damaged stock, discontinued line, etc.).
+//
+// ✅ NEW — replenishBudget call. This is the one CANNOT_FULFIL path that
+// DOES need it: by the time this runs, the handout is APPROVED, meaning
+// runHandoutFinalApprovalHook's commitBudget already ran against it.
+// replenishBudget computes its own net-to-give-back from the ledger (see
+// kernel/budget/budgetTransaction.service.ts) and never throws — a failure
+// here is logged, not surfaced to the caller as an error, so a budget-ledger
+// hiccup can never block the delivery team from recording a genuine
+// cannot-fulfil. Same "log, don't fail an already-committed state change"
+// posture epc.controller.ts's own replenishBudget call follows.
 export const cannotFulfilHandout = async (
   actor: Actor,
   handoutId: string,
@@ -504,6 +619,19 @@ export const cannotFulfilHandout = async (
     where: { id: handoutId },
     data: { status: HANDOUT_STATUS.CANNOT_FULFIL, cannotFulfilReason: comment },
   });
+
+  try {
+    await replenishBudget({
+      subjectType: "HANDOUT_REQUEST",
+      subjectId: handoutId,
+      actorId: actor.id,
+    });
+  } catch (error: any) {
+    logger.error(
+      `[handoutsDecision.services] Budget replenish failed for handout ${handoutId}: ${error.message}`,
+    );
+  }
+
   await prisma.activityLog.create({
     data: {
       subjectType: "HANDOUT_REQUEST",
@@ -526,7 +654,16 @@ export const cannotFulfilHandout = async (
 };
 
 // ── Deliver (delivery team, APPROVED -> CLOSED) ─────────────────────────────
-// UNCHANGED — same reasoning as cannotFulfilHandout above.
+// UNCHANGED apart from the budget wiring below — same reasoning as
+// cannotFulfilHandout above.
+//
+// ✅ NEW — markAllocated call, Handouts' equivalent of EPC's CONDUCTED:
+// "it happened" relabels the already-committed amount as allocated, it
+// never moves money (see kernel/budget/budgetTransaction.service.ts's own
+// header). Never throws, so no try/catch needed around it — but logged
+// defensively isn't necessary either way since it's a void-returning
+// updateMany with nothing to fail on in practice; left uncaught, matching
+// markAllocated's own contract.
 export type DeliverHandoutInput = {
   handedToName: string;
   deliveredOn: string; // ISO datetime
@@ -575,6 +712,8 @@ export const deliverHandout = async (
       deliveryNote: input.note?.trim() || null,
     },
   });
+
+  await markAllocated({ subjectType: "HANDOUT_REQUEST", subjectId: handoutId });
 
   await prisma.activityLog.create({
     data: {

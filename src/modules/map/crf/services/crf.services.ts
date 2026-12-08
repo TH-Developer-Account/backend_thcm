@@ -1,7 +1,32 @@
 /**
  * modules/map/crf.service.ts
  *
- * Service layer for CRF line items (printed material / artwork / souvenirs).
+ * Service layer for CRF line items (printed material / artwork / souvenirs)
+ * AND, as of this change, the recipient + shipping-address dispatch
+ * details — captured here, at draft time, instead of only after EPC
+ * approval. Previously a CRF's souvenir lines were chosen now and its
+ * dispatch details only afterwards (crfDispatch.services.ts, gated on
+ * APPROVED/STOCK_SHORTFALL/ORDER_FAILED) — fine when placing the Shopify
+ * order was itself a manual, later step. It stopped being fine once EPC
+ * approval started placing the order automatically the moment stock is
+ * available (see crfOrder.services.ts's runPostApprovalStockCheck): with
+ * no dispatch details yet on the CRF, that immediate placement always
+ * failed (executeOrderPlacement's "Dispatch details must be completed
+ * before placing the order"), silently, because the failure is swallowed
+ * as a system-triggered path. So dispatch details must exist by the time
+ * approval happens — the only point that's guaranteed is "before/at the
+ * time souvenirs are added to the CRF", hence capturing them here.
+ *
+ * `dispatchDetails` is REQUIRED on create/replace only when the item set
+ * being saved includes at least one SOUVENIR line (printed-material/
+ * artwork-only CRFs never place a Shopify order, so they have nothing to
+ * ship). It stays optional and fully overwritable for as long as the CRF
+ * is OPEN — crfDispatch.services.ts's PUT /crf/:crfId/dispatch-details
+ * remains the only way to change it once the CRF leaves OPEN (the
+ * "editable until ORDERED" rule). Validation itself lives in
+ * crfDispatchFields.helper.ts, shared by both files so the two can never
+ * validate the same fields two different ways.
+ *
  * Pulled out of crf.controller.ts, which today embeds Prisma calls,
  * validation and ActivityLog writes directly in the controller, with the
  * same item-validation block copy-pasted between createCRF and updateCRF,
@@ -44,6 +69,10 @@ import {
   computeCrfPermissions,
   EPC_EDITABLE_STATUSES,
 } from "@map/crf/crfAccess.helper";
+import {
+  buildDispatchFields,
+  type DispatchDetailsInput,
+} from "@map/crf/services/crfDispatchFields.helper";
 
 type Actor = AccessActor & { id: string };
 
@@ -253,6 +282,50 @@ async function assertEpcEditable(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// resolveDraftDispatchFields — dispatchDetails handling shared by createCrf
+// and replaceCrfItems:
+//   - item set has a SOUVENIR line + dispatchDetails given  → validate it,
+//     return the fields to write.
+//   - item set has a SOUVENIR line + no dispatchDetails given → fall back to
+//     what's already on the CRF row (editing lines without touching
+//     dispatch details, e.g. adding a printed-material line to a CRF that
+//     already has its souvenirs + address from an earlier save); if THAT is
+//     also incomplete, 400 — a souvenir line can never be saved without a
+//     deliverable address somewhere.
+//   - no SOUVENIR line + dispatchDetails given → still validate and save it
+//     (lets a proposer fill in dispatch details before adding souvenirs, or
+//     correct them on a printed-material/artwork-only CRF for later reuse).
+//   - no SOUVENIR line + none given → nothing to do.
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function resolveDraftDispatchFields(
+  tx: Prisma.TransactionClient,
+  hasSouvenirLine: boolean,
+  dispatchDetails: DispatchDetailsInput | undefined,
+  existing: {
+    recipientName: string | null;
+    addressLine1: string | null;
+  } | null,
+) {
+  if (dispatchDetails) {
+    return buildDispatchFields(tx, dispatchDetails);
+  }
+
+  if (!hasSouvenirLine) return null;
+
+  const alreadyComplete = Boolean(
+    existing?.recipientName && existing?.addressLine1,
+  );
+  if (!alreadyComplete) {
+    throw new ApiError(
+      400,
+      "dispatchDetails (recipient + shipping address) is required for a CRF with souvenir items",
+    );
+  }
+  return null;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // createCrf
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -260,6 +333,7 @@ export async function createCrf(
   actor: Actor,
   epcId: string,
   rawItems: CrfItemInput[],
+  dispatchDetails?: DispatchDetailsInput,
 ) {
   return prisma.$transaction(async (tx) => {
     await assertEpcEditable(tx, epcId);
@@ -267,11 +341,23 @@ export async function createCrf(
     const existing = await tx.cRF.findUnique({ where: { epcId } });
     if (existing) throw new ApiError(400, "CRF already exists for this EPC");
 
+    const hasSouvenirLine = rawItems.some(isShopifyItemInput);
+    const dispatchFields = await resolveDraftDispatchFields(
+      tx,
+      hasSouvenirLine,
+      dispatchDetails,
+      null,
+    );
+
     // crfNumber is intentionally left unset here — there is no agreed
     // generation rule yet for CRFs created after the migration (only a
     // one-time backfill rule for pre-existing rows). Flagged, not guessed.
     const crf = await tx.cRF.create({
-      data: { epcId, created_by_id: actor.id },
+      data: {
+        epcId,
+        created_by_id: actor.id,
+        ...(dispatchFields ?? {}),
+      },
     });
 
     const rows = await buildCrfItemRows(tx, crf.id, rawItems);
@@ -307,6 +393,7 @@ export async function replaceCrfItems(
   actor: Actor,
   crfId: string,
   rawItems: CrfItemInput[],
+  dispatchDetails?: DispatchDetailsInput,
 ) {
   const access = await getCrfAccess(actor, crfId);
   assertCrfAccess(access);
@@ -324,10 +411,25 @@ export async function replaceCrfItems(
   return prisma.$transaction(async (tx) => {
     await assertEpcEditable(tx, access.crf.epcId);
 
+    const hasSouvenirLine = rawItems.some(isShopifyItemInput);
+    const dispatchFields = await resolveDraftDispatchFields(
+      tx,
+      hasSouvenirLine,
+      dispatchDetails,
+      access.crf,
+    );
+
     await tx.crfItem.deleteMany({ where: { crfId } });
 
     const rows = await buildCrfItemRows(tx, crfId, rawItems);
     await tx.crfItem.createMany({ data: rows });
+
+    if (dispatchFields) {
+      await tx.cRF.update({
+        where: { id: crfId },
+        data: { ...dispatchFields, updated_by_id: actor.id },
+      });
+    }
 
     await tx.activityLog.create({
       data: {

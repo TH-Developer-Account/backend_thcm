@@ -77,6 +77,7 @@ export const ModelName = {
   Zone: 'Zone',
   Branch: 'Branch',
   BudgetMaster: 'BudgetMaster',
+  BudgetTransaction: 'BudgetTransaction',
   EventName: 'EventName',
   Division: 'Division',
   Designation: 'Designation',
@@ -175,6 +176,7 @@ export const UserScalarFieldEnum = {
   vertical: 'vertical',
   managerCode1: 'managerCode1',
   managerCode2: 'managerCode2',
+  verticalId: 'verticalId',
   location: 'location',
   designationId: 'designationId',
   divisionId: 'divisionId',
@@ -521,11 +523,35 @@ export const BudgetMasterScalarFieldEnum = {
   code: 'code',
   id_desc: 'id_desc',
   value: 'value',
+  budgetType: 'budgetType',
+  zoneId: 'zoneId',
+  verticalId: 'verticalId',
+  isActive: 'isActive',
+  sapTotalAmount: 'sapTotalAmount',
+  sapCommittedAmount: 'sapCommittedAmount',
+  sapAllocatedAmount: 'sapAllocatedAmount',
+  sapAvailableAmount: 'sapAvailableAmount',
+  mapCommittedAmount: 'mapCommittedAmount',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
 
 export type BudgetMasterScalarFieldEnum = (typeof BudgetMasterScalarFieldEnum)[keyof typeof BudgetMasterScalarFieldEnum]
+
+
+export const BudgetTransactionScalarFieldEnum = {
+  id: 'id',
+  budgetMasterId: 'budgetMasterId',
+  subjectType: 'subjectType',
+  subjectId: 'subjectId',
+  type: 'type',
+  amount: 'amount',
+  allocatedAt: 'allocatedAt',
+  actorId: 'actorId',
+  created_at: 'created_at'
+} as const
+
+export type BudgetTransactionScalarFieldEnum = (typeof BudgetTransactionScalarFieldEnum)[keyof typeof BudgetTransactionScalarFieldEnum]
 
 
 export const EventNameScalarFieldEnum = {
@@ -596,10 +622,15 @@ export const EPFScalarFieldEnum = {
   eventBudget: 'eventBudget',
   annualBudget: 'annualBudget',
   availableBudget: 'availableBudget',
+  allotedBudget: 'allotedBudget',
+  crfTotal: 'crfTotal',
   dealerName: 'dealerName',
   dealerPercent: 'dealerPercent',
   dealerShare: 'dealerShare',
+  tataHitachiPercent: 'tataHitachiPercent',
+  tataHitachiShare: 'tataHitachiShare',
   tataHitachiPoAmount: 'tataHitachiPoAmount',
+  dealerDebitAmount: 'dealerDebitAmount',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
@@ -636,6 +667,7 @@ export const CRFScalarFieldEnum = {
   addressValidatedAt: 'addressValidatedAt',
   souvenirTotalAtApproval: 'souvenirTotalAtApproval',
   shortfallAmount: 'shortfallAmount',
+  shortfallNotifiedAt: 'shortfallNotifiedAt',
   pendingDebitAmount: 'pendingDebitAmount',
   approvedAt: 'approvedAt',
   itemsChangedAt: 'itemsChangedAt',
@@ -722,6 +754,8 @@ export const HandoutRequestScalarFieldEnum = {
   addressCountry: 'addressCountry',
   addressGstin: 'addressGstin',
   requestedById: 'requestedById',
+  verticalId: 'verticalId',
+  budgetMasterId: 'budgetMasterId',
   rejectionReason: 'rejectionReason',
   clarificationReason: 'clarificationReason',
   cannotFulfilReason: 'cannotFulfilReason',

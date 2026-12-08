@@ -38,6 +38,12 @@ import {
 // approval-stage preview below: the same ADMIN-owned-template match rule
 // assignWorkflow uses when a handout is actually created.
 import { templateMatchResolvers } from "@kernel/workflow/workflow.helper";
+// ✅ NEW — same budget-availability read EPF's createEPF/updateEPF use
+// (modules/map/epf/epf.controller.ts), reused here rather than
+// reimplemented. See assertHandoutWithinAvailableBudget below for why
+// Handouts checks the WHOLE item total, unlike EPF's dealer/Tata-Hitachi
+// split.
+import { getAvailableBudget } from "@kernel/budget/budgetTransaction.service";
 
 // ✅ CHANGED — createHandout now actually attaches a real WorkflowInstance
 // (see createHandout below) via the generic kernel engine's assignWorkflow,
@@ -59,6 +65,28 @@ import { templateMatchResolvers } from "@kernel/workflow/workflow.helper";
 // its Delivery stage stays env-var based, unchanged by design.
 // resubmitHandout is still UNCHANGED / a separate follow-up, not covered by
 // this pass.
+//
+// ✅ NEW (this pass) — budget resolution. createHandout now resolves and
+// stores HandoutRequest.verticalId/budgetMasterId (see schema.prisma),
+// derived from the requester's own User.verticalId, never picked directly
+// by the requester (unlike EPC's proposer-facing budget_master_id
+// dropdown). The actual ledger commit happens later, in
+// handoutsDecision.services.ts's runHandoutFinalApprovalHook, at final
+// approval — this function only resolves WHICH budget a request will draw
+// against, same separation of concerns EPC keeps between epc.controller.ts
+// (picks budget_master_id) and crfOrder.services.ts (commits it).
+// resubmitHandout deliberately does NOT re-resolve either field: it only
+// replaces items (see its own comment below), and vertical/budget
+// resolution depends on the requester, not on the items.
+//
+// ✅ NEW — budget-availability guard, advisory only (see
+// assertHandoutWithinAvailableBudget below). Applied in BOTH createHandout
+// and resubmitHandout — a handout has no DRAFT state, so createHandout's
+// call IS the submit moment, and resubmitHandout can change `items` (and
+// therefore the total) before the request goes back to the approver with
+// nothing committed yet either. The actual, race-safe commit is still the
+// one in runHandoutFinalApprovalHook's commitBudget call, at final
+// approval — unchanged by this pass.
 
 // ── Request-number generation ───────────────────────────────────────────────
 // Mirrors epcNumber.ts exactly: pure application-code composition of
@@ -109,6 +137,12 @@ export type CreateHandoutInput = {
     country?: string;
     gstin?: string;
   };
+  // ✅ NEW — only used (and only required) when the requester's vertical
+  // has more than one active BudgetMaster row; see resolveHandoutBudget
+  // below. Ignored when there's exactly one candidate (that one is always
+  // used) and irrelevant when there are zero (creation fails before this
+  // is ever consulted).
+  budgetMasterId?: string;
 };
 
 const validateCreateInput = (input: CreateHandoutInput): void => {
@@ -169,6 +203,208 @@ const validateCreateInput = (input: CreateHandoutInput): void => {
   }
 };
 
+// ─────────────────────────────────────────────────────────────────────────────
+// assertHandoutWithinAvailableBudget  ✅ NEW
+//
+// Advisory guard, mirroring epf.controller.ts's assertWithinAvailableBudget
+// — reads the SAME sapTotalAmount - mapCommittedAmount headroom via
+// getAvailableBudget (kernel/budget/budgetTransaction.service.ts) rather
+// than duplicating that arithmetic, and throws before any row is written.
+//
+// Unlike EPF (which checks only the Tata Hitachi share of the event cost),
+// Handouts has no dealer/Tata-Hitachi split — the whole request draws
+// against one vertical's budget, so the amount checked here is the full
+// item total (Σ quantity × rate), the exact figure
+// handoutsDecision.services.ts's runHandoutFinalApprovalHook later commits.
+//
+// Deliberately NOT the money-moving commit itself: this is a plain read
+// with no row lock, so a concurrent approval elsewhere can still change
+// the real number between this check and whenever this request is later
+// approved. That's fine — this only exists to stop an obviously-over-
+// budget request from ever reaching PENDING_APPROVAL; the one check that
+// must never race is commitBudget's own atomic UPDATE ... WHERE ...
+// RETURNING, still the only place money actually moves.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const calculateHandoutItemsTotal = (
+  items: CreateHandoutInput["items"],
+): number => items.reduce((sum, item) => sum + item.quantity * item.rate, 0);
+
+const assertHandoutWithinAvailableBudget = async (
+  budgetMasterId: string,
+  items: CreateHandoutInput["items"],
+): Promise<void> => {
+  const amount = calculateHandoutItemsTotal(items);
+  const available = await getAvailableBudget(budgetMasterId);
+
+  if (available.lessThan(amount)) {
+    throw new ApiError(
+      400,
+      `This request's total (₹${amount.toLocaleString("en-IN")}) exceeds the available budget (₹${available.toFixed(2)}). It cannot be submitted.`,
+    );
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// resolveHandoutBudget  ✅ NEW
+//
+// Resolves which Vertical + BudgetMaster a new handout request draws
+// against, from the REQUESTER's own User.verticalId — never from anything
+// the client sends, except budgetMasterId in the one case where it's
+// genuinely ambiguous (see below). This is intentionally the only place
+// in Handouts that touches vertical/budget resolution; createHandout below
+// just stores whatever this returns, and the actual ledger commit happens
+// later still, in handoutsDecision.services.ts's runHandoutFinalApprovalHook.
+//
+// Three outcomes, by candidate count:
+//   0 candidates  → hard fail. Either the requester's profile has no
+//                   verticalId at all, or their vertical has no active
+//                   BudgetMaster configured — both are data-setup problems
+//                   for an admin to fix, not something to silently paper
+//                   over with a null budget that could never be committed
+//                   against later.
+//   1 candidate   → auto-selected. Any budgetMasterId the client sent is
+//                   ignored — there's nothing to choose between.
+//   2+ candidates → the client's budgetMasterId is REQUIRED, and must be
+//                   one of this vertical's own candidates — never trusted
+//                   blindly, same posture as every other client-supplied
+//                   id elsewhere in this codebase.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Shared between resolveHandoutBudget below and getHandoutBudgetOptions
+// further down — both need "this vertical's active BudgetMaster rows",
+// just with different select shapes (resolveHandoutBudget only needs ids
+// to validate against; getHandoutBudgetOptions needs display fields too).
+// Kept as one query shape, not two copies of the same where-clause.
+// Kept loosely typed deliberately (KISS) — this has exactly two call
+// sites, each already destructuring only the fields it asked for, so a
+// generic mapped-type return (which, tried above, ends up typing every
+// selected field as `unknown` and breaks both callers) is more machinery
+// than two call sites justify. `select` controls which columns actually
+// come back from Postgres; the return type only needs to be narrow enough
+// for each caller to use the fields it selected without casting.
+const findActiveVerticalBudgets = (
+  verticalId: string,
+  select: Record<string, boolean> = { id: true },
+): Promise<Record<string, any>[]> =>
+  prisma.budgetMaster.findMany({
+    where: {
+      budgetType: "VERTICAL",
+      verticalId,
+      isActive: true,
+    },
+    select,
+  });
+
+const resolveHandoutBudget = async (
+  actorId: string,
+  requestedBudgetMasterId: string | undefined,
+): Promise<{ verticalId: string; budgetMasterId: string }> => {
+  const requester = await prisma.user.findUnique({
+    where: { id: actorId },
+    select: { verticalId: true },
+  });
+
+  if (!requester?.verticalId) {
+    throw new ApiError(
+      400,
+      "Your profile has no vertical assigned, so a handout request can't be raised. Ask an admin to set your vertical.",
+    );
+  }
+
+  const candidates = await findActiveVerticalBudgets(requester.verticalId);
+
+  if (candidates.length === 0) {
+    throw new ApiError(
+      400,
+      "No active budget is configured for your vertical yet. Ask an admin to set one up before raising a handout request.",
+    );
+  }
+
+  if (candidates.length === 1) {
+    return {
+      verticalId: requester.verticalId,
+      budgetMasterId: candidates[0].id,
+    };
+  }
+
+  if (!requestedBudgetMasterId) {
+    throw new ApiError(
+      400,
+      "Your vertical has more than one active budget — budgetMasterId is required to pick one.",
+    );
+  }
+  const matched = candidates.find((c) => c.id === requestedBudgetMasterId);
+  if (!matched) {
+    throw new ApiError(
+      400,
+      "budgetMasterId does not match any active budget for your vertical",
+    );
+  }
+
+  return { verticalId: requester.verticalId, budgetMasterId: matched.id };
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// getHandoutBudgetOptions  ✅ NEW
+//
+// Read-side counterpart to resolveHandoutBudget — lets the New Handout
+// Request form know, BEFORE the requester fills out the whole form and
+// submits, whether a budget picker needs to be shown at all. Mirrors the
+// same three-way shape resolveHandoutBudget enforces at submit time:
+//   0 budgets → frontend should block submission with a clear message,
+//               rather than letting the requester fill out the form only
+//               to get a 400 from createHandout.
+//   1 budget  → frontend shows no picker; createHandout will auto-select
+//               it regardless of what (if anything) is sent.
+//   2+ budgets → frontend must render a picker and send the chosen id as
+//               budgetMasterId on createHandout.
+//
+// ✅ CHANGED — returns `code`/`description`/`fiscalYear` as three separate
+// BudgetMaster fields instead of a one-off server-composed `label` string.
+// EPC's own budget dropdown (kernel/reference-data/masterData.controller.ts's
+// getMasterData) already establishes the convention for exposing this same
+// model to a form: `label: b.code`, `description: b.id_desc`,
+// `fiscalYear: b.fiscal_year` — never joined server-side. The previous
+// version here invented its own joined string (`${fiscal_year} — ${id_desc
+// ?? code}`), which was both inconsistent with that convention and
+// unverified against the real schema at the time it was written. The
+// frontend now composes the display string — see HandoutDetailsFields.tsx's
+// formatBudgetOptionLabel — the same way EpcFormFields.tsx builds its own
+// budget labels from these same three fields.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const getHandoutBudgetOptions = async (actor: Actor) => {
+  const requester = await prisma.user.findUnique({
+    where: { id: actor.id },
+    select: { verticalId: true },
+  });
+
+  if (!requester?.verticalId) {
+    throw new ApiError(
+      400,
+      "Your profile has no vertical assigned, so a handout request can't be raised. Ask an admin to set your vertical.",
+    );
+  }
+
+  const budgets = await findActiveVerticalBudgets(requester.verticalId, {
+    id: true,
+    fiscal_year: true,
+    id_desc: true,
+    code: true,
+  });
+
+  return {
+    verticalId: requester.verticalId,
+    budgets: budgets.map((budget) => ({
+      id: budget.id,
+      code: budget.code,
+      description: budget.id_desc ?? null,
+      fiscalYear: budget.fiscal_year,
+    })),
+  };
+};
+
 // Result of one create attempt: the handout plus whatever assignWorkflow
 // resolved for it, so the caller can notify stage-1 approvers and write an
 // ActivityLog entry with a real workflowId/stageId instead of null/null.
@@ -204,6 +440,20 @@ export const createHandout = async (
     throw new ApiError(404, `App "${HANDOUT_APP}" not found`);
   }
 
+  // ✅ NEW — see resolveHandoutBudget above. Done before the retry loop for
+  // the same reason as workspaceId/app: it doesn't depend on the generated
+  // requestNumber, and failing here (before any row is written) is cleaner
+  // than failing mid-transaction.
+  const { verticalId, budgetMasterId } = await resolveHandoutBudget(
+    actor.id,
+    input.budgetMasterId,
+  );
+
+  // ✅ NEW — a handout has no DRAFT state, so this create call IS the
+  // submit moment; see assertHandoutWithinAvailableBudget above. Run after
+  // budgetMasterId is known and before the retry loop writes anything.
+  await assertHandoutWithinAvailableBudget(budgetMasterId, input.items);
+
   const attempt = async (
     retried: boolean,
   ): Promise<CreateHandoutAttemptResult> => {
@@ -228,6 +478,9 @@ export const createHandout = async (
             remarks: input.remarks?.trim() || null,
             status: HANDOUT_STATUS.PENDING_APPROVAL,
             requestedById: actor.id,
+            // ✅ NEW — see resolveHandoutBudget above.
+            verticalId,
+            budgetMasterId,
             addressLine1: input.shippingAddress?.line1,
             addressLine2: input.shippingAddress?.line2,
             addressLandmark: input.shippingAddress?.landmark,
@@ -239,7 +492,8 @@ export const createHandout = async (
             addressGstin: input.shippingAddress?.gstin,
             items: {
               // No `amount` column on HandoutItem — quantity × rate is
-              // computed on read (getHandoutDetail), never stored.
+              // computed on read (getHandoutDetail) and at commit time
+              // (runHandoutFinalApprovalHook), never stored.
               create: input.items.map((item) => ({
                 sku: item.sku,
                 quantity: item.quantity,
@@ -526,6 +780,19 @@ export const getHandoutDetail = async (actor: Actor, handoutId: string) => {
 // activateFirstStageForResubmit). See clarifyHandout's own comment in
 // handoutsDecision.services.ts for why clarify never touched the stage in
 // the first place.
+//
+// Deliberately does NOT re-resolve verticalId/budgetMasterId (unlike
+// createHandout) — this only ever runs pre-approval (see
+// assertValidHandoutTransition above), so nothing has been committed
+// against the budget yet, and the requester's vertical hasn't changed just
+// because they're editing items. The original resolution from createHandout
+// stands.
+//
+// ✅ NEW — the budget-availability guard runs here too, against the
+// *original* budgetMasterId (never re-resolved, per the paragraph above)
+// but the *resubmitted* items — a resubmit can raise the request's total
+// past what's now available, and nothing has been committed yet to catch
+// that otherwise. See assertHandoutWithinAvailableBudget above.
 
 export const resubmitHandout = async (
   actor: Actor,
@@ -544,6 +811,21 @@ export const resubmitHandout = async (
   );
 
   validateCreateInput(input);
+
+  // ✅ NEW — see file header above. access.handout.budgetMasterId is the
+  // original resolution from createHandout; it's nullable on the model
+  // only for pre-existing rows created before that resolution existed; a
+  // handout reaching resubmit today always has one set.
+  if (!access.handout.budgetMasterId) {
+    throw new ApiError(
+      400,
+      "This handout has no budget resolved — cannot verify available budget",
+    );
+  }
+  await assertHandoutWithinAvailableBudget(
+    access.handout.budgetMasterId,
+    input.items,
+  );
 
   await prisma.$transaction(async (tx) => {
     await tx.handoutItem.deleteMany({ where: { handoutId } });

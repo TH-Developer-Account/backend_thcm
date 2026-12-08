@@ -32,9 +32,14 @@ export type EPFAvgAggregateOutputType = {
   eventBudget: runtime.Decimal | null
   annualBudget: runtime.Decimal | null
   availableBudget: runtime.Decimal | null
+  allotedBudget: runtime.Decimal | null
+  crfTotal: runtime.Decimal | null
   dealerPercent: number | null
   dealerShare: number | null
+  tataHitachiPercent: number | null
+  tataHitachiShare: number | null
   tataHitachiPoAmount: number | null
+  dealerDebitAmount: number | null
 }
 
 export type EPFSumAggregateOutputType = {
@@ -43,9 +48,14 @@ export type EPFSumAggregateOutputType = {
   eventBudget: runtime.Decimal | null
   annualBudget: runtime.Decimal | null
   availableBudget: runtime.Decimal | null
+  allotedBudget: runtime.Decimal | null
+  crfTotal: runtime.Decimal | null
   dealerPercent: number | null
   dealerShare: number | null
+  tataHitachiPercent: number | null
+  tataHitachiShare: number | null
   tataHitachiPoAmount: number | null
+  dealerDebitAmount: number | null
 }
 
 export type EPFMinAggregateOutputType = {
@@ -57,10 +67,15 @@ export type EPFMinAggregateOutputType = {
   eventBudget: runtime.Decimal | null
   annualBudget: runtime.Decimal | null
   availableBudget: runtime.Decimal | null
+  allotedBudget: runtime.Decimal | null
+  crfTotal: runtime.Decimal | null
   dealerName: string | null
   dealerPercent: number | null
   dealerShare: number | null
+  tataHitachiPercent: number | null
+  tataHitachiShare: number | null
   tataHitachiPoAmount: number | null
+  dealerDebitAmount: number | null
   created_at: Date | null
   updated_at: Date | null
 }
@@ -74,10 +89,15 @@ export type EPFMaxAggregateOutputType = {
   eventBudget: runtime.Decimal | null
   annualBudget: runtime.Decimal | null
   availableBudget: runtime.Decimal | null
+  allotedBudget: runtime.Decimal | null
+  crfTotal: runtime.Decimal | null
   dealerName: string | null
   dealerPercent: number | null
   dealerShare: number | null
+  tataHitachiPercent: number | null
+  tataHitachiShare: number | null
   tataHitachiPoAmount: number | null
+  dealerDebitAmount: number | null
   created_at: Date | null
   updated_at: Date | null
 }
@@ -91,10 +111,15 @@ export type EPFCountAggregateOutputType = {
   eventBudget: number
   annualBudget: number
   availableBudget: number
+  allotedBudget: number
+  crfTotal: number
   dealerName: number
   dealerPercent: number
   dealerShare: number
+  tataHitachiPercent: number
+  tataHitachiShare: number
   tataHitachiPoAmount: number
+  dealerDebitAmount: number
   created_at: number
   updated_at: number
   _all: number
@@ -107,9 +132,14 @@ export type EPFAvgAggregateInputType = {
   eventBudget?: true
   annualBudget?: true
   availableBudget?: true
+  allotedBudget?: true
+  crfTotal?: true
   dealerPercent?: true
   dealerShare?: true
+  tataHitachiPercent?: true
+  tataHitachiShare?: true
   tataHitachiPoAmount?: true
+  dealerDebitAmount?: true
 }
 
 export type EPFSumAggregateInputType = {
@@ -118,9 +148,14 @@ export type EPFSumAggregateInputType = {
   eventBudget?: true
   annualBudget?: true
   availableBudget?: true
+  allotedBudget?: true
+  crfTotal?: true
   dealerPercent?: true
   dealerShare?: true
+  tataHitachiPercent?: true
+  tataHitachiShare?: true
   tataHitachiPoAmount?: true
+  dealerDebitAmount?: true
 }
 
 export type EPFMinAggregateInputType = {
@@ -132,10 +167,15 @@ export type EPFMinAggregateInputType = {
   eventBudget?: true
   annualBudget?: true
   availableBudget?: true
+  allotedBudget?: true
+  crfTotal?: true
   dealerName?: true
   dealerPercent?: true
   dealerShare?: true
+  tataHitachiPercent?: true
+  tataHitachiShare?: true
   tataHitachiPoAmount?: true
+  dealerDebitAmount?: true
   created_at?: true
   updated_at?: true
 }
@@ -149,10 +189,15 @@ export type EPFMaxAggregateInputType = {
   eventBudget?: true
   annualBudget?: true
   availableBudget?: true
+  allotedBudget?: true
+  crfTotal?: true
   dealerName?: true
   dealerPercent?: true
   dealerShare?: true
+  tataHitachiPercent?: true
+  tataHitachiShare?: true
   tataHitachiPoAmount?: true
+  dealerDebitAmount?: true
   created_at?: true
   updated_at?: true
 }
@@ -166,10 +211,15 @@ export type EPFCountAggregateInputType = {
   eventBudget?: true
   annualBudget?: true
   availableBudget?: true
+  allotedBudget?: true
+  crfTotal?: true
   dealerName?: true
   dealerPercent?: true
   dealerShare?: true
+  tataHitachiPercent?: true
+  tataHitachiShare?: true
   tataHitachiPoAmount?: true
+  dealerDebitAmount?: true
   created_at?: true
   updated_at?: true
   _all?: true
@@ -270,10 +320,15 @@ export type EPFGroupByOutputType = {
   eventBudget: runtime.Decimal | null
   annualBudget: runtime.Decimal | null
   availableBudget: runtime.Decimal | null
+  allotedBudget: runtime.Decimal | null
+  crfTotal: runtime.Decimal | null
   dealerName: string | null
   dealerPercent: number | null
   dealerShare: number | null
+  tataHitachiPercent: number | null
+  tataHitachiShare: number | null
   tataHitachiPoAmount: number | null
+  dealerDebitAmount: number | null
   created_at: Date
   updated_at: Date
   _count: EPFCountAggregateOutputType | null
@@ -310,10 +365,15 @@ export type EPFWhereInput = {
   eventBudget?: Prisma.DecimalNullableFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: Prisma.DecimalNullableFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: Prisma.DecimalNullableFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: Prisma.DecimalNullableFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: Prisma.DecimalNullableFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: Prisma.StringNullableFilter<"EPF"> | string | null
   dealerPercent?: Prisma.IntNullableFilter<"EPF"> | number | null
   dealerShare?: Prisma.IntNullableFilter<"EPF"> | number | null
+  tataHitachiPercent?: Prisma.IntNullableFilter<"EPF"> | number | null
+  tataHitachiShare?: Prisma.IntNullableFilter<"EPF"> | number | null
   tataHitachiPoAmount?: Prisma.IntNullableFilter<"EPF"> | number | null
+  dealerDebitAmount?: Prisma.IntNullableFilter<"EPF"> | number | null
   created_at?: Prisma.DateTimeFilter<"EPF"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"EPF"> | Date | string
   epc?: Prisma.XOR<Prisma.EventProposalScalarRelationFilter, Prisma.EventProposalWhereInput>
@@ -329,10 +389,15 @@ export type EPFOrderByWithRelationInput = {
   eventBudget?: Prisma.SortOrderInput | Prisma.SortOrder
   annualBudget?: Prisma.SortOrderInput | Prisma.SortOrder
   availableBudget?: Prisma.SortOrderInput | Prisma.SortOrder
+  allotedBudget?: Prisma.SortOrderInput | Prisma.SortOrder
+  crfTotal?: Prisma.SortOrderInput | Prisma.SortOrder
   dealerName?: Prisma.SortOrderInput | Prisma.SortOrder
   dealerPercent?: Prisma.SortOrderInput | Prisma.SortOrder
   dealerShare?: Prisma.SortOrderInput | Prisma.SortOrder
+  tataHitachiPercent?: Prisma.SortOrderInput | Prisma.SortOrder
+  tataHitachiShare?: Prisma.SortOrderInput | Prisma.SortOrder
   tataHitachiPoAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  dealerDebitAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   epc?: Prisma.EventProposalOrderByWithRelationInput
@@ -351,10 +416,15 @@ export type EPFWhereUniqueInput = Prisma.AtLeast<{
   eventBudget?: Prisma.DecimalNullableFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: Prisma.DecimalNullableFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: Prisma.DecimalNullableFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: Prisma.DecimalNullableFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: Prisma.DecimalNullableFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: Prisma.StringNullableFilter<"EPF"> | string | null
   dealerPercent?: Prisma.IntNullableFilter<"EPF"> | number | null
   dealerShare?: Prisma.IntNullableFilter<"EPF"> | number | null
+  tataHitachiPercent?: Prisma.IntNullableFilter<"EPF"> | number | null
+  tataHitachiShare?: Prisma.IntNullableFilter<"EPF"> | number | null
   tataHitachiPoAmount?: Prisma.IntNullableFilter<"EPF"> | number | null
+  dealerDebitAmount?: Prisma.IntNullableFilter<"EPF"> | number | null
   created_at?: Prisma.DateTimeFilter<"EPF"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"EPF"> | Date | string
   epc?: Prisma.XOR<Prisma.EventProposalScalarRelationFilter, Prisma.EventProposalWhereInput>
@@ -370,10 +440,15 @@ export type EPFOrderByWithAggregationInput = {
   eventBudget?: Prisma.SortOrderInput | Prisma.SortOrder
   annualBudget?: Prisma.SortOrderInput | Prisma.SortOrder
   availableBudget?: Prisma.SortOrderInput | Prisma.SortOrder
+  allotedBudget?: Prisma.SortOrderInput | Prisma.SortOrder
+  crfTotal?: Prisma.SortOrderInput | Prisma.SortOrder
   dealerName?: Prisma.SortOrderInput | Prisma.SortOrder
   dealerPercent?: Prisma.SortOrderInput | Prisma.SortOrder
   dealerShare?: Prisma.SortOrderInput | Prisma.SortOrder
+  tataHitachiPercent?: Prisma.SortOrderInput | Prisma.SortOrder
+  tataHitachiShare?: Prisma.SortOrderInput | Prisma.SortOrder
   tataHitachiPoAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  dealerDebitAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   _count?: Prisma.EPFCountOrderByAggregateInput
@@ -395,10 +470,15 @@ export type EPFScalarWhereWithAggregatesInput = {
   eventBudget?: Prisma.DecimalNullableWithAggregatesFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: Prisma.DecimalNullableWithAggregatesFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: Prisma.DecimalNullableWithAggregatesFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: Prisma.DecimalNullableWithAggregatesFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: Prisma.DecimalNullableWithAggregatesFilter<"EPF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: Prisma.StringNullableWithAggregatesFilter<"EPF"> | string | null
   dealerPercent?: Prisma.IntNullableWithAggregatesFilter<"EPF"> | number | null
   dealerShare?: Prisma.IntNullableWithAggregatesFilter<"EPF"> | number | null
+  tataHitachiPercent?: Prisma.IntNullableWithAggregatesFilter<"EPF"> | number | null
+  tataHitachiShare?: Prisma.IntNullableWithAggregatesFilter<"EPF"> | number | null
   tataHitachiPoAmount?: Prisma.IntNullableWithAggregatesFilter<"EPF"> | number | null
+  dealerDebitAmount?: Prisma.IntNullableWithAggregatesFilter<"EPF"> | number | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"EPF"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"EPF"> | Date | string
 }
@@ -411,10 +491,15 @@ export type EPFCreateInput = {
   eventBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: string | null
   dealerPercent?: number | null
   dealerShare?: number | null
+  tataHitachiPercent?: number | null
+  tataHitachiShare?: number | null
   tataHitachiPoAmount?: number | null
+  dealerDebitAmount?: number | null
   created_at?: Date | string
   updated_at?: Date | string
   epc: Prisma.EventProposalCreateNestedOneWithoutEpfInput
@@ -430,10 +515,15 @@ export type EPFUncheckedCreateInput = {
   eventBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: string | null
   dealerPercent?: number | null
   dealerShare?: number | null
+  tataHitachiPercent?: number | null
+  tataHitachiShare?: number | null
   tataHitachiPoAmount?: number | null
+  dealerDebitAmount?: number | null
   created_at?: Date | string
   updated_at?: Date | string
   lineItems?: Prisma.LineItemUncheckedCreateNestedManyWithoutEpfInput
@@ -447,10 +537,15 @@ export type EPFUpdateInput = {
   eventBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dealerPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   dealerShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tataHitachiPoAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dealerDebitAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   epc?: Prisma.EventProposalUpdateOneRequiredWithoutEpfNestedInput
@@ -466,10 +561,15 @@ export type EPFUncheckedUpdateInput = {
   eventBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dealerPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   dealerShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tataHitachiPoAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dealerDebitAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lineItems?: Prisma.LineItemUncheckedUpdateManyWithoutEpfNestedInput
@@ -484,10 +584,15 @@ export type EPFCreateManyInput = {
   eventBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: string | null
   dealerPercent?: number | null
   dealerShare?: number | null
+  tataHitachiPercent?: number | null
+  tataHitachiShare?: number | null
   tataHitachiPoAmount?: number | null
+  dealerDebitAmount?: number | null
   created_at?: Date | string
   updated_at?: Date | string
 }
@@ -500,10 +605,15 @@ export type EPFUpdateManyMutationInput = {
   eventBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dealerPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   dealerShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tataHitachiPoAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dealerDebitAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -517,10 +627,15 @@ export type EPFUncheckedUpdateManyInput = {
   eventBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dealerPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   dealerShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tataHitachiPoAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dealerDebitAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -539,10 +654,15 @@ export type EPFCountOrderByAggregateInput = {
   eventBudget?: Prisma.SortOrder
   annualBudget?: Prisma.SortOrder
   availableBudget?: Prisma.SortOrder
+  allotedBudget?: Prisma.SortOrder
+  crfTotal?: Prisma.SortOrder
   dealerName?: Prisma.SortOrder
   dealerPercent?: Prisma.SortOrder
   dealerShare?: Prisma.SortOrder
+  tataHitachiPercent?: Prisma.SortOrder
+  tataHitachiShare?: Prisma.SortOrder
   tataHitachiPoAmount?: Prisma.SortOrder
+  dealerDebitAmount?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
@@ -553,9 +673,14 @@ export type EPFAvgOrderByAggregateInput = {
   eventBudget?: Prisma.SortOrder
   annualBudget?: Prisma.SortOrder
   availableBudget?: Prisma.SortOrder
+  allotedBudget?: Prisma.SortOrder
+  crfTotal?: Prisma.SortOrder
   dealerPercent?: Prisma.SortOrder
   dealerShare?: Prisma.SortOrder
+  tataHitachiPercent?: Prisma.SortOrder
+  tataHitachiShare?: Prisma.SortOrder
   tataHitachiPoAmount?: Prisma.SortOrder
+  dealerDebitAmount?: Prisma.SortOrder
 }
 
 export type EPFMaxOrderByAggregateInput = {
@@ -567,10 +692,15 @@ export type EPFMaxOrderByAggregateInput = {
   eventBudget?: Prisma.SortOrder
   annualBudget?: Prisma.SortOrder
   availableBudget?: Prisma.SortOrder
+  allotedBudget?: Prisma.SortOrder
+  crfTotal?: Prisma.SortOrder
   dealerName?: Prisma.SortOrder
   dealerPercent?: Prisma.SortOrder
   dealerShare?: Prisma.SortOrder
+  tataHitachiPercent?: Prisma.SortOrder
+  tataHitachiShare?: Prisma.SortOrder
   tataHitachiPoAmount?: Prisma.SortOrder
+  dealerDebitAmount?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
@@ -584,10 +714,15 @@ export type EPFMinOrderByAggregateInput = {
   eventBudget?: Prisma.SortOrder
   annualBudget?: Prisma.SortOrder
   availableBudget?: Prisma.SortOrder
+  allotedBudget?: Prisma.SortOrder
+  crfTotal?: Prisma.SortOrder
   dealerName?: Prisma.SortOrder
   dealerPercent?: Prisma.SortOrder
   dealerShare?: Prisma.SortOrder
+  tataHitachiPercent?: Prisma.SortOrder
+  tataHitachiShare?: Prisma.SortOrder
   tataHitachiPoAmount?: Prisma.SortOrder
+  dealerDebitAmount?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
@@ -598,9 +733,14 @@ export type EPFSumOrderByAggregateInput = {
   eventBudget?: Prisma.SortOrder
   annualBudget?: Prisma.SortOrder
   availableBudget?: Prisma.SortOrder
+  allotedBudget?: Prisma.SortOrder
+  crfTotal?: Prisma.SortOrder
   dealerPercent?: Prisma.SortOrder
   dealerShare?: Prisma.SortOrder
+  tataHitachiPercent?: Prisma.SortOrder
+  tataHitachiShare?: Prisma.SortOrder
   tataHitachiPoAmount?: Prisma.SortOrder
+  dealerDebitAmount?: Prisma.SortOrder
 }
 
 export type EPFCreateNestedOneWithoutEpcInput = {
@@ -659,10 +799,15 @@ export type EPFCreateWithoutEpcInput = {
   eventBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: string | null
   dealerPercent?: number | null
   dealerShare?: number | null
+  tataHitachiPercent?: number | null
+  tataHitachiShare?: number | null
   tataHitachiPoAmount?: number | null
+  dealerDebitAmount?: number | null
   created_at?: Date | string
   updated_at?: Date | string
   lineItems?: Prisma.LineItemCreateNestedManyWithoutEpfInput
@@ -676,10 +821,15 @@ export type EPFUncheckedCreateWithoutEpcInput = {
   eventBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: string | null
   dealerPercent?: number | null
   dealerShare?: number | null
+  tataHitachiPercent?: number | null
+  tataHitachiShare?: number | null
   tataHitachiPoAmount?: number | null
+  dealerDebitAmount?: number | null
   created_at?: Date | string
   updated_at?: Date | string
   lineItems?: Prisma.LineItemUncheckedCreateNestedManyWithoutEpfInput
@@ -709,10 +859,15 @@ export type EPFUpdateWithoutEpcInput = {
   eventBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dealerPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   dealerShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tataHitachiPoAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dealerDebitAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lineItems?: Prisma.LineItemUpdateManyWithoutEpfNestedInput
@@ -726,10 +881,15 @@ export type EPFUncheckedUpdateWithoutEpcInput = {
   eventBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dealerPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   dealerShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tataHitachiPoAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dealerDebitAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lineItems?: Prisma.LineItemUncheckedUpdateManyWithoutEpfNestedInput
@@ -743,10 +903,15 @@ export type EPFCreateWithoutLineItemsInput = {
   eventBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: string | null
   dealerPercent?: number | null
   dealerShare?: number | null
+  tataHitachiPercent?: number | null
+  tataHitachiShare?: number | null
   tataHitachiPoAmount?: number | null
+  dealerDebitAmount?: number | null
   created_at?: Date | string
   updated_at?: Date | string
   epc: Prisma.EventProposalCreateNestedOneWithoutEpfInput
@@ -761,10 +926,15 @@ export type EPFUncheckedCreateWithoutLineItemsInput = {
   eventBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: string | null
   dealerPercent?: number | null
   dealerShare?: number | null
+  tataHitachiPercent?: number | null
+  tataHitachiShare?: number | null
   tataHitachiPoAmount?: number | null
+  dealerDebitAmount?: number | null
   created_at?: Date | string
   updated_at?: Date | string
 }
@@ -793,10 +963,15 @@ export type EPFUpdateWithoutLineItemsInput = {
   eventBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dealerPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   dealerShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tataHitachiPoAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dealerDebitAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   epc?: Prisma.EventProposalUpdateOneRequiredWithoutEpfNestedInput
@@ -811,10 +986,15 @@ export type EPFUncheckedUpdateWithoutLineItemsInput = {
   eventBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   annualBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   availableBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allotedBudget?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  crfTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dealerPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   dealerShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiPercent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tataHitachiShare?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tataHitachiPoAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dealerDebitAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -859,10 +1039,15 @@ export type EPFSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   eventBudget?: boolean
   annualBudget?: boolean
   availableBudget?: boolean
+  allotedBudget?: boolean
+  crfTotal?: boolean
   dealerName?: boolean
   dealerPercent?: boolean
   dealerShare?: boolean
+  tataHitachiPercent?: boolean
+  tataHitachiShare?: boolean
   tataHitachiPoAmount?: boolean
+  dealerDebitAmount?: boolean
   created_at?: boolean
   updated_at?: boolean
   epc?: boolean | Prisma.EventProposalDefaultArgs<ExtArgs>
@@ -879,10 +1064,15 @@ export type EPFSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
   eventBudget?: boolean
   annualBudget?: boolean
   availableBudget?: boolean
+  allotedBudget?: boolean
+  crfTotal?: boolean
   dealerName?: boolean
   dealerPercent?: boolean
   dealerShare?: boolean
+  tataHitachiPercent?: boolean
+  tataHitachiShare?: boolean
   tataHitachiPoAmount?: boolean
+  dealerDebitAmount?: boolean
   created_at?: boolean
   updated_at?: boolean
   epc?: boolean | Prisma.EventProposalDefaultArgs<ExtArgs>
@@ -897,10 +1087,15 @@ export type EPFSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
   eventBudget?: boolean
   annualBudget?: boolean
   availableBudget?: boolean
+  allotedBudget?: boolean
+  crfTotal?: boolean
   dealerName?: boolean
   dealerPercent?: boolean
   dealerShare?: boolean
+  tataHitachiPercent?: boolean
+  tataHitachiShare?: boolean
   tataHitachiPoAmount?: boolean
+  dealerDebitAmount?: boolean
   created_at?: boolean
   updated_at?: boolean
   epc?: boolean | Prisma.EventProposalDefaultArgs<ExtArgs>
@@ -915,15 +1110,20 @@ export type EPFSelectScalar = {
   eventBudget?: boolean
   annualBudget?: boolean
   availableBudget?: boolean
+  allotedBudget?: boolean
+  crfTotal?: boolean
   dealerName?: boolean
   dealerPercent?: boolean
   dealerShare?: boolean
+  tataHitachiPercent?: boolean
+  tataHitachiShare?: boolean
   tataHitachiPoAmount?: boolean
+  dealerDebitAmount?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type EPFOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "epcId" | "status" | "externalParticipants" | "internalParticipants" | "eventBudget" | "annualBudget" | "availableBudget" | "dealerName" | "dealerPercent" | "dealerShare" | "tataHitachiPoAmount" | "created_at" | "updated_at", ExtArgs["result"]["ePF"]>
+export type EPFOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "epcId" | "status" | "externalParticipants" | "internalParticipants" | "eventBudget" | "annualBudget" | "availableBudget" | "allotedBudget" | "crfTotal" | "dealerName" | "dealerPercent" | "dealerShare" | "tataHitachiPercent" | "tataHitachiShare" | "tataHitachiPoAmount" | "dealerDebitAmount" | "created_at" | "updated_at", ExtArgs["result"]["ePF"]>
 export type EPFInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   epc?: boolean | Prisma.EventProposalDefaultArgs<ExtArgs>
   lineItems?: boolean | Prisma.EPF$lineItemsArgs<ExtArgs>
@@ -951,10 +1151,15 @@ export type $EPFPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     eventBudget: runtime.Decimal | null
     annualBudget: runtime.Decimal | null
     availableBudget: runtime.Decimal | null
+    allotedBudget: runtime.Decimal | null
+    crfTotal: runtime.Decimal | null
     dealerName: string | null
     dealerPercent: number | null
     dealerShare: number | null
+    tataHitachiPercent: number | null
+    tataHitachiShare: number | null
     tataHitachiPoAmount: number | null
+    dealerDebitAmount: number | null
     created_at: Date
     updated_at: Date
   }, ExtArgs["result"]["ePF"]>
@@ -1390,10 +1595,15 @@ export interface EPFFieldRefs {
   readonly eventBudget: Prisma.FieldRef<"EPF", 'Decimal'>
   readonly annualBudget: Prisma.FieldRef<"EPF", 'Decimal'>
   readonly availableBudget: Prisma.FieldRef<"EPF", 'Decimal'>
+  readonly allotedBudget: Prisma.FieldRef<"EPF", 'Decimal'>
+  readonly crfTotal: Prisma.FieldRef<"EPF", 'Decimal'>
   readonly dealerName: Prisma.FieldRef<"EPF", 'String'>
   readonly dealerPercent: Prisma.FieldRef<"EPF", 'Int'>
   readonly dealerShare: Prisma.FieldRef<"EPF", 'Int'>
+  readonly tataHitachiPercent: Prisma.FieldRef<"EPF", 'Int'>
+  readonly tataHitachiShare: Prisma.FieldRef<"EPF", 'Int'>
   readonly tataHitachiPoAmount: Prisma.FieldRef<"EPF", 'Int'>
+  readonly dealerDebitAmount: Prisma.FieldRef<"EPF", 'Int'>
   readonly created_at: Prisma.FieldRef<"EPF", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"EPF", 'DateTime'>
 }

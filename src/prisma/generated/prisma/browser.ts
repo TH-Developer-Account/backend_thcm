@@ -148,6 +148,11 @@ export type Branch = Prisma.BranchModel
  */
 export type BudgetMaster = Prisma.BudgetMasterModel
 /**
+ * Model BudgetTransaction
+ * 
+ */
+export type BudgetTransaction = Prisma.BudgetTransactionModel
+/**
  * Model EventName
  * 
  */

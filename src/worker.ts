@@ -12,7 +12,9 @@ import {
   startEventReportGenerationWorker,
   startMachineTelemetrySyncWorker,
   startMachineBillingSyncWorker,
+  startCrfShortfallAutoResolveWorker,
 } from "./workers";
+import { registerCrfShortfallAutoResolveSchedule } from "@map/crf/crfShortfallAutoResolve.queue";
 import { registerMachineTelemetrySyncSchedule } from "@modules/machine-telemetry/machineTelemetry.queue";
 import { registerMachineBillingSyncSchedule } from "@modules/machine-billing/machineBilling.queue";
 
@@ -56,6 +58,7 @@ const workers = [
   startMedicalClaimImportWorker(),
   startEventReportGenerationWorker(),
   startMachineTelemetrySyncWorker(),
+  startCrfShortfallAutoResolveWorker(),
   startMachineBillingSyncWorker(),
 ];
 
@@ -81,6 +84,15 @@ registerMachineTelemetrySyncSchedule().catch((error) => {
 registerMachineBillingSyncSchedule().catch((error) => {
   console.error(
     "[Worker] Failed to register machine billing sync schedule:",
+    error,
+  );
+});
+
+// Registers the hourly repeat rule for the CRF shortfall auto-resolve
+// sweep. Same de-duplication guarantee as above — safe on every restart.
+registerCrfShortfallAutoResolveSchedule().catch((error) => {
+  console.error(
+    "[Worker] Failed to register CRF shortfall auto-resolve schedule:",
     error,
   );
 });

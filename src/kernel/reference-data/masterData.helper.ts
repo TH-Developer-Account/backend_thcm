@@ -1,3 +1,5 @@
+import ApiError from "@shared/utils/apiError";
+
 // NOTE (flagged, not fixed — out of scope for the Division/Designation/
 // CostCenter/Vertical work this file was touched for): the
 // "branch"/"eventScale"/"eventName" cases below write a `status` field that
@@ -7,9 +9,10 @@
 // ?? "active"` always evaluates to `status: "active"` on create, which would
 // throw "Unknown argument `status`" against the real schema — these cases
 // look to already be broken. Worth a dedicated fix; the
-// division/designation/costCenter/zone/vertical/gradeEligibility cases below
-// use `isActive` (or, for vertical/gradeEligibility, nothing — neither has a
-// status/isActive column at all) correctly instead of copying this pattern.
+// division/designation/costCenter/zone/vertical/gradeEligibility/budgetMaster
+// cases below use `isActive` (or, for vertical/gradeEligibility, nothing —
+// neither has a status/isActive column at all) correctly instead of copying
+// this pattern.
 export const handleCreate = async (model: any, type: string, data: any) => {
   switch (type) {
     case "branch":
@@ -36,16 +39,47 @@ export const handleCreate = async (model: any, type: string, data: any) => {
         },
       });
 
-    case "budgetMaster":
+    // BudgetMaster: the old `status` field here was already dead code (no
+    // such column ever existed on this model — see the file-level note
+    // above), replaced now with the real budget commit/replenish fields.
+    //
+    // - budgetType/zoneId/verticalId: enforced below — "ZONAL" requires a
+    //   zoneId and no verticalId, "VERTICAL" requires a verticalId and no
+    //   zoneId, matching "zonal budget is different and vertical budget is
+    //   different". Any other budgetType string is accepted with neither
+    //   required, since budgetType is intentionally open-ended.
+    // - isActive defaults to true, same pattern as every other master here.
+    // - mapCommittedAmount is deliberately NEVER accepted from `data` here
+    //   (create or update) — it's the running total driven solely by the
+    //   BudgetTransaction ledger (commit/replenish service, next pass).
+    //   Letting Masters CRUD set it directly would let it drift out of sync
+    //   with the ledger that's supposed to be its source of truth. It's
+    //   left to the schema default (0).
+    case "budgetMaster": {
+      if (data.budgetType === "ZONAL" && !data.zoneId) {
+        throw new ApiError(400, "zoneId is required for a ZONAL budget");
+      }
+      if (data.budgetType === "VERTICAL" && !data.verticalId) {
+        throw new ApiError(400, "verticalId is required for a VERTICAL budget");
+      }
+
       return model.create({
         data: {
           code: data.code,
           fiscal_year: data.fiscal_year,
           id_desc: data.id_desc,
           value: data.value,
-          status: data.status ?? "active",
+          budgetType: data.budgetType,
+          zoneId: data.budgetType === "ZONAL" ? data.zoneId : null,
+          verticalId: data.budgetType === "VERTICAL" ? data.verticalId : null,
+          isActive: data.isActive ?? true,
+          sapTotalAmount: data.sapTotalAmount,
+          sapCommittedAmount: data.sapCommittedAmount,
+          sapAllocatedAmount: data.sapAllocatedAmount,
+          sapAvailableAmount: data.sapAvailableAmount,
         },
       });
+    }
 
     case "division":
       return model.create({
@@ -146,7 +180,19 @@ export const handleUpdate = async (model: any, type: string, data: any) => {
         },
       });
 
-    case "budgetMaster":
+    // BudgetMaster: same validation and same mapCommittedAmount exclusion as
+    // handleCreate's case above. zoneId/verticalId are only re-derived from
+    // an incoming budgetType change; if budgetType isn't part of this update
+    // call, the existing zoneId/verticalId values are left untouched rather
+    // than being cleared.
+    case "budgetMaster": {
+      if (data.budgetType === "ZONAL" && !data.zoneId) {
+        throw new ApiError(400, "zoneId is required for a ZONAL budget");
+      }
+      if (data.budgetType === "VERTICAL" && !data.verticalId) {
+        throw new ApiError(400, "verticalId is required for a VERTICAL budget");
+      }
+
       return model.update({
         where: { id: data.id },
         data: {
@@ -154,9 +200,29 @@ export const handleUpdate = async (model: any, type: string, data: any) => {
           ...(data.fiscal_year && { fiscal_year: data.fiscal_year }),
           ...(data.id_desc && { id_desc: data.id_desc }),
           ...(data.value && { value: data.value }),
-          ...(data.status && { status: data.status }),
+          ...(data.budgetType && {
+            budgetType: data.budgetType,
+            zoneId: data.budgetType === "ZONAL" ? data.zoneId : null,
+            verticalId: data.budgetType === "VERTICAL" ? data.verticalId : null,
+          }),
+          ...(typeof data.isActive === "boolean" && {
+            isActive: data.isActive,
+          }),
+          ...(data.sapTotalAmount !== undefined && {
+            sapTotalAmount: data.sapTotalAmount,
+          }),
+          ...(data.sapCommittedAmount !== undefined && {
+            sapCommittedAmount: data.sapCommittedAmount,
+          }),
+          ...(data.sapAllocatedAmount !== undefined && {
+            sapAllocatedAmount: data.sapAllocatedAmount,
+          }),
+          ...(data.sapAvailableAmount !== undefined && {
+            sapAvailableAmount: data.sapAvailableAmount,
+          }),
         },
       });
+    }
 
     case "division":
       return model.update({

@@ -67,6 +67,7 @@ export type CRFMinAggregateOutputType = {
   addressValidatedAt: Date | null
   souvenirTotalAtApproval: runtime.Decimal | null
   shortfallAmount: runtime.Decimal | null
+  shortfallNotifiedAt: Date | null
   pendingDebitAmount: runtime.Decimal | null
   approvedAt: Date | null
   itemsChangedAt: Date | null
@@ -106,6 +107,7 @@ export type CRFMaxAggregateOutputType = {
   addressValidatedAt: Date | null
   souvenirTotalAtApproval: runtime.Decimal | null
   shortfallAmount: runtime.Decimal | null
+  shortfallNotifiedAt: Date | null
   pendingDebitAmount: runtime.Decimal | null
   approvedAt: Date | null
   itemsChangedAt: Date | null
@@ -145,6 +147,7 @@ export type CRFCountAggregateOutputType = {
   addressValidatedAt: number
   souvenirTotalAtApproval: number
   shortfallAmount: number
+  shortfallNotifiedAt: number
   pendingDebitAmount: number
   approvedAt: number
   itemsChangedAt: number
@@ -198,6 +201,7 @@ export type CRFMinAggregateInputType = {
   addressValidatedAt?: true
   souvenirTotalAtApproval?: true
   shortfallAmount?: true
+  shortfallNotifiedAt?: true
   pendingDebitAmount?: true
   approvedAt?: true
   itemsChangedAt?: true
@@ -237,6 +241,7 @@ export type CRFMaxAggregateInputType = {
   addressValidatedAt?: true
   souvenirTotalAtApproval?: true
   shortfallAmount?: true
+  shortfallNotifiedAt?: true
   pendingDebitAmount?: true
   approvedAt?: true
   itemsChangedAt?: true
@@ -276,6 +281,7 @@ export type CRFCountAggregateInputType = {
   addressValidatedAt?: true
   souvenirTotalAtApproval?: true
   shortfallAmount?: true
+  shortfallNotifiedAt?: true
   pendingDebitAmount?: true
   approvedAt?: true
   itemsChangedAt?: true
@@ -402,6 +408,7 @@ export type CRFGroupByOutputType = {
   addressValidatedAt: Date | null
   souvenirTotalAtApproval: runtime.Decimal | null
   shortfallAmount: runtime.Decimal | null
+  shortfallNotifiedAt: Date | null
   pendingDebitAmount: runtime.Decimal | null
   approvedAt: Date | null
   itemsChangedAt: Date | null
@@ -464,6 +471,7 @@ export type CRFWhereInput = {
   addressValidatedAt?: Prisma.DateTimeNullableFilter<"CRF"> | Date | string | null
   souvenirTotalAtApproval?: Prisma.DecimalNullableFilter<"CRF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.DecimalNullableFilter<"CRF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.DateTimeNullableFilter<"CRF"> | Date | string | null
   pendingDebitAmount?: Prisma.DecimalNullableFilter<"CRF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.DateTimeNullableFilter<"CRF"> | Date | string | null
   itemsChangedAt?: Prisma.DateTimeNullableFilter<"CRF"> | Date | string | null
@@ -510,6 +518,7 @@ export type CRFOrderByWithRelationInput = {
   addressValidatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   souvenirTotalAtApproval?: Prisma.SortOrderInput | Prisma.SortOrder
   shortfallAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  shortfallNotifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   pendingDebitAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   itemsChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -559,6 +568,7 @@ export type CRFWhereUniqueInput = Prisma.AtLeast<{
   addressValidatedAt?: Prisma.DateTimeNullableFilter<"CRF"> | Date | string | null
   souvenirTotalAtApproval?: Prisma.DecimalNullableFilter<"CRF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.DecimalNullableFilter<"CRF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.DateTimeNullableFilter<"CRF"> | Date | string | null
   pendingDebitAmount?: Prisma.DecimalNullableFilter<"CRF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.DateTimeNullableFilter<"CRF"> | Date | string | null
   itemsChangedAt?: Prisma.DateTimeNullableFilter<"CRF"> | Date | string | null
@@ -605,6 +615,7 @@ export type CRFOrderByWithAggregationInput = {
   addressValidatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   souvenirTotalAtApproval?: Prisma.SortOrderInput | Prisma.SortOrder
   shortfallAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  shortfallNotifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   pendingDebitAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   itemsChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -652,6 +663,7 @@ export type CRFScalarWhereWithAggregatesInput = {
   addressValidatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CRF"> | Date | string | null
   souvenirTotalAtApproval?: Prisma.DecimalNullableWithAggregatesFilter<"CRF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.DecimalNullableWithAggregatesFilter<"CRF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CRF"> | Date | string | null
   pendingDebitAmount?: Prisma.DecimalNullableWithAggregatesFilter<"CRF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CRF"> | Date | string | null
   itemsChangedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CRF"> | Date | string | null
@@ -688,6 +700,7 @@ export type CRFCreateInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -733,6 +746,7 @@ export type CRFUncheckedCreateInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -772,6 +786,7 @@ export type CRFUpdateInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -817,6 +832,7 @@ export type CRFUncheckedUpdateInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -859,6 +875,7 @@ export type CRFCreateManyInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -895,6 +912,7 @@ export type CRFUpdateManyMutationInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -933,6 +951,7 @@ export type CRFUncheckedUpdateManyInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -987,6 +1006,7 @@ export type CRFCountOrderByAggregateInput = {
   addressValidatedAt?: Prisma.SortOrder
   souvenirTotalAtApproval?: Prisma.SortOrder
   shortfallAmount?: Prisma.SortOrder
+  shortfallNotifiedAt?: Prisma.SortOrder
   pendingDebitAmount?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
   itemsChangedAt?: Prisma.SortOrder
@@ -1032,6 +1052,7 @@ export type CRFMaxOrderByAggregateInput = {
   addressValidatedAt?: Prisma.SortOrder
   souvenirTotalAtApproval?: Prisma.SortOrder
   shortfallAmount?: Prisma.SortOrder
+  shortfallNotifiedAt?: Prisma.SortOrder
   pendingDebitAmount?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
   itemsChangedAt?: Prisma.SortOrder
@@ -1071,6 +1092,7 @@ export type CRFMinOrderByAggregateInput = {
   addressValidatedAt?: Prisma.SortOrder
   souvenirTotalAtApproval?: Prisma.SortOrder
   shortfallAmount?: Prisma.SortOrder
+  shortfallNotifiedAt?: Prisma.SortOrder
   pendingDebitAmount?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
   itemsChangedAt?: Prisma.SortOrder
@@ -1332,6 +1354,7 @@ export type CRFCreateWithoutCreated_byInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -1376,6 +1399,7 @@ export type CRFUncheckedCreateWithoutCreated_byInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -1424,6 +1448,7 @@ export type CRFCreateWithoutRecipientUserInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -1467,6 +1492,7 @@ export type CRFUncheckedCreateWithoutRecipientUserInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -1538,6 +1564,7 @@ export type CRFScalarWhereInput = {
   addressValidatedAt?: Prisma.DateTimeNullableFilter<"CRF"> | Date | string | null
   souvenirTotalAtApproval?: Prisma.DecimalNullableFilter<"CRF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.DecimalNullableFilter<"CRF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.DateTimeNullableFilter<"CRF"> | Date | string | null
   pendingDebitAmount?: Prisma.DecimalNullableFilter<"CRF"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.DateTimeNullableFilter<"CRF"> | Date | string | null
   itemsChangedAt?: Prisma.DateTimeNullableFilter<"CRF"> | Date | string | null
@@ -1590,6 +1617,7 @@ export type CRFCreateWithoutEpcInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -1633,6 +1661,7 @@ export type CRFUncheckedCreateWithoutEpcInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -1688,6 +1717,7 @@ export type CRFUpdateWithoutEpcInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1731,6 +1761,7 @@ export type CRFUncheckedUpdateWithoutEpcInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1770,6 +1801,7 @@ export type CRFCreateWithoutItemsInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -1814,6 +1846,7 @@ export type CRFUncheckedCreateWithoutItemsInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -1868,6 +1901,7 @@ export type CRFUpdateWithoutItemsInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1912,6 +1946,7 @@ export type CRFUncheckedUpdateWithoutItemsInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1950,6 +1985,7 @@ export type CRFCreateWithoutOrderInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -1994,6 +2030,7 @@ export type CRFUncheckedCreateWithoutOrderInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -2048,6 +2085,7 @@ export type CRFUpdateWithoutOrderInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2092,6 +2130,7 @@ export type CRFUncheckedUpdateWithoutOrderInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2130,6 +2169,7 @@ export type CRFCreateWithoutLineItemsInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -2174,6 +2214,7 @@ export type CRFUncheckedCreateWithoutLineItemsInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -2228,6 +2269,7 @@ export type CRFUpdateWithoutLineItemsInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2272,6 +2314,7 @@ export type CRFUncheckedUpdateWithoutLineItemsInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2310,6 +2353,7 @@ export type CRFCreateWithoutRecipientContactInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -2353,6 +2397,7 @@ export type CRFUncheckedCreateWithoutRecipientContactInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -2421,6 +2466,7 @@ export type CRFCreateManyCreated_byInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -2458,6 +2504,7 @@ export type CRFCreateManyRecipientUserInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -2494,6 +2541,7 @@ export type CRFUpdateWithoutCreated_byInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2538,6 +2586,7 @@ export type CRFUncheckedUpdateWithoutCreated_byInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2579,6 +2628,7 @@ export type CRFUncheckedUpdateManyWithoutCreated_byInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2614,6 +2664,7 @@ export type CRFUpdateWithoutRecipientUserInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2657,6 +2708,7 @@ export type CRFUncheckedUpdateWithoutRecipientUserInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2698,6 +2750,7 @@ export type CRFUncheckedUpdateManyWithoutRecipientUserInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2736,6 +2789,7 @@ export type CRFCreateManyRecipientContactInput = {
   addressValidatedAt?: Date | string | null
   souvenirTotalAtApproval?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Date | string | null
   pendingDebitAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Date | string | null
   itemsChangedAt?: Date | string | null
@@ -2772,6 +2826,7 @@ export type CRFUpdateWithoutRecipientContactInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2815,6 +2870,7 @@ export type CRFUncheckedUpdateWithoutRecipientContactInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2856,6 +2912,7 @@ export type CRFUncheckedUpdateManyWithoutRecipientContactInput = {
   addressValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   souvenirTotalAtApproval?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   shortfallAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shortfallNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingDebitAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   itemsChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2935,6 +2992,7 @@ export type CRFSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   addressValidatedAt?: boolean
   souvenirTotalAtApproval?: boolean
   shortfallAmount?: boolean
+  shortfallNotifiedAt?: boolean
   pendingDebitAmount?: boolean
   approvedAt?: boolean
   itemsChangedAt?: boolean
@@ -2982,6 +3040,7 @@ export type CRFSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
   addressValidatedAt?: boolean
   souvenirTotalAtApproval?: boolean
   shortfallAmount?: boolean
+  shortfallNotifiedAt?: boolean
   pendingDebitAmount?: boolean
   approvedAt?: boolean
   itemsChangedAt?: boolean
@@ -3025,6 +3084,7 @@ export type CRFSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
   addressValidatedAt?: boolean
   souvenirTotalAtApproval?: boolean
   shortfallAmount?: boolean
+  shortfallNotifiedAt?: boolean
   pendingDebitAmount?: boolean
   approvedAt?: boolean
   itemsChangedAt?: boolean
@@ -3068,6 +3128,7 @@ export type CRFSelectScalar = {
   addressValidatedAt?: boolean
   souvenirTotalAtApproval?: boolean
   shortfallAmount?: boolean
+  shortfallNotifiedAt?: boolean
   pendingDebitAmount?: boolean
   approvedAt?: boolean
   itemsChangedAt?: boolean
@@ -3078,7 +3139,7 @@ export type CRFSelectScalar = {
   updated_at?: boolean
 }
 
-export type CRFOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "epcId" | "crfNumber" | "status" | "recipientType" | "recipientName" | "recipientPhone" | "recipientEmail" | "recipientOrganisation" | "recipientUserId" | "recipientContactId" | "deliveryInstructions" | "requiredByDate" | "addressSourceType" | "addressSourceId" | "addressCompany" | "addressLine1" | "addressLine2" | "addressLandmark" | "addressCity" | "addressDistrict" | "addressState" | "addressPincode" | "addressCountry" | "addressGstin" | "addressValidatedAt" | "souvenirTotalAtApproval" | "shortfallAmount" | "pendingDebitAmount" | "approvedAt" | "itemsChangedAt" | "closedAt" | "created_by_id" | "updated_by_id" | "created_at" | "updated_at", ExtArgs["result"]["cRF"]>
+export type CRFOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "epcId" | "crfNumber" | "status" | "recipientType" | "recipientName" | "recipientPhone" | "recipientEmail" | "recipientOrganisation" | "recipientUserId" | "recipientContactId" | "deliveryInstructions" | "requiredByDate" | "addressSourceType" | "addressSourceId" | "addressCompany" | "addressLine1" | "addressLine2" | "addressLandmark" | "addressCity" | "addressDistrict" | "addressState" | "addressPincode" | "addressCountry" | "addressGstin" | "addressValidatedAt" | "souvenirTotalAtApproval" | "shortfallAmount" | "shortfallNotifiedAt" | "pendingDebitAmount" | "approvedAt" | "itemsChangedAt" | "closedAt" | "created_by_id" | "updated_by_id" | "created_at" | "updated_at", ExtArgs["result"]["cRF"]>
 export type CRFInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recipientUser?: boolean | Prisma.CRF$recipientUserArgs<ExtArgs>
   recipientContact?: boolean | Prisma.CRF$recipientContactArgs<ExtArgs>
@@ -3142,6 +3203,7 @@ export type $CRFPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     addressValidatedAt: Date | null
     souvenirTotalAtApproval: runtime.Decimal | null
     shortfallAmount: runtime.Decimal | null
+    shortfallNotifiedAt: Date | null
     pendingDebitAmount: runtime.Decimal | null
     approvedAt: Date | null
     itemsChangedAt: Date | null
@@ -3608,6 +3670,7 @@ export interface CRFFieldRefs {
   readonly addressValidatedAt: Prisma.FieldRef<"CRF", 'DateTime'>
   readonly souvenirTotalAtApproval: Prisma.FieldRef<"CRF", 'Decimal'>
   readonly shortfallAmount: Prisma.FieldRef<"CRF", 'Decimal'>
+  readonly shortfallNotifiedAt: Prisma.FieldRef<"CRF", 'DateTime'>
   readonly pendingDebitAmount: Prisma.FieldRef<"CRF", 'Decimal'>
   readonly approvedAt: Prisma.FieldRef<"CRF", 'DateTime'>
   readonly itemsChangedAt: Prisma.FieldRef<"CRF", 'DateTime'>
