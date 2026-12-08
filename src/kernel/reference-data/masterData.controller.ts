@@ -10,6 +10,7 @@ import {
   getAllocatedAmounts,
   getBudgetSummary as getBudgetSummaryForMaster,
 } from "../budget/budgetTransaction.service";
+import { pullBudgetFromSap } from "../budget/budgetSapSync.service";
 
 const formatOptions = <T>(
   data: T[],
@@ -335,6 +336,25 @@ export const getBudgetSummary = async (
     }
 
     res.json({ data: summary });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Manual annual SAP pull for ONE budget — the Masters admin screen's
+// Budget Master detail header ("Pull from SAP" button). Unlike the old
+// getBudgetOData below, this parses SAP's response into the four
+// sap*Amount columns and writes them (see budgetSapSync.service.ts for the
+// field mapping and the one unverified assumption it depends on).
+export const postBudgetSapSync = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { budgetMasterId } = req.params;
+    await pullBudgetFromSap(budgetMasterId as string);
+    res.status(200).json({ message: "Pulled latest figures from SAP" });
   } catch (error) {
     next(error);
   }

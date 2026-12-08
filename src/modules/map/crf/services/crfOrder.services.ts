@@ -7,7 +7,12 @@
  * cancelling a placed order. Synchronous, no queue — every function here
  * runs inside the HTTP request that triggered it (createCrf/replaceCrfItems
  * in crf.service.ts are the drafting-time equivalent; this file is
- * everything from EPC approval onward).
+ * everything from EPC approval onward) — with two exceptions, both still
+ * synchronous Shopify calls, just system-triggered instead of request-
+ * triggered: the automatic order placement on approval (inside
+ * runPostApprovalStockCheck below) and the shortfall-timeout sweep
+ * (runShortfallAutoResolveSweep, called by a cron-scheduled BullMQ job —
+ * see crfShortfallAutoResolve.queue.ts).
  *
  * Also owns the EPC-final-approval marketing forward: once an EPC is fully
  * approved, its CRF's Printed Material/Artwork lines are emailed to the
@@ -39,6 +44,11 @@
  *   fully resolves the shortfall for less than that budget, the unused
  *   balance accumulates in CRF.pendingDebitAmount, which executeOrderPlacement
  *   folds into the placed order's debitNoteAmount and then clears.
+ *
+ *   CRF.shortfallNotifiedAt is a companion clock, not a budget field: it's
+ *   stamped whenever the CRF enters/re-enters STOCK_SHORTFALL and cleared
+ *   once it resolves, purely so runShortfallAutoResolveSweep can tell how
+ *   long a CRF has sat unresolved.
  *
  * Inbound Shopify tracking callback (recordShopifyTracking, bottom of this
  * file): the reverse direction — THCM's Shopify proxy pushes tracking info
@@ -72,6 +82,21 @@ import { addMailJob } from "@mail/mail.service";
 import { commitBudget } from "@kernel/budget/budgetTransaction.service";
 
 type Actor = AccessActor & { id: string };
+
+// Who/what triggered an order placement — drives only which notification
+// copy/template executeOrderPlacement sends at the end; everything else
+// about the placement (validation, Shopify call, debit-note math) is
+// identical regardless of trigger.
+//   "manual"       — placeOrder/retryOrder, a real person clicked a button.
+//   "auto_approval"— runPostApprovalStockCheck's allInStock branch: every
+//                     souvenir line was in stock at approval, so the order
+//                     is placed immediately with no owner action at all.
+//   "auto_timeout" — runShortfallAutoResolveSweep: the owner never acted on
+//                     a shortfall within SHORTFALL_AUTO_RESOLVE_HOURS, so
+//                     whatever's in stock is ordered and a debit note is
+//                     raised for the rest, same as the owner's own
+//                     "Continue with a debit note" choice would have done.
+type OrderTrigger = "manual" | "auto_approval" | "auto_timeout";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // getForcedOutOfStockSkus — TEST-ONLY override, never active in production.
@@ -436,6 +461,12 @@ async function markStockCheckFailed(crfId: string): Promise<void> {
 // already ran (actorId is left null on the ActivityLog rows this writes,
 // same as any other system-triggered event).
 //
+// allInStock now places the order immediately instead of just prompting
+// the owner — see executeOrderPlacement("auto_approval") below. Recipient
+// + shipping address are required at CRF draft time now (not a post-
+// approval step), so by the time this runs they're already on the CRF and
+// there's nothing left for a human to supply before ordering.
+//
 // Returns { failed: boolean } rather than throwing on a Shopify outage:
 // the approval-hook caller needs to keep going (approval already
 // succeeded, see workflow.service.ts) and surface the failure as data for
@@ -508,6 +539,9 @@ export async function runPostApprovalStockCheck(
           // value, frozen the moment the shortfall is first detected. Null
           // when everything's in stock (there's nothing to swap against).
           shortfallAmount: allInStock ? null : shortfallValue,
+          // Starts (or restarts) the shortfall-auto-resolve clock; cleared
+          // when there's no shortfall to time out.
+          shortfallNotifiedAt: allInStock ? null : new Date(),
         },
       });
 
@@ -544,11 +578,28 @@ export async function runPostApprovalStockCheck(
 
   if (!result) return { failed: false };
 
-  // ── Notify — strictly after the transaction has committed ─────────────
-  // Both outcomes (ready-to-order and shortfall) notify the same audience
-  // (owner + MAP admins), so the workspace/admin lookup is resolved once
-  // here rather than duplicated per branch.
   const { crf, allInStock } = result;
+
+  if (allInStock) {
+    // Everything's in stock and the dispatch details are already on the
+    // CRF (captured at draft time) — nothing left for a human to do, so
+    // place the order immediately rather than prompting "ready to order"
+    // and waiting for a click. executeOrderPlacement is system-triggered
+    // here (actor: null) exactly like the rest of this function; it
+    // already handles its own failure path (ORDER_FAILED + notification),
+    // so a failure here must be swallowed rather than thrown back into the
+    // approval flow — same posture as the markStockCheckFailed catch above.
+    try {
+      await executeOrderPlacement(null, crf, false, "auto_approval");
+    } catch (error: any) {
+      logger.error(
+        `[crfOrder.service] Automatic order placement failed for CRF ${crf.id}: ${error.message}`,
+      );
+    }
+    return { failed: false };
+  }
+
+  // ── Shortfall — notify, same as before ─────────────────────────────────
   const workspaceId = await getOwnerWorkspaceId(crf.created_by_id);
   if (!workspaceId) {
     logger.error(
@@ -557,29 +608,18 @@ export async function runPostApprovalStockCheck(
     return { failed: false };
   }
   const adminIds = await getMapAdminIds(workspaceId, crf.created_by_id);
-  const recipientIds = [crf.created_by_id, ...adminIds];
-
-  if (allInStock) {
-    await safeNotifyCrfEvent({
-      recipientIds,
-      workspaceId,
-      epcId: crf.epcId,
-      title: "Ready to place your souvenir order",
-      body: "Your CRF has been approved and all souvenir items are in stock. Place your order to proceed.",
-      templateName: "crf-order-placed-prompt",
-      templateData: { crfId: crf.id },
-    });
-    return { failed: false };
-  }
 
   await safeNotifyCrfEvent({
-    recipientIds,
+    recipientIds: [crf.created_by_id, ...adminIds],
     workspaceId,
     epcId: crf.epcId,
     title: "Souvenir stock shortfall",
-    body: "Some souvenir items on your CRF are out of stock. Swap the affected lines, or place the order accepting the shortfall as a debit note.",
+    body: `Some souvenir items on your CRF are out of stock. Swap the affected lines, or place the order accepting the shortfall as a debit note, within ${SHORTFALL_AUTO_RESOLVE_HOURS} hours — after that we'll place whatever's in stock automatically and raise a debit note for the rest.`,
     templateName: "crf-stock-shortfall",
-    templateData: { crfId: crf.id },
+    templateData: {
+      crfId: crf.id,
+      autoResolveHours: SHORTFALL_AUTO_RESOLVE_HOURS,
+    },
   });
   return { failed: false };
 }
@@ -810,10 +850,14 @@ export async function runEventProposalFinalApprovalHooks(
 // or increased quantity counts against the shortfall budget.
 //
 // Two outcomes once the swap resolves:
-//   - Still short: shortfallAmount is re-frozen to the new shortfall value.
+//   - Still short: shortfallAmount is re-frozen to the new shortfall value,
+//     and shortfallNotifiedAt is restamped — a swap that narrows but
+//     doesn't close the shortfall restarts the auto-resolve clock, since
+//     the owner just showed they're actively working the CRF.
 //   - Fully resolved: any unused balance (budget − newSpend) is added to
 //     CRF.pendingDebitAmount, to be folded into the eventual order's debit
-//     note by executeOrderPlacement rather than lost.
+//     note by executeOrderPlacement rather than lost, and
+//     shortfallNotifiedAt is cleared.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function swapSouvenirLines(
@@ -879,11 +923,13 @@ export async function swapSouvenirLines(
         (leftover > 0 ? leftover : 0);
       await applyStockResultToCrf(tx, crfId, allInStock, {
         shortfallAmount: null,
+        shortfallNotifiedAt: null,
         pendingDebitAmount,
       });
     } else {
       await applyStockResultToCrf(tx, crfId, allInStock, {
         shortfallAmount: shortfallValue,
+        shortfallNotifiedAt: new Date(),
       });
     }
 
@@ -905,10 +951,17 @@ export async function swapSouvenirLines(
 
 // ─────────────────────────────────────────────────────────────────────────────
 // executeOrderPlacement — the actual Create Order call, shared by placeOrder
-// (owner, APPROVED/STOCK_SHORTFALL) and retryOrder (owner or admin,
-// ORDER_FAILED) after each does its own permission/status check. Kept as
+// (owner, APPROVED/STOCK_SHORTFALL), retryOrder (owner or admin,
+// ORDER_FAILED), the auto-approval placement in runPostApprovalStockCheck,
+// and the shortfall-timeout sweep (runShortfallAutoResolveSweep). Kept as
 // one function because the Shopify call and its response handling must
-// behave identically regardless of which caller reached it.
+// behave identically regardless of which caller reached it — only the
+// notification copy at the end varies, by `trigger`.
+//
+// actor is null for the two system-triggered callers (auto_approval,
+// auto_timeout) — mirrors the actorId: null convention already used
+// elsewhere in this file for system-triggered ActivityLog rows
+// (markStockCheckFailed, runPostApprovalStockCheck's own logs).
 //
 // Any CRF.pendingDebitAmount left over from an earlier under-spent swap
 // (see swapSouvenirLines) is folded into this order's debitNoteAmount
@@ -918,9 +971,10 @@ export async function swapSouvenirLines(
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function executeOrderPlacement(
-  actor: Actor,
+  actor: Actor | null,
   crf: CRF,
   acceptPartial: boolean,
+  trigger: OrderTrigger = "manual",
 ) {
   if (
     !crf.recipientName ||
@@ -1066,13 +1120,14 @@ async function executeOrderPlacement(
       data: {
         subjectType: "EVENT_PROPOSAL",
         subjectId: crf.epcId,
-        actorId: actor.id,
+        actorId: actor?.id ?? null,
         action: "CRF_ORDER_FAILED",
         workflowId: null,
         stageId: null,
         metadata: {
           reason:
             error instanceof Error ? error.message : "Order placement failed.",
+          trigger,
         },
       },
     });
@@ -1085,7 +1140,10 @@ async function executeOrderPlacement(
         workspaceId,
         epcId: crf.epcId,
         title: "Souvenir order failed",
-        body: "Placing the souvenir order failed. The CRF owner or an administrator can retry it.",
+        body:
+          trigger === "manual"
+            ? "Placing the souvenir order failed. The CRF owner or an administrator can retry it."
+            : "We tried to place your souvenir order automatically, but it failed. The CRF owner or an administrator can retry it.",
         templateName: "crf-order-failed",
         templateData: { crfId: crf.id },
       });
@@ -1128,20 +1186,25 @@ async function executeOrderPlacement(
 
     await tx.cRF.update({
       where: { id: crf.id },
-      data: { status: "ORDERED", pendingDebitAmount: null },
+      data: {
+        status: "ORDERED",
+        pendingDebitAmount: null,
+        shortfallNotifiedAt: null,
+      },
     });
 
     await tx.activityLog.create({
       data: {
         subjectType: "EVENT_PROPOSAL",
         subjectId: crf.epcId,
-        actorId: actor.id,
+        actorId: actor?.id ?? null,
         action: "CRF_ORDER_PLACED",
         workflowId: null,
         stageId: null,
         metadata: {
           shopifyOrderId: order.shopifyOrderId,
           debitNoteAmount: debitNoteAmount ?? null,
+          trigger,
         },
       },
     });
@@ -1154,26 +1217,51 @@ async function executeOrderPlacement(
     // shortItems.length > 0 means this debit note (at least partly) covers
     // items dropped from THIS order; otherwise, if there's still a nonzero
     // amount, it's entirely a carried-forward balance from an earlier swap.
-    const debitNoteBody =
-      debitNoteAmount !== undefined
-        ? shortItems.length > 0
-          ? `Your souvenir order has been placed. A debit note of ₹${debitNoteAmount.toFixed(2)} applies for the out-of-stock items.`
-          : `Your souvenir order has been placed. A debit note of ₹${debitNoteAmount.toFixed(2)} applies, carried forward from an earlier swap.`
-        : "Your souvenir order has been placed successfully.";
+    let title: string;
+    let body: string;
+    let templateName: string;
+
+    if (trigger === "manual") {
+      title = "Souvenir order placed";
+      body =
+        debitNoteAmount !== undefined
+          ? shortItems.length > 0
+            ? `Your souvenir order has been placed. A debit note of ₹${debitNoteAmount.toFixed(2)} applies for the out-of-stock items.`
+            : `Your souvenir order has been placed. A debit note of ₹${debitNoteAmount.toFixed(2)} applies, carried forward from an earlier swap.`
+          : "Your souvenir order has been placed successfully.";
+      templateName = "crf-order-placed";
+    } else {
+      // auto_approval / auto_timeout — same facts, copy makes clear no one
+      // had to click anything.
+      title = "Souvenir order placed automatically";
+      body =
+        trigger === "auto_approval"
+          ? "Your CRF was approved and every souvenir item was in stock, so the order was placed automatically — nothing further to do."
+          : debitNoteAmount !== undefined
+            ? `No action was taken on the stock shortfall within ${SHORTFALL_AUTO_RESOLVE_HOURS} hours, so we placed the available items automatically. A debit note of ₹${debitNoteAmount.toFixed(2)} applies for the rest.`
+            : "No action was taken on the stock shortfall in time, so we placed the available items automatically.";
+      templateName = "crf-order-placed-auto";
+    }
 
     await safeNotifyCrfEvent({
       recipientIds: [crf.created_by_id],
       workspaceId,
       epcId: crf.epcId,
-      title: "Souvenir order placed",
-      body: debitNoteBody,
-      templateName: "crf-order-placed",
+      title,
+      body,
+      templateName,
       templateData: {
         crfId: crf.id,
         shopifyOrderId: crfOrder.shopifyOrderId,
         totalPrice: crfOrder.totalPrice.toString(),
         debitNoteAmount:
           debitNoteAmount !== undefined ? debitNoteAmount.toFixed(2) : null,
+        auto: trigger !== "manual",
+        // Plain boolean, not a string compared with a Handlebars helper —
+        // this codebase's compileTemplate (mail.template.ts) registers no
+        // custom helpers, so every other template here sticks to bare
+        // {{#if}} truthy checks; crf-order-placed-auto.hbs does the same.
+        isTimeout: trigger === "auto_timeout",
       },
     });
   } else {
@@ -1212,7 +1300,12 @@ export async function placeOrder(
     );
   }
 
-  return executeOrderPlacement(actor, access.crf, Boolean(opts.acceptPartial));
+  return executeOrderPlacement(
+    actor,
+    access.crf,
+    Boolean(opts.acceptPartial),
+    "manual",
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1239,7 +1332,87 @@ export async function retryOrder(actor: Actor, crfId: string) {
     );
   }
 
-  return executeOrderPlacement(actor, access.crf, false);
+  return executeOrderPlacement(actor, access.crf, false, "manual");
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// runShortfallAutoResolveSweep — the timeout half of the shortfall flow.
+// Called by a cron-scheduled BullMQ job (see crfShortfallAutoResolve.queue.ts
+// / workers/index.ts), never by an HTTP request — same "no actor, no
+// permission check" posture as runPostApprovalStockCheck's system-triggered
+// path.
+//
+// Finds every CRF that's been sitting in STOCK_SHORTFALL for longer than
+// SHORTFALL_AUTO_RESOLVE_HOURS with no owner action (no swap, no accept-
+// partial — either would have moved the CRF off STOCK_SHORTFALL or
+// restamped shortfallNotifiedAt), and places whatever's in stock on the
+// owner's behalf, raising a debit note for the rest — the exact same code
+// path as the owner's own "Continue with a debit note" button
+// (executeOrderPlacement with acceptPartial: true), just system-triggered.
+//
+// Each CRF is processed independently and its own failure is caught and
+// logged rather than aborting the sweep — one stuck CRF must never block
+// every other CRF's auto-resolution in the same run. A CRF that fails here
+// (e.g. a Shopify stock race, or THCM Shop briefly down) simply stays
+// STOCK_SHORTFALL with shortfallNotifiedAt already in the past, so the very
+// next sweep run picks it straight back up — no separate retry bookkeeping
+// needed.
+//
+// NOTE — a CRF whose shortfall covers 100% of its souvenir lines (nothing
+// at all currently in stock) will have itemsToOrder.length === 0, and
+// executeOrderPlacement throws "No souvenir items available to order" for
+// that case regardless of acceptPartial. That CRF is counted as `failed`
+// here and simply retried on the next sweep forever, rather than ever
+// resolving — this mirrors a pre-existing gap in the manual "Continue with
+// a debit note" button (OrderShortfall.tsx already renders copy for a
+// 100%-short CRF — "None of the items are in stock, so nothing is
+// shipped." — but executeOrderPlacement has never actually supported a
+// zero-Shopify-item, debit-note-only order). Flagging rather than silently
+// deciding what a zero-item order/debit note should look like (does
+// CrfOrder.shopifyOrderId become nullable, is Shopify skipped entirely,
+// etc.) — worth a deliberate answer rather than a guess baked into a
+// billing path.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const SHORTFALL_AUTO_RESOLVE_HOURS = 48;
+
+export async function runShortfallAutoResolveSweep(): Promise<{
+  processed: number;
+  failed: number;
+}> {
+  const cutoff = new Date(
+    Date.now() - SHORTFALL_AUTO_RESOLVE_HOURS * 60 * 60 * 1000,
+  );
+
+  const dueCrfs = await prisma.cRF.findMany({
+    where: {
+      status: "STOCK_SHORTFALL",
+      shortfallNotifiedAt: { lte: cutoff },
+    },
+  });
+
+  let processed = 0;
+  let failed = 0;
+
+  for (const crf of dueCrfs) {
+    try {
+      await executeOrderPlacement(null, crf, true, "auto_timeout");
+      processed += 1;
+    } catch (error: any) {
+      failed += 1;
+      logger.error(
+        `[crfOrder.service] Shortfall auto-resolve failed for CRF ${crf.id}: ${error.message}`,
+      );
+    }
+  }
+
+  if (failed > 0) {
+    logger.error(
+      `[crfOrder.service] Shortfall auto-resolve sweep: ${processed} placed, ${failed} failed`,
+    );
+  }
+
+  return { processed, failed };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

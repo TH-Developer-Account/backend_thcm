@@ -622,10 +622,15 @@ export const EPFScalarFieldEnum = {
   eventBudget: 'eventBudget',
   annualBudget: 'annualBudget',
   availableBudget: 'availableBudget',
+  allotedBudget: 'allotedBudget',
+  crfTotal: 'crfTotal',
   dealerName: 'dealerName',
   dealerPercent: 'dealerPercent',
   dealerShare: 'dealerShare',
+  tataHitachiPercent: 'tataHitachiPercent',
+  tataHitachiShare: 'tataHitachiShare',
   tataHitachiPoAmount: 'tataHitachiPoAmount',
+  dealerDebitAmount: 'dealerDebitAmount',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
@@ -662,6 +667,7 @@ export const CRFScalarFieldEnum = {
   addressValidatedAt: 'addressValidatedAt',
   souvenirTotalAtApproval: 'souvenirTotalAtApproval',
   shortfallAmount: 'shortfallAmount',
+  shortfallNotifiedAt: 'shortfallNotifiedAt',
   pendingDebitAmount: 'pendingDebitAmount',
   approvedAt: 'approvedAt',
   itemsChangedAt: 'itemsChangedAt',

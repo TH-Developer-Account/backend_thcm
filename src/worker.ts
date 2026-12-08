@@ -12,10 +12,12 @@ import {
   startEventReportGenerationWorker,
   startMachineTelemetrySyncWorker,
   // startMachineBillingSyncWorker, — TEMPORARILY disabled, see note below
+  startCrfShortfallAutoResolveWorker,
 } from "./workers";
 import { registerMachineTelemetrySyncSchedule } from "@modules/machine-telemetry/machineTelemetry.queue";
 // registerMachineBillingSyncSchedule import also disabled — see note below
 // import { registerMachineBillingSyncSchedule } from "@modules/machine-billing/machineBilling.queue";
+import { registerCrfShortfallAutoResolveSchedule } from "@map/crf/crfShortfallAutoResolve.queue";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // worker.ts — separate process entry point
@@ -58,6 +60,7 @@ const workers = [
   startEventReportGenerationWorker(),
   startMachineTelemetrySyncWorker(),
   // startMachineBillingSyncWorker(),
+  startCrfShortfallAutoResolveWorker(),
 ];
 
 console.info(`[Worker] ${workers.length} workers running`);
@@ -85,6 +88,15 @@ registerMachineTelemetrySyncSchedule().catch((error) => {
 //     error,
 //   );
 // });
+
+// Registers the hourly repeat rule for the CRF shortfall auto-resolve
+// sweep. Same de-duplication guarantee as above — safe on every restart.
+registerCrfShortfallAutoResolveSchedule().catch((error) => {
+  console.error(
+    "[Worker] Failed to register CRF shortfall auto-resolve schedule:",
+    error,
+  );
+});
 
 // ── Graceful shutdown ─────────────────────────────────────────────────────────
 // On SIGTERM/SIGINT: stop accepting new jobs, wait for active jobs to finish,

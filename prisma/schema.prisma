@@ -1110,10 +1110,21 @@ model EPF {
   eventBudget          Decimal? @db.Decimal(12, 2)
   annualBudget         Decimal? @db.Decimal(12, 2)
   availableBudget      Decimal? @db.Decimal(12, 2)
+  allotedBudget        Decimal? @db.Decimal(12, 2)
+  crfTotal             Decimal? @db.Decimal(12, 2)
   dealerName           String?
   dealerPercent        Int?
   dealerShare          Int?
+  tataHitachiPercent   Int?
+  tataHitachiShare     Int?
   tataHitachiPoAmount  Int?
+
+  // What the dealer owes Tata Hitachi when the CRF total runs past Tata
+  // Hitachi's own share of the event budget (CRF goods/services THCM is
+  // effectively fronting beyond its own cash-share obligation). Mirrors
+  // tataHitachiPoAmount — see epf.calculations.ts's calculateBudgetShares,
+  // where exactly one of the two is ever nonzero for a given EPF.
+  dealerDebitAmount    Int?
 
   lineItems  LineItem[]
   created_at DateTime   @default(now())
@@ -1217,6 +1228,16 @@ model CRF {
 
   souvenirTotalAtApproval Decimal?  @db.Decimal(12, 2) // frozen approval-time snapshot of ALL souvenir value (in-stock + short); historical only, no longer used as the swap cap — see shortfallAmount
   shortfallAmount         Decimal?  @db.Decimal(12, 2) // frozen value of the CURRENT OUT_OF_STOCK lines; the real swap budget; null when not in shortfall
+
+  // Stamped whenever the CRF enters or re-enters STOCK_SHORTFALL (first
+  // post-approval check, or a swap that's still short afterward), and
+  // cleared when the shortfall resolves. Purely a clock for the
+  // shortfall-auto-resolve sweep (runShortfallAutoResolveSweep in
+  // crfOrder.service.ts) to measure "how long has this sat unresolved" —
+  // not a notification-log timestamp despite the name mirroring when the
+  // shortfall notification was sent.
+  shortfallNotifiedAt DateTime?
+
   pendingDebitAmount      Decimal?  @db.Decimal(12, 2) // leftover from an under-spent swap, carried forward and billed at order placement
   approvedAt              DateTime?
   itemsChangedAt          DateTime?
@@ -2590,7 +2611,7 @@ model MachineTelemetry {
   machineSerialNumber String
   machine             Machine  @relation(fields: [machineSerialNumber], references: [machineSerialNumber])
   latitude            Decimal
-  longitude           Decimal
+  longitude            Decimal
   hmr                 Decimal  @default(0)
   dailyOperationHrs   Decimal?
 

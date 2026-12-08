@@ -48,6 +48,13 @@ import {
 } from "@modules/machine-billing/machineBilling.queue";
 import { runMachineBillingSync } from "@modules/machine-billing/machineBillingSync.service";
 
+// ── crf-shortfall-auto-resolve (unresolved-shortfall timeout sweep) ──────────
+import {
+  CRF_SHORTFALL_AUTO_RESOLVE_QUEUE_NAME,
+  CrfShortfallAutoResolveJobData,
+} from "@map/crf/crfShortfallAutoResolve.queue";
+import { runShortfallAutoResolveSweep } from "@map/crf/services/crfOrder.services";
+
 // ─────────────────────────────────────────────────────────────────────────────
 // workers/index.ts — BullMQ worker definitions
 //
@@ -694,6 +701,41 @@ export function startMachineBillingSyncWorker() {
   worker.on("failed", (job, error) => {
     logger.error(
       `[machine-billing-sync] Job ${job?.id} failed: ${error.message}`,
+    );
+  });
+
+  return worker;
+}
+
+// ── CRF Shortfall Auto-Resolve Worker ─────────────────────────────────────────
+// Concurrency 1 — runShortfallAutoResolveSweep already loops through every
+// due CRF sequentially and isolates each one's own failure (see its own
+// comment in crfOrder.service.ts); a second concurrent sweep run would just
+// race the first over the same set of CRFs for no benefit. Same
+// factory-function shape as the telemetry/billing workers above, so
+// worker.ts can start it and close it on shutdown like the rest.
+
+export function startCrfShortfallAutoResolveWorker() {
+  const worker = new Worker<CrfShortfallAutoResolveJobData>(
+    CRF_SHORTFALL_AUTO_RESOLVE_QUEUE_NAME,
+    async () => {
+      return runShortfallAutoResolveSweep();
+    },
+    {
+      connection: redisConnectionQueue,
+      concurrency: 1,
+    },
+  );
+
+  worker.on("completed", (job) => {
+    logger.info(
+      `[crf-shortfall-auto-resolve] Job ${job.id} completed — ${job.returnvalue?.processed ?? 0} placed, ${job.returnvalue?.failed ?? 0} failed`,
+    );
+  });
+
+  worker.on("failed", (job, error) => {
+    logger.error(
+      `[crf-shortfall-auto-resolve] Job ${job?.id} failed: ${error.message}`,
     );
   });
 
