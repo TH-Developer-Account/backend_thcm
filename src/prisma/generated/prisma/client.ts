@@ -340,6 +340,11 @@ export type BusinessPartnerContact = Prisma.BusinessPartnerContactModel
  */
 export type Evidence = Prisma.EvidenceModel
 /**
+ * Model Supplier
+ * 
+ */
+export type Supplier = Prisma.SupplierModel
+/**
  * Model ChecklistTemplate
  * 
  */
@@ -364,11 +369,6 @@ export type DealerAuditInstance = Prisma.DealerAuditInstanceModel
  * 
  */
 export type AuditItemResponse = Prisma.AuditItemResponseModel
-/**
- * Model Supplier
- * 
- */
-export type Supplier = Prisma.SupplierModel
 /**
  * Model FactoryAuditTemplate
  * 

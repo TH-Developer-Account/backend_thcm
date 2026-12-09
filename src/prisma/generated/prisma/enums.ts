@@ -208,21 +208,13 @@ export const PartCategory = {
 export type PartCategory = (typeof PartCategory)[keyof typeof PartCategory]
 
 
-export const EvaluationState = {
-  NEW: 'NEW',
-  REAUDIT: 'REAUDIT'
-} as const
-
-export type EvaluationState = (typeof EvaluationState)[keyof typeof EvaluationState]
-
-
-export const RoundTriggerReason = {
+export const FactoryAuditInstanceType = {
   INITIAL: 'INITIAL',
-  FAILED_REAUDIT: 'FAILED_REAUDIT',
-  REMARKS_SUBAUDIT: 'REMARKS_SUBAUDIT'
+  REOPEN: 'REOPEN',
+  SUB_AUDIT: 'SUB_AUDIT'
 } as const
 
-export type RoundTriggerReason = (typeof RoundTriggerReason)[keyof typeof RoundTriggerReason]
+export type FactoryAuditInstanceType = (typeof FactoryAuditInstanceType)[keyof typeof FactoryAuditInstanceType]
 
 
 export const AssignmentStatus = {
@@ -376,12 +368,3 @@ export const BusinessPartnerOfficeType = {
 } as const
 
 export type BusinessPartnerOfficeType = (typeof BusinessPartnerOfficeType)[keyof typeof BusinessPartnerOfficeType]
-
-
-export const FactoryAuditInstanceType = {
-  INITIAL: 'INITIAL',
-  REOPEN: 'REOPEN',
-  SUB_AUDIT: 'SUB_AUDIT'
-} as const
-
-export type FactoryAuditInstanceType = (typeof FactoryAuditInstanceType)[keyof typeof FactoryAuditInstanceType]

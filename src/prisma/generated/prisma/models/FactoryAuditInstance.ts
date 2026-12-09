@@ -26,44 +26,41 @@ export type AggregateFactoryAuditInstance = {
 
 export type FactoryAuditInstanceMinAggregateOutputType = {
   id: string | null
-  workspaceId: string | null
   parentId: string | null
   type: $Enums.FactoryAuditInstanceType | null
   vendorId: string | null
   templateId: string | null
-  createdByUserId: string | null
+  workspaceId: string | null
   reopenUsed: boolean | null
-  closedAt: Date | null
+  createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
 
 export type FactoryAuditInstanceMaxAggregateOutputType = {
   id: string | null
-  workspaceId: string | null
   parentId: string | null
   type: $Enums.FactoryAuditInstanceType | null
   vendorId: string | null
   templateId: string | null
-  createdByUserId: string | null
+  workspaceId: string | null
   reopenUsed: boolean | null
-  closedAt: Date | null
+  createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
 
 export type FactoryAuditInstanceCountAggregateOutputType = {
   id: number
-  workspaceId: number
   parentId: number
   type: number
   vendorId: number
   templateId: number
-  createdByUserId: number
+  workspaceId: number
   targetPartCategories: number
-  reopenUsed: number
-  closedAt: number
   scopedCheckpointIds: number
+  reopenUsed: number
+  createdByUserId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -72,44 +69,41 @@ export type FactoryAuditInstanceCountAggregateOutputType = {
 
 export type FactoryAuditInstanceMinAggregateInputType = {
   id?: true
-  workspaceId?: true
   parentId?: true
   type?: true
   vendorId?: true
   templateId?: true
-  createdByUserId?: true
+  workspaceId?: true
   reopenUsed?: true
-  closedAt?: true
+  createdByUserId?: true
   createdAt?: true
   updatedAt?: true
 }
 
 export type FactoryAuditInstanceMaxAggregateInputType = {
   id?: true
-  workspaceId?: true
   parentId?: true
   type?: true
   vendorId?: true
   templateId?: true
-  createdByUserId?: true
+  workspaceId?: true
   reopenUsed?: true
-  closedAt?: true
+  createdByUserId?: true
   createdAt?: true
   updatedAt?: true
 }
 
 export type FactoryAuditInstanceCountAggregateInputType = {
   id?: true
-  workspaceId?: true
   parentId?: true
   type?: true
   vendorId?: true
   templateId?: true
-  createdByUserId?: true
+  workspaceId?: true
   targetPartCategories?: true
-  reopenUsed?: true
-  closedAt?: true
   scopedCheckpointIds?: true
+  reopenUsed?: true
+  createdByUserId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -189,16 +183,15 @@ export type FactoryAuditInstanceGroupByArgs<ExtArgs extends runtime.Types.Extens
 
 export type FactoryAuditInstanceGroupByOutputType = {
   id: string
-  workspaceId: string
   parentId: string | null
   type: $Enums.FactoryAuditInstanceType
   vendorId: string
   templateId: string
-  createdByUserId: string
+  workspaceId: string
   targetPartCategories: $Enums.PartCategory[]
-  reopenUsed: boolean
-  closedAt: Date | null
   scopedCheckpointIds: string[]
+  reopenUsed: boolean
+  createdByUserId: string
   createdAt: Date
   updatedAt: Date
   _count: FactoryAuditInstanceCountAggregateOutputType | null
@@ -226,16 +219,15 @@ export type FactoryAuditInstanceWhereInput = {
   OR?: Prisma.FactoryAuditInstanceWhereInput[]
   NOT?: Prisma.FactoryAuditInstanceWhereInput | Prisma.FactoryAuditInstanceWhereInput[]
   id?: Prisma.StringFilter<"FactoryAuditInstance"> | string
-  workspaceId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
   parentId?: Prisma.StringNullableFilter<"FactoryAuditInstance"> | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFilter<"FactoryAuditInstance"> | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
   templateId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
-  createdByUserId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
+  workspaceId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
   targetPartCategories?: Prisma.EnumPartCategoryNullableListFilter<"FactoryAuditInstance">
-  reopenUsed?: Prisma.BoolFilter<"FactoryAuditInstance"> | boolean
-  closedAt?: Prisma.DateTimeNullableFilter<"FactoryAuditInstance"> | Date | string | null
   scopedCheckpointIds?: Prisma.StringNullableListFilter<"FactoryAuditInstance">
+  reopenUsed?: Prisma.BoolFilter<"FactoryAuditInstance"> | boolean
+  createdByUserId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
   createdAt?: Prisma.DateTimeFilter<"FactoryAuditInstance"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FactoryAuditInstance"> | Date | string
   vendor?: Prisma.XOR<Prisma.SupplierScalarRelationFilter, Prisma.SupplierWhereInput>
@@ -250,16 +242,15 @@ export type FactoryAuditInstanceWhereInput = {
 
 export type FactoryAuditInstanceOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  workspaceId?: Prisma.SortOrder
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   vendorId?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  createdByUserId?: Prisma.SortOrder
+  workspaceId?: Prisma.SortOrder
   targetPartCategories?: Prisma.SortOrder
-  reopenUsed?: Prisma.SortOrder
-  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   scopedCheckpointIds?: Prisma.SortOrder
+  reopenUsed?: Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   vendor?: Prisma.SupplierOrderByWithRelationInput
@@ -277,16 +268,15 @@ export type FactoryAuditInstanceWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.FactoryAuditInstanceWhereInput | Prisma.FactoryAuditInstanceWhereInput[]
   OR?: Prisma.FactoryAuditInstanceWhereInput[]
   NOT?: Prisma.FactoryAuditInstanceWhereInput | Prisma.FactoryAuditInstanceWhereInput[]
-  workspaceId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
   parentId?: Prisma.StringNullableFilter<"FactoryAuditInstance"> | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFilter<"FactoryAuditInstance"> | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
   templateId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
-  createdByUserId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
+  workspaceId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
   targetPartCategories?: Prisma.EnumPartCategoryNullableListFilter<"FactoryAuditInstance">
-  reopenUsed?: Prisma.BoolFilter<"FactoryAuditInstance"> | boolean
-  closedAt?: Prisma.DateTimeNullableFilter<"FactoryAuditInstance"> | Date | string | null
   scopedCheckpointIds?: Prisma.StringNullableListFilter<"FactoryAuditInstance">
+  reopenUsed?: Prisma.BoolFilter<"FactoryAuditInstance"> | boolean
+  createdByUserId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
   createdAt?: Prisma.DateTimeFilter<"FactoryAuditInstance"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FactoryAuditInstance"> | Date | string
   vendor?: Prisma.XOR<Prisma.SupplierScalarRelationFilter, Prisma.SupplierWhereInput>
@@ -301,16 +291,15 @@ export type FactoryAuditInstanceWhereUniqueInput = Prisma.AtLeast<{
 
 export type FactoryAuditInstanceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  workspaceId?: Prisma.SortOrder
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   vendorId?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  createdByUserId?: Prisma.SortOrder
+  workspaceId?: Prisma.SortOrder
   targetPartCategories?: Prisma.SortOrder
-  reopenUsed?: Prisma.SortOrder
-  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   scopedCheckpointIds?: Prisma.SortOrder
+  reopenUsed?: Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.FactoryAuditInstanceCountOrderByAggregateInput
@@ -323,28 +312,26 @@ export type FactoryAuditInstanceScalarWhereWithAggregatesInput = {
   OR?: Prisma.FactoryAuditInstanceScalarWhereWithAggregatesInput[]
   NOT?: Prisma.FactoryAuditInstanceScalarWhereWithAggregatesInput | Prisma.FactoryAuditInstanceScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"FactoryAuditInstance"> | string
-  workspaceId?: Prisma.StringWithAggregatesFilter<"FactoryAuditInstance"> | string
   parentId?: Prisma.StringNullableWithAggregatesFilter<"FactoryAuditInstance"> | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeWithAggregatesFilter<"FactoryAuditInstance"> | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringWithAggregatesFilter<"FactoryAuditInstance"> | string
   templateId?: Prisma.StringWithAggregatesFilter<"FactoryAuditInstance"> | string
-  createdByUserId?: Prisma.StringWithAggregatesFilter<"FactoryAuditInstance"> | string
+  workspaceId?: Prisma.StringWithAggregatesFilter<"FactoryAuditInstance"> | string
   targetPartCategories?: Prisma.EnumPartCategoryNullableListFilter<"FactoryAuditInstance">
-  reopenUsed?: Prisma.BoolWithAggregatesFilter<"FactoryAuditInstance"> | boolean
-  closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"FactoryAuditInstance"> | Date | string | null
   scopedCheckpointIds?: Prisma.StringNullableListFilter<"FactoryAuditInstance">
+  reopenUsed?: Prisma.BoolWithAggregatesFilter<"FactoryAuditInstance"> | boolean
+  createdByUserId?: Prisma.StringWithAggregatesFilter<"FactoryAuditInstance"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"FactoryAuditInstance"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"FactoryAuditInstance"> | Date | string
 }
 
 export type FactoryAuditInstanceCreateInput = {
   id?: string
-  workspaceId: string
   type?: $Enums.FactoryAuditInstanceType
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   vendor: Prisma.SupplierCreateNestedOneWithoutAuditInstancesInput
@@ -359,16 +346,15 @@ export type FactoryAuditInstanceCreateInput = {
 
 export type FactoryAuditInstanceUncheckedCreateInput = {
   id?: string
-  workspaceId: string
   parentId?: string | null
   type?: $Enums.FactoryAuditInstanceType
   vendorId: string
   templateId: string
-  createdByUserId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
+  createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutParentInput
@@ -379,12 +365,11 @@ export type FactoryAuditInstanceUncheckedCreateInput = {
 
 export type FactoryAuditInstanceUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vendor?: Prisma.SupplierUpdateOneRequiredWithoutAuditInstancesNestedInput
@@ -399,16 +384,15 @@ export type FactoryAuditInstanceUpdateInput = {
 
 export type FactoryAuditInstanceUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutParentNestedInput
@@ -419,44 +403,41 @@ export type FactoryAuditInstanceUncheckedUpdateInput = {
 
 export type FactoryAuditInstanceCreateManyInput = {
   id?: string
-  workspaceId: string
   parentId?: string | null
   type?: $Enums.FactoryAuditInstanceType
   vendorId: string
   templateId: string
-  createdByUserId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
+  createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type FactoryAuditInstanceUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FactoryAuditInstanceUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -486,44 +467,41 @@ export type FactoryAuditInstanceNullableScalarRelationFilter = {
 
 export type FactoryAuditInstanceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  workspaceId?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   vendorId?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  createdByUserId?: Prisma.SortOrder
+  workspaceId?: Prisma.SortOrder
   targetPartCategories?: Prisma.SortOrder
-  reopenUsed?: Prisma.SortOrder
-  closedAt?: Prisma.SortOrder
   scopedCheckpointIds?: Prisma.SortOrder
+  reopenUsed?: Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type FactoryAuditInstanceMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  workspaceId?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   vendorId?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  createdByUserId?: Prisma.SortOrder
+  workspaceId?: Prisma.SortOrder
   reopenUsed?: Prisma.SortOrder
-  closedAt?: Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type FactoryAuditInstanceMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  workspaceId?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   vendorId?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  createdByUserId?: Prisma.SortOrder
+  workspaceId?: Prisma.SortOrder
   reopenUsed?: Prisma.SortOrder
-  closedAt?: Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -783,12 +761,11 @@ export type FactoryAuditInstanceUpdateOneRequiredWithoutClassificationHistoryNes
 
 export type FactoryAuditInstanceCreateWithoutCreatedByInput = {
   id?: string
-  workspaceId: string
   type?: $Enums.FactoryAuditInstanceType
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   vendor: Prisma.SupplierCreateNestedOneWithoutAuditInstancesInput
@@ -802,15 +779,14 @@ export type FactoryAuditInstanceCreateWithoutCreatedByInput = {
 
 export type FactoryAuditInstanceUncheckedCreateWithoutCreatedByInput = {
   id?: string
-  workspaceId: string
   parentId?: string | null
   type?: $Enums.FactoryAuditInstanceType
   vendorId: string
   templateId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutParentInput
@@ -850,28 +826,26 @@ export type FactoryAuditInstanceScalarWhereInput = {
   OR?: Prisma.FactoryAuditInstanceScalarWhereInput[]
   NOT?: Prisma.FactoryAuditInstanceScalarWhereInput | Prisma.FactoryAuditInstanceScalarWhereInput[]
   id?: Prisma.StringFilter<"FactoryAuditInstance"> | string
-  workspaceId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
   parentId?: Prisma.StringNullableFilter<"FactoryAuditInstance"> | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFilter<"FactoryAuditInstance"> | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
   templateId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
-  createdByUserId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
+  workspaceId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
   targetPartCategories?: Prisma.EnumPartCategoryNullableListFilter<"FactoryAuditInstance">
-  reopenUsed?: Prisma.BoolFilter<"FactoryAuditInstance"> | boolean
-  closedAt?: Prisma.DateTimeNullableFilter<"FactoryAuditInstance"> | Date | string | null
   scopedCheckpointIds?: Prisma.StringNullableListFilter<"FactoryAuditInstance">
+  reopenUsed?: Prisma.BoolFilter<"FactoryAuditInstance"> | boolean
+  createdByUserId?: Prisma.StringFilter<"FactoryAuditInstance"> | string
   createdAt?: Prisma.DateTimeFilter<"FactoryAuditInstance"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FactoryAuditInstance"> | Date | string
 }
 
 export type FactoryAuditInstanceCreateWithoutVendorInput = {
   id?: string
-  workspaceId: string
   type?: $Enums.FactoryAuditInstanceType
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   template: Prisma.FactoryAuditTemplateCreateNestedOneWithoutAuditInstancesInput
@@ -885,15 +859,14 @@ export type FactoryAuditInstanceCreateWithoutVendorInput = {
 
 export type FactoryAuditInstanceUncheckedCreateWithoutVendorInput = {
   id?: string
-  workspaceId: string
   parentId?: string | null
   type?: $Enums.FactoryAuditInstanceType
   templateId: string
-  createdByUserId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
+  createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutParentInput
@@ -930,12 +903,11 @@ export type FactoryAuditInstanceUpdateManyWithWhereWithoutVendorInput = {
 
 export type FactoryAuditInstanceCreateWithoutTemplateInput = {
   id?: string
-  workspaceId: string
   type?: $Enums.FactoryAuditInstanceType
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   vendor: Prisma.SupplierCreateNestedOneWithoutAuditInstancesInput
@@ -949,15 +921,14 @@ export type FactoryAuditInstanceCreateWithoutTemplateInput = {
 
 export type FactoryAuditInstanceUncheckedCreateWithoutTemplateInput = {
   id?: string
-  workspaceId: string
   parentId?: string | null
   type?: $Enums.FactoryAuditInstanceType
   vendorId: string
-  createdByUserId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
+  createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutParentInput
@@ -994,12 +965,11 @@ export type FactoryAuditInstanceUpdateManyWithWhereWithoutTemplateInput = {
 
 export type FactoryAuditInstanceCreateWithoutChildrenInput = {
   id?: string
-  workspaceId: string
   type?: $Enums.FactoryAuditInstanceType
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   vendor: Prisma.SupplierCreateNestedOneWithoutAuditInstancesInput
@@ -1013,16 +983,15 @@ export type FactoryAuditInstanceCreateWithoutChildrenInput = {
 
 export type FactoryAuditInstanceUncheckedCreateWithoutChildrenInput = {
   id?: string
-  workspaceId: string
   parentId?: string | null
   type?: $Enums.FactoryAuditInstanceType
   vendorId: string
   templateId: string
-  createdByUserId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
+  createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditInstanceInput
@@ -1037,12 +1006,11 @@ export type FactoryAuditInstanceCreateOrConnectWithoutChildrenInput = {
 
 export type FactoryAuditInstanceCreateWithoutParentInput = {
   id?: string
-  workspaceId: string
   type?: $Enums.FactoryAuditInstanceType
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   vendor: Prisma.SupplierCreateNestedOneWithoutAuditInstancesInput
@@ -1056,15 +1024,14 @@ export type FactoryAuditInstanceCreateWithoutParentInput = {
 
 export type FactoryAuditInstanceUncheckedCreateWithoutParentInput = {
   id?: string
-  workspaceId: string
   type?: $Enums.FactoryAuditInstanceType
   vendorId: string
   templateId: string
-  createdByUserId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
+  createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutParentInput
@@ -1096,12 +1063,11 @@ export type FactoryAuditInstanceUpdateToOneWithWhereWithoutChildrenInput = {
 
 export type FactoryAuditInstanceUpdateWithoutChildrenInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vendor?: Prisma.SupplierUpdateOneRequiredWithoutAuditInstancesNestedInput
@@ -1115,16 +1081,15 @@ export type FactoryAuditInstanceUpdateWithoutChildrenInput = {
 
 export type FactoryAuditInstanceUncheckedUpdateWithoutChildrenInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditInstanceNestedInput
@@ -1150,12 +1115,11 @@ export type FactoryAuditInstanceUpdateManyWithWhereWithoutParentInput = {
 
 export type FactoryAuditInstanceCreateWithoutAssignmentsInput = {
   id?: string
-  workspaceId: string
   type?: $Enums.FactoryAuditInstanceType
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   vendor: Prisma.SupplierCreateNestedOneWithoutAuditInstancesInput
@@ -1169,16 +1133,15 @@ export type FactoryAuditInstanceCreateWithoutAssignmentsInput = {
 
 export type FactoryAuditInstanceUncheckedCreateWithoutAssignmentsInput = {
   id?: string
-  workspaceId: string
   parentId?: string | null
   type?: $Enums.FactoryAuditInstanceType
   vendorId: string
   templateId: string
-  createdByUserId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
+  createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutParentInput
@@ -1204,12 +1167,11 @@ export type FactoryAuditInstanceUpdateToOneWithWhereWithoutAssignmentsInput = {
 
 export type FactoryAuditInstanceUpdateWithoutAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vendor?: Prisma.SupplierUpdateOneRequiredWithoutAuditInstancesNestedInput
@@ -1223,16 +1185,15 @@ export type FactoryAuditInstanceUpdateWithoutAssignmentsInput = {
 
 export type FactoryAuditInstanceUncheckedUpdateWithoutAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutParentNestedInput
@@ -1242,12 +1203,11 @@ export type FactoryAuditInstanceUncheckedUpdateWithoutAssignmentsInput = {
 
 export type FactoryAuditInstanceCreateWithoutResultsInput = {
   id?: string
-  workspaceId: string
   type?: $Enums.FactoryAuditInstanceType
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   vendor: Prisma.SupplierCreateNestedOneWithoutAuditInstancesInput
@@ -1261,16 +1221,15 @@ export type FactoryAuditInstanceCreateWithoutResultsInput = {
 
 export type FactoryAuditInstanceUncheckedCreateWithoutResultsInput = {
   id?: string
-  workspaceId: string
   parentId?: string | null
   type?: $Enums.FactoryAuditInstanceType
   vendorId: string
   templateId: string
-  createdByUserId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
+  createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutParentInput
@@ -1296,12 +1255,11 @@ export type FactoryAuditInstanceUpdateToOneWithWhereWithoutResultsInput = {
 
 export type FactoryAuditInstanceUpdateWithoutResultsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vendor?: Prisma.SupplierUpdateOneRequiredWithoutAuditInstancesNestedInput
@@ -1315,16 +1273,15 @@ export type FactoryAuditInstanceUpdateWithoutResultsInput = {
 
 export type FactoryAuditInstanceUncheckedUpdateWithoutResultsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutParentNestedInput
@@ -1334,12 +1291,11 @@ export type FactoryAuditInstanceUncheckedUpdateWithoutResultsInput = {
 
 export type FactoryAuditInstanceCreateWithoutClassificationHistoryInput = {
   id?: string
-  workspaceId: string
   type?: $Enums.FactoryAuditInstanceType
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   vendor: Prisma.SupplierCreateNestedOneWithoutAuditInstancesInput
@@ -1353,16 +1309,15 @@ export type FactoryAuditInstanceCreateWithoutClassificationHistoryInput = {
 
 export type FactoryAuditInstanceUncheckedCreateWithoutClassificationHistoryInput = {
   id?: string
-  workspaceId: string
   parentId?: string | null
   type?: $Enums.FactoryAuditInstanceType
   vendorId: string
   templateId: string
-  createdByUserId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
+  createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutParentInput
@@ -1388,12 +1343,11 @@ export type FactoryAuditInstanceUpdateToOneWithWhereWithoutClassificationHistory
 
 export type FactoryAuditInstanceUpdateWithoutClassificationHistoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vendor?: Prisma.SupplierUpdateOneRequiredWithoutAuditInstancesNestedInput
@@ -1407,16 +1361,15 @@ export type FactoryAuditInstanceUpdateWithoutClassificationHistoryInput = {
 
 export type FactoryAuditInstanceUncheckedUpdateWithoutClassificationHistoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutParentNestedInput
@@ -1426,27 +1379,25 @@ export type FactoryAuditInstanceUncheckedUpdateWithoutClassificationHistoryInput
 
 export type FactoryAuditInstanceCreateManyCreatedByInput = {
   id?: string
-  workspaceId: string
   parentId?: string | null
   type?: $Enums.FactoryAuditInstanceType
   vendorId: string
   templateId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type FactoryAuditInstanceUpdateWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vendor?: Prisma.SupplierUpdateOneRequiredWithoutAuditInstancesNestedInput
@@ -1460,15 +1411,14 @@ export type FactoryAuditInstanceUpdateWithoutCreatedByInput = {
 
 export type FactoryAuditInstanceUncheckedUpdateWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutParentNestedInput
@@ -1479,42 +1429,39 @@ export type FactoryAuditInstanceUncheckedUpdateWithoutCreatedByInput = {
 
 export type FactoryAuditInstanceUncheckedUpdateManyWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FactoryAuditInstanceCreateManyVendorInput = {
   id?: string
-  workspaceId: string
   parentId?: string | null
   type?: $Enums.FactoryAuditInstanceType
   templateId: string
-  createdByUserId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
+  createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type FactoryAuditInstanceUpdateWithoutVendorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   template?: Prisma.FactoryAuditTemplateUpdateOneRequiredWithoutAuditInstancesNestedInput
@@ -1528,15 +1475,14 @@ export type FactoryAuditInstanceUpdateWithoutVendorInput = {
 
 export type FactoryAuditInstanceUncheckedUpdateWithoutVendorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutParentNestedInput
@@ -1547,42 +1493,39 @@ export type FactoryAuditInstanceUncheckedUpdateWithoutVendorInput = {
 
 export type FactoryAuditInstanceUncheckedUpdateManyWithoutVendorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FactoryAuditInstanceCreateManyTemplateInput = {
   id?: string
-  workspaceId: string
   parentId?: string | null
   type?: $Enums.FactoryAuditInstanceType
   vendorId: string
-  createdByUserId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
+  createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type FactoryAuditInstanceUpdateWithoutTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vendor?: Prisma.SupplierUpdateOneRequiredWithoutAuditInstancesNestedInput
@@ -1596,15 +1539,14 @@ export type FactoryAuditInstanceUpdateWithoutTemplateInput = {
 
 export type FactoryAuditInstanceUncheckedUpdateWithoutTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutParentNestedInput
@@ -1615,42 +1557,39 @@ export type FactoryAuditInstanceUncheckedUpdateWithoutTemplateInput = {
 
 export type FactoryAuditInstanceUncheckedUpdateManyWithoutTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type FactoryAuditInstanceCreateManyParentInput = {
   id?: string
-  workspaceId: string
   type?: $Enums.FactoryAuditInstanceType
   vendorId: string
   templateId: string
-  createdByUserId: string
+  workspaceId: string
   targetPartCategories?: Prisma.FactoryAuditInstanceCreatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: boolean
-  closedAt?: Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceCreatescopedCheckpointIdsInput | string[]
+  reopenUsed?: boolean
+  createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type FactoryAuditInstanceUpdateWithoutParentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vendor?: Prisma.SupplierUpdateOneRequiredWithoutAuditInstancesNestedInput
@@ -1664,15 +1603,14 @@ export type FactoryAuditInstanceUpdateWithoutParentInput = {
 
 export type FactoryAuditInstanceUncheckedUpdateWithoutParentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutParentNestedInput
@@ -1683,15 +1621,14 @@ export type FactoryAuditInstanceUncheckedUpdateWithoutParentInput = {
 
 export type FactoryAuditInstanceUncheckedUpdateManyWithoutParentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumFactoryAuditInstanceTypeFieldUpdateOperationsInput | $Enums.FactoryAuditInstanceType
   vendorId?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   targetPartCategories?: Prisma.FactoryAuditInstanceUpdatetargetPartCategoriesInput | $Enums.PartCategory[]
-  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   scopedCheckpointIds?: Prisma.FactoryAuditInstanceUpdatescopedCheckpointIdsInput | string[]
+  reopenUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1756,16 +1693,15 @@ export type FactoryAuditInstanceCountOutputTypeCountClassificationHistoryArgs<Ex
 
 export type FactoryAuditInstanceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  workspaceId?: boolean
   parentId?: boolean
   type?: boolean
   vendorId?: boolean
   templateId?: boolean
-  createdByUserId?: boolean
+  workspaceId?: boolean
   targetPartCategories?: boolean
-  reopenUsed?: boolean
-  closedAt?: boolean
   scopedCheckpointIds?: boolean
+  reopenUsed?: boolean
+  createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   vendor?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
@@ -1781,16 +1717,15 @@ export type FactoryAuditInstanceSelect<ExtArgs extends runtime.Types.Extensions.
 
 export type FactoryAuditInstanceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  workspaceId?: boolean
   parentId?: boolean
   type?: boolean
   vendorId?: boolean
   templateId?: boolean
-  createdByUserId?: boolean
+  workspaceId?: boolean
   targetPartCategories?: boolean
-  reopenUsed?: boolean
-  closedAt?: boolean
   scopedCheckpointIds?: boolean
+  reopenUsed?: boolean
+  createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   vendor?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
@@ -1801,16 +1736,15 @@ export type FactoryAuditInstanceSelectCreateManyAndReturn<ExtArgs extends runtim
 
 export type FactoryAuditInstanceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  workspaceId?: boolean
   parentId?: boolean
   type?: boolean
   vendorId?: boolean
   templateId?: boolean
-  createdByUserId?: boolean
+  workspaceId?: boolean
   targetPartCategories?: boolean
-  reopenUsed?: boolean
-  closedAt?: boolean
   scopedCheckpointIds?: boolean
+  reopenUsed?: boolean
+  createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   vendor?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
@@ -1821,21 +1755,20 @@ export type FactoryAuditInstanceSelectUpdateManyAndReturn<ExtArgs extends runtim
 
 export type FactoryAuditInstanceSelectScalar = {
   id?: boolean
-  workspaceId?: boolean
   parentId?: boolean
   type?: boolean
   vendorId?: boolean
   templateId?: boolean
-  createdByUserId?: boolean
+  workspaceId?: boolean
   targetPartCategories?: boolean
-  reopenUsed?: boolean
-  closedAt?: boolean
   scopedCheckpointIds?: boolean
+  reopenUsed?: boolean
+  createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type FactoryAuditInstanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "workspaceId" | "parentId" | "type" | "vendorId" | "templateId" | "createdByUserId" | "targetPartCategories" | "reopenUsed" | "closedAt" | "scopedCheckpointIds" | "createdAt" | "updatedAt", ExtArgs["result"]["factoryAuditInstance"]>
+export type FactoryAuditInstanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "parentId" | "type" | "vendorId" | "templateId" | "workspaceId" | "targetPartCategories" | "scopedCheckpointIds" | "reopenUsed" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["factoryAuditInstance"]>
 export type FactoryAuditInstanceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   vendor?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
   template?: boolean | Prisma.FactoryAuditTemplateDefaultArgs<ExtArgs>
@@ -1874,16 +1807,15 @@ export type $FactoryAuditInstancePayload<ExtArgs extends runtime.Types.Extension
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    workspaceId: string
     parentId: string | null
     type: $Enums.FactoryAuditInstanceType
     vendorId: string
     templateId: string
-    createdByUserId: string
+    workspaceId: string
     targetPartCategories: $Enums.PartCategory[]
-    reopenUsed: boolean
-    closedAt: Date | null
     scopedCheckpointIds: string[]
+    reopenUsed: boolean
+    createdByUserId: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["factoryAuditInstance"]>
@@ -2318,16 +2250,15 @@ export interface Prisma__FactoryAuditInstanceClient<T, Null = never, ExtArgs ext
  */
 export interface FactoryAuditInstanceFieldRefs {
   readonly id: Prisma.FieldRef<"FactoryAuditInstance", 'String'>
-  readonly workspaceId: Prisma.FieldRef<"FactoryAuditInstance", 'String'>
   readonly parentId: Prisma.FieldRef<"FactoryAuditInstance", 'String'>
   readonly type: Prisma.FieldRef<"FactoryAuditInstance", 'FactoryAuditInstanceType'>
   readonly vendorId: Prisma.FieldRef<"FactoryAuditInstance", 'String'>
   readonly templateId: Prisma.FieldRef<"FactoryAuditInstance", 'String'>
-  readonly createdByUserId: Prisma.FieldRef<"FactoryAuditInstance", 'String'>
+  readonly workspaceId: Prisma.FieldRef<"FactoryAuditInstance", 'String'>
   readonly targetPartCategories: Prisma.FieldRef<"FactoryAuditInstance", 'PartCategory[]'>
-  readonly reopenUsed: Prisma.FieldRef<"FactoryAuditInstance", 'Boolean'>
-  readonly closedAt: Prisma.FieldRef<"FactoryAuditInstance", 'DateTime'>
   readonly scopedCheckpointIds: Prisma.FieldRef<"FactoryAuditInstance", 'String[]'>
+  readonly reopenUsed: Prisma.FieldRef<"FactoryAuditInstance", 'Boolean'>
+  readonly createdByUserId: Prisma.FieldRef<"FactoryAuditInstance", 'String'>
   readonly createdAt: Prisma.FieldRef<"FactoryAuditInstance", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"FactoryAuditInstance", 'DateTime'>
 }

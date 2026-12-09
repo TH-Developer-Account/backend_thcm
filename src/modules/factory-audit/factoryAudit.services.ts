@@ -809,10 +809,10 @@ export async function reviseFactoryAuditCheckpointScore(
 
 // Reviewer-triggered, strict: every assignment must be SUBMITTED, no
 // override for a stalled auditor — reassign their checkpoints instead (see
-// AuditAssignment.reassignedFromId's own comment). A partial finalize would
-// make "checkpoint has no result" ambiguous between "not in scope" and
-// "auditor never scored it," which is worse than just blocking until the
-// data is actually complete.
+// reassignFactoryAuditAuditor below). A partial finalize would make
+// "checkpoint has no result" ambiguous between "not in scope" and "auditor
+// never scored it," which is worse than just blocking until the data is
+// actually complete.
 export async function finalizeFactoryAuditRoundScoring(
   auditInstanceId: string,
 ) {
@@ -1267,4 +1267,128 @@ async function notifyFactoryAuditSubAuditCreated(
       }),
     ),
   );
+}
+
+// ─────────────────────────────────────────────
+// Reassignment (Admin)
+//
+// Confirmed this round: triggered by Admin (the same role that originally
+// scheduled/assigned auditors), not Reviewer. The new auditor inherits the
+// outgoing auditor's existing FactoryAuditResponse rows as a starting
+// point rather than a blank checklist — carried over verbatim (both
+// iterations, if a revision already exists), so the new assignment starts
+// at status ASSIGNED regardless of what the outgoing one had reached,
+// giving the new auditor a chance to review/adjust before submitting
+// themselves.
+//
+// The outgoing assignment is kept, not deleted — flipped to REASSIGNED
+// (an AssignmentStatus value that existed on the schema but was unused
+// until now), so its own FactoryAuditResponse rows stay as an audit trail.
+// AuditAssignment.reassignedFromId's own schema comment already
+// anticipated exactly this.
+//
+// Blocked once the outgoing assignment has already submitted: at that
+// point the round may already be in its revision window or finalized, and
+// reassigning there would silently change who the "current" scores for
+// comparison/finalize belong to — worse than just requiring reassignment
+// to happen before submission.
+// ─────────────────────────────────────────────
+
+export async function reassignFactoryAuditAuditor(
+  outgoingAssignmentId: string,
+  newAuditorId: string,
+) {
+  const outgoing = await prisma.auditAssignment.findUnique({
+    where: { id: outgoingAssignmentId },
+    include: { responses: true },
+  });
+  if (!outgoing) throw new ApiError(404, "Assignment not found");
+  if (outgoing.status === "REASSIGNED") {
+    throw new ApiError(400, "This assignment has already been reassigned");
+  }
+  if (outgoing.status === "SUBMITTED") {
+    throw new ApiError(
+      400,
+      "This auditor has already submitted — reassignment is only allowed before submission",
+    );
+  }
+  if (outgoing.auditorId === newAuditorId) {
+    throw new ApiError(
+      400,
+      "The new auditor must be different from the outgoing one",
+    );
+  }
+
+  const existingForNewAuditor = await prisma.auditAssignment.findUnique({
+    where: {
+      auditInstanceId_auditorId: {
+        auditInstanceId: outgoing.auditInstanceId,
+        auditorId: newAuditorId,
+      },
+    },
+  });
+  if (existingForNewAuditor) {
+    throw new ApiError(
+      400,
+      "This auditor is already assigned to this audit instance",
+    );
+  }
+
+  const newAssignment = await prisma.$transaction(async (tx) => {
+    await tx.auditAssignment.update({
+      where: { id: outgoing.id },
+      data: { status: "REASSIGNED" },
+    });
+
+    const created = await tx.auditAssignment.create({
+      data: {
+        auditInstanceId: outgoing.auditInstanceId,
+        auditorId: newAuditorId,
+        role: outgoing.role,
+        reassignedFromId: outgoing.id,
+      },
+    });
+
+    if (outgoing.responses.length) {
+      await tx.factoryAuditResponse.createMany({
+        data: outgoing.responses.map((response) => ({
+          assignmentId: created.id,
+          checkpointId: response.checkpointId,
+          iteration: response.iteration,
+          score: response.score,
+          isNotApplicable: response.isNotApplicable,
+          remark: response.remark,
+        })),
+      });
+    }
+
+    return created;
+  });
+
+  await notifyFactoryAuditAuditorReassigned(newAssignment.id);
+
+  return newAssignment;
+}
+
+async function notifyFactoryAuditAuditorReassigned(newAssignmentId: string) {
+  const assignment = await prisma.auditAssignment.findUnique({
+    where: { id: newAssignmentId },
+    include: {
+      auditInstance: {
+        select: { workspaceId: true, vendor: { select: { name: true } } },
+      },
+    },
+  });
+  if (!assignment) throw new ApiError(404, "Assignment not found");
+
+  const link = `/factory-audit/instances/${assignment.auditInstanceId}`;
+  await notify({
+    workspaceId: assignment.auditInstance.workspaceId,
+    recipientId: assignment.auditorId,
+    type: "GENERIC",
+    title: "You've been assigned to a factory audit",
+    body: `You've been assigned as the ${assignment.role} auditor for ${assignment.auditInstance.vendor.name}'s factory audit, taking over from a previous auditor. Any existing scores have been carried over for your review.`,
+    link,
+    metadata: { factoryAuditInstanceId: assignment.auditInstanceId },
+  });
 }

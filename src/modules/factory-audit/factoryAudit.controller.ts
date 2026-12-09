@@ -232,6 +232,33 @@ export const reviseFactoryAuditCheckpointScore = async (
 };
 
 // ─────────────────────────────────────────────
+// Reassignment (Admin)
+//
+// Admin-only — reassigns the auditor on an existing assignment, carrying
+// their scores over to the new auditor as a starting point. See
+// reassignFactoryAuditAuditor in factoryAudit.services.ts for the full
+// rules (blocked once submitted, outgoing assignment kept as REASSIGNED).
+// ─────────────────────────────────────────────
+
+export const reassignFactoryAuditAuditor = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { newAuditorId } = req.body;
+    if (!newAuditorId) throw new ApiError(400, "newAuditorId is required");
+    const assignment = await service.reassignFactoryAuditAuditor(
+      req.params.assignmentId as string,
+      newAuditorId,
+    );
+    res.status(201).json({ success: true, data: assignment });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ─────────────────────────────────────────────
 // Reviewer surface
 // ─────────────────────────────────────────────
 

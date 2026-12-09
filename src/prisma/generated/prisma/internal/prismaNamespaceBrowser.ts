@@ -111,12 +111,12 @@ export const ModelName = {
   BusinessPartnerAddress: 'BusinessPartnerAddress',
   BusinessPartnerContact: 'BusinessPartnerContact',
   Evidence: 'Evidence',
+  Supplier: 'Supplier',
   ChecklistTemplate: 'ChecklistTemplate',
   ChecklistItem: 'ChecklistItem',
   DealerAuditCycle: 'DealerAuditCycle',
   DealerAuditInstance: 'DealerAuditInstance',
   AuditItemResponse: 'AuditItemResponse',
-  Supplier: 'Supplier',
   FactoryAuditTemplate: 'FactoryAuditTemplate',
   FactoryAuditSection: 'FactoryAuditSection',
   FactoryAuditCheckpoint: 'FactoryAuditCheckpoint',
@@ -1214,6 +1214,20 @@ export const EvidenceScalarFieldEnum = {
 export type EvidenceScalarFieldEnum = (typeof EvidenceScalarFieldEnum)[keyof typeof EvidenceScalarFieldEnum]
 
 
+export const SupplierScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  code: 'code',
+  processCategory: 'processCategory',
+  isActive: 'isActive',
+  currentClassificationBandLabel: 'currentClassificationBandLabel',
+  currentClassificationQualifiesFor: 'currentClassificationQualifiesFor',
+  currentClassificationDecidedAt: 'currentClassificationDecidedAt'
+} as const
+
+export type SupplierScalarFieldEnum = (typeof SupplierScalarFieldEnum)[keyof typeof SupplierScalarFieldEnum]
+
+
 export const ChecklistTemplateScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -1328,20 +1342,6 @@ export const AuditItemResponseScalarFieldEnum = {
 export type AuditItemResponseScalarFieldEnum = (typeof AuditItemResponseScalarFieldEnum)[keyof typeof AuditItemResponseScalarFieldEnum]
 
 
-export const SupplierScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  code: 'code',
-  isActive: 'isActive',
-  processCategory: 'processCategory',
-  currentClassificationBandLabel: 'currentClassificationBandLabel',
-  currentClassificationQualifiesFor: 'currentClassificationQualifiesFor',
-  currentClassificationDecidedAt: 'currentClassificationDecidedAt'
-} as const
-
-export type SupplierScalarFieldEnum = (typeof SupplierScalarFieldEnum)[keyof typeof SupplierScalarFieldEnum]
-
-
 export const FactoryAuditTemplateScalarFieldEnum = {
   id: 'id',
   processCategory: 'processCategory',
@@ -1384,16 +1384,15 @@ export type FactoryAuditCheckpointScalarFieldEnum = (typeof FactoryAuditCheckpoi
 
 export const FactoryAuditInstanceScalarFieldEnum = {
   id: 'id',
-  workspaceId: 'workspaceId',
   parentId: 'parentId',
   type: 'type',
   vendorId: 'vendorId',
   templateId: 'templateId',
-  createdByUserId: 'createdByUserId',
+  workspaceId: 'workspaceId',
   targetPartCategories: 'targetPartCategories',
-  reopenUsed: 'reopenUsed',
-  closedAt: 'closedAt',
   scopedCheckpointIds: 'scopedCheckpointIds',
+  reopenUsed: 'reopenUsed',
+  createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

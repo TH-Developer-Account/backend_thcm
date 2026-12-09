@@ -39,7 +39,13 @@ function validateApps(apps: AppInput[]) {
 
 // Upsert, never replace: apps and modules missing from the payload are left
 // untouched, so a partial payload cannot delete anything.
-async function upsertAppsAndModules(
+//
+// Exported so scripts/seedFactoryAuditApp.ts (and any future one-off app
+// seed script) can reuse this exact logic instead of re-implementing the
+// same three upsert calls — the only change from the original version of
+// this file is this one export keyword; setupWorkspace/updateWorkspace
+// below are unchanged.
+export async function upsertAppsAndModules(
   transaction: Prisma.TransactionClient,
   workspaceId: string,
   apps: AppInput[],

@@ -28,8 +28,8 @@ export type SupplierMinAggregateOutputType = {
   id: string | null
   name: string | null
   code: string | null
-  isActive: boolean | null
   processCategory: string | null
+  isActive: boolean | null
   currentClassificationBandLabel: string | null
   currentClassificationDecidedAt: Date | null
 }
@@ -38,8 +38,8 @@ export type SupplierMaxAggregateOutputType = {
   id: string | null
   name: string | null
   code: string | null
-  isActive: boolean | null
   processCategory: string | null
+  isActive: boolean | null
   currentClassificationBandLabel: string | null
   currentClassificationDecidedAt: Date | null
 }
@@ -48,8 +48,8 @@ export type SupplierCountAggregateOutputType = {
   id: number
   name: number
   code: number
-  isActive: number
   processCategory: number
+  isActive: number
   currentClassificationBandLabel: number
   currentClassificationQualifiesFor: number
   currentClassificationDecidedAt: number
@@ -61,8 +61,8 @@ export type SupplierMinAggregateInputType = {
   id?: true
   name?: true
   code?: true
-  isActive?: true
   processCategory?: true
+  isActive?: true
   currentClassificationBandLabel?: true
   currentClassificationDecidedAt?: true
 }
@@ -71,8 +71,8 @@ export type SupplierMaxAggregateInputType = {
   id?: true
   name?: true
   code?: true
-  isActive?: true
   processCategory?: true
+  isActive?: true
   currentClassificationBandLabel?: true
   currentClassificationDecidedAt?: true
 }
@@ -81,8 +81,8 @@ export type SupplierCountAggregateInputType = {
   id?: true
   name?: true
   code?: true
-  isActive?: true
   processCategory?: true
+  isActive?: true
   currentClassificationBandLabel?: true
   currentClassificationQualifiesFor?: true
   currentClassificationDecidedAt?: true
@@ -165,8 +165,8 @@ export type SupplierGroupByOutputType = {
   id: string
   name: string
   code: string
-  isActive: boolean
   processCategory: string
+  isActive: boolean
   currentClassificationBandLabel: string | null
   currentClassificationQualifiesFor: $Enums.PartCategory[]
   currentClassificationDecidedAt: Date | null
@@ -197,8 +197,8 @@ export type SupplierWhereInput = {
   id?: Prisma.StringFilter<"Supplier"> | string
   name?: Prisma.StringFilter<"Supplier"> | string
   code?: Prisma.StringFilter<"Supplier"> | string
-  isActive?: Prisma.BoolFilter<"Supplier"> | boolean
   processCategory?: Prisma.StringFilter<"Supplier"> | string
+  isActive?: Prisma.BoolFilter<"Supplier"> | boolean
   currentClassificationBandLabel?: Prisma.StringNullableFilter<"Supplier"> | string | null
   currentClassificationQualifiesFor?: Prisma.EnumPartCategoryNullableListFilter<"Supplier">
   currentClassificationDecidedAt?: Prisma.DateTimeNullableFilter<"Supplier"> | Date | string | null
@@ -209,8 +209,8 @@ export type SupplierOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   code?: Prisma.SortOrder
-  isActive?: Prisma.SortOrder
   processCategory?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   currentClassificationBandLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   currentClassificationQualifiesFor?: Prisma.SortOrder
   currentClassificationDecidedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -224,8 +224,8 @@ export type SupplierWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.SupplierWhereInput[]
   NOT?: Prisma.SupplierWhereInput | Prisma.SupplierWhereInput[]
   name?: Prisma.StringFilter<"Supplier"> | string
-  isActive?: Prisma.BoolFilter<"Supplier"> | boolean
   processCategory?: Prisma.StringFilter<"Supplier"> | string
+  isActive?: Prisma.BoolFilter<"Supplier"> | boolean
   currentClassificationBandLabel?: Prisma.StringNullableFilter<"Supplier"> | string | null
   currentClassificationQualifiesFor?: Prisma.EnumPartCategoryNullableListFilter<"Supplier">
   currentClassificationDecidedAt?: Prisma.DateTimeNullableFilter<"Supplier"> | Date | string | null
@@ -236,8 +236,8 @@ export type SupplierOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   code?: Prisma.SortOrder
-  isActive?: Prisma.SortOrder
   processCategory?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   currentClassificationBandLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   currentClassificationQualifiesFor?: Prisma.SortOrder
   currentClassificationDecidedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -253,8 +253,8 @@ export type SupplierScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Supplier"> | string
   name?: Prisma.StringWithAggregatesFilter<"Supplier"> | string
   code?: Prisma.StringWithAggregatesFilter<"Supplier"> | string
-  isActive?: Prisma.BoolWithAggregatesFilter<"Supplier"> | boolean
   processCategory?: Prisma.StringWithAggregatesFilter<"Supplier"> | string
+  isActive?: Prisma.BoolWithAggregatesFilter<"Supplier"> | boolean
   currentClassificationBandLabel?: Prisma.StringNullableWithAggregatesFilter<"Supplier"> | string | null
   currentClassificationQualifiesFor?: Prisma.EnumPartCategoryNullableListFilter<"Supplier">
   currentClassificationDecidedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Supplier"> | Date | string | null
@@ -264,8 +264,8 @@ export type SupplierCreateInput = {
   id?: string
   name: string
   code: string
-  isActive?: boolean
   processCategory: string
+  isActive?: boolean
   currentClassificationBandLabel?: string | null
   currentClassificationQualifiesFor?: Prisma.SupplierCreatecurrentClassificationQualifiesForInput | $Enums.PartCategory[]
   currentClassificationDecidedAt?: Date | string | null
@@ -276,8 +276,8 @@ export type SupplierUncheckedCreateInput = {
   id?: string
   name: string
   code: string
-  isActive?: boolean
   processCategory: string
+  isActive?: boolean
   currentClassificationBandLabel?: string | null
   currentClassificationQualifiesFor?: Prisma.SupplierCreatecurrentClassificationQualifiesForInput | $Enums.PartCategory[]
   currentClassificationDecidedAt?: Date | string | null
@@ -288,8 +288,8 @@ export type SupplierUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   processCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentClassificationBandLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentClassificationQualifiesFor?: Prisma.SupplierUpdatecurrentClassificationQualifiesForInput | $Enums.PartCategory[]
   currentClassificationDecidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -300,8 +300,8 @@ export type SupplierUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   processCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentClassificationBandLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentClassificationQualifiesFor?: Prisma.SupplierUpdatecurrentClassificationQualifiesForInput | $Enums.PartCategory[]
   currentClassificationDecidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -312,8 +312,8 @@ export type SupplierCreateManyInput = {
   id?: string
   name: string
   code: string
-  isActive?: boolean
   processCategory: string
+  isActive?: boolean
   currentClassificationBandLabel?: string | null
   currentClassificationQualifiesFor?: Prisma.SupplierCreatecurrentClassificationQualifiesForInput | $Enums.PartCategory[]
   currentClassificationDecidedAt?: Date | string | null
@@ -323,8 +323,8 @@ export type SupplierUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   processCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentClassificationBandLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentClassificationQualifiesFor?: Prisma.SupplierUpdatecurrentClassificationQualifiesForInput | $Enums.PartCategory[]
   currentClassificationDecidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -334,8 +334,8 @@ export type SupplierUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   processCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentClassificationBandLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentClassificationQualifiesFor?: Prisma.SupplierUpdatecurrentClassificationQualifiesForInput | $Enums.PartCategory[]
   currentClassificationDecidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -353,8 +353,8 @@ export type SupplierCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   code?: Prisma.SortOrder
-  isActive?: Prisma.SortOrder
   processCategory?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   currentClassificationBandLabel?: Prisma.SortOrder
   currentClassificationQualifiesFor?: Prisma.SortOrder
   currentClassificationDecidedAt?: Prisma.SortOrder
@@ -364,8 +364,8 @@ export type SupplierMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   code?: Prisma.SortOrder
-  isActive?: Prisma.SortOrder
   processCategory?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   currentClassificationBandLabel?: Prisma.SortOrder
   currentClassificationDecidedAt?: Prisma.SortOrder
 }
@@ -374,8 +374,8 @@ export type SupplierMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   code?: Prisma.SortOrder
-  isActive?: Prisma.SortOrder
   processCategory?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   currentClassificationBandLabel?: Prisma.SortOrder
   currentClassificationDecidedAt?: Prisma.SortOrder
 }
@@ -412,8 +412,8 @@ export type SupplierCreateWithoutAuditInstancesInput = {
   id?: string
   name: string
   code: string
-  isActive?: boolean
   processCategory: string
+  isActive?: boolean
   currentClassificationBandLabel?: string | null
   currentClassificationQualifiesFor?: Prisma.SupplierCreatecurrentClassificationQualifiesForInput | $Enums.PartCategory[]
   currentClassificationDecidedAt?: Date | string | null
@@ -423,8 +423,8 @@ export type SupplierUncheckedCreateWithoutAuditInstancesInput = {
   id?: string
   name: string
   code: string
-  isActive?: boolean
   processCategory: string
+  isActive?: boolean
   currentClassificationBandLabel?: string | null
   currentClassificationQualifiesFor?: Prisma.SupplierCreatecurrentClassificationQualifiesForInput | $Enums.PartCategory[]
   currentClassificationDecidedAt?: Date | string | null
@@ -450,8 +450,8 @@ export type SupplierUpdateWithoutAuditInstancesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   processCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentClassificationBandLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentClassificationQualifiesFor?: Prisma.SupplierUpdatecurrentClassificationQualifiesForInput | $Enums.PartCategory[]
   currentClassificationDecidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -461,8 +461,8 @@ export type SupplierUncheckedUpdateWithoutAuditInstancesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   processCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentClassificationBandLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentClassificationQualifiesFor?: Prisma.SupplierUpdatecurrentClassificationQualifiesForInput | $Enums.PartCategory[]
   currentClassificationDecidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -503,8 +503,8 @@ export type SupplierSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   id?: boolean
   name?: boolean
   code?: boolean
-  isActive?: boolean
   processCategory?: boolean
+  isActive?: boolean
   currentClassificationBandLabel?: boolean
   currentClassificationQualifiesFor?: boolean
   currentClassificationDecidedAt?: boolean
@@ -516,8 +516,8 @@ export type SupplierSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   name?: boolean
   code?: boolean
-  isActive?: boolean
   processCategory?: boolean
+  isActive?: boolean
   currentClassificationBandLabel?: boolean
   currentClassificationQualifiesFor?: boolean
   currentClassificationDecidedAt?: boolean
@@ -527,8 +527,8 @@ export type SupplierSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   name?: boolean
   code?: boolean
-  isActive?: boolean
   processCategory?: boolean
+  isActive?: boolean
   currentClassificationBandLabel?: boolean
   currentClassificationQualifiesFor?: boolean
   currentClassificationDecidedAt?: boolean
@@ -538,14 +538,14 @@ export type SupplierSelectScalar = {
   id?: boolean
   name?: boolean
   code?: boolean
-  isActive?: boolean
   processCategory?: boolean
+  isActive?: boolean
   currentClassificationBandLabel?: boolean
   currentClassificationQualifiesFor?: boolean
   currentClassificationDecidedAt?: boolean
 }
 
-export type SupplierOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "code" | "isActive" | "processCategory" | "currentClassificationBandLabel" | "currentClassificationQualifiesFor" | "currentClassificationDecidedAt", ExtArgs["result"]["supplier"]>
+export type SupplierOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "code" | "processCategory" | "isActive" | "currentClassificationBandLabel" | "currentClassificationQualifiesFor" | "currentClassificationDecidedAt", ExtArgs["result"]["supplier"]>
 export type SupplierInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   auditInstances?: boolean | Prisma.Supplier$auditInstancesArgs<ExtArgs>
   _count?: boolean | Prisma.SupplierCountOutputTypeDefaultArgs<ExtArgs>
@@ -562,8 +562,8 @@ export type $SupplierPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     id: string
     name: string
     code: string
-    isActive: boolean
     processCategory: string
+    isActive: boolean
     currentClassificationBandLabel: string | null
     currentClassificationQualifiesFor: $Enums.PartCategory[]
     currentClassificationDecidedAt: Date | null
@@ -994,8 +994,8 @@ export interface SupplierFieldRefs {
   readonly id: Prisma.FieldRef<"Supplier", 'String'>
   readonly name: Prisma.FieldRef<"Supplier", 'String'>
   readonly code: Prisma.FieldRef<"Supplier", 'String'>
-  readonly isActive: Prisma.FieldRef<"Supplier", 'Boolean'>
   readonly processCategory: Prisma.FieldRef<"Supplier", 'String'>
+  readonly isActive: Prisma.FieldRef<"Supplier", 'Boolean'>
   readonly currentClassificationBandLabel: Prisma.FieldRef<"Supplier", 'String'>
   readonly currentClassificationQualifiesFor: Prisma.FieldRef<"Supplier", 'PartCategory[]'>
   readonly currentClassificationDecidedAt: Prisma.FieldRef<"Supplier", 'DateTime'>

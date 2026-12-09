@@ -1,4 +1,5 @@
 import { prisma as defaultPrisma } from "@shared/config/prisma";
+import ApiError from "@shared/utils/apiError";
 import { Prisma, PartCategory } from "../../prisma/generated/prisma/client";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -82,6 +83,38 @@ function resolveBandByPercent(
   return band ?? NO_APPROVAL_BAND;
 }
 
+// Confirmed rule: the stricter bar applies whenever the audit's own
+// targetPartCategories includes at least one critical category (S, C, or
+// A) — a GENERAL-only audit always uses the regular passThreshold.
+const CRITICAL_PART_CATEGORIES: PartCategory[] = ["S", "C", "A"];
+
+function appliesElevatedThreshold(
+  targetPartCategories: PartCategory[],
+): boolean {
+  return targetPartCategories.some((category) =>
+    CRITICAL_PART_CATEGORIES.includes(category),
+  );
+}
+
+// Isolated on its own so "which threshold applies" stays one decision in
+// one place, rather than an inline ternary repeated at every call site that
+// needs a section's effective bar.
+function resolveSectionPassThreshold(
+  section: {
+    passThreshold: number;
+    elevatedPassThresholdForCriticalParts: number | null;
+  },
+  isCriticalPartAudit: boolean,
+): number {
+  if (
+    isCriticalPartAudit &&
+    section.elevatedPassThresholdForCriticalParts != null
+  ) {
+    return section.elevatedPassThresholdForCriticalParts;
+  }
+  return section.passThreshold;
+}
+
 export type FactoryAuditSectionResult = {
   sectionId: string;
   sectionName: string;
@@ -102,10 +135,24 @@ export async function computeFactoryAuditClassification(
   auditInstanceId: string,
   db: PrismaClientOrTx = defaultPrisma,
 ): Promise<FactoryAuditClassificationResult> {
-  const results = await db.auditCheckpointResult.findMany({
-    where: { auditInstanceId },
-    include: { checkpoint: { include: { section: true } } },
-  });
+  // Run together — targetPartCategories is one fact about the whole
+  // instance, not per-checkpoint data, so it's fetched once here rather
+  // than joined onto every AuditCheckpointResult row.
+  const [results, instance] = await Promise.all([
+    db.auditCheckpointResult.findMany({
+      where: { auditInstanceId },
+      include: { checkpoint: { include: { section: true } } },
+    }),
+    db.factoryAuditInstance.findUnique({
+      where: { id: auditInstanceId },
+      select: { targetPartCategories: true },
+    }),
+  ]);
+  if (!instance) throw new ApiError(404, "Audit instance not found");
+
+  const isCriticalPartAudit = appliesElevatedThreshold(
+    instance.targetPartCategories,
+  );
 
   const resultsBySectionId = new Map<string, typeof results>();
   for (const result of results) {
@@ -121,6 +168,10 @@ export async function computeFactoryAuditClassification(
 
   for (const sectionResults of resultsBySectionId.values()) {
     const section = sectionResults[0].checkpoint.section;
+    const passThreshold = resolveSectionPassThreshold(
+      section,
+      isCriticalPartAudit,
+    );
 
     let earned = 0;
     let weight = 0;
@@ -133,16 +184,13 @@ export async function computeFactoryAuditClassification(
       weight += result.checkpoint.weight;
     }
 
-    // elevatedPassThresholdForCriticalParts deliberately not applied yet —
-    // deferred by explicit product decision. Always compare against the
-    // regular passThreshold for now; revisit once "critical" is confirmed.
     const sectionFraction = weight > 0 ? earned / weight : 0;
     sections.push({
       sectionId: section.id,
       sectionName: section.name,
       percent: sectionFraction * 100,
-      passThreshold: section.passThreshold * 100,
-      passed: sectionFraction >= section.passThreshold,
+      passThreshold: passThreshold * 100,
+      passed: sectionFraction >= passThreshold,
     });
 
     overallEarned += earned;

@@ -20,6 +20,9 @@ import {
   submitFactoryAuditAssignment,
   reviseFactoryAuditCheckpointScore,
 
+  // ── Reassignment (Admin) ──
+  reassignFactoryAuditAuditor,
+
   // ── Reviewer surface ──
   getFactoryAuditRoundProgress,
   getFactoryAuditRoundScoreComparison,
@@ -120,6 +123,18 @@ router.patch(
   requireAuth,
   authorize(APP_KEY, MODULE_AUDITOR, "write"),
   asyncHandler(reviseFactoryAuditCheckpointScore),
+);
+
+// ── Reassignment (Admin) ──
+//
+// Admin, not Reviewer — the same role that schedules instances and assigns
+// auditors in the first place owns handing an assignment off mid-audit.
+
+router.post(
+  "/assignments/:assignmentId/reassign",
+  requireAuth,
+  authorize(APP_KEY, MODULE_ADMIN, "write"),
+  asyncHandler(reassignFactoryAuditAuditor),
 );
 
 // ── Reviewer surface ──
