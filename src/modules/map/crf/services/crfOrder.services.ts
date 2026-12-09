@@ -1054,6 +1054,11 @@ async function executeOrderPlacement(
     debitNoteAmount = (debitNoteAmount ?? 0) + pendingDebitAmount;
   }
 
+  const epc = await prisma.eventProposal.findUnique({
+    where: { id: crf.epcId },
+    select: { proposal_number: true },
+  });
+
   const payload: ThcmCreateOrderRequest = {
     items: itemsToOrder.map((item) => ({
       sku: item.sku as string,
@@ -1062,7 +1067,7 @@ async function executeOrderPlacement(
     name: crf.recipientName,
     email: crf.recipientEmail,
     phone: crf.recipientPhone,
-    mapNo: crf.epcId ?? undefined,
+    mapNo: epc?.proposal_number ?? undefined,
     channel: "MAP",
     // CRF orders are always a real shipment — THCM's tracking webhook will
     // always carry trackingId/trackingUrl for these (see handleCrfTracking
