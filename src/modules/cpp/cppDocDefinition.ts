@@ -60,8 +60,8 @@ const FORM_LAYOUT = {
 	vLineColor: () => BLACK,
 	paddingLeft: () => 2,
 	paddingRight: () => 2,
-	paddingTop: () => 1.3,
-	paddingBottom: () => 1.3,
+	paddingTop: () => 1.0,
+	paddingBottom: () => 1.0,
 };
 
 const NO_PAD_LAYOUT = {
@@ -84,7 +84,6 @@ const OUTER_LAYOUT = {
 	paddingBottom: () => 0,
 };
 
-
 const DEFAULT_STYLE: Style = {
 	font: "Helvetica",
 	fontSize: FS,
@@ -104,7 +103,6 @@ const tw = (widths: number[]): number[] =>
 	widths.map((w) => Math.max(w - PAD_X, 1));
 
 const NONE: [boolean, boolean, boolean, boolean] = [false, false, false, false];
-
 
 const dmy = (d: Date | null | undefined, sep = "-"): string =>
 	d
@@ -493,7 +491,7 @@ function reasonRow(d: CppPdfData): Col {
 	const mark = (ticked: boolean) => (ticked ? "X" : " ");
 
 	return {
-		margin: [2, 4, 2, 4] as [number, number, number, number],
+		margin: [2, 2, 2, 2] as [number, number, number, number],
 		columns: [
 			{
 				width: 158,
@@ -845,7 +843,7 @@ function lowerLeftTables(d: CppPdfData): Col {
 			volumes,
 		],
 		columnGap: 0,
-		margin: [0, 3, 0, 0] as [number, number, number, number],
+		margin: [0, 2, 0, 0] as [number, number, number, number],
 	};
 }
 
@@ -1155,14 +1153,14 @@ function leftColumnBottom(d: CppPdfData): Col {
 /* ---- justification: the widest box in the middle band ---- */
 
 const MID_W = 300;
-const BOX_H = 186;
+const BOX_H = 176;
 
 /** Bigger text for short justifications; the 2000-character maximum still fits. */
 function fitJustification(text: string): { text: string; fs: number } {
 	const t = text.replace(/\r\n/g, "\n").trim();
 	if (t.length <= 1000) return { text: t, fs: 8.4 };
-	if (t.length <= 1500) return { text: t, fs: 7.2 };
-	if (t.length <= 2200) return { text: t, fs: 6.2 };
+	if (t.length <= 1400) return { text: t, fs: 7.2 };
+	if (t.length <= 2000) return { text: t, fs: 6.2 };
 	if (t.length <= 2700) return { text: t, fs: 5.6 };
 	return { text: `${t.slice(0, 2650).trimEnd()} …`, fs: 5.6 };
 }
@@ -1463,7 +1461,7 @@ function bottomStrip(d: CppPdfData): Col {
 	];
 	const t = (s: string, o: Opts = {}) => c(s, { fs: 6.4, ...o });
 	return {
-		margin: [2, 4, 2, 0] as [number, number, number, number],
+		margin: [2, 3, 2, 0] as [number, number, number, number],
 		table: {
 			widths: tw(wd),
 			body: [
@@ -1520,7 +1518,7 @@ function buildForm(d: CppPdfData): Col {
 			columnGap: 0,
 		},
 		{
-			margin: [2, 6, 2, 0] as [number, number, number, number],
+			margin: [2, 4, 2, 0] as [number, number, number, number],
 			columns: [
 				leftColumnTop(d),
 				{ width: 4, text: "" },
@@ -1531,7 +1529,7 @@ function buildForm(d: CppPdfData): Col {
 			columnGap: 0,
 		},
 		{
-			margin: [2, 4, 2, 0] as [number, number, number, number],
+			margin: [2, 3, 2, 0] as [number, number, number, number],
 			columns: [
 				leftColumnBottom(d),
 				{ width: 4, text: "" },
@@ -1550,7 +1548,7 @@ function buildForm(d: CppPdfData): Col {
 			fontSize: 4,
 			color: SOFT_TEXT,
 			alignment: "center",
-			margin: [0, 1, 0, 2],
+			margin: [0, 1, 0, 1],
 		},
 	];
 
@@ -1943,7 +1941,10 @@ function listTable(
 		widths.length,
 		ac(emptyText, { italics: true, color: SOFT_TEXT, align: "center" }),
 	);
-	const body: TableCell[][] = [headers.map(ah), ...(rows.length ? rows : [empty])];
+	const body: TableCell[][] = [
+		headers.map(ah),
+		...(rows.length ? rows : [empty]),
+	];
 	return {
 		table: { headerRows: 1, dontBreakRows: true, widths: tw6(widths), body },
 		layout: TABLE_LAYOUT,
@@ -1969,7 +1970,16 @@ function workflowTable(d: CppPdfData): Content {
 	});
 	return listTable(
 		[22, 78, 200, 120, 112, 140, 62, 64], // = 798
-		["#", "Workflow", "Stage", "Approver", "Designation", "Email", "Status", "Acted on"],
+		[
+			"#",
+			"Workflow",
+			"Stage",
+			"Approver",
+			"Designation",
+			"Email",
+			"Status",
+			"Acted on",
+		],
 		rows,
 		"No approval workflow has started for this request yet.",
 	);
