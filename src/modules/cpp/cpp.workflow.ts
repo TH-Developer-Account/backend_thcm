@@ -12,7 +12,7 @@
 //   CATALOG   every template CPP can ever need. A request's approval has two parts and each
 //             part has its own template:
 //               WF1  plant / SCM chain  (Category Head … SCM Head). Differs by category, plant, band.
-//               WF2  CPP committee      (committee 3 of 7 → Alt Chairman / Chairman → MD for some bands).
+//               WF2  CPP committee      (committee 3 of 7 → Alt Chairman → Chairman → MD for some bands).
 //             Many bands share one shape, so the module needs a few dozen templates, not one per band.
 //             The SHAPE comes from the rules in code; the PEOPLE come from the matrix and are filled
 //             in by cpp.workflow.service.ts.
@@ -111,7 +111,8 @@ export const planInputOf = (
 	},
 	slots: SlotMap,
 ): PlanInput => {
-	const text = (v: unknown) => (v === null || v === undefined ? null : String(v));
+	const text = (v: unknown) =>
+		v === null || v === undefined ? null : String(v);
 	return {
 		category: request.category ?? "",
 		plant: request.plant ?? "",
@@ -132,10 +133,12 @@ export const planInputOf = (
  * `${gt}_${lte}`, an open side left empty. Both sides build it from the same
  * grid numbers, so a picked option matches exactly one grid cell.
  */
-export const bandKey = (band: Band): string => `${band.gt ?? ""}_${band.lte ?? ""}`;
+export const bandKey = (band: Band): string =>
+	`${band.gt ?? ""}_${band.lte ?? ""}`;
 
 const inBand = (value: number, band: Band): boolean =>
-	(band.gt === undefined || value > band.gt) && (band.lte === undefined || value <= band.lte);
+	(band.gt === undefined || value > band.gt) &&
+	(band.lte === undefined || value <= band.lte);
 
 /** The value of the column the condition's amount bands read. */
 const amountOf = (def: ConditionDef, input: PlanInput): number | null =>
@@ -170,7 +173,8 @@ export function pickRule(
 			};
 		const index = grid.findIndex(
 			(cell) =>
-				bandKey(cell.amount) === amountBand && (!cell.part || bandKey(cell.part) === partBand),
+				bandKey(cell.amount) === amountBand &&
+				(!cell.part || bandKey(cell.part) === partBand),
 		);
 		if (index < 0)
 			return {
@@ -183,7 +187,10 @@ export function pickRule(
 	/* ---- typed numbers (requests saved before the ranges) ---- */
 	const amount = amountOf(def, input);
 	if (amount === null || amount <= 0)
-		return { problem: "The approval amount is missing or zero, so no approval band applies." };
+		return {
+			problem:
+				"The approval amount is missing or zero, so no approval band applies.",
+		};
 
 	let part: number | null = null;
 	if (def.partBasis === "PART_VALUE") part = toNumberOrNull(input.maxPartValue);
@@ -201,17 +208,26 @@ export function pickRule(
 
 	const index = grid.findIndex(
 		(cell) =>
-			inBand(amount, cell.amount) && (!cell.part || (part !== null && inBand(part, cell.part))),
+			inBand(amount, cell.amount) &&
+			(!cell.part || (part !== null && inBand(part, cell.part))),
 	);
 	if (index < 0)
-		return { problem: "No approval band matches these values (check the amount and part value)." };
+		return {
+			problem:
+				"No approval band matches these values (check the amount and part value).",
+		};
 
 	return ruleOf(index);
 }
 
-const usersFor = (slots: SlotMap, roleKey: string, plantSlot: string | null) => {
+const usersFor = (
+	slots: SlotMap,
+	roleKey: string,
+	plantSlot: string | null,
+) => {
 	const role = getRole(roleKey);
-	if (!role) return { users: [] as string[], scope: "ALL", missingPlant: false };
+	if (!role)
+		return { users: [] as string[], scope: "ALL", missingPlant: false };
 	if (role.scope === "PLANT") {
 		if (!plantSlot) return { users: [], scope: "PLANT", missingPlant: true };
 		return {
@@ -220,7 +236,11 @@ const usersFor = (slots: SlotMap, roleKey: string, plantSlot: string | null) => 
 			missingPlant: false,
 		};
 	}
-	return { users: slots.get(slotKey(roleKey, "ALL")) ?? [], scope: "ALL", missingPlant: false };
+	return {
+		users: slots.get(slotKey(roleKey, "ALL")) ?? [],
+		scope: "ALL",
+		missingPlant: false,
+	};
 };
 
 /** Role keys a step really uses for this category (variant swap, DOMP skip, Import NON HCM reroute). */
@@ -229,7 +249,11 @@ const effectiveRoles = (
 	category: string,
 	def: ConditionDef,
 ): string[] | null => {
-	if (category === "DOMP" && def.notes.includes("N_DOMP_SKIP") && step.roleKeys.includes(HEAD_SCM))
+	if (
+		category === "DOMP" &&
+		def.notes.includes("N_DOMP_SKIP") &&
+		step.roleKeys.includes(HEAD_SCM)
+	)
 		return null; // stage removed
 
 	const variant = step.variants?.[category];
@@ -291,7 +315,10 @@ export function buildStagesForRule(args: {
 		const roles = effectiveRoles(step, category, def);
 		if (roles === null) continue;
 
-		const perRole = roles.map((roleKey) => ({ roleKey, ...usersFor(slots, roleKey, plantSlot) }));
+		const perRole = roles.map((roleKey) => ({
+			roleKey,
+			...usersFor(slots, roleKey, plantSlot),
+		}));
 		const label = `${step.label} · ${step.title}`;
 
 		if (perRole.some((r) => r.missingPlant)) {
@@ -336,7 +363,10 @@ export function buildStagesForRule(args: {
 
 		if (step.mode === "ANY_ONE") {
 			if (users.length === 0)
-				addProblem(step.stage, `${label}: nobody is assigned to ${roles.join(" / ")}.`);
+				addProblem(
+					step.stage,
+					`${label}: nobody is assigned to ${roles.join(" / ")}.`,
+				);
 			addStage("ANY");
 			continue;
 		}
@@ -345,7 +375,10 @@ export function buildStagesForRule(args: {
 		// so a holiday or a leaver never leaves a request stuck.
 		if (users.length === 0) {
 			const scope = perRole[0]?.scope ?? "ALL";
-			addProblem(step.stage, `${label}: nobody is assigned to ${roles.join(" / ")} (${scope}).`);
+			addProblem(
+				step.stage,
+				`${label}: nobody is assigned to ${roles.join(" / ")} (${scope}).`,
+			);
 		}
 		addStage(users.length > 1 ? "ANY" : "ALL");
 	}
@@ -359,7 +392,10 @@ export function buildStagesForRule(args: {
 		problems,
 		phaseProblems,
 		structural,
-		feeding: { roleKey: chain.priceFeeding.roleKey, users: unique(feeding.users) },
+		feeding: {
+			roleKey: chain.priceFeeding.roleKey,
+			users: unique(feeding.users),
+		},
 	};
 }
 
@@ -383,14 +419,21 @@ export function buildCppApprovalPlan(input: PlanInput): PlanResult {
 		slots: input.slots,
 		plantLabel: input.plant,
 	});
-	if (!built) return { ok: false, problems: [`No approval chain is defined for ${picked.ruleId}.`] };
+	if (!built)
+		return {
+			ok: false,
+			problems: [`No approval chain is defined for ${picked.ruleId}.`],
+		};
 
 	const problems = [...built.problems];
 	// The price-feeding task comes after the approvals; check it now so the
 	// request can never get stuck at the very end.
 	if (built.feeding.users.length === 0)
-		problems.push(`Price feeding: nobody is assigned to ${built.feeding.roleKey}.`);
-	if (built.stages.length === 0) problems.push("The approval chain has no approval stages.");
+		problems.push(
+			`Price feeding: nobody is assigned to ${built.feeding.roleKey}.`,
+		);
+	if (built.stages.length === 0)
+		problems.push("The approval chain has no approval stages.");
 	if (problems.length) return { ok: false, problems };
 
 	return {
@@ -428,7 +471,9 @@ export const splitByPhase = <T extends { phase: Phase; stageOrder: number }>(
 	stages: T[],
 ): { WF1: T[]; WF2: T[] } => {
 	const part = (phase: Phase) =>
-		stages.filter((s) => s.phase === phase).map((s, i) => ({ ...s, stageOrder: i + 1 }));
+		stages
+			.filter((s) => s.phase === phase)
+			.map((s, i) => ({ ...s, stageOrder: i + 1 }));
 	return { WF1: part("WF1"), WF2: part("WF2") };
 };
 
@@ -441,7 +486,12 @@ export type CatalogEntry = {
 	/** Matrix seats behind each stage of this template, in order. */
 	stageSeats: string[][];
 	/** One real combination of this shape, used to fill it from the matrix. */
-	rep: { ruleId: string; category: string; plantSlot: "DWD" | "KGP" | null; def: ConditionDef };
+	rep: {
+		ruleId: string;
+		category: string;
+		plantSlot: "DWD" | "KGP" | null;
+		def: ConditionDef;
+	};
 };
 
 /* ---- wording ---- */
@@ -478,8 +528,10 @@ const LEVEL_LABEL: Record<string, string> = {
 	L1_MD_REPORTING: "Level 1 (MD informed)",
 };
 
-const conditionName = (def: ConditionDef) => def.sheet.replace(/^\d+\s*\.\s*/, "").trim();
-const sortStrings = (list: Iterable<string>) => [...list].sort((a, b) => a.localeCompare(b));
+const conditionName = (def: ConditionDef) =>
+	def.sheet.replace(/^\d+\s*\.\s*/, "").trim();
+const sortStrings = (list: Iterable<string>) =>
+	[...list].sort((a, b) => a.localeCompare(b));
 const joinAnd = (list: string[]) =>
 	list.length <= 1
 		? (list[0] ?? "")
@@ -497,13 +549,19 @@ const compressRuleIds = (ids: string[]): string => {
 	}
 	const two = (n: number) => String(n).padStart(2, "0");
 	const out: string[] = [];
-	for (const [prefix, nums] of [...byPrefix].sort(([a], [b]) => a.localeCompare(b))) {
+	for (const [prefix, nums] of [...byPrefix].sort(([a], [b]) =>
+		a.localeCompare(b),
+	)) {
 		nums.sort((a, b) => a - b);
 		let i = 0;
 		while (i < nums.length) {
 			let j = i;
 			while (j + 1 < nums.length && nums[j + 1] === nums[j] + 1) j++;
-			out.push(j > i ? `${prefix}-${two(nums[i])} to ${two(nums[j])}` : `${prefix}-${two(nums[i])}`);
+			out.push(
+				j > i
+					? `${prefix}-${two(nums[i])} to ${two(nums[j])}`
+					: `${prefix}-${two(nums[i])}`,
+			);
 			i = j + 1;
 		}
 	}
@@ -541,13 +599,17 @@ const describeWf1 = (group: Group): string => {
 	const defs = new Map<string, ConditionDef>();
 	rules.forEach(([, r]) => defs.set(r.def.code, r.def));
 	const conditions = [...defs.values()].map((def) => {
-		const ids = rules.filter(([, r]) => r.def.code === def.code).map(([id]) => id);
+		const ids = rules
+			.filter(([, r]) => r.def.code === def.code)
+			.map(([id]) => id);
 		return `${conditionName(def)} (${compressRuleIds(ids)})`;
 	});
 	const cats = sortStrings([...group.cats].map((c) => CATEGORY_LABEL[c] ?? c));
 	const withWf2 = rules.filter(([, r]) => r.hasWf2);
 	const without = rules.filter(([, r]) => !r.hasWf2);
-	const chain = group.stageNames.map((name, i) => `${i + 1}. ${name}`).join(" → ");
+	const chain = group.stageNames
+		.map((name, i) => `${i + 1}. ${name}`)
+		.join(" → ");
 	const feeding = rules[0]?.[1].feeding;
 
 	const parts = [
@@ -566,7 +628,9 @@ const describeWf1 = (group: Group): string => {
 			`${levelsText(new Set(without.map(([, r]) => r.level)))} requests end here (no committee).`,
 		);
 	if (feeding)
-		parts.push(`After approval the price-feeding task goes to: ${getRole(feeding)?.label ?? feeding}.`);
+		parts.push(
+			`After approval the price-feeding task goes to: ${getRole(feeding)?.label ?? feeding}.`,
+		);
 	parts.push(PEOPLE_NOTE);
 	return parts.join(" ");
 };
@@ -581,7 +645,7 @@ const describeWf2 = (group: Group, withMd: boolean): string => {
 	});
 	return [
 		"CPP committee approval (WF2), the same for every plant and category.",
-		"3 of the 7 committee members must approve, then the Alt Chairman or the Chairman (either one) approves.",
+		"3 of the 7 committee members must approve, then the Alt Chairman approves, then the Chairman approves (two separate stages, in this order).",
 		withMd
 			? "The Managing Director approves last (MD is added only for the bands below)."
 			: "No MD stage for these bands.",
@@ -604,7 +668,11 @@ export const getTemplateCatalog = (): Map<string, CatalogEntry> => {
 	for (const def of CPP_CONDITIONS_DEF)
 		for (const category of CPP_CATEGORIES)
 			for (const plant of CPP_PLANTS) {
-				const combo = resolveCombination({ category, plant, condition: def.code });
+				const combo = resolveCombination({
+					category,
+					plant,
+					condition: def.code,
+				});
 				if (combo.ok === false) continue;
 				const grid = gridOf(def, combo.block);
 
@@ -655,16 +723,22 @@ export const getTemplateCatalog = (): Map<string, CatalogEntry> => {
 
 	const catalog = new Map<string, CatalogEntry>();
 	const usedNames = new Set<string>();
-	const allDirect = CPP_CONDITIONS_DEF.filter((d) => d.group === "DIRECT").length;
-	const allIndirect = CPP_CONDITIONS_DEF.filter((d) => d.group === "INDIRECT").length;
+	const allDirect = CPP_CONDITIONS_DEF.filter(
+		(d) => d.group === "DIRECT",
+	).length;
+	const allIndirect = CPP_CONDITIONS_DEF.filter(
+		(d) => d.group === "INDIRECT",
+	).length;
 
-	for (const group of [...groups.values()].sort((a, b) => a.key.localeCompare(b.key))) {
+	for (const group of [...groups.values()].sort((a, b) =>
+		a.key.localeCompare(b.key),
+	)) {
 		let name: string;
 		let description: string;
 
 		if (group.phase === "WF2") {
 			const withMd = group.stageSeats.some((seats) => seats.some(isMdSeat));
-			name = `CPP WF2 · Committee, Alt Chairman / Chairman${withMd ? " and MD" : ""}`;
+			name = `CPP WF2 · Committee, Alt Chairman, Chairman${withMd ? " and MD" : ""}`;
 			description = describeWf2(group, withMd);
 		} else {
 			const defs = new Map<string, ConditionDef>();
@@ -674,8 +748,12 @@ export const getTemplateCatalog = (): Map<string, CatalogEntry> => {
 			const conditionText =
 				list.length === (isIndirect ? allIndirect : allDirect)
 					? `All ${isIndirect ? "indirect" : "direct"} conditions`
-					: list.map((d) => SHORT_CONDITION[d.code] ?? conditionName(d)).join(" + ");
-			const cats = sortStrings([...group.cats].map((c) => CATEGORY_LABEL[c] ?? c)).join("/");
+					: list
+							.map((d) => SHORT_CONDITION[d.code] ?? conditionName(d))
+							.join(" + ");
+			const cats = sortStrings(
+				[...group.cats].map((c) => CATEGORY_LABEL[c] ?? c),
+			).join("/");
 			const seats = group.stageSeats.flat();
 			const plantText = seats.some((s) => s.endsWith(":KGP"))
 				? "KGP"
@@ -687,7 +765,8 @@ export const getTemplateCatalog = (): Map<string, CatalogEntry> => {
 		}
 
 		// Two shapes must never share a name: add the stage count, then the shape id.
-		if (usedNames.has(name)) name = `${name} · ${group.stageSeats.length} stages`;
+		if (usedNames.has(name))
+			name = `${name} · ${group.stageSeats.length} stages`;
 		if (usedNames.has(name)) name = `${name} · ${group.hash}`;
 		usedNames.add(name);
 
@@ -706,10 +785,16 @@ export const getTemplateCatalog = (): Map<string, CatalogEntry> => {
 	return catalog;
 };
 
-export type DesiredTemplate = CatalogEntry & { stages: PlanStage[]; problems: string[] };
+export type DesiredTemplate = CatalogEntry & {
+	stages: PlanStage[];
+	problems: string[];
+};
 
 /** The stages of one catalog entry filled with a matrix. `problems` non-empty = not ready (empty seat, committee too small). */
-export const fillTemplate = (entry: CatalogEntry, slots: SlotMap): DesiredTemplate => {
+export const fillTemplate = (
+	entry: CatalogEntry,
+	slots: SlotMap,
+): DesiredTemplate => {
 	const built = buildStagesForRule({
 		ruleId: entry.rep.ruleId,
 		category: entry.rep.category,

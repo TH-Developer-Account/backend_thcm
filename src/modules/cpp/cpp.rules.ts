@@ -120,7 +120,7 @@ export const CPP_NOTES: Record<
 		question: "Q14",
 	},
 	N_ALT_CHAIRMAN_PARALLEL: {
-		text: "Alt Chairman: parallel flow with the committee, but approval is mandatory.",
+		text: "Alt Chairman: approval is mandatory. The Alt Chairman approves first, then the Chairman in a separate, later stage (not either-one).",
 		source: "Sheet 7 (G16)",
 		question: "Q15",
 	},
@@ -364,7 +364,11 @@ export const gridOf = (def: ConditionDef, block: CppBlock) =>
 	block === "SPARES" && def.spareGrid ? def.spareGrid : def.grid;
 
 /** Rule id of the band at `index` of that grid, e.g. "FTR-M-01". */
-export const ruleIdOf = (def: ConditionDef, block: CppBlock, index: number): string =>
+export const ruleIdOf = (
+	def: ConditionDef,
+	block: CppBlock,
+	index: number,
+): string =>
 	`${def.ruleIdPrefix}-${block === "SPARES" ? "S" : "M"}-${String(index + 1).padStart(2, "0")}`;
 
 /** Which request column the condition's amount bands read, and its words. */
@@ -522,7 +526,7 @@ export const getAllowedConditions = (category: string): CppConditionCode[] =>
 // cpp.chains.ts — the approval chain of every band, split into the workflows
 // Monica described:
 //   WF 1  plant / SCM chain   (proposer … SCM Head)
-//   WF 2  CPP committee       (committee 3 of 7, Alt Chairman / Chairman, MD)
+//   WF 2  CPP committee       (committee 3 of 7, then Alt Chairman, then Chairman, then MD for some bands)
 //   then a price-feeding TASK (not an approval) done by the SCM Head.
 // The data is generated from the workbook (cpp.chains.data.ts). Everything in
 // this file is pure, so it is unit tested without a database.
@@ -544,7 +548,7 @@ export type CppChainStepRaw = {
 	title: string;
 	/** Roles that can act on this step. More than one + mode ANY_ONE = parallel. */
 	roleKeys: string[];
-	/** ANY_ONE: whoever acts first completes the step (Alt Chairman / Chairman). */
+	/** ANY_ONE: whoever acts first completes the step. No chain uses it today (Alt Chairman and Chairman are separate stages). */
 	mode?: "ANY_ONE";
 	/** COMMITTEE: how many members must approve. */
 	required?: number;
@@ -575,7 +579,9 @@ export type CppChain = CppChainRaw & {
 const bandLabels = (): Map<string, string> => {
 	const map = new Map<string, string>();
 	for (const def of CPP_CONDITIONS_DEF) {
-		const blocks: CppBlock[] = def.hasSpareBlock ? ["MAIN", "SPARES"] : ["MAIN"];
+		const blocks: CppBlock[] = def.hasSpareBlock
+			? ["MAIN", "SPARES"]
+			: ["MAIN"];
 		for (const block of blocks)
 			gridOf(def, block).forEach((cell, index) => {
 				map.set(ruleIdOf(def, block, index), cell.label);

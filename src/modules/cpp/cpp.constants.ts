@@ -36,9 +36,11 @@ export const CPP_STATUS = {
  * never a typed string literal.
  */
 export type CppStatusValue = (typeof CPP_STATUS)[keyof typeof CPP_STATUS];
-export const CPP_STATUSES: readonly CppStatusValue[] = Object.values(CPP_STATUS);
+export const CPP_STATUSES: readonly CppStatusValue[] =
+	Object.values(CPP_STATUS);
 export const isCppStatus = (value: unknown): value is CppStatusValue =>
-	typeof value === "string" && (CPP_STATUSES as readonly string[]).includes(value);
+	typeof value === "string" &&
+	(CPP_STATUSES as readonly string[]).includes(value);
 
 /** Statuses a requester may still edit. */
 export const CPP_EDITABLE_STATUSES: readonly CppStatusValue[] = [
@@ -133,21 +135,40 @@ const DOCUMENT_MIME = [
 	"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 	...SPREADSHEET_MIME,
 ];
-const DOCUMENT_EXT = ["pdf", "jpg", "jpeg", "png", "doc", "docx", ...SPREADSHEET_EXT];
+const DOCUMENT_EXT = [
+	"pdf",
+	"jpg",
+	"jpeg",
+	"png",
+	"doc",
+	"docx",
+	...SPREADSHEET_EXT,
+];
 
 type FileRule = { mime: string[]; ext: string[]; label: string };
 
 export const CPP_FILE_RULES: Record<CppAttachmentType, FileRule> = {
-	purchasingFile: { mime: SPREADSHEET_MIME, ext: SPREADSHEET_EXT, label: "XLSX, XLS or CSV" },
+	purchasingFile: {
+		mime: SPREADSHEET_MIME,
+		ext: SPREADSHEET_EXT,
+		label: "XLSX, XLS or CSV",
+	},
 	partSummary: {
 		mime: SPREADSHEET_MIME,
 		ext: SPREADSHEET_EXT,
 		label: "XLSX, XLS or CSV (use the summary sheet template)",
 	},
 	...Object.fromEntries(
-		CPP_ATTACHMENT_TYPES.filter((t) => t !== "purchasingFile" && t !== "partSummary").map(
-			(t) => [t, { mime: DOCUMENT_MIME, ext: DOCUMENT_EXT, label: "PDF, image, Word or Excel" }],
-		),
+		CPP_ATTACHMENT_TYPES.filter(
+			(t) => t !== "purchasingFile" && t !== "partSummary",
+		).map((t) => [
+			t,
+			{
+				mime: DOCUMENT_MIME,
+				ext: DOCUMENT_EXT,
+				label: "PDF, image, Word or Excel",
+			},
+		]),
 	),
 } as Record<CppAttachmentType, FileRule>;
 
@@ -221,10 +242,34 @@ export const CPP_ROLES: CppRoleDef[] = [
 		note: "The person who creates the request.",
 	},
 
-	{ key: "CATEGORY_HEAD", label: "Category Head KGP/DWD", group: "Recommenders", scope: "PLANT", assignable: true },
-	{ key: "CATEGORY_HEAD_STEEL", label: "Category Head for Steel KGP/DWD", group: "Recommenders", scope: "PLANT", assignable: true },
-	{ key: "INDIRECT_HEAD", label: "Indirect Head KGP/DWD", group: "Recommenders", scope: "PLANT", assignable: true },
-	{ key: "HEAD_COMP_DEV", label: "Head Component Development KGP/DWD", group: "Recommenders", scope: "PLANT", assignable: true },
+	{
+		key: "CATEGORY_HEAD",
+		label: "Category Head KGP/DWD",
+		group: "Recommenders",
+		scope: "PLANT",
+		assignable: true,
+	},
+	{
+		key: "CATEGORY_HEAD_STEEL",
+		label: "Category Head for Steel KGP/DWD",
+		group: "Recommenders",
+		scope: "PLANT",
+		assignable: true,
+	},
+	{
+		key: "INDIRECT_HEAD",
+		label: "Indirect Head KGP/DWD",
+		group: "Recommenders",
+		scope: "PLANT",
+		assignable: true,
+	},
+	{
+		key: "HEAD_COMP_DEV",
+		label: "Head Component Development KGP/DWD",
+		group: "Recommenders",
+		scope: "PLANT",
+		assignable: true,
+	},
 	{
 		key: "VERTICAL_HEAD_PROPRIETARY_IMPORTS",
 		label: "Vertical Head Proprietary & Imports",
@@ -242,9 +287,21 @@ export const CPP_ROLES: CppRoleDef[] = [
 		note: "Second recommender for Import HCM / NON HCM (open question Q11).",
 	},
 
-	{ key: "COST_CONTROLLER", label: "Cost Controller", group: "Checker", scope: "ALL", assignable: true },
+	{
+		key: "COST_CONTROLLER",
+		label: "Cost Controller",
+		group: "Checker",
+		scope: "ALL",
+		assignable: true,
+	},
 
-	{ key: "HEAD_SCM", label: "Head SCM KGP / Head SCM DWD", group: "Approvers", scope: "PLANT", assignable: true },
+	{
+		key: "HEAD_SCM",
+		label: "Head SCM KGP / Head SCM DWD",
+		group: "Approvers",
+		scope: "PLANT",
+		assignable: true,
+	},
 	{
 		key: "HEAD_SCM_KGP_PLANT_IMPORTS",
 		label: "Head - SCM KGP Plant & Imports",
@@ -253,8 +310,20 @@ export const CPP_ROLES: CppRoleDef[] = [
 		assignable: true,
 		note: "Import NON HCM goes here after the Cost Controller (open question Q13).",
 	},
-	{ key: "DESIGN_HEAD", label: "Design Head KGP/DWD", group: "Approvers", scope: "PLANT", assignable: true },
-	{ key: "PLANT_HEAD", label: "Plant Head KGP/DWD", group: "Approvers", scope: "PLANT", assignable: true },
+	{
+		key: "DESIGN_HEAD",
+		label: "Design Head KGP/DWD",
+		group: "Approvers",
+		scope: "PLANT",
+		assignable: true,
+	},
+	{
+		key: "PLANT_HEAD",
+		label: "Plant Head KGP/DWD",
+		group: "Approvers",
+		scope: "PLANT",
+		assignable: true,
+	},
 	{
 		key: "SCM_HEAD",
 		label: "SCM Head",
@@ -264,9 +333,27 @@ export const CPP_ROLES: CppRoleDef[] = [
 		note: "Also does the final price-feeding task.",
 	},
 
-	{ key: "CATEGORY_HEAD_SPARES_SOURCING", label: "Category Head Spares Sourcing", group: "Spares", scope: "ALL", assignable: true },
-	{ key: "HEAD_SPARE_PARTS", label: "Head Spare Parts", group: "Spares", scope: "ALL", assignable: true },
-	{ key: "SPARES_HEAD", label: "Spares Head", group: "Spares", scope: "ALL", assignable: true },
+	{
+		key: "CATEGORY_HEAD_SPARES_SOURCING",
+		label: "Category Head Spares Sourcing",
+		group: "Spares",
+		scope: "ALL",
+		assignable: true,
+	},
+	{
+		key: "HEAD_SPARE_PARTS",
+		label: "Head Spare Parts",
+		group: "Spares",
+		scope: "ALL",
+		assignable: true,
+	},
+	{
+		key: "SPARES_HEAD",
+		label: "Spares Head",
+		group: "Spares",
+		scope: "ALL",
+		assignable: true,
+	},
 
 	...[1, 2, 3, 4, 5, 6, 7].map(
 		(n): CppRoleDef => ({
@@ -285,10 +372,22 @@ export const CPP_ROLES: CppRoleDef[] = [
 		group: "Chairmen",
 		scope: "ALL",
 		assignable: true,
-		note: "Parallel with the Chairman: either one can approve.",
+		note: "Approves first. The Chairman approves in the next stage.",
 	},
-	{ key: "CHAIRMAN", label: "Chairman - CPP", group: "Chairmen", scope: "ALL", assignable: true },
-	{ key: "MD_THCM", label: "Managing Director (MD) - THCM", group: "Managing Director", scope: "ALL", assignable: true },
+	{
+		key: "CHAIRMAN",
+		label: "Chairman - CPP",
+		group: "Chairmen",
+		scope: "ALL",
+		assignable: true,
+	},
+	{
+		key: "MD_THCM",
+		label: "Managing Director (MD) - THCM",
+		group: "Managing Director",
+		scope: "ALL",
+		assignable: true,
+	},
 
 	{
 		key: "OBSERVER",
@@ -313,7 +412,8 @@ export const CPP_ROLES: CppRoleDef[] = [
 
 const ROLE_MAP = new Map(CPP_ROLES.map((role) => [role.key, role]));
 
-export const getRole = (key: string): CppRoleDef | undefined => ROLE_MAP.get(key);
+export const getRole = (key: string): CppRoleDef | undefined =>
+	ROLE_MAP.get(key);
 
 export const CPP_ROLE_KEYS = CPP_ROLES.map((role) => role.key);
 
@@ -324,7 +424,8 @@ export const scopesForRole = (role: CppRoleDef): CppSlotScope[] =>
 /** Roles the admin can assign (everything except the requester). */
 export const ASSIGNABLE_ROLES = CPP_ROLES.filter((role) => role.assignable);
 
-export const slotKey = (roleKey: string, scope: string) => `${roleKey}:${scope}`;
+export const slotKey = (roleKey: string, scope: string) =>
+	`${roleKey}:${scope}`;
 
 export const isValidSlot = (roleKey: string, scope: string): boolean => {
 	const role = getRole(roleKey);
