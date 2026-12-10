@@ -192,6 +192,9 @@ export type VerticalWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Vertical"> | Date | string
   division?: Prisma.XOR<Prisma.DivisionScalarRelationFilter, Prisma.DivisionWhereInput>
   event_proposals?: Prisma.EventProposalListRelationFilter
+  budgets?: Prisma.BudgetMasterListRelationFilter
+  assignedUsers?: Prisma.UserListRelationFilter
+  handout_requests?: Prisma.HandoutRequestListRelationFilter
 }
 
 export type VerticalOrderByWithRelationInput = {
@@ -203,6 +206,9 @@ export type VerticalOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   division?: Prisma.DivisionOrderByWithRelationInput
   event_proposals?: Prisma.EventProposalOrderByRelationAggregateInput
+  budgets?: Prisma.BudgetMasterOrderByRelationAggregateInput
+  assignedUsers?: Prisma.UserOrderByRelationAggregateInput
+  handout_requests?: Prisma.HandoutRequestOrderByRelationAggregateInput
 }
 
 export type VerticalWhereUniqueInput = Prisma.AtLeast<{
@@ -218,6 +224,9 @@ export type VerticalWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Vertical"> | Date | string
   division?: Prisma.XOR<Prisma.DivisionScalarRelationFilter, Prisma.DivisionWhereInput>
   event_proposals?: Prisma.EventProposalListRelationFilter
+  budgets?: Prisma.BudgetMasterListRelationFilter
+  assignedUsers?: Prisma.UserListRelationFilter
+  handout_requests?: Prisma.HandoutRequestListRelationFilter
 }, "id" | "name_divisionId">
 
 export type VerticalOrderByWithAggregationInput = {
@@ -252,6 +261,9 @@ export type VerticalCreateInput = {
   updatedAt?: Date | string
   division: Prisma.DivisionCreateNestedOneWithoutVerticalsInput
   event_proposals?: Prisma.EventProposalCreateNestedManyWithoutVerticalInput
+  budgets?: Prisma.BudgetMasterCreateNestedManyWithoutVerticalInput
+  assignedUsers?: Prisma.UserCreateNestedManyWithoutAssignedVerticalInput
+  handout_requests?: Prisma.HandoutRequestCreateNestedManyWithoutVerticalInput
 }
 
 export type VerticalUncheckedCreateInput = {
@@ -262,6 +274,9 @@ export type VerticalUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutVerticalInput
+  budgets?: Prisma.BudgetMasterUncheckedCreateNestedManyWithoutVerticalInput
+  assignedUsers?: Prisma.UserUncheckedCreateNestedManyWithoutAssignedVerticalInput
+  handout_requests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutVerticalInput
 }
 
 export type VerticalUpdateInput = {
@@ -272,6 +287,9 @@ export type VerticalUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   division?: Prisma.DivisionUpdateOneRequiredWithoutVerticalsNestedInput
   event_proposals?: Prisma.EventProposalUpdateManyWithoutVerticalNestedInput
+  budgets?: Prisma.BudgetMasterUpdateManyWithoutVerticalNestedInput
+  assignedUsers?: Prisma.UserUpdateManyWithoutAssignedVerticalNestedInput
+  handout_requests?: Prisma.HandoutRequestUpdateManyWithoutVerticalNestedInput
 }
 
 export type VerticalUncheckedUpdateInput = {
@@ -282,6 +300,9 @@ export type VerticalUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutVerticalNestedInput
+  budgets?: Prisma.BudgetMasterUncheckedUpdateManyWithoutVerticalNestedInput
+  assignedUsers?: Prisma.UserUncheckedUpdateManyWithoutAssignedVerticalNestedInput
+  handout_requests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutVerticalNestedInput
 }
 
 export type VerticalCreateManyInput = {
@@ -308,6 +329,11 @@ export type VerticalUncheckedUpdateManyInput = {
   divisionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type VerticalNullableScalarRelationFilter = {
+  is?: Prisma.VerticalWhereInput | null
+  isNot?: Prisma.VerticalWhereInput | null
 }
 
 export type VerticalScalarRelationFilter = {
@@ -357,6 +383,22 @@ export type VerticalOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type VerticalCreateNestedOneWithoutAssignedUsersInput = {
+  create?: Prisma.XOR<Prisma.VerticalCreateWithoutAssignedUsersInput, Prisma.VerticalUncheckedCreateWithoutAssignedUsersInput>
+  connectOrCreate?: Prisma.VerticalCreateOrConnectWithoutAssignedUsersInput
+  connect?: Prisma.VerticalWhereUniqueInput
+}
+
+export type VerticalUpdateOneWithoutAssignedUsersNestedInput = {
+  create?: Prisma.XOR<Prisma.VerticalCreateWithoutAssignedUsersInput, Prisma.VerticalUncheckedCreateWithoutAssignedUsersInput>
+  connectOrCreate?: Prisma.VerticalCreateOrConnectWithoutAssignedUsersInput
+  upsert?: Prisma.VerticalUpsertWithoutAssignedUsersInput
+  disconnect?: Prisma.VerticalWhereInput | boolean
+  delete?: Prisma.VerticalWhereInput | boolean
+  connect?: Prisma.VerticalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.VerticalUpdateToOneWithWhereWithoutAssignedUsersInput, Prisma.VerticalUpdateWithoutAssignedUsersInput>, Prisma.VerticalUncheckedUpdateWithoutAssignedUsersInput>
+}
+
 export type VerticalCreateNestedOneWithoutEvent_proposalsInput = {
   create?: Prisma.XOR<Prisma.VerticalCreateWithoutEvent_proposalsInput, Prisma.VerticalUncheckedCreateWithoutEvent_proposalsInput>
   connectOrCreate?: Prisma.VerticalCreateOrConnectWithoutEvent_proposalsInput
@@ -369,6 +411,22 @@ export type VerticalUpdateOneRequiredWithoutEvent_proposalsNestedInput = {
   upsert?: Prisma.VerticalUpsertWithoutEvent_proposalsInput
   connect?: Prisma.VerticalWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.VerticalUpdateToOneWithWhereWithoutEvent_proposalsInput, Prisma.VerticalUpdateWithoutEvent_proposalsInput>, Prisma.VerticalUncheckedUpdateWithoutEvent_proposalsInput>
+}
+
+export type VerticalCreateNestedOneWithoutBudgetsInput = {
+  create?: Prisma.XOR<Prisma.VerticalCreateWithoutBudgetsInput, Prisma.VerticalUncheckedCreateWithoutBudgetsInput>
+  connectOrCreate?: Prisma.VerticalCreateOrConnectWithoutBudgetsInput
+  connect?: Prisma.VerticalWhereUniqueInput
+}
+
+export type VerticalUpdateOneWithoutBudgetsNestedInput = {
+  create?: Prisma.XOR<Prisma.VerticalCreateWithoutBudgetsInput, Prisma.VerticalUncheckedCreateWithoutBudgetsInput>
+  connectOrCreate?: Prisma.VerticalCreateOrConnectWithoutBudgetsInput
+  upsert?: Prisma.VerticalUpsertWithoutBudgetsInput
+  disconnect?: Prisma.VerticalWhereInput | boolean
+  delete?: Prisma.VerticalWhereInput | boolean
+  connect?: Prisma.VerticalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.VerticalUpdateToOneWithWhereWithoutBudgetsInput, Prisma.VerticalUpdateWithoutBudgetsInput>, Prisma.VerticalUncheckedUpdateWithoutBudgetsInput>
 }
 
 export type VerticalCreateNestedManyWithoutDivisionInput = {
@@ -413,6 +471,86 @@ export type VerticalUncheckedUpdateManyWithoutDivisionNestedInput = {
   deleteMany?: Prisma.VerticalScalarWhereInput | Prisma.VerticalScalarWhereInput[]
 }
 
+export type VerticalCreateNestedOneWithoutHandout_requestsInput = {
+  create?: Prisma.XOR<Prisma.VerticalCreateWithoutHandout_requestsInput, Prisma.VerticalUncheckedCreateWithoutHandout_requestsInput>
+  connectOrCreate?: Prisma.VerticalCreateOrConnectWithoutHandout_requestsInput
+  connect?: Prisma.VerticalWhereUniqueInput
+}
+
+export type VerticalUpdateOneWithoutHandout_requestsNestedInput = {
+  create?: Prisma.XOR<Prisma.VerticalCreateWithoutHandout_requestsInput, Prisma.VerticalUncheckedCreateWithoutHandout_requestsInput>
+  connectOrCreate?: Prisma.VerticalCreateOrConnectWithoutHandout_requestsInput
+  upsert?: Prisma.VerticalUpsertWithoutHandout_requestsInput
+  disconnect?: Prisma.VerticalWhereInput | boolean
+  delete?: Prisma.VerticalWhereInput | boolean
+  connect?: Prisma.VerticalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.VerticalUpdateToOneWithWhereWithoutHandout_requestsInput, Prisma.VerticalUpdateWithoutHandout_requestsInput>, Prisma.VerticalUncheckedUpdateWithoutHandout_requestsInput>
+}
+
+export type VerticalCreateWithoutAssignedUsersInput = {
+  id?: string
+  name: string
+  code?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  division: Prisma.DivisionCreateNestedOneWithoutVerticalsInput
+  event_proposals?: Prisma.EventProposalCreateNestedManyWithoutVerticalInput
+  budgets?: Prisma.BudgetMasterCreateNestedManyWithoutVerticalInput
+  handout_requests?: Prisma.HandoutRequestCreateNestedManyWithoutVerticalInput
+}
+
+export type VerticalUncheckedCreateWithoutAssignedUsersInput = {
+  id?: string
+  name: string
+  code?: string | null
+  divisionId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutVerticalInput
+  budgets?: Prisma.BudgetMasterUncheckedCreateNestedManyWithoutVerticalInput
+  handout_requests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutVerticalInput
+}
+
+export type VerticalCreateOrConnectWithoutAssignedUsersInput = {
+  where: Prisma.VerticalWhereUniqueInput
+  create: Prisma.XOR<Prisma.VerticalCreateWithoutAssignedUsersInput, Prisma.VerticalUncheckedCreateWithoutAssignedUsersInput>
+}
+
+export type VerticalUpsertWithoutAssignedUsersInput = {
+  update: Prisma.XOR<Prisma.VerticalUpdateWithoutAssignedUsersInput, Prisma.VerticalUncheckedUpdateWithoutAssignedUsersInput>
+  create: Prisma.XOR<Prisma.VerticalCreateWithoutAssignedUsersInput, Prisma.VerticalUncheckedCreateWithoutAssignedUsersInput>
+  where?: Prisma.VerticalWhereInput
+}
+
+export type VerticalUpdateToOneWithWhereWithoutAssignedUsersInput = {
+  where?: Prisma.VerticalWhereInput
+  data: Prisma.XOR<Prisma.VerticalUpdateWithoutAssignedUsersInput, Prisma.VerticalUncheckedUpdateWithoutAssignedUsersInput>
+}
+
+export type VerticalUpdateWithoutAssignedUsersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.DivisionUpdateOneRequiredWithoutVerticalsNestedInput
+  event_proposals?: Prisma.EventProposalUpdateManyWithoutVerticalNestedInput
+  budgets?: Prisma.BudgetMasterUpdateManyWithoutVerticalNestedInput
+  handout_requests?: Prisma.HandoutRequestUpdateManyWithoutVerticalNestedInput
+}
+
+export type VerticalUncheckedUpdateWithoutAssignedUsersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  divisionId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutVerticalNestedInput
+  budgets?: Prisma.BudgetMasterUncheckedUpdateManyWithoutVerticalNestedInput
+  handout_requests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutVerticalNestedInput
+}
+
 export type VerticalCreateWithoutEvent_proposalsInput = {
   id?: string
   name: string
@@ -420,6 +558,9 @@ export type VerticalCreateWithoutEvent_proposalsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   division: Prisma.DivisionCreateNestedOneWithoutVerticalsInput
+  budgets?: Prisma.BudgetMasterCreateNestedManyWithoutVerticalInput
+  assignedUsers?: Prisma.UserCreateNestedManyWithoutAssignedVerticalInput
+  handout_requests?: Prisma.HandoutRequestCreateNestedManyWithoutVerticalInput
 }
 
 export type VerticalUncheckedCreateWithoutEvent_proposalsInput = {
@@ -429,6 +570,9 @@ export type VerticalUncheckedCreateWithoutEvent_proposalsInput = {
   divisionId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  budgets?: Prisma.BudgetMasterUncheckedCreateNestedManyWithoutVerticalInput
+  assignedUsers?: Prisma.UserUncheckedCreateNestedManyWithoutAssignedVerticalInput
+  handout_requests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutVerticalInput
 }
 
 export type VerticalCreateOrConnectWithoutEvent_proposalsInput = {
@@ -454,6 +598,9 @@ export type VerticalUpdateWithoutEvent_proposalsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   division?: Prisma.DivisionUpdateOneRequiredWithoutVerticalsNestedInput
+  budgets?: Prisma.BudgetMasterUpdateManyWithoutVerticalNestedInput
+  assignedUsers?: Prisma.UserUpdateManyWithoutAssignedVerticalNestedInput
+  handout_requests?: Prisma.HandoutRequestUpdateManyWithoutVerticalNestedInput
 }
 
 export type VerticalUncheckedUpdateWithoutEvent_proposalsInput = {
@@ -463,6 +610,73 @@ export type VerticalUncheckedUpdateWithoutEvent_proposalsInput = {
   divisionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  budgets?: Prisma.BudgetMasterUncheckedUpdateManyWithoutVerticalNestedInput
+  assignedUsers?: Prisma.UserUncheckedUpdateManyWithoutAssignedVerticalNestedInput
+  handout_requests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutVerticalNestedInput
+}
+
+export type VerticalCreateWithoutBudgetsInput = {
+  id?: string
+  name: string
+  code?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  division: Prisma.DivisionCreateNestedOneWithoutVerticalsInput
+  event_proposals?: Prisma.EventProposalCreateNestedManyWithoutVerticalInput
+  assignedUsers?: Prisma.UserCreateNestedManyWithoutAssignedVerticalInput
+  handout_requests?: Prisma.HandoutRequestCreateNestedManyWithoutVerticalInput
+}
+
+export type VerticalUncheckedCreateWithoutBudgetsInput = {
+  id?: string
+  name: string
+  code?: string | null
+  divisionId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutVerticalInput
+  assignedUsers?: Prisma.UserUncheckedCreateNestedManyWithoutAssignedVerticalInput
+  handout_requests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutVerticalInput
+}
+
+export type VerticalCreateOrConnectWithoutBudgetsInput = {
+  where: Prisma.VerticalWhereUniqueInput
+  create: Prisma.XOR<Prisma.VerticalCreateWithoutBudgetsInput, Prisma.VerticalUncheckedCreateWithoutBudgetsInput>
+}
+
+export type VerticalUpsertWithoutBudgetsInput = {
+  update: Prisma.XOR<Prisma.VerticalUpdateWithoutBudgetsInput, Prisma.VerticalUncheckedUpdateWithoutBudgetsInput>
+  create: Prisma.XOR<Prisma.VerticalCreateWithoutBudgetsInput, Prisma.VerticalUncheckedCreateWithoutBudgetsInput>
+  where?: Prisma.VerticalWhereInput
+}
+
+export type VerticalUpdateToOneWithWhereWithoutBudgetsInput = {
+  where?: Prisma.VerticalWhereInput
+  data: Prisma.XOR<Prisma.VerticalUpdateWithoutBudgetsInput, Prisma.VerticalUncheckedUpdateWithoutBudgetsInput>
+}
+
+export type VerticalUpdateWithoutBudgetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.DivisionUpdateOneRequiredWithoutVerticalsNestedInput
+  event_proposals?: Prisma.EventProposalUpdateManyWithoutVerticalNestedInput
+  assignedUsers?: Prisma.UserUpdateManyWithoutAssignedVerticalNestedInput
+  handout_requests?: Prisma.HandoutRequestUpdateManyWithoutVerticalNestedInput
+}
+
+export type VerticalUncheckedUpdateWithoutBudgetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  divisionId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutVerticalNestedInput
+  assignedUsers?: Prisma.UserUncheckedUpdateManyWithoutAssignedVerticalNestedInput
+  handout_requests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutVerticalNestedInput
 }
 
 export type VerticalCreateWithoutDivisionInput = {
@@ -472,6 +686,9 @@ export type VerticalCreateWithoutDivisionInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   event_proposals?: Prisma.EventProposalCreateNestedManyWithoutVerticalInput
+  budgets?: Prisma.BudgetMasterCreateNestedManyWithoutVerticalInput
+  assignedUsers?: Prisma.UserCreateNestedManyWithoutAssignedVerticalInput
+  handout_requests?: Prisma.HandoutRequestCreateNestedManyWithoutVerticalInput
 }
 
 export type VerticalUncheckedCreateWithoutDivisionInput = {
@@ -481,6 +698,9 @@ export type VerticalUncheckedCreateWithoutDivisionInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutVerticalInput
+  budgets?: Prisma.BudgetMasterUncheckedCreateNestedManyWithoutVerticalInput
+  assignedUsers?: Prisma.UserUncheckedCreateNestedManyWithoutAssignedVerticalInput
+  handout_requests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutVerticalInput
 }
 
 export type VerticalCreateOrConnectWithoutDivisionInput = {
@@ -521,6 +741,70 @@ export type VerticalScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Vertical"> | Date | string
 }
 
+export type VerticalCreateWithoutHandout_requestsInput = {
+  id?: string
+  name: string
+  code?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  division: Prisma.DivisionCreateNestedOneWithoutVerticalsInput
+  event_proposals?: Prisma.EventProposalCreateNestedManyWithoutVerticalInput
+  budgets?: Prisma.BudgetMasterCreateNestedManyWithoutVerticalInput
+  assignedUsers?: Prisma.UserCreateNestedManyWithoutAssignedVerticalInput
+}
+
+export type VerticalUncheckedCreateWithoutHandout_requestsInput = {
+  id?: string
+  name: string
+  code?: string | null
+  divisionId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutVerticalInput
+  budgets?: Prisma.BudgetMasterUncheckedCreateNestedManyWithoutVerticalInput
+  assignedUsers?: Prisma.UserUncheckedCreateNestedManyWithoutAssignedVerticalInput
+}
+
+export type VerticalCreateOrConnectWithoutHandout_requestsInput = {
+  where: Prisma.VerticalWhereUniqueInput
+  create: Prisma.XOR<Prisma.VerticalCreateWithoutHandout_requestsInput, Prisma.VerticalUncheckedCreateWithoutHandout_requestsInput>
+}
+
+export type VerticalUpsertWithoutHandout_requestsInput = {
+  update: Prisma.XOR<Prisma.VerticalUpdateWithoutHandout_requestsInput, Prisma.VerticalUncheckedUpdateWithoutHandout_requestsInput>
+  create: Prisma.XOR<Prisma.VerticalCreateWithoutHandout_requestsInput, Prisma.VerticalUncheckedCreateWithoutHandout_requestsInput>
+  where?: Prisma.VerticalWhereInput
+}
+
+export type VerticalUpdateToOneWithWhereWithoutHandout_requestsInput = {
+  where?: Prisma.VerticalWhereInput
+  data: Prisma.XOR<Prisma.VerticalUpdateWithoutHandout_requestsInput, Prisma.VerticalUncheckedUpdateWithoutHandout_requestsInput>
+}
+
+export type VerticalUpdateWithoutHandout_requestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.DivisionUpdateOneRequiredWithoutVerticalsNestedInput
+  event_proposals?: Prisma.EventProposalUpdateManyWithoutVerticalNestedInput
+  budgets?: Prisma.BudgetMasterUpdateManyWithoutVerticalNestedInput
+  assignedUsers?: Prisma.UserUpdateManyWithoutAssignedVerticalNestedInput
+}
+
+export type VerticalUncheckedUpdateWithoutHandout_requestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  divisionId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutVerticalNestedInput
+  budgets?: Prisma.BudgetMasterUncheckedUpdateManyWithoutVerticalNestedInput
+  assignedUsers?: Prisma.UserUncheckedUpdateManyWithoutAssignedVerticalNestedInput
+}
+
 export type VerticalCreateManyDivisionInput = {
   id?: string
   name: string
@@ -536,6 +820,9 @@ export type VerticalUpdateWithoutDivisionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event_proposals?: Prisma.EventProposalUpdateManyWithoutVerticalNestedInput
+  budgets?: Prisma.BudgetMasterUpdateManyWithoutVerticalNestedInput
+  assignedUsers?: Prisma.UserUpdateManyWithoutAssignedVerticalNestedInput
+  handout_requests?: Prisma.HandoutRequestUpdateManyWithoutVerticalNestedInput
 }
 
 export type VerticalUncheckedUpdateWithoutDivisionInput = {
@@ -545,6 +832,9 @@ export type VerticalUncheckedUpdateWithoutDivisionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutVerticalNestedInput
+  budgets?: Prisma.BudgetMasterUncheckedUpdateManyWithoutVerticalNestedInput
+  assignedUsers?: Prisma.UserUncheckedUpdateManyWithoutAssignedVerticalNestedInput
+  handout_requests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutVerticalNestedInput
 }
 
 export type VerticalUncheckedUpdateManyWithoutDivisionInput = {
@@ -562,10 +852,16 @@ export type VerticalUncheckedUpdateManyWithoutDivisionInput = {
 
 export type VerticalCountOutputType = {
   event_proposals: number
+  budgets: number
+  assignedUsers: number
+  handout_requests: number
 }
 
 export type VerticalCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event_proposals?: boolean | VerticalCountOutputTypeCountEvent_proposalsArgs
+  budgets?: boolean | VerticalCountOutputTypeCountBudgetsArgs
+  assignedUsers?: boolean | VerticalCountOutputTypeCountAssignedUsersArgs
+  handout_requests?: boolean | VerticalCountOutputTypeCountHandout_requestsArgs
 }
 
 /**
@@ -585,6 +881,27 @@ export type VerticalCountOutputTypeCountEvent_proposalsArgs<ExtArgs extends runt
   where?: Prisma.EventProposalWhereInput
 }
 
+/**
+ * VerticalCountOutputType without action
+ */
+export type VerticalCountOutputTypeCountBudgetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BudgetMasterWhereInput
+}
+
+/**
+ * VerticalCountOutputType without action
+ */
+export type VerticalCountOutputTypeCountAssignedUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * VerticalCountOutputType without action
+ */
+export type VerticalCountOutputTypeCountHandout_requestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HandoutRequestWhereInput
+}
+
 
 export type VerticalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -595,6 +912,9 @@ export type VerticalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   updatedAt?: boolean
   division?: boolean | Prisma.DivisionDefaultArgs<ExtArgs>
   event_proposals?: boolean | Prisma.Vertical$event_proposalsArgs<ExtArgs>
+  budgets?: boolean | Prisma.Vertical$budgetsArgs<ExtArgs>
+  assignedUsers?: boolean | Prisma.Vertical$assignedUsersArgs<ExtArgs>
+  handout_requests?: boolean | Prisma.Vertical$handout_requestsArgs<ExtArgs>
   _count?: boolean | Prisma.VerticalCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["vertical"]>
 
@@ -631,6 +951,9 @@ export type VerticalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type VerticalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   division?: boolean | Prisma.DivisionDefaultArgs<ExtArgs>
   event_proposals?: boolean | Prisma.Vertical$event_proposalsArgs<ExtArgs>
+  budgets?: boolean | Prisma.Vertical$budgetsArgs<ExtArgs>
+  assignedUsers?: boolean | Prisma.Vertical$assignedUsersArgs<ExtArgs>
+  handout_requests?: boolean | Prisma.Vertical$handout_requestsArgs<ExtArgs>
   _count?: boolean | Prisma.VerticalCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type VerticalIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -645,6 +968,9 @@ export type $VerticalPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     division: Prisma.$DivisionPayload<ExtArgs>
     event_proposals: Prisma.$EventProposalPayload<ExtArgs>[]
+    budgets: Prisma.$BudgetMasterPayload<ExtArgs>[]
+    assignedUsers: Prisma.$UserPayload<ExtArgs>[]
+    handout_requests: Prisma.$HandoutRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1049,6 +1375,9 @@ export interface Prisma__VerticalClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   division<T extends Prisma.DivisionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DivisionDefaultArgs<ExtArgs>>): Prisma.Prisma__DivisionClient<runtime.Types.Result.GetResult<Prisma.$DivisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   event_proposals<T extends Prisma.Vertical$event_proposalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Vertical$event_proposalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventProposalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  budgets<T extends Prisma.Vertical$budgetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Vertical$budgetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BudgetMasterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedUsers<T extends Prisma.Vertical$assignedUsersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Vertical$assignedUsersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  handout_requests<T extends Prisma.Vertical$handout_requestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Vertical$handout_requestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HandoutRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1506,6 +1835,78 @@ export type Vertical$event_proposalsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.EventProposalScalarFieldEnum | Prisma.EventProposalScalarFieldEnum[]
+}
+
+/**
+ * Vertical.budgets
+ */
+export type Vertical$budgetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BudgetMaster
+   */
+  select?: Prisma.BudgetMasterSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BudgetMaster
+   */
+  omit?: Prisma.BudgetMasterOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BudgetMasterInclude<ExtArgs> | null
+  where?: Prisma.BudgetMasterWhereInput
+  orderBy?: Prisma.BudgetMasterOrderByWithRelationInput | Prisma.BudgetMasterOrderByWithRelationInput[]
+  cursor?: Prisma.BudgetMasterWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BudgetMasterScalarFieldEnum | Prisma.BudgetMasterScalarFieldEnum[]
+}
+
+/**
+ * Vertical.assignedUsers
+ */
+export type Vertical$assignedUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+  orderBy?: Prisma.UserOrderByWithRelationInput | Prisma.UserOrderByWithRelationInput[]
+  cursor?: Prisma.UserWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
+}
+
+/**
+ * Vertical.handout_requests
+ */
+export type Vertical$handout_requestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HandoutRequest
+   */
+  select?: Prisma.HandoutRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HandoutRequest
+   */
+  omit?: Prisma.HandoutRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HandoutRequestInclude<ExtArgs> | null
+  where?: Prisma.HandoutRequestWhereInput
+  orderBy?: Prisma.HandoutRequestOrderByWithRelationInput | Prisma.HandoutRequestOrderByWithRelationInput[]
+  cursor?: Prisma.HandoutRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HandoutRequestScalarFieldEnum | Prisma.HandoutRequestScalarFieldEnum[]
 }
 
 /**

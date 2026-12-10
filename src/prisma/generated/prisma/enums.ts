@@ -362,6 +362,14 @@ export const CrfOrderStatus = {
 export type CrfOrderStatus = (typeof CrfOrderStatus)[keyof typeof CrfOrderStatus]
 
 
+export const BudgetTransactionType = {
+  COMMIT: 'COMMIT',
+  REPLENISH: 'REPLENISH'
+} as const
+
+export type BudgetTransactionType = (typeof BudgetTransactionType)[keyof typeof BudgetTransactionType]
+
+
 export const BusinessPartnerOfficeType = {
   HEAD_OFFICE: 'HEAD_OFFICE',
   BRANCH_OFFICE: 'BRANCH_OFFICE'

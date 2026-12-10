@@ -8,6 +8,7 @@ import {
   replaceCrfItems,
   type CrfItemInput,
 } from "@modules/map/crf/services/crf.services";
+import type { DispatchDetailsInput } from "@modules/map/crf/services/crfDispatchFields.helper";
 
 /**
  * modules/map/crf.controller.ts
@@ -30,7 +31,7 @@ const requireActor = (req: Request): Actor => {
 };
 
 // POST /crf
-// Body: { epcId: string, items: CrfItemInput[] }
+// Body: { epcId: string, items: CrfItemInput[], dispatchDetails?: DispatchDetailsInput }
 export const createCRF = async (
   req: Request,
   res: Response,
@@ -38,14 +39,15 @@ export const createCRF = async (
 ) => {
   try {
     const actor = requireActor(req);
-    const { epcId, items } = req.body as {
+    const { epcId, items, dispatchDetails } = req.body as {
       epcId?: string;
       items?: CrfItemInput[];
+      dispatchDetails?: DispatchDetailsInput;
     };
 
     if (!epcId) throw new ApiError(400, "epcId is required");
 
-    const crf = await createCrf(actor, epcId, items ?? []);
+    const crf = await createCrf(actor, epcId, items ?? [], dispatchDetails);
     res.status(200).json({ success: true, data: crf });
   } catch (error) {
     next(error);
@@ -53,7 +55,7 @@ export const createCRF = async (
 };
 
 // PUT /crf/:crfId — full replace of the CRF's line items.
-// Body: { items: CrfItemInput[] }
+// Body: { items: CrfItemInput[], dispatchDetails?: DispatchDetailsInput }
 export const updateCRF = async (
   req: Request,
   res: Response,
@@ -62,11 +64,19 @@ export const updateCRF = async (
   try {
     const actor = requireActor(req);
     const { crfId } = req.params;
-    const { items } = req.body as { items?: CrfItemInput[] };
+    const { items, dispatchDetails } = req.body as {
+      items?: CrfItemInput[];
+      dispatchDetails?: DispatchDetailsInput;
+    };
 
     if (!crfId) throw new ApiError(400, "crfId is required");
 
-    const result = await replaceCrfItems(actor, crfId as string, items ?? []);
+    const result = await replaceCrfItems(
+      actor,
+      crfId as string,
+      items ?? [],
+      dispatchDetails,
+    );
     res.status(200).json({ success: true, data: result });
   } catch (error) {
     next(error);

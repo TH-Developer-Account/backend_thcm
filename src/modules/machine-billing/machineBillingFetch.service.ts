@@ -9,19 +9,16 @@ const GR_ENTITY_SET = "GRItemSet";
 const INVOICE_ENTITY_SET = "InvoiceItemSet";
 const PAGE_SIZE = 1000;
 
-// GR/Invoice run on a custom Z-service whose filter parser rejects the
-// OData "datetime" type-literal keyword outright -- a live SAP error
-// pointed at the exact character position of that word. The field itself
-// comes back as a plain "MM-DD-YYYY" string (see GRItemRaw/InvoiceItemRaw),
-// so comparing it as a quoted string literal in that same format is the
-// next hypothesis: no "datetime" wrapper, just quotes around the value in
-// the field's own stored shape.
+// GR/Invoice run on a custom Z-service whose filter parser rejects the OData
+// "datetime" type-literal keyword. The date fields come back as plain
+// "MM-DD-YYYY" strings (see GRItemRaw/InvoiceItemRaw), and the service
+// requires the filter literal to match that same shape, quoted, with no
+// "datetime" wrapper. Confirmed against both GRItemSet.OrderDate and
+// InvoiceItemSet.InvoiceDate.
 //
-// This is deliberately a *different* filter builder from ByD's below --
-// they're unrelated SAP systems, and nothing says they share a filter
-// grammar (ByD's confirmed working example uses datetime'...'; GR/Invoice
-// has now told us twice that it doesn't accept that). Sharing one function
-// between them was the actual bug, not the date format.
+// Kept as a separate filter builder from ByD's below -- they're unrelated
+// SAP systems, and ByD's confirmed working filter uses datetime'...', which
+// this service rejects outright.
 function toSapDateLiteral(isoDate: string): string {
   const [year, month, day] = isoDate.split("-");
   return `${month}-${day}-${year}`;
@@ -37,26 +34,24 @@ function buildDateRangeFilter(
   return `${fieldName} ge '${from}' and ${fieldName} le '${to}'`;
 }
 
-function buildPagedUrl(
+function buildODataPagedUrl(
   baseUrl: string,
   entitySet: string,
   filter: string,
   skip: number,
   top: number,
+  selectFields?: string[],
 ): string {
-  const url =
+  const selectParam = selectFields?.length
+    ? `$select=${selectFields.join(",")}&`
+    : "";
+
+  return (
     `${baseUrl}/${entitySet}` +
-    `?$filter=${encodeURIComponent(filter)}` +
+    `?${selectParam}$filter=${encodeURIComponent(filter)}` +
     `&$skip=${skip}&$top=${top}` +
-    `&$format=json`;
-
-  // TEMPORARY debug aid — remove once the filter syntax above is confirmed
-  // working end to end. Lets you copy the exact outgoing URL and paste it
-  // straight into a logged-in browser tab to check it independently of
-  // axios/auth, the same way you tested the original URLs by hand.
-  console.log(`[machine-billing] requesting: ${url}`);
-
-  return url;
+    `&$format=json`
+  );
 }
 
 async function fetchODataDateRange<T>(
@@ -73,7 +68,7 @@ async function fetchODataDateRange<T>(
   const filter = buildDateRangeFilter(dateFieldName, dateFrom, dateTo);
 
   return fetchAllODataPages<T>(
-    (skip, top) => buildPagedUrl(baseUrl, entitySet, filter, skip, top),
+    (skip, top) => buildODataPagedUrl(baseUrl, entitySet, filter, skip, top),
     environmentPrefix,
     PAGE_SIZE,
   );
@@ -87,7 +82,7 @@ export function fetchGRItems(
   return fetchODataDateRange<GRItemRaw>(
     "SAP_TH_GR_BASE_URL",
     GR_ENTITY_SET,
-    "MaterialDocumentDate",
+    "OrderDate",
     "SAP_TH_GR",
     dateFrom,
     dateTo,
@@ -150,24 +145,6 @@ function buildByDFilter(dateFrom: string, dateTo: string): string {
   return `(${buildByDDivisionFilter()}) and (${dateFilter})`;
 }
 
-function buildByDPagedUrl(
-  baseUrl: string,
-  filter: string,
-  skip: number,
-  top: number,
-): string {
-  const url =
-    `${baseUrl}/${BYD_ENTITY_SET}` +
-    `?$select=${BYD_SELECT_FIELDS.join(",")}` +
-    `&$filter=${encodeURIComponent(filter)}` +
-    `&$skip=${skip}&$top=${top}` +
-    `&$format=json`;
-
-  console.log(`[machine-billing] requesting: ${url}`);
-
-  return url;
-}
-
 export function fetchByDBillingItems(
   dateFrom: string,
   dateTo: string,
@@ -178,7 +155,15 @@ export function fetchByDBillingItems(
   const filter = buildByDFilter(dateFrom, dateTo);
 
   return fetchAllODataPages<ByDBillingItemRaw>(
-    (skip, top) => buildByDPagedUrl(baseUrl, filter, skip, top),
+    (skip, top) =>
+      buildODataPagedUrl(
+        baseUrl,
+        BYD_ENTITY_SET,
+        filter,
+        skip,
+        top,
+        BYD_SELECT_FIELDS,
+      ),
     "SAP_BYD",
     PAGE_SIZE,
   );

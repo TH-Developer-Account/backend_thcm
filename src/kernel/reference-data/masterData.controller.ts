@@ -1,12 +1,16 @@
 // backend - controller
-import axios from "axios";
-
 import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
 
-import { ProductType } from "../../prisma/generated/prisma/client";
+import { Prisma, ProductType } from "../../prisma/generated/prisma/client";
 import { Request, Response, NextFunction } from "express";
 import { handleCreate, handleUpdate } from "./masterData.helper";
+import {
+  computeAvailableAmount,
+  getAllocatedAmounts,
+  getBudgetSummary as getBudgetSummaryForMaster,
+} from "../budget/budgetTransaction.service";
+import { pullBudgetFromSap } from "../budget/budgetSapSync.service";
 
 const formatOptions = <T>(
   data: T[],
@@ -23,21 +27,6 @@ const formatOptions = <T>(
   }));
 };
 
-// Note: "region" is intentionally absent here — Region was merged into Zone
-// (same table; EventProposal's business region and User's zone are the same
-// concept). The Masters admin UI only manages it under "zone" now; the
-// `regions` key in getMasterData's response below stays only as a
-// backward-compat bridge for other-module read consumers.
-//
-// "userRegion"/Locations is also absent — User.location went back to being
-// plain free text (not a master-backed FK), so there's no Locations master
-// screen or model to manage here anymore. See decisions-and-learnings.md.
-//
-// "department" is also absent — Department was removed outright (full
-// removal, not a merge like Region/Zone): Division is now the single
-// org-unit master for both HR and EPC purposes, and Vertical is scoped
-// under Division instead. See decisions-and-learnings.md and schema.prisma's
-// Vertical/Division model comments.
 const MODEL_MAP: Record<string, any> = {
   branch: prisma.branch,
   eventName: prisma.eventName,
@@ -62,6 +51,7 @@ export const getMasterData = async (req: Request, res: Response) => {
       designations,
       costCenters,
       gradeEligibilities,
+      allocatedAmounts,
     ] = await Promise.all([
       prisma.vertical.findMany({
         // where: { status: "active" },
@@ -75,9 +65,6 @@ export const getMasterData = async (req: Request, res: Response) => {
         orderBy: { name: "asc" },
       }),
 
-      // One query backs both the `regions` and `zones` response keys below —
-      // Region and Zone are the same table now (see schema.prisma's Zone
-      // model comment), so there's no separate "region" query anymore.
       prisma.zone.findMany({
         where: { isActive: true },
         select: {
@@ -98,15 +85,31 @@ export const getMasterData = async (req: Request, res: Response) => {
         orderBy: { branch_name: "asc" },
       }),
 
+      // Not filtered by isActive, unlike zone/division/designation/costCenter
+      // below. This is the one shared feed both the EPC-form budget dropdown
+      // and the Masters admin screen read from — filtering here would also
+      // hide a past fiscal year's budgets from the admin screen, where they
+      // still need to be visible (to edit/reactivate). isActive is returned
+      // as a field instead; the EPC-side dropdown filters it out client-side,
+      // the same way it already filters budget options by zone.
       prisma.budgetMaster.findMany({
-        // where: { status: "active" },
         select: {
           id: true,
           code: true,
           fiscal_year: true,
           id_desc: true,
           value: true,
+          budgetType: true,
+          zoneId: true,
+          verticalId: true,
+          isActive: true,
+          sapTotalAmount: true,
+          sapCommittedAmount: true,
+          sapAllocatedAmount: true,
+          sapAvailableAmount: true,
+          mapCommittedAmount: true,
         },
+        orderBy: [{ fiscal_year: "desc" }, { code: "asc" }],
       }),
 
       prisma.eventName.findMany({
@@ -143,6 +146,13 @@ export const getMasterData = async (req: Request, res: Response) => {
         select: { id: true, grade: true, annualCap: true },
         orderBy: { grade: "asc" },
       }),
+
+      // MAP's "allocated" figure for every BudgetMaster at once — see
+      // budgetTransaction.service.ts's getAllocatedAmounts for what it
+      // means (same definition getBudgetSummary uses for a single budget
+      // elsewhere in this file). Parameter-free, so it runs here in
+      // parallel instead of needing budgetMasters' ids first.
+      getAllocatedAmounts(),
     ]);
 
     const zoneOptions = formatOptions(zones, {
@@ -151,9 +161,6 @@ export const getMasterData = async (req: Request, res: Response) => {
     });
 
     res.json({
-      // Bridge: other-module consumers (e.g. EPCTopbar) still read
-      // `data.regions` — kept pointed at the same Zone data as `zones` below
-      // rather than duplicating the query.
       regions: zoneOptions,
       branches: formatOptions(branches, {
         label: (b) => b.branch_name,
@@ -162,26 +169,39 @@ export const getMasterData = async (req: Request, res: Response) => {
       eventNames: formatOptions(eventNames, {
         label: (e) => e.title,
       }),
-      // ✅ FIX (production bug — Vertical's reference-number segment showing
-      // the literal text "null"): these two blocks used to build
-      // `label`/`description`/`code` with a template literal —
-      // `` `${b.code}` `` — which coerces a nullable DB value straight into
-      // the 4-character string "null" instead of leaving it empty.
-      // BudgetMaster.code is required so this never actually bit there, but
-      // Vertical.code is optional (EOR supplies none for most verticals), so
-      // this was really sending `code: "null"` to the browser — a truthy,
-      // non-empty string that every downstream null-check (e.g.
-      // epcNumber.ts's getCode) correctly treated as "this option has a real
-      // code" and used verbatim. Passing the values through directly
-      // (undefined when absent) instead of string-interpolating them fixes
-      // it at the source, rather than re-guarding every consumer — the same
-      // defensive pattern already written into masters.config.ts's `text()`
-      // helper for this exact failure mode exists because of this bug.
+      // budgetType/zoneId/verticalId/isActive are new (budget commit/
+      // replenish feature). zoneId/verticalId are passed through as-is
+      // (only one of the two is populated, per budgetType — see
+      // schema.prisma's BudgetMaster comment) rather than resolved to a
+      // zone/vertical name here, since the consuming form already has its
+      // own zones/vertical option lists to resolve against. The four
+      // sap*Amount fields plus mapCommittedAmount are BudgetMaster's own
+      // columns; mapAllocatedAmount/mapAvailableAmount are the two derived
+      // figures for the SAP-vs-MAP comparison — computed per row below via
+      // budgetTransaction.service's getAllocatedAmounts/
+      // computeAvailableAmount (the same helpers getBudgetSummary uses for
+      // a single budget), not stored, so they can never drift out of sync
+      // with the ledger they're derived from.
       budgetMasters: budgetMasters.map((b) => ({
         value: b.id,
         label: b.code,
         description: b.id_desc ?? undefined,
         budgetAmount: b.value,
+        fiscalYear: b.fiscal_year,
+        budgetType: b.budgetType,
+        zoneId: b.zoneId ?? undefined,
+        verticalId: b.verticalId ?? undefined,
+        isActive: b.isActive,
+        sapTotalAmount: b.sapTotalAmount,
+        sapCommittedAmount: b.sapCommittedAmount,
+        sapAllocatedAmount: b.sapAllocatedAmount,
+        sapAvailableAmount: b.sapAvailableAmount,
+        mapCommittedAmount: b.mapCommittedAmount,
+        mapAllocatedAmount: allocatedAmounts.get(b.id) ?? new Prisma.Decimal(0),
+        mapAvailableAmount: computeAvailableAmount(
+          b.sapTotalAmount,
+          b.mapCommittedAmount,
+        ),
       })),
       vertical: verticals.map((b) => ({
         value: b.id,
@@ -200,12 +220,6 @@ export const getMasterData = async (req: Request, res: Response) => {
         extra: (c) => ({ code: c.code }),
       }),
       zones: zoneOptions,
-      // Grade Eligibility: `label` is the grade itself (User.grade is plain
-      // text matching this, not an FK — see schema.prisma's User model), and
-      // `annualCap` is its yearly cap. Consumed by the Masters admin screen
-      // (masters.config.ts's gradeEligibility def) and by CreateUserForm.tsx's
-      // Grade picker, which used to hardcode a local GRADE_OPTIONS constant
-      // instead of reading this feed.
       gradeEligibilities: formatOptions(gradeEligibilities, {
         label: (g) => g.grade,
         extra: (g) => ({ annualCap: g.annualCap }),
@@ -290,23 +304,71 @@ export const getProductsByType = async (
   }
 };
 
-export const getBudgetOData = async (req: Request, res: Response) => {
+// getBudgetSummary — replaces the removed getBudgetOData (the live SAP
+// OData lookup below: hardcoded S4 QAS credentials, single hardcoded
+// BudgetCode filter — superseded by the budget commit/replenish feature,
+// since SAP's figures are now pulled once a year into BudgetMaster's
+// sap*Amount columns via the Masters admin screen above, instead of being
+// hit live on every read).
+//
+// Used by the EPF/Handout "Budget Summary" panels (GET /master-data/budget
+// ?budgetId=...) to show the live MAP-calculated available/allotted amounts
+// alongside the annual figure. The arithmetic lives in
+// kernel/budget/budgetTransaction.service.ts, next to the ledger it reads
+// from — this handler only resolves the query param and shapes the
+// response.
+export const getBudgetSummary = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
-    const response = await axios.get(
-      "http://th-s4-qas-ad.tatahitachi.co.in:8001/sap/opu/odata/sap/ZBUDGET_API_SRV/ZSTR_BUDGET_APISet?$filter=BudgetCode%20eq%20%27P1SMN1380105%27&sap-client=635",
-      {
-        auth: {
-          username: "d39351",
-          password: "Publi@4321",
-        },
-        headers: {
-          Accept: "application/json",
-        },
-      },
-    );
+    const { budgetId } = req.query;
 
-    res.json(response.data);
-  } catch (err: any) {
-    throw new ApiError(500, "Unable to fetch the budget info from s4");
+    if (!budgetId || typeof budgetId !== "string") {
+      throw new ApiError(400, "budgetId is required");
+    }
+
+    const summary = await getBudgetSummaryForMaster(budgetId);
+
+    if (!summary) {
+      throw new ApiError(404, "Budget not found");
+    }
+
+    res.json({ data: summary });
+  } catch (error) {
+    next(error);
   }
 };
+
+// Manual annual SAP pull for ONE budget — the Masters admin screen's
+// Budget Master detail header ("Pull from SAP" button). Unlike the old
+// getBudgetOData below, this parses SAP's response into the four
+// sap*Amount columns and writes them (see budgetSapSync.service.ts for the
+// field mapping and the one unverified assumption it depends on).
+export const postBudgetSapSync = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { budgetMasterId } = req.params;
+    await pullBudgetFromSap(budgetMasterId as string);
+    res.status(200).json({ message: "Pulled latest figures from SAP" });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ❌ REMOVED — getBudgetOData (live SAP OData budget lookup, hardcoded S4
+// QAS credentials, single hardcoded BudgetCode filter).
+//
+// Superseded by the budget commit/replenish feature: budgets are now pulled
+// from SAP once a year (manually, for now) into BudgetMaster's sap*Amount
+// columns via the Masters admin screen above, instead of being hit live on
+// every read. Per your earlier call ("we can remove it entirely").
+//
+// The `axios` import this function was the only user of has been removed
+// too. If a route still points at `getBudgetOData`, that registration needs
+// removing as well — not located from the files read in this pass, so grep
+// the routes file for `getBudgetOData` before deploying.

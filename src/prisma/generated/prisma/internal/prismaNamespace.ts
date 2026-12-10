@@ -410,6 +410,7 @@ export const ModelName = {
   Zone: 'Zone',
   Branch: 'Branch',
   BudgetMaster: 'BudgetMaster',
+  BudgetTransaction: 'BudgetTransaction',
   EventName: 'EventName',
   Division: 'Division',
   Designation: 'Designation',
@@ -484,7 +485,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "passwordResetToken" | "refreshToken" | "dailyVisitors" | "workspace" | "workspaceUser" | "app" | "workspaceApp" | "module" | "appAdministrator" | "profile" | "profilePermission" | "userProfile" | "eventProposal" | "workflowTemplate" | "templateStage" | "templateApprover" | "workflowInstance" | "stageInstance" | "approval" | "workFlowTemplateUser" | "activityLog" | "vertical" | "zone" | "branch" | "budgetMaster" | "eventName" | "division" | "designation" | "costCenter" | "productMaster" | "ePF" | "cRF" | "crfItem" | "crfOrder" | "handoutRequest" | "handoutItem" | "handoutOrder" | "lineItem" | "comment" | "operator" | "lead" | "pincode" | "eventReport" | "eventReportImage" | "importExportLog" | "notification" | "pushSubscription" | "vendorOnboarding" | "vendorOnboardingDocument" | "accessToken" | "medicalClaim" | "medicalClaimBill" | "gradeEligibility" | "guest" | "businessPartner" | "businessPartnerAddress" | "businessPartnerContact" | "evidence" | "supplier" | "checklistTemplate" | "checklistItem" | "dealerAuditCycle" | "dealerAuditInstance" | "auditItemResponse" | "factoryAuditTemplate" | "factoryAuditSection" | "factoryAuditCheckpoint" | "checkpointRubricLevel" | "factoryClassificationBand" | "factoryAuditInstance" | "auditRound" | "auditRoundCheckpointScope" | "auditAssignment" | "auditAssignmentCheckpoint" | "auditResponse" | "auditCheckpointResult" | "vendorClassificationHistory" | "machineStudy" | "machineStudyCycle" | "machine" | "machineTelemetry" | "cppRequest" | "cppAttachment" | "cppSlotAssignment"
+    modelProps: "user" | "passwordResetToken" | "refreshToken" | "dailyVisitors" | "workspace" | "workspaceUser" | "app" | "workspaceApp" | "module" | "appAdministrator" | "profile" | "profilePermission" | "userProfile" | "eventProposal" | "workflowTemplate" | "templateStage" | "templateApprover" | "workflowInstance" | "stageInstance" | "approval" | "workFlowTemplateUser" | "activityLog" | "vertical" | "zone" | "branch" | "budgetMaster" | "budgetTransaction" | "eventName" | "division" | "designation" | "costCenter" | "productMaster" | "ePF" | "cRF" | "crfItem" | "crfOrder" | "handoutRequest" | "handoutItem" | "handoutOrder" | "lineItem" | "comment" | "operator" | "lead" | "pincode" | "eventReport" | "eventReportImage" | "importExportLog" | "notification" | "pushSubscription" | "vendorOnboarding" | "vendorOnboardingDocument" | "accessToken" | "medicalClaim" | "medicalClaimBill" | "gradeEligibility" | "guest" | "businessPartner" | "businessPartnerAddress" | "businessPartnerContact" | "evidence" | "supplier" | "checklistTemplate" | "checklistItem" | "dealerAuditCycle" | "dealerAuditInstance" | "auditItemResponse" | "factoryAuditTemplate" | "factoryAuditSection" | "factoryAuditCheckpoint" | "checkpointRubricLevel" | "factoryClassificationBand" | "factoryAuditInstance" | "auditRound" | "auditRoundCheckpointScope" | "auditAssignment" | "auditAssignmentCheckpoint" | "auditResponse" | "auditCheckpointResult" | "vendorClassificationHistory" | "machineStudy" | "machineStudyCycle" | "machine" | "machineTelemetry" | "cppRequest" | "cppAttachment" | "cppSlotAssignment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2409,6 +2410,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.BudgetMasterCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.BudgetMasterCountAggregateOutputType> | number
+        }
+      }
+    }
+    BudgetTransaction: {
+      payload: Prisma.$BudgetTransactionPayload<ExtArgs>
+      fields: Prisma.BudgetTransactionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BudgetTransactionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BudgetTransactionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BudgetTransactionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BudgetTransactionPayload>
+        }
+        findFirst: {
+          args: Prisma.BudgetTransactionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BudgetTransactionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BudgetTransactionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BudgetTransactionPayload>
+        }
+        findMany: {
+          args: Prisma.BudgetTransactionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BudgetTransactionPayload>[]
+        }
+        create: {
+          args: Prisma.BudgetTransactionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BudgetTransactionPayload>
+        }
+        createMany: {
+          args: Prisma.BudgetTransactionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BudgetTransactionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BudgetTransactionPayload>[]
+        }
+        delete: {
+          args: Prisma.BudgetTransactionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BudgetTransactionPayload>
+        }
+        update: {
+          args: Prisma.BudgetTransactionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BudgetTransactionPayload>
+        }
+        deleteMany: {
+          args: Prisma.BudgetTransactionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BudgetTransactionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BudgetTransactionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BudgetTransactionPayload>[]
+        }
+        upsert: {
+          args: Prisma.BudgetTransactionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BudgetTransactionPayload>
+        }
+        aggregate: {
+          args: Prisma.BudgetTransactionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBudgetTransaction>
+        }
+        groupBy: {
+          args: Prisma.BudgetTransactionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BudgetTransactionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BudgetTransactionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BudgetTransactionCountAggregateOutputType> | number
         }
       }
     }
@@ -6838,6 +6913,7 @@ export const UserScalarFieldEnum = {
   vertical: 'vertical',
   managerCode1: 'managerCode1',
   managerCode2: 'managerCode2',
+  verticalId: 'verticalId',
   location: 'location',
   designationId: 'designationId',
   divisionId: 'divisionId',
@@ -7184,11 +7260,35 @@ export const BudgetMasterScalarFieldEnum = {
   code: 'code',
   id_desc: 'id_desc',
   value: 'value',
+  budgetType: 'budgetType',
+  zoneId: 'zoneId',
+  verticalId: 'verticalId',
+  isActive: 'isActive',
+  sapTotalAmount: 'sapTotalAmount',
+  sapCommittedAmount: 'sapCommittedAmount',
+  sapAllocatedAmount: 'sapAllocatedAmount',
+  sapAvailableAmount: 'sapAvailableAmount',
+  mapCommittedAmount: 'mapCommittedAmount',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
 
 export type BudgetMasterScalarFieldEnum = (typeof BudgetMasterScalarFieldEnum)[keyof typeof BudgetMasterScalarFieldEnum]
+
+
+export const BudgetTransactionScalarFieldEnum = {
+  id: 'id',
+  budgetMasterId: 'budgetMasterId',
+  subjectType: 'subjectType',
+  subjectId: 'subjectId',
+  type: 'type',
+  amount: 'amount',
+  allocatedAt: 'allocatedAt',
+  actorId: 'actorId',
+  created_at: 'created_at'
+} as const
+
+export type BudgetTransactionScalarFieldEnum = (typeof BudgetTransactionScalarFieldEnum)[keyof typeof BudgetTransactionScalarFieldEnum]
 
 
 export const EventNameScalarFieldEnum = {
@@ -7259,10 +7359,15 @@ export const EPFScalarFieldEnum = {
   eventBudget: 'eventBudget',
   annualBudget: 'annualBudget',
   availableBudget: 'availableBudget',
+  allotedBudget: 'allotedBudget',
+  crfTotal: 'crfTotal',
   dealerName: 'dealerName',
   dealerPercent: 'dealerPercent',
   dealerShare: 'dealerShare',
+  tataHitachiPercent: 'tataHitachiPercent',
+  tataHitachiShare: 'tataHitachiShare',
   tataHitachiPoAmount: 'tataHitachiPoAmount',
+  dealerDebitAmount: 'dealerDebitAmount',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
@@ -7299,6 +7404,7 @@ export const CRFScalarFieldEnum = {
   addressValidatedAt: 'addressValidatedAt',
   souvenirTotalAtApproval: 'souvenirTotalAtApproval',
   shortfallAmount: 'shortfallAmount',
+  shortfallNotifiedAt: 'shortfallNotifiedAt',
   pendingDebitAmount: 'pendingDebitAmount',
   approvedAt: 'approvedAt',
   itemsChangedAt: 'itemsChangedAt',
@@ -7385,6 +7491,8 @@ export const HandoutRequestScalarFieldEnum = {
   addressCountry: 'addressCountry',
   addressGstin: 'addressGstin',
   requestedById: 'requestedById',
+  verticalId: 'verticalId',
+  budgetMasterId: 'budgetMasterId',
   rejectionReason: 'rejectionReason',
   clarificationReason: 'clarificationReason',
   cannotFulfilReason: 'cannotFulfilReason',
@@ -8523,6 +8631,20 @@ export type ListEnumApprovalStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'BudgetTransactionType'
+ */
+export type EnumBudgetTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BudgetTransactionType'>
+    
+
+
+/**
+ * Reference to a field of type 'BudgetTransactionType[]'
+ */
+export type ListEnumBudgetTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BudgetTransactionType[]'>
+    
+
+
+/**
  * Reference to a field of type 'ProductType'
  */
 export type EnumProductTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProductType'>
@@ -9035,6 +9157,7 @@ export type GlobalOmitConfig = {
   zone?: Prisma.ZoneOmit
   branch?: Prisma.BranchOmit
   budgetMaster?: Prisma.BudgetMasterOmit
+  budgetTransaction?: Prisma.BudgetTransactionOmit
   eventName?: Prisma.EventNameOmit
   division?: Prisma.DivisionOmit
   designation?: Prisma.DesignationOmit

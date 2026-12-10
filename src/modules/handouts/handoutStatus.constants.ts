@@ -127,6 +127,32 @@ export const HANDOUT_LIMITS = {
 
 export const HANDOUTS_BASE_PATH = "/handouts";
 
+// ── Shopify catalog tag gating (backend-enforced only) ──────────────────────
+// Which Handout_* tagged products a requester may see in the Handouts
+// catalog, resolved purely server-side from the requester's own
+// User.division — never from anything the client sends. See
+// handoutShopTags.helper.ts (resolveHandoutAllowedTags) for where these are
+// applied, and handoutShop.controller.ts for the endpoint that uses it.
+//
+// Fazal: HANDOUT_EXTENDED_DIVISIONS below is a best guess at the real
+// Division.name strings ("Sales and Marketing" / "MDO") — I don't have a way
+// to query the live Division table from here. The compare is
+// case-insensitive as a safety margin against minor formatting drift, but
+// if the actual stored names are different strings entirely, every user
+// silently falls into the Handout_Regular-only bucket instead of erroring.
+// Verify these two against the Masters screen or the Division table and fix
+// here if they don't match.
+export const HANDOUT_REGULAR_TAG = "Handout_Regular";
+
+export const HANDOUT_EXTENDED_TAGS = [
+  "Handout_KA",
+  "Handout_Marketing",
+  "Handout_MDO",
+  "Handout_Regular",
+] as const;
+
+export const HANDOUT_EXTENDED_DIVISIONS = ["Sales and Marketing", "MDO"];
+
 // ── Fixed approver / delivery-person identity ───────────────────────────────
 // Handouts has exactly one approver and one delivery person — not a dynamic
 // RBAC-resolved group (see handoutsAccess.helper.ts). These come from the

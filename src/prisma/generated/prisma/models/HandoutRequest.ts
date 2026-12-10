@@ -44,6 +44,8 @@ export type HandoutRequestMinAggregateOutputType = {
   addressCountry: string | null
   addressGstin: string | null
   requestedById: string | null
+  verticalId: string | null
+  budgetMasterId: string | null
   rejectionReason: string | null
   clarificationReason: string | null
   cannotFulfilReason: string | null
@@ -78,6 +80,8 @@ export type HandoutRequestMaxAggregateOutputType = {
   addressCountry: string | null
   addressGstin: string | null
   requestedById: string | null
+  verticalId: string | null
+  budgetMasterId: string | null
   rejectionReason: string | null
   clarificationReason: string | null
   cannotFulfilReason: string | null
@@ -112,6 +116,8 @@ export type HandoutRequestCountAggregateOutputType = {
   addressCountry: number
   addressGstin: number
   requestedById: number
+  verticalId: number
+  budgetMasterId: number
   rejectionReason: number
   clarificationReason: number
   cannotFulfilReason: number
@@ -148,6 +154,8 @@ export type HandoutRequestMinAggregateInputType = {
   addressCountry?: true
   addressGstin?: true
   requestedById?: true
+  verticalId?: true
+  budgetMasterId?: true
   rejectionReason?: true
   clarificationReason?: true
   cannotFulfilReason?: true
@@ -182,6 +190,8 @@ export type HandoutRequestMaxAggregateInputType = {
   addressCountry?: true
   addressGstin?: true
   requestedById?: true
+  verticalId?: true
+  budgetMasterId?: true
   rejectionReason?: true
   clarificationReason?: true
   cannotFulfilReason?: true
@@ -216,6 +226,8 @@ export type HandoutRequestCountAggregateInputType = {
   addressCountry?: true
   addressGstin?: true
   requestedById?: true
+  verticalId?: true
+  budgetMasterId?: true
   rejectionReason?: true
   clarificationReason?: true
   cannotFulfilReason?: true
@@ -323,6 +335,8 @@ export type HandoutRequestGroupByOutputType = {
   addressCountry: string | null
   addressGstin: string | null
   requestedById: string
+  verticalId: string | null
+  budgetMasterId: string | null
   rejectionReason: string | null
   clarificationReason: string | null
   cannotFulfilReason: string | null
@@ -378,6 +392,8 @@ export type HandoutRequestWhereInput = {
   addressCountry?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   addressGstin?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   requestedById?: Prisma.StringFilter<"HandoutRequest"> | string
+  verticalId?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
+  budgetMasterId?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   rejectionReason?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   clarificationReason?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   cannotFulfilReason?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
@@ -391,6 +407,8 @@ export type HandoutRequestWhereInput = {
   created_at?: Prisma.DateTimeFilter<"HandoutRequest"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"HandoutRequest"> | Date | string
   requestedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  vertical?: Prisma.XOR<Prisma.VerticalNullableScalarRelationFilter, Prisma.VerticalWhereInput> | null
+  budgetMaster?: Prisma.XOR<Prisma.BudgetMasterNullableScalarRelationFilter, Prisma.BudgetMasterWhereInput> | null
   deliveredBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   items?: Prisma.HandoutItemListRelationFilter
   order?: Prisma.XOR<Prisma.HandoutOrderNullableScalarRelationFilter, Prisma.HandoutOrderWhereInput> | null
@@ -416,6 +434,8 @@ export type HandoutRequestOrderByWithRelationInput = {
   addressCountry?: Prisma.SortOrderInput | Prisma.SortOrder
   addressGstin?: Prisma.SortOrderInput | Prisma.SortOrder
   requestedById?: Prisma.SortOrder
+  verticalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  budgetMasterId?: Prisma.SortOrderInput | Prisma.SortOrder
   rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   clarificationReason?: Prisma.SortOrderInput | Prisma.SortOrder
   cannotFulfilReason?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -429,6 +449,8 @@ export type HandoutRequestOrderByWithRelationInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   requestedBy?: Prisma.UserOrderByWithRelationInput
+  vertical?: Prisma.VerticalOrderByWithRelationInput
+  budgetMaster?: Prisma.BudgetMasterOrderByWithRelationInput
   deliveredBy?: Prisma.UserOrderByWithRelationInput
   items?: Prisma.HandoutItemOrderByRelationAggregateInput
   order?: Prisma.HandoutOrderOrderByWithRelationInput
@@ -457,6 +479,8 @@ export type HandoutRequestWhereUniqueInput = Prisma.AtLeast<{
   addressCountry?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   addressGstin?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   requestedById?: Prisma.StringFilter<"HandoutRequest"> | string
+  verticalId?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
+  budgetMasterId?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   rejectionReason?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   clarificationReason?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   cannotFulfilReason?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
@@ -470,6 +494,8 @@ export type HandoutRequestWhereUniqueInput = Prisma.AtLeast<{
   created_at?: Prisma.DateTimeFilter<"HandoutRequest"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"HandoutRequest"> | Date | string
   requestedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  vertical?: Prisma.XOR<Prisma.VerticalNullableScalarRelationFilter, Prisma.VerticalWhereInput> | null
+  budgetMaster?: Prisma.XOR<Prisma.BudgetMasterNullableScalarRelationFilter, Prisma.BudgetMasterWhereInput> | null
   deliveredBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   items?: Prisma.HandoutItemListRelationFilter
   order?: Prisma.XOR<Prisma.HandoutOrderNullableScalarRelationFilter, Prisma.HandoutOrderWhereInput> | null
@@ -495,6 +521,8 @@ export type HandoutRequestOrderByWithAggregationInput = {
   addressCountry?: Prisma.SortOrderInput | Prisma.SortOrder
   addressGstin?: Prisma.SortOrderInput | Prisma.SortOrder
   requestedById?: Prisma.SortOrder
+  verticalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  budgetMasterId?: Prisma.SortOrderInput | Prisma.SortOrder
   rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   clarificationReason?: Prisma.SortOrderInput | Prisma.SortOrder
   cannotFulfilReason?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -535,6 +563,8 @@ export type HandoutRequestScalarWhereWithAggregatesInput = {
   addressCountry?: Prisma.StringNullableWithAggregatesFilter<"HandoutRequest"> | string | null
   addressGstin?: Prisma.StringNullableWithAggregatesFilter<"HandoutRequest"> | string | null
   requestedById?: Prisma.StringWithAggregatesFilter<"HandoutRequest"> | string
+  verticalId?: Prisma.StringNullableWithAggregatesFilter<"HandoutRequest"> | string | null
+  budgetMasterId?: Prisma.StringNullableWithAggregatesFilter<"HandoutRequest"> | string | null
   rejectionReason?: Prisma.StringNullableWithAggregatesFilter<"HandoutRequest"> | string | null
   clarificationReason?: Prisma.StringNullableWithAggregatesFilter<"HandoutRequest"> | string | null
   cannotFulfilReason?: Prisma.StringNullableWithAggregatesFilter<"HandoutRequest"> | string | null
@@ -580,6 +610,8 @@ export type HandoutRequestCreateInput = {
   created_at?: Date | string
   updated_at?: Date | string
   requestedBy: Prisma.UserCreateNestedOneWithoutHandoutRequestsInput
+  vertical?: Prisma.VerticalCreateNestedOneWithoutHandout_requestsInput
+  budgetMaster?: Prisma.BudgetMasterCreateNestedOneWithoutHandout_requestsInput
   deliveredBy?: Prisma.UserCreateNestedOneWithoutHandoutsDeliveredInput
   items?: Prisma.HandoutItemCreateNestedManyWithoutHandoutInput
   order?: Prisma.HandoutOrderCreateNestedOneWithoutHandoutInput
@@ -605,6 +637,8 @@ export type HandoutRequestUncheckedCreateInput = {
   addressCountry?: string | null
   addressGstin?: string | null
   requestedById: string
+  verticalId?: string | null
+  budgetMasterId?: string | null
   rejectionReason?: string | null
   clarificationReason?: string | null
   cannotFulfilReason?: string | null
@@ -652,6 +686,8 @@ export type HandoutRequestUpdateInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requestedBy?: Prisma.UserUpdateOneRequiredWithoutHandoutRequestsNestedInput
+  vertical?: Prisma.VerticalUpdateOneWithoutHandout_requestsNestedInput
+  budgetMaster?: Prisma.BudgetMasterUpdateOneWithoutHandout_requestsNestedInput
   deliveredBy?: Prisma.UserUpdateOneWithoutHandoutsDeliveredNestedInput
   items?: Prisma.HandoutItemUpdateManyWithoutHandoutNestedInput
   order?: Prisma.HandoutOrderUpdateOneWithoutHandoutNestedInput
@@ -677,6 +713,8 @@ export type HandoutRequestUncheckedUpdateInput = {
   addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetMasterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -713,6 +751,8 @@ export type HandoutRequestCreateManyInput = {
   addressCountry?: string | null
   addressGstin?: string | null
   requestedById: string
+  verticalId?: string | null
+  budgetMasterId?: string | null
   rejectionReason?: string | null
   clarificationReason?: string | null
   cannotFulfilReason?: string | null
@@ -779,6 +819,8 @@ export type HandoutRequestUncheckedUpdateManyInput = {
   addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetMasterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -823,6 +865,8 @@ export type HandoutRequestCountOrderByAggregateInput = {
   addressCountry?: Prisma.SortOrder
   addressGstin?: Prisma.SortOrder
   requestedById?: Prisma.SortOrder
+  verticalId?: Prisma.SortOrder
+  budgetMasterId?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
   clarificationReason?: Prisma.SortOrder
   cannotFulfilReason?: Prisma.SortOrder
@@ -857,6 +901,8 @@ export type HandoutRequestMaxOrderByAggregateInput = {
   addressCountry?: Prisma.SortOrder
   addressGstin?: Prisma.SortOrder
   requestedById?: Prisma.SortOrder
+  verticalId?: Prisma.SortOrder
+  budgetMasterId?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
   clarificationReason?: Prisma.SortOrder
   cannotFulfilReason?: Prisma.SortOrder
@@ -891,6 +937,8 @@ export type HandoutRequestMinOrderByAggregateInput = {
   addressCountry?: Prisma.SortOrder
   addressGstin?: Prisma.SortOrder
   requestedById?: Prisma.SortOrder
+  verticalId?: Prisma.SortOrder
+  budgetMasterId?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
   clarificationReason?: Prisma.SortOrder
   cannotFulfilReason?: Prisma.SortOrder
@@ -994,6 +1042,90 @@ export type HandoutRequestUncheckedUpdateManyWithoutDeliveredByNestedInput = {
   deleteMany?: Prisma.HandoutRequestScalarWhereInput | Prisma.HandoutRequestScalarWhereInput[]
 }
 
+export type HandoutRequestCreateNestedManyWithoutVerticalInput = {
+  create?: Prisma.XOR<Prisma.HandoutRequestCreateWithoutVerticalInput, Prisma.HandoutRequestUncheckedCreateWithoutVerticalInput> | Prisma.HandoutRequestCreateWithoutVerticalInput[] | Prisma.HandoutRequestUncheckedCreateWithoutVerticalInput[]
+  connectOrCreate?: Prisma.HandoutRequestCreateOrConnectWithoutVerticalInput | Prisma.HandoutRequestCreateOrConnectWithoutVerticalInput[]
+  createMany?: Prisma.HandoutRequestCreateManyVerticalInputEnvelope
+  connect?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+}
+
+export type HandoutRequestUncheckedCreateNestedManyWithoutVerticalInput = {
+  create?: Prisma.XOR<Prisma.HandoutRequestCreateWithoutVerticalInput, Prisma.HandoutRequestUncheckedCreateWithoutVerticalInput> | Prisma.HandoutRequestCreateWithoutVerticalInput[] | Prisma.HandoutRequestUncheckedCreateWithoutVerticalInput[]
+  connectOrCreate?: Prisma.HandoutRequestCreateOrConnectWithoutVerticalInput | Prisma.HandoutRequestCreateOrConnectWithoutVerticalInput[]
+  createMany?: Prisma.HandoutRequestCreateManyVerticalInputEnvelope
+  connect?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+}
+
+export type HandoutRequestUpdateManyWithoutVerticalNestedInput = {
+  create?: Prisma.XOR<Prisma.HandoutRequestCreateWithoutVerticalInput, Prisma.HandoutRequestUncheckedCreateWithoutVerticalInput> | Prisma.HandoutRequestCreateWithoutVerticalInput[] | Prisma.HandoutRequestUncheckedCreateWithoutVerticalInput[]
+  connectOrCreate?: Prisma.HandoutRequestCreateOrConnectWithoutVerticalInput | Prisma.HandoutRequestCreateOrConnectWithoutVerticalInput[]
+  upsert?: Prisma.HandoutRequestUpsertWithWhereUniqueWithoutVerticalInput | Prisma.HandoutRequestUpsertWithWhereUniqueWithoutVerticalInput[]
+  createMany?: Prisma.HandoutRequestCreateManyVerticalInputEnvelope
+  set?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  disconnect?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  delete?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  connect?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  update?: Prisma.HandoutRequestUpdateWithWhereUniqueWithoutVerticalInput | Prisma.HandoutRequestUpdateWithWhereUniqueWithoutVerticalInput[]
+  updateMany?: Prisma.HandoutRequestUpdateManyWithWhereWithoutVerticalInput | Prisma.HandoutRequestUpdateManyWithWhereWithoutVerticalInput[]
+  deleteMany?: Prisma.HandoutRequestScalarWhereInput | Prisma.HandoutRequestScalarWhereInput[]
+}
+
+export type HandoutRequestUncheckedUpdateManyWithoutVerticalNestedInput = {
+  create?: Prisma.XOR<Prisma.HandoutRequestCreateWithoutVerticalInput, Prisma.HandoutRequestUncheckedCreateWithoutVerticalInput> | Prisma.HandoutRequestCreateWithoutVerticalInput[] | Prisma.HandoutRequestUncheckedCreateWithoutVerticalInput[]
+  connectOrCreate?: Prisma.HandoutRequestCreateOrConnectWithoutVerticalInput | Prisma.HandoutRequestCreateOrConnectWithoutVerticalInput[]
+  upsert?: Prisma.HandoutRequestUpsertWithWhereUniqueWithoutVerticalInput | Prisma.HandoutRequestUpsertWithWhereUniqueWithoutVerticalInput[]
+  createMany?: Prisma.HandoutRequestCreateManyVerticalInputEnvelope
+  set?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  disconnect?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  delete?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  connect?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  update?: Prisma.HandoutRequestUpdateWithWhereUniqueWithoutVerticalInput | Prisma.HandoutRequestUpdateWithWhereUniqueWithoutVerticalInput[]
+  updateMany?: Prisma.HandoutRequestUpdateManyWithWhereWithoutVerticalInput | Prisma.HandoutRequestUpdateManyWithWhereWithoutVerticalInput[]
+  deleteMany?: Prisma.HandoutRequestScalarWhereInput | Prisma.HandoutRequestScalarWhereInput[]
+}
+
+export type HandoutRequestCreateNestedManyWithoutBudgetMasterInput = {
+  create?: Prisma.XOR<Prisma.HandoutRequestCreateWithoutBudgetMasterInput, Prisma.HandoutRequestUncheckedCreateWithoutBudgetMasterInput> | Prisma.HandoutRequestCreateWithoutBudgetMasterInput[] | Prisma.HandoutRequestUncheckedCreateWithoutBudgetMasterInput[]
+  connectOrCreate?: Prisma.HandoutRequestCreateOrConnectWithoutBudgetMasterInput | Prisma.HandoutRequestCreateOrConnectWithoutBudgetMasterInput[]
+  createMany?: Prisma.HandoutRequestCreateManyBudgetMasterInputEnvelope
+  connect?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+}
+
+export type HandoutRequestUncheckedCreateNestedManyWithoutBudgetMasterInput = {
+  create?: Prisma.XOR<Prisma.HandoutRequestCreateWithoutBudgetMasterInput, Prisma.HandoutRequestUncheckedCreateWithoutBudgetMasterInput> | Prisma.HandoutRequestCreateWithoutBudgetMasterInput[] | Prisma.HandoutRequestUncheckedCreateWithoutBudgetMasterInput[]
+  connectOrCreate?: Prisma.HandoutRequestCreateOrConnectWithoutBudgetMasterInput | Prisma.HandoutRequestCreateOrConnectWithoutBudgetMasterInput[]
+  createMany?: Prisma.HandoutRequestCreateManyBudgetMasterInputEnvelope
+  connect?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+}
+
+export type HandoutRequestUpdateManyWithoutBudgetMasterNestedInput = {
+  create?: Prisma.XOR<Prisma.HandoutRequestCreateWithoutBudgetMasterInput, Prisma.HandoutRequestUncheckedCreateWithoutBudgetMasterInput> | Prisma.HandoutRequestCreateWithoutBudgetMasterInput[] | Prisma.HandoutRequestUncheckedCreateWithoutBudgetMasterInput[]
+  connectOrCreate?: Prisma.HandoutRequestCreateOrConnectWithoutBudgetMasterInput | Prisma.HandoutRequestCreateOrConnectWithoutBudgetMasterInput[]
+  upsert?: Prisma.HandoutRequestUpsertWithWhereUniqueWithoutBudgetMasterInput | Prisma.HandoutRequestUpsertWithWhereUniqueWithoutBudgetMasterInput[]
+  createMany?: Prisma.HandoutRequestCreateManyBudgetMasterInputEnvelope
+  set?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  disconnect?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  delete?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  connect?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  update?: Prisma.HandoutRequestUpdateWithWhereUniqueWithoutBudgetMasterInput | Prisma.HandoutRequestUpdateWithWhereUniqueWithoutBudgetMasterInput[]
+  updateMany?: Prisma.HandoutRequestUpdateManyWithWhereWithoutBudgetMasterInput | Prisma.HandoutRequestUpdateManyWithWhereWithoutBudgetMasterInput[]
+  deleteMany?: Prisma.HandoutRequestScalarWhereInput | Prisma.HandoutRequestScalarWhereInput[]
+}
+
+export type HandoutRequestUncheckedUpdateManyWithoutBudgetMasterNestedInput = {
+  create?: Prisma.XOR<Prisma.HandoutRequestCreateWithoutBudgetMasterInput, Prisma.HandoutRequestUncheckedCreateWithoutBudgetMasterInput> | Prisma.HandoutRequestCreateWithoutBudgetMasterInput[] | Prisma.HandoutRequestUncheckedCreateWithoutBudgetMasterInput[]
+  connectOrCreate?: Prisma.HandoutRequestCreateOrConnectWithoutBudgetMasterInput | Prisma.HandoutRequestCreateOrConnectWithoutBudgetMasterInput[]
+  upsert?: Prisma.HandoutRequestUpsertWithWhereUniqueWithoutBudgetMasterInput | Prisma.HandoutRequestUpsertWithWhereUniqueWithoutBudgetMasterInput[]
+  createMany?: Prisma.HandoutRequestCreateManyBudgetMasterInputEnvelope
+  set?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  disconnect?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  delete?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  connect?: Prisma.HandoutRequestWhereUniqueInput | Prisma.HandoutRequestWhereUniqueInput[]
+  update?: Prisma.HandoutRequestUpdateWithWhereUniqueWithoutBudgetMasterInput | Prisma.HandoutRequestUpdateWithWhereUniqueWithoutBudgetMasterInput[]
+  updateMany?: Prisma.HandoutRequestUpdateManyWithWhereWithoutBudgetMasterInput | Prisma.HandoutRequestUpdateManyWithWhereWithoutBudgetMasterInput[]
+  deleteMany?: Prisma.HandoutRequestScalarWhereInput | Prisma.HandoutRequestScalarWhereInput[]
+}
+
 export type HandoutRequestCreateNestedOneWithoutItemsInput = {
   create?: Prisma.XOR<Prisma.HandoutRequestCreateWithoutItemsInput, Prisma.HandoutRequestUncheckedCreateWithoutItemsInput>
   connectOrCreate?: Prisma.HandoutRequestCreateOrConnectWithoutItemsInput
@@ -1052,6 +1184,8 @@ export type HandoutRequestCreateWithoutRequestedByInput = {
   closedAt?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  vertical?: Prisma.VerticalCreateNestedOneWithoutHandout_requestsInput
+  budgetMaster?: Prisma.BudgetMasterCreateNestedOneWithoutHandout_requestsInput
   deliveredBy?: Prisma.UserCreateNestedOneWithoutHandoutsDeliveredInput
   items?: Prisma.HandoutItemCreateNestedManyWithoutHandoutInput
   order?: Prisma.HandoutOrderCreateNestedOneWithoutHandoutInput
@@ -1076,6 +1210,8 @@ export type HandoutRequestUncheckedCreateWithoutRequestedByInput = {
   addressPincode?: string | null
   addressCountry?: string | null
   addressGstin?: string | null
+  verticalId?: string | null
+  budgetMasterId?: string | null
   rejectionReason?: string | null
   clarificationReason?: string | null
   cannotFulfilReason?: string | null
@@ -1133,6 +1269,8 @@ export type HandoutRequestCreateWithoutDeliveredByInput = {
   created_at?: Date | string
   updated_at?: Date | string
   requestedBy: Prisma.UserCreateNestedOneWithoutHandoutRequestsInput
+  vertical?: Prisma.VerticalCreateNestedOneWithoutHandout_requestsInput
+  budgetMaster?: Prisma.BudgetMasterCreateNestedOneWithoutHandout_requestsInput
   items?: Prisma.HandoutItemCreateNestedManyWithoutHandoutInput
   order?: Prisma.HandoutOrderCreateNestedOneWithoutHandoutInput
 }
@@ -1157,6 +1295,8 @@ export type HandoutRequestUncheckedCreateWithoutDeliveredByInput = {
   addressCountry?: string | null
   addressGstin?: string | null
   requestedById: string
+  verticalId?: string | null
+  budgetMasterId?: string | null
   rejectionReason?: string | null
   clarificationReason?: string | null
   cannotFulfilReason?: string | null
@@ -1221,6 +1361,8 @@ export type HandoutRequestScalarWhereInput = {
   addressCountry?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   addressGstin?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   requestedById?: Prisma.StringFilter<"HandoutRequest"> | string
+  verticalId?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
+  budgetMasterId?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   rejectionReason?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   clarificationReason?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
   cannotFulfilReason?: Prisma.StringNullableFilter<"HandoutRequest"> | string | null
@@ -1249,6 +1391,206 @@ export type HandoutRequestUpdateWithWhereUniqueWithoutDeliveredByInput = {
 export type HandoutRequestUpdateManyWithWhereWithoutDeliveredByInput = {
   where: Prisma.HandoutRequestScalarWhereInput
   data: Prisma.XOR<Prisma.HandoutRequestUpdateManyMutationInput, Prisma.HandoutRequestUncheckedUpdateManyWithoutDeliveredByInput>
+}
+
+export type HandoutRequestCreateWithoutVerticalInput = {
+  id?: string
+  requestNumber: string
+  status?: string
+  fulfillmentType?: string
+  purpose: string
+  requiredBy: Date | string
+  deliverTo: string
+  contactPhone: string
+  remarks?: string | null
+  addressLine1?: string | null
+  addressLine2?: string | null
+  addressLandmark?: string | null
+  addressCity?: string | null
+  addressDistrict?: string | null
+  addressState?: string | null
+  addressPincode?: string | null
+  addressCountry?: string | null
+  addressGstin?: string | null
+  rejectionReason?: string | null
+  clarificationReason?: string | null
+  cannotFulfilReason?: string | null
+  cancellationReason?: string | null
+  handedToName?: string | null
+  deliveredOn?: Date | string | null
+  deliveryNote?: string | null
+  approvedAt?: Date | string | null
+  closedAt?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  requestedBy: Prisma.UserCreateNestedOneWithoutHandoutRequestsInput
+  budgetMaster?: Prisma.BudgetMasterCreateNestedOneWithoutHandout_requestsInput
+  deliveredBy?: Prisma.UserCreateNestedOneWithoutHandoutsDeliveredInput
+  items?: Prisma.HandoutItemCreateNestedManyWithoutHandoutInput
+  order?: Prisma.HandoutOrderCreateNestedOneWithoutHandoutInput
+}
+
+export type HandoutRequestUncheckedCreateWithoutVerticalInput = {
+  id?: string
+  requestNumber: string
+  status?: string
+  fulfillmentType?: string
+  purpose: string
+  requiredBy: Date | string
+  deliverTo: string
+  contactPhone: string
+  remarks?: string | null
+  addressLine1?: string | null
+  addressLine2?: string | null
+  addressLandmark?: string | null
+  addressCity?: string | null
+  addressDistrict?: string | null
+  addressState?: string | null
+  addressPincode?: string | null
+  addressCountry?: string | null
+  addressGstin?: string | null
+  requestedById: string
+  budgetMasterId?: string | null
+  rejectionReason?: string | null
+  clarificationReason?: string | null
+  cannotFulfilReason?: string | null
+  cancellationReason?: string | null
+  handedToName?: string | null
+  deliveredOn?: Date | string | null
+  deliveryNote?: string | null
+  deliveredById?: string | null
+  approvedAt?: Date | string | null
+  closedAt?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  items?: Prisma.HandoutItemUncheckedCreateNestedManyWithoutHandoutInput
+  order?: Prisma.HandoutOrderUncheckedCreateNestedOneWithoutHandoutInput
+}
+
+export type HandoutRequestCreateOrConnectWithoutVerticalInput = {
+  where: Prisma.HandoutRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.HandoutRequestCreateWithoutVerticalInput, Prisma.HandoutRequestUncheckedCreateWithoutVerticalInput>
+}
+
+export type HandoutRequestCreateManyVerticalInputEnvelope = {
+  data: Prisma.HandoutRequestCreateManyVerticalInput | Prisma.HandoutRequestCreateManyVerticalInput[]
+  skipDuplicates?: boolean
+}
+
+export type HandoutRequestUpsertWithWhereUniqueWithoutVerticalInput = {
+  where: Prisma.HandoutRequestWhereUniqueInput
+  update: Prisma.XOR<Prisma.HandoutRequestUpdateWithoutVerticalInput, Prisma.HandoutRequestUncheckedUpdateWithoutVerticalInput>
+  create: Prisma.XOR<Prisma.HandoutRequestCreateWithoutVerticalInput, Prisma.HandoutRequestUncheckedCreateWithoutVerticalInput>
+}
+
+export type HandoutRequestUpdateWithWhereUniqueWithoutVerticalInput = {
+  where: Prisma.HandoutRequestWhereUniqueInput
+  data: Prisma.XOR<Prisma.HandoutRequestUpdateWithoutVerticalInput, Prisma.HandoutRequestUncheckedUpdateWithoutVerticalInput>
+}
+
+export type HandoutRequestUpdateManyWithWhereWithoutVerticalInput = {
+  where: Prisma.HandoutRequestScalarWhereInput
+  data: Prisma.XOR<Prisma.HandoutRequestUpdateManyMutationInput, Prisma.HandoutRequestUncheckedUpdateManyWithoutVerticalInput>
+}
+
+export type HandoutRequestCreateWithoutBudgetMasterInput = {
+  id?: string
+  requestNumber: string
+  status?: string
+  fulfillmentType?: string
+  purpose: string
+  requiredBy: Date | string
+  deliverTo: string
+  contactPhone: string
+  remarks?: string | null
+  addressLine1?: string | null
+  addressLine2?: string | null
+  addressLandmark?: string | null
+  addressCity?: string | null
+  addressDistrict?: string | null
+  addressState?: string | null
+  addressPincode?: string | null
+  addressCountry?: string | null
+  addressGstin?: string | null
+  rejectionReason?: string | null
+  clarificationReason?: string | null
+  cannotFulfilReason?: string | null
+  cancellationReason?: string | null
+  handedToName?: string | null
+  deliveredOn?: Date | string | null
+  deliveryNote?: string | null
+  approvedAt?: Date | string | null
+  closedAt?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  requestedBy: Prisma.UserCreateNestedOneWithoutHandoutRequestsInput
+  vertical?: Prisma.VerticalCreateNestedOneWithoutHandout_requestsInput
+  deliveredBy?: Prisma.UserCreateNestedOneWithoutHandoutsDeliveredInput
+  items?: Prisma.HandoutItemCreateNestedManyWithoutHandoutInput
+  order?: Prisma.HandoutOrderCreateNestedOneWithoutHandoutInput
+}
+
+export type HandoutRequestUncheckedCreateWithoutBudgetMasterInput = {
+  id?: string
+  requestNumber: string
+  status?: string
+  fulfillmentType?: string
+  purpose: string
+  requiredBy: Date | string
+  deliverTo: string
+  contactPhone: string
+  remarks?: string | null
+  addressLine1?: string | null
+  addressLine2?: string | null
+  addressLandmark?: string | null
+  addressCity?: string | null
+  addressDistrict?: string | null
+  addressState?: string | null
+  addressPincode?: string | null
+  addressCountry?: string | null
+  addressGstin?: string | null
+  requestedById: string
+  verticalId?: string | null
+  rejectionReason?: string | null
+  clarificationReason?: string | null
+  cannotFulfilReason?: string | null
+  cancellationReason?: string | null
+  handedToName?: string | null
+  deliveredOn?: Date | string | null
+  deliveryNote?: string | null
+  deliveredById?: string | null
+  approvedAt?: Date | string | null
+  closedAt?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  items?: Prisma.HandoutItemUncheckedCreateNestedManyWithoutHandoutInput
+  order?: Prisma.HandoutOrderUncheckedCreateNestedOneWithoutHandoutInput
+}
+
+export type HandoutRequestCreateOrConnectWithoutBudgetMasterInput = {
+  where: Prisma.HandoutRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.HandoutRequestCreateWithoutBudgetMasterInput, Prisma.HandoutRequestUncheckedCreateWithoutBudgetMasterInput>
+}
+
+export type HandoutRequestCreateManyBudgetMasterInputEnvelope = {
+  data: Prisma.HandoutRequestCreateManyBudgetMasterInput | Prisma.HandoutRequestCreateManyBudgetMasterInput[]
+  skipDuplicates?: boolean
+}
+
+export type HandoutRequestUpsertWithWhereUniqueWithoutBudgetMasterInput = {
+  where: Prisma.HandoutRequestWhereUniqueInput
+  update: Prisma.XOR<Prisma.HandoutRequestUpdateWithoutBudgetMasterInput, Prisma.HandoutRequestUncheckedUpdateWithoutBudgetMasterInput>
+  create: Prisma.XOR<Prisma.HandoutRequestCreateWithoutBudgetMasterInput, Prisma.HandoutRequestUncheckedCreateWithoutBudgetMasterInput>
+}
+
+export type HandoutRequestUpdateWithWhereUniqueWithoutBudgetMasterInput = {
+  where: Prisma.HandoutRequestWhereUniqueInput
+  data: Prisma.XOR<Prisma.HandoutRequestUpdateWithoutBudgetMasterInput, Prisma.HandoutRequestUncheckedUpdateWithoutBudgetMasterInput>
+}
+
+export type HandoutRequestUpdateManyWithWhereWithoutBudgetMasterInput = {
+  where: Prisma.HandoutRequestScalarWhereInput
+  data: Prisma.XOR<Prisma.HandoutRequestUpdateManyMutationInput, Prisma.HandoutRequestUncheckedUpdateManyWithoutBudgetMasterInput>
 }
 
 export type HandoutRequestCreateWithoutItemsInput = {
@@ -1282,6 +1624,8 @@ export type HandoutRequestCreateWithoutItemsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   requestedBy: Prisma.UserCreateNestedOneWithoutHandoutRequestsInput
+  vertical?: Prisma.VerticalCreateNestedOneWithoutHandout_requestsInput
+  budgetMaster?: Prisma.BudgetMasterCreateNestedOneWithoutHandout_requestsInput
   deliveredBy?: Prisma.UserCreateNestedOneWithoutHandoutsDeliveredInput
   order?: Prisma.HandoutOrderCreateNestedOneWithoutHandoutInput
 }
@@ -1306,6 +1650,8 @@ export type HandoutRequestUncheckedCreateWithoutItemsInput = {
   addressCountry?: string | null
   addressGstin?: string | null
   requestedById: string
+  verticalId?: string | null
+  budgetMasterId?: string | null
   rejectionReason?: string | null
   clarificationReason?: string | null
   cannotFulfilReason?: string | null
@@ -1368,6 +1714,8 @@ export type HandoutRequestUpdateWithoutItemsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requestedBy?: Prisma.UserUpdateOneRequiredWithoutHandoutRequestsNestedInput
+  vertical?: Prisma.VerticalUpdateOneWithoutHandout_requestsNestedInput
+  budgetMaster?: Prisma.BudgetMasterUpdateOneWithoutHandout_requestsNestedInput
   deliveredBy?: Prisma.UserUpdateOneWithoutHandoutsDeliveredNestedInput
   order?: Prisma.HandoutOrderUpdateOneWithoutHandoutNestedInput
 }
@@ -1392,6 +1740,8 @@ export type HandoutRequestUncheckedUpdateWithoutItemsInput = {
   addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetMasterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1438,6 +1788,8 @@ export type HandoutRequestCreateWithoutOrderInput = {
   created_at?: Date | string
   updated_at?: Date | string
   requestedBy: Prisma.UserCreateNestedOneWithoutHandoutRequestsInput
+  vertical?: Prisma.VerticalCreateNestedOneWithoutHandout_requestsInput
+  budgetMaster?: Prisma.BudgetMasterCreateNestedOneWithoutHandout_requestsInput
   deliveredBy?: Prisma.UserCreateNestedOneWithoutHandoutsDeliveredInput
   items?: Prisma.HandoutItemCreateNestedManyWithoutHandoutInput
 }
@@ -1462,6 +1814,8 @@ export type HandoutRequestUncheckedCreateWithoutOrderInput = {
   addressCountry?: string | null
   addressGstin?: string | null
   requestedById: string
+  verticalId?: string | null
+  budgetMasterId?: string | null
   rejectionReason?: string | null
   clarificationReason?: string | null
   cannotFulfilReason?: string | null
@@ -1524,6 +1878,8 @@ export type HandoutRequestUpdateWithoutOrderInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requestedBy?: Prisma.UserUpdateOneRequiredWithoutHandoutRequestsNestedInput
+  vertical?: Prisma.VerticalUpdateOneWithoutHandout_requestsNestedInput
+  budgetMaster?: Prisma.BudgetMasterUpdateOneWithoutHandout_requestsNestedInput
   deliveredBy?: Prisma.UserUpdateOneWithoutHandoutsDeliveredNestedInput
   items?: Prisma.HandoutItemUpdateManyWithoutHandoutNestedInput
 }
@@ -1548,6 +1904,8 @@ export type HandoutRequestUncheckedUpdateWithoutOrderInput = {
   addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetMasterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1582,6 +1940,8 @@ export type HandoutRequestCreateManyRequestedByInput = {
   addressPincode?: string | null
   addressCountry?: string | null
   addressGstin?: string | null
+  verticalId?: string | null
+  budgetMasterId?: string | null
   rejectionReason?: string | null
   clarificationReason?: string | null
   cannotFulfilReason?: string | null
@@ -1616,6 +1976,8 @@ export type HandoutRequestCreateManyDeliveredByInput = {
   addressCountry?: string | null
   addressGstin?: string | null
   requestedById: string
+  verticalId?: string | null
+  budgetMasterId?: string | null
   rejectionReason?: string | null
   clarificationReason?: string | null
   cannotFulfilReason?: string | null
@@ -1659,6 +2021,8 @@ export type HandoutRequestUpdateWithoutRequestedByInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  vertical?: Prisma.VerticalUpdateOneWithoutHandout_requestsNestedInput
+  budgetMaster?: Prisma.BudgetMasterUpdateOneWithoutHandout_requestsNestedInput
   deliveredBy?: Prisma.UserUpdateOneWithoutHandoutsDeliveredNestedInput
   items?: Prisma.HandoutItemUpdateManyWithoutHandoutNestedInput
   order?: Prisma.HandoutOrderUpdateOneWithoutHandoutNestedInput
@@ -1683,6 +2047,8 @@ export type HandoutRequestUncheckedUpdateWithoutRequestedByInput = {
   addressPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetMasterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1718,6 +2084,8 @@ export type HandoutRequestUncheckedUpdateManyWithoutRequestedByInput = {
   addressPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetMasterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1763,6 +2131,8 @@ export type HandoutRequestUpdateWithoutDeliveredByInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requestedBy?: Prisma.UserUpdateOneRequiredWithoutHandoutRequestsNestedInput
+  vertical?: Prisma.VerticalUpdateOneWithoutHandout_requestsNestedInput
+  budgetMaster?: Prisma.BudgetMasterUpdateOneWithoutHandout_requestsNestedInput
   items?: Prisma.HandoutItemUpdateManyWithoutHandoutNestedInput
   order?: Prisma.HandoutOrderUpdateOneWithoutHandoutNestedInput
 }
@@ -1787,6 +2157,8 @@ export type HandoutRequestUncheckedUpdateWithoutDeliveredByInput = {
   addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetMasterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1822,6 +2194,8 @@ export type HandoutRequestUncheckedUpdateManyWithoutDeliveredByInput = {
   addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetMasterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1829,6 +2203,294 @@ export type HandoutRequestUncheckedUpdateManyWithoutDeliveredByInput = {
   handedToName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type HandoutRequestCreateManyVerticalInput = {
+  id?: string
+  requestNumber: string
+  status?: string
+  fulfillmentType?: string
+  purpose: string
+  requiredBy: Date | string
+  deliverTo: string
+  contactPhone: string
+  remarks?: string | null
+  addressLine1?: string | null
+  addressLine2?: string | null
+  addressLandmark?: string | null
+  addressCity?: string | null
+  addressDistrict?: string | null
+  addressState?: string | null
+  addressPincode?: string | null
+  addressCountry?: string | null
+  addressGstin?: string | null
+  requestedById: string
+  budgetMasterId?: string | null
+  rejectionReason?: string | null
+  clarificationReason?: string | null
+  cannotFulfilReason?: string | null
+  cancellationReason?: string | null
+  handedToName?: string | null
+  deliveredOn?: Date | string | null
+  deliveryNote?: string | null
+  deliveredById?: string | null
+  approvedAt?: Date | string | null
+  closedAt?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+}
+
+export type HandoutRequestUpdateWithoutVerticalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentType?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliverTo?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLandmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressDistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handedToName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requestedBy?: Prisma.UserUpdateOneRequiredWithoutHandoutRequestsNestedInput
+  budgetMaster?: Prisma.BudgetMasterUpdateOneWithoutHandout_requestsNestedInput
+  deliveredBy?: Prisma.UserUpdateOneWithoutHandoutsDeliveredNestedInput
+  items?: Prisma.HandoutItemUpdateManyWithoutHandoutNestedInput
+  order?: Prisma.HandoutOrderUpdateOneWithoutHandoutNestedInput
+}
+
+export type HandoutRequestUncheckedUpdateWithoutVerticalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentType?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliverTo?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLandmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressDistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetMasterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handedToName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.HandoutItemUncheckedUpdateManyWithoutHandoutNestedInput
+  order?: Prisma.HandoutOrderUncheckedUpdateOneWithoutHandoutNestedInput
+}
+
+export type HandoutRequestUncheckedUpdateManyWithoutVerticalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentType?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliverTo?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLandmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressDistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetMasterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handedToName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type HandoutRequestCreateManyBudgetMasterInput = {
+  id?: string
+  requestNumber: string
+  status?: string
+  fulfillmentType?: string
+  purpose: string
+  requiredBy: Date | string
+  deliverTo: string
+  contactPhone: string
+  remarks?: string | null
+  addressLine1?: string | null
+  addressLine2?: string | null
+  addressLandmark?: string | null
+  addressCity?: string | null
+  addressDistrict?: string | null
+  addressState?: string | null
+  addressPincode?: string | null
+  addressCountry?: string | null
+  addressGstin?: string | null
+  requestedById: string
+  verticalId?: string | null
+  rejectionReason?: string | null
+  clarificationReason?: string | null
+  cannotFulfilReason?: string | null
+  cancellationReason?: string | null
+  handedToName?: string | null
+  deliveredOn?: Date | string | null
+  deliveryNote?: string | null
+  deliveredById?: string | null
+  approvedAt?: Date | string | null
+  closedAt?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+}
+
+export type HandoutRequestUpdateWithoutBudgetMasterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentType?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliverTo?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLandmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressDistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handedToName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requestedBy?: Prisma.UserUpdateOneRequiredWithoutHandoutRequestsNestedInput
+  vertical?: Prisma.VerticalUpdateOneWithoutHandout_requestsNestedInput
+  deliveredBy?: Prisma.UserUpdateOneWithoutHandoutsDeliveredNestedInput
+  items?: Prisma.HandoutItemUpdateManyWithoutHandoutNestedInput
+  order?: Prisma.HandoutOrderUpdateOneWithoutHandoutNestedInput
+}
+
+export type HandoutRequestUncheckedUpdateWithoutBudgetMasterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentType?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliverTo?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLandmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressDistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handedToName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.HandoutItemUncheckedUpdateManyWithoutHandoutNestedInput
+  order?: Prisma.HandoutOrderUncheckedUpdateOneWithoutHandoutNestedInput
+}
+
+export type HandoutRequestUncheckedUpdateManyWithoutBudgetMasterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentType?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliverTo?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLandmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressDistrict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressPincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressGstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clarificationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cannotFulfilReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handedToName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1886,6 +2548,8 @@ export type HandoutRequestSelect<ExtArgs extends runtime.Types.Extensions.Intern
   addressCountry?: boolean
   addressGstin?: boolean
   requestedById?: boolean
+  verticalId?: boolean
+  budgetMasterId?: boolean
   rejectionReason?: boolean
   clarificationReason?: boolean
   cannotFulfilReason?: boolean
@@ -1899,6 +2563,8 @@ export type HandoutRequestSelect<ExtArgs extends runtime.Types.Extensions.Intern
   created_at?: boolean
   updated_at?: boolean
   requestedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  vertical?: boolean | Prisma.HandoutRequest$verticalArgs<ExtArgs>
+  budgetMaster?: boolean | Prisma.HandoutRequest$budgetMasterArgs<ExtArgs>
   deliveredBy?: boolean | Prisma.HandoutRequest$deliveredByArgs<ExtArgs>
   items?: boolean | Prisma.HandoutRequest$itemsArgs<ExtArgs>
   order?: boolean | Prisma.HandoutRequest$orderArgs<ExtArgs>
@@ -1925,6 +2591,8 @@ export type HandoutRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   addressCountry?: boolean
   addressGstin?: boolean
   requestedById?: boolean
+  verticalId?: boolean
+  budgetMasterId?: boolean
   rejectionReason?: boolean
   clarificationReason?: boolean
   cannotFulfilReason?: boolean
@@ -1938,6 +2606,8 @@ export type HandoutRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   created_at?: boolean
   updated_at?: boolean
   requestedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  vertical?: boolean | Prisma.HandoutRequest$verticalArgs<ExtArgs>
+  budgetMaster?: boolean | Prisma.HandoutRequest$budgetMasterArgs<ExtArgs>
   deliveredBy?: boolean | Prisma.HandoutRequest$deliveredByArgs<ExtArgs>
 }, ExtArgs["result"]["handoutRequest"]>
 
@@ -1961,6 +2631,8 @@ export type HandoutRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   addressCountry?: boolean
   addressGstin?: boolean
   requestedById?: boolean
+  verticalId?: boolean
+  budgetMasterId?: boolean
   rejectionReason?: boolean
   clarificationReason?: boolean
   cannotFulfilReason?: boolean
@@ -1974,6 +2646,8 @@ export type HandoutRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   created_at?: boolean
   updated_at?: boolean
   requestedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  vertical?: boolean | Prisma.HandoutRequest$verticalArgs<ExtArgs>
+  budgetMaster?: boolean | Prisma.HandoutRequest$budgetMasterArgs<ExtArgs>
   deliveredBy?: boolean | Prisma.HandoutRequest$deliveredByArgs<ExtArgs>
 }, ExtArgs["result"]["handoutRequest"]>
 
@@ -1997,6 +2671,8 @@ export type HandoutRequestSelectScalar = {
   addressCountry?: boolean
   addressGstin?: boolean
   requestedById?: boolean
+  verticalId?: boolean
+  budgetMasterId?: boolean
   rejectionReason?: boolean
   clarificationReason?: boolean
   cannotFulfilReason?: boolean
@@ -2011,9 +2687,11 @@ export type HandoutRequestSelectScalar = {
   updated_at?: boolean
 }
 
-export type HandoutRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestNumber" | "status" | "fulfillmentType" | "purpose" | "requiredBy" | "deliverTo" | "contactPhone" | "remarks" | "addressLine1" | "addressLine2" | "addressLandmark" | "addressCity" | "addressDistrict" | "addressState" | "addressPincode" | "addressCountry" | "addressGstin" | "requestedById" | "rejectionReason" | "clarificationReason" | "cannotFulfilReason" | "cancellationReason" | "handedToName" | "deliveredOn" | "deliveryNote" | "deliveredById" | "approvedAt" | "closedAt" | "created_at" | "updated_at", ExtArgs["result"]["handoutRequest"]>
+export type HandoutRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestNumber" | "status" | "fulfillmentType" | "purpose" | "requiredBy" | "deliverTo" | "contactPhone" | "remarks" | "addressLine1" | "addressLine2" | "addressLandmark" | "addressCity" | "addressDistrict" | "addressState" | "addressPincode" | "addressCountry" | "addressGstin" | "requestedById" | "verticalId" | "budgetMasterId" | "rejectionReason" | "clarificationReason" | "cannotFulfilReason" | "cancellationReason" | "handedToName" | "deliveredOn" | "deliveryNote" | "deliveredById" | "approvedAt" | "closedAt" | "created_at" | "updated_at", ExtArgs["result"]["handoutRequest"]>
 export type HandoutRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requestedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  vertical?: boolean | Prisma.HandoutRequest$verticalArgs<ExtArgs>
+  budgetMaster?: boolean | Prisma.HandoutRequest$budgetMasterArgs<ExtArgs>
   deliveredBy?: boolean | Prisma.HandoutRequest$deliveredByArgs<ExtArgs>
   items?: boolean | Prisma.HandoutRequest$itemsArgs<ExtArgs>
   order?: boolean | Prisma.HandoutRequest$orderArgs<ExtArgs>
@@ -2021,10 +2699,14 @@ export type HandoutRequestInclude<ExtArgs extends runtime.Types.Extensions.Inter
 }
 export type HandoutRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requestedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  vertical?: boolean | Prisma.HandoutRequest$verticalArgs<ExtArgs>
+  budgetMaster?: boolean | Prisma.HandoutRequest$budgetMasterArgs<ExtArgs>
   deliveredBy?: boolean | Prisma.HandoutRequest$deliveredByArgs<ExtArgs>
 }
 export type HandoutRequestIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requestedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  vertical?: boolean | Prisma.HandoutRequest$verticalArgs<ExtArgs>
+  budgetMaster?: boolean | Prisma.HandoutRequest$budgetMasterArgs<ExtArgs>
   deliveredBy?: boolean | Prisma.HandoutRequest$deliveredByArgs<ExtArgs>
 }
 
@@ -2032,6 +2714,8 @@ export type $HandoutRequestPayload<ExtArgs extends runtime.Types.Extensions.Inte
   name: "HandoutRequest"
   objects: {
     requestedBy: Prisma.$UserPayload<ExtArgs>
+    vertical: Prisma.$VerticalPayload<ExtArgs> | null
+    budgetMaster: Prisma.$BudgetMasterPayload<ExtArgs> | null
     deliveredBy: Prisma.$UserPayload<ExtArgs> | null
     items: Prisma.$HandoutItemPayload<ExtArgs>[]
     order: Prisma.$HandoutOrderPayload<ExtArgs> | null
@@ -2056,6 +2740,8 @@ export type $HandoutRequestPayload<ExtArgs extends runtime.Types.Extensions.Inte
     addressCountry: string | null
     addressGstin: string | null
     requestedById: string
+    verticalId: string | null
+    budgetMasterId: string | null
     rejectionReason: string | null
     clarificationReason: string | null
     cannotFulfilReason: string | null
@@ -2463,6 +3149,8 @@ readonly fields: HandoutRequestFieldRefs;
 export interface Prisma__HandoutRequestClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   requestedBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  vertical<T extends Prisma.HandoutRequest$verticalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HandoutRequest$verticalArgs<ExtArgs>>): Prisma.Prisma__VerticalClient<runtime.Types.Result.GetResult<Prisma.$VerticalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  budgetMaster<T extends Prisma.HandoutRequest$budgetMasterArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HandoutRequest$budgetMasterArgs<ExtArgs>>): Prisma.Prisma__BudgetMasterClient<runtime.Types.Result.GetResult<Prisma.$BudgetMasterPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   deliveredBy<T extends Prisma.HandoutRequest$deliveredByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HandoutRequest$deliveredByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.HandoutRequest$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HandoutRequest$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HandoutItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   order<T extends Prisma.HandoutRequest$orderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HandoutRequest$orderArgs<ExtArgs>>): Prisma.Prisma__HandoutOrderClient<runtime.Types.Result.GetResult<Prisma.$HandoutOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2514,6 +3202,8 @@ export interface HandoutRequestFieldRefs {
   readonly addressCountry: Prisma.FieldRef<"HandoutRequest", 'String'>
   readonly addressGstin: Prisma.FieldRef<"HandoutRequest", 'String'>
   readonly requestedById: Prisma.FieldRef<"HandoutRequest", 'String'>
+  readonly verticalId: Prisma.FieldRef<"HandoutRequest", 'String'>
+  readonly budgetMasterId: Prisma.FieldRef<"HandoutRequest", 'String'>
   readonly rejectionReason: Prisma.FieldRef<"HandoutRequest", 'String'>
   readonly clarificationReason: Prisma.FieldRef<"HandoutRequest", 'String'>
   readonly cannotFulfilReason: Prisma.FieldRef<"HandoutRequest", 'String'>
@@ -2924,6 +3614,44 @@ export type HandoutRequestDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many HandoutRequests to delete.
    */
   limit?: number
+}
+
+/**
+ * HandoutRequest.vertical
+ */
+export type HandoutRequest$verticalArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Vertical
+   */
+  select?: Prisma.VerticalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Vertical
+   */
+  omit?: Prisma.VerticalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VerticalInclude<ExtArgs> | null
+  where?: Prisma.VerticalWhereInput
+}
+
+/**
+ * HandoutRequest.budgetMaster
+ */
+export type HandoutRequest$budgetMasterArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BudgetMaster
+   */
+  select?: Prisma.BudgetMasterSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BudgetMaster
+   */
+  omit?: Prisma.BudgetMasterOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BudgetMasterInclude<ExtArgs> | null
+  where?: Prisma.BudgetMasterWhereInput
 }
 
 /**

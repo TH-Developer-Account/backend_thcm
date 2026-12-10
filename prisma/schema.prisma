@@ -270,6 +270,19 @@ enum CrfOrderStatus {
 }
 
 // ─────────────────────────────────────────────
+// BUDGET COMMIT/REPLENISH ENUMS
+//
+// BudgetTransaction is an append-only ledger against BudgetMaster — see
+// the BudgetMaster/BudgetTransaction models below (near EventName) and
+// claude/decisions-and-learnings.md for the full design discussion.
+// ─────────────────────────────────────────────
+
+enum BudgetTransactionType {
+  COMMIT
+  REPLENISH
+}
+
+// ─────────────────────────────────────────────
 // AUTH MODELS
 // ─────────────────────────────────────────────
 
@@ -297,6 +310,19 @@ model User {
   vertical     String?
   managerCode1 String?
   managerCode2 String?
+
+  // Real FK alongside the legacy `vertical` free-text column above —
+  // deliberately NOT a replacement for it (EOR's sync in
+  // updateUserHrData.ts still writes `vertical` as plain text, and
+  // useUserInfo()'s frontend matchMaster still reads it for display).
+  // This is what Handouts' budget resolution needs: a real Vertical id,
+  // not a name string to re-match every time. Nullable — populated only
+  // going forward, through the admin user-edit screen (CreateUserForm.tsx),
+  // which now writes both fields together from the same Vertical picker
+  // so they can't drift apart for any user edited after this ships.
+  // Existing users keep verticalId = null until someone edits them.
+  verticalId String?
+  assignedVertical Vertical? @relation("UserAssignedVertical", fields: [verticalId], references: [id])
 
   // ── HR org fields ──────────────────────────────────────────────────────
   // location: what the old `region` column actually held — EOR's
@@ -350,6 +376,7 @@ model User {
   reportValidations            EventReport[]            @relation("ReportValidator")
   activityLogs                 ActivityLog[]
   importExportLogs             ImportExportLog[]
+  budgetTransactions           BudgetTransaction[]
   businessPartnerContact       BusinessPartnerContact[]
   uploadedEvidence             Evidence[]
   factoryAuditRoundsTriggered  AuditRound[]             @relation("FactoryAuditRoundTriggeredBy")
@@ -839,6 +866,12 @@ model Vertical {
   divisionId      String
   division        Division        @relation(fields: [divisionId], references: [id], onDelete: Cascade)
   event_proposals EventProposal[]
+  budgets         BudgetMaster[]
+  // Back-relation for User.assignedVertical (named relation, since
+  // User already has a plain-text `vertical` column that isn't a
+  // relation at all — see that field's comment).
+  assignedUsers   User[]          @relation("UserAssignedVertical")
+  handout_requests HandoutRequest[]
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
 
@@ -864,6 +897,7 @@ model Zone {
   isActive        Boolean         @default(true)
   event_proposals EventProposal[]
   users           User[]
+  budgets         BudgetMaster[]
   created_at      DateTime        @default(now())
   updated_at      DateTime        @updatedAt
 }
@@ -884,14 +918,109 @@ model Branch {
 }
 
 model BudgetMaster {
-  id              String          @id @default(uuid())
-  fiscal_year     String
-  code            String
-  id_desc         String
-  value           Decimal
-  event_proposals EventProposal[]
-  created_at      DateTime        @default(now())
-  updated_at      DateTime        @updatedAt
+  id          String  @id @default(uuid())
+  fiscal_year String
+  code        String
+  id_desc     String
+  value       Decimal
+
+  // Budget type is a plain string (not a Prisma enum) — same reasoning as
+  // HandoutRequest.status/fulfillmentType: a new type later is a code
+  // change, not a migration. zoneId/verticalId replace the old
+  // description-text parsing in epc.zonemap.ts with a real FK — only one
+  // of the two is populated, per budgetType ("ZONAL" → zoneId, "VERTICAL"
+  // → verticalId; any other type leaves both null).
+  //
+  // Nullable rather than required: the 20 BudgetMaster rows that existed
+  // before this feature have no honest value to backfill here (zonal,
+  // vertical, or something else — there's no way to know), so they sit as
+  // null until someone classifies them through the Masters admin screen.
+  // Every row created going forward through that same screen always gets a
+  // real value — Pass 2's create/update validation requires one.
+  budgetType String?
+  zoneId     String?
+  zone       Zone?     @relation(fields: [zoneId], references: [id])
+  verticalId String?
+  vertical   Vertical? @relation(fields: [verticalId], references: [id])
+
+  // Flips false once this fiscal year's window closes (default boundary:
+  // April–March) — gates what's selectable for NEW budget picks only. An
+  // EPC/Handout already holding this budget's id keeps working regardless.
+  isActive Boolean @default(true)
+
+  // SAP snapshot — refreshed on the yearly pull (mechanism — odata call,
+  // manual entry, or Excel upload — deliberately left out of this table).
+  // sapTotalAmount is fixed for the fiscal year once pulled: it is the
+  // ceiling mapAvailableAmount is computed against below, never adjusted
+  // mid-year.
+  //
+  // @default(0) on all four sap*Amount fields below: not just a migration
+  // workaround for the 20 existing rows — these are meant to be entered
+  // manually from SAP once a year, so 0 is the real, intended state for a
+  // budget row before that entry happens (through the Masters admin
+  // screen), not a placeholder to paper over.
+  sapTotalAmount     Decimal @default(0)
+  sapCommittedAmount Decimal @default(0)
+  sapAllocatedAmount Decimal @default(0)
+  sapAvailableAmount Decimal @default(0)
+
+  // MAP's own live running total. Every commit/replenish increments or
+  // decrements this inside the same transaction that writes the matching
+  // BudgetTransaction row below — the two must never be touched separately.
+  //
+  // mapAvailableAmount = sapTotalAmount - mapCommittedAmount
+  // mapAllocatedAmount = sum(BudgetTransaction.amount where type = COMMIT
+  //                          and allocatedAt is not null, for this budget)
+  // Both are derived at read time (see budgetTransaction.service.ts), not
+  // stored here, so they can never drift out of sync with the ledger.
+  mapCommittedAmount Decimal @default(0)
+
+  event_proposals    EventProposal[]
+  handout_requests   HandoutRequest[]
+  budgetTransactions BudgetTransaction[]
+  created_at         DateTime            @default(now())
+  updated_at         DateTime            @updatedAt
+
+  @@index([fiscal_year, budgetType])
+  @@index([zoneId])
+  @@index([verticalId])
+}
+
+// Append-only commit/replenish ledger for BudgetMaster — same polymorphic
+// subjectType/subjectId pattern as ActivityLog/WorkflowInstance/
+// ImportExportLog (see decisions-and-learnings.md: "adding a new app/
+// subject type means adding one map entry, not touching conditional
+// logic"). subjectType reuses the existing WorkflowSubjectType enum rather
+// than introducing a parallel type — EVENT_PROPOSAL and HANDOUT_REQUEST
+// are already members of it.
+//
+// Why this table exists alongside BudgetMaster.mapCommittedAmount: a
+// deviation can change what a given EPC has committed after the fact, so
+// "how much does subject X currently have committed on this budget" has
+// to come from summing this ledger's still-active rows, not from trusting
+// one mutable running total with no history. allocatedAt is a status flag
+// on the original COMMIT row (set when the EPC reaches CONDUCTED / the
+// Handout is fulfilled) — not a new transaction, since committed and
+// allocated are the same amount, just relabeled at that point.
+model BudgetTransaction {
+  id             String       @id @default(uuid())
+  budgetMasterId String
+  budgetMaster   BudgetMaster @relation(fields: [budgetMasterId], references: [id])
+
+  subjectType WorkflowSubjectType
+  subjectId   String
+
+  type        BudgetTransactionType
+  amount      Decimal
+  allocatedAt DateTime?
+
+  actorId String?
+  actor   User?   @relation(fields: [actorId], references: [id])
+
+  created_at DateTime @default(now())
+
+  @@index([budgetMasterId])
+  @@index([subjectType, subjectId])
 }
 
 model EventName {
@@ -981,10 +1110,21 @@ model EPF {
   eventBudget          Decimal? @db.Decimal(12, 2)
   annualBudget         Decimal? @db.Decimal(12, 2)
   availableBudget      Decimal? @db.Decimal(12, 2)
+  allotedBudget        Decimal? @db.Decimal(12, 2)
+  crfTotal             Decimal? @db.Decimal(12, 2)
   dealerName           String?
   dealerPercent        Int?
   dealerShare          Int?
+  tataHitachiPercent   Int?
+  tataHitachiShare     Int?
   tataHitachiPoAmount  Int?
+
+  // What the dealer owes Tata Hitachi when the CRF total runs past Tata
+  // Hitachi's own share of the event budget (CRF goods/services THCM is
+  // effectively fronting beyond its own cash-share obligation). Mirrors
+  // tataHitachiPoAmount — see epf.calculations.ts's calculateBudgetShares,
+  // where exactly one of the two is ever nonzero for a given EPF.
+  dealerDebitAmount    Int?
 
   lineItems  LineItem[]
   created_at DateTime   @default(now())
@@ -1088,6 +1228,16 @@ model CRF {
 
   souvenirTotalAtApproval Decimal?  @db.Decimal(12, 2) // frozen approval-time snapshot of ALL souvenir value (in-stock + short); historical only, no longer used as the swap cap — see shortfallAmount
   shortfallAmount         Decimal?  @db.Decimal(12, 2) // frozen value of the CURRENT OUT_OF_STOCK lines; the real swap budget; null when not in shortfall
+
+  // Stamped whenever the CRF enters or re-enters STOCK_SHORTFALL (first
+  // post-approval check, or a swap that's still short afterward), and
+  // cleared when the shortfall resolves. Purely a clock for the
+  // shortfall-auto-resolve sweep (runShortfallAutoResolveSweep in
+  // crfOrder.service.ts) to measure "how long has this sat unresolved" —
+  // not a notification-log timestamp despite the name mirroring when the
+  // shortfall notification was sent.
+  shortfallNotifiedAt DateTime?
+
   pendingDebitAmount      Decimal?  @db.Decimal(12, 2) // leftover from an under-spent swap, carried forward and billed at order placement
   approvedAt              DateTime?
   itemsChangedAt          DateTime?
@@ -1212,6 +1362,19 @@ model HandoutRequest {
   requestedById String
   requestedBy   User   @relation("HandoutRequestedBy", fields: [requestedById], references: [id])
 
+  // Budget resolution — mirrors EventProposal's budget_master_id, but
+  // derived automatically from the requester's own User.verticalId at
+  // creation time (see handouts.services.ts's create), never picked
+  // directly by the requester, unlike EPC's proposer-facing dropdown.
+  // Both nullable for the same reason every other new FK added mid-stream
+  // in this feature is nullable: existing rows (if any) have no honest
+  // value to backfill. Every new request going forward gets both set by
+  // the service layer before the row is created — never left null.
+  verticalId     String?
+  vertical       Vertical?     @relation(fields: [verticalId], references: [id])
+  budgetMasterId String?
+  budgetMaster   BudgetMaster? @relation(fields: [budgetMasterId], references: [id])
+
   rejectionReason     String?
   clarificationReason String?
   cannotFulfilReason  String?
@@ -1231,6 +1394,9 @@ model HandoutRequest {
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
+
+  @@index([verticalId])
+  @@index([budgetMasterId])
 }
 
 model HandoutItem {
@@ -2445,7 +2611,7 @@ model MachineTelemetry {
   machineSerialNumber String
   machine             Machine  @relation(fields: [machineSerialNumber], references: [machineSerialNumber])
   latitude            Decimal
-  longitude           Decimal
+  longitude            Decimal
   hmr                 Decimal  @default(0)
   dailyOperationHrs   Decimal?
 

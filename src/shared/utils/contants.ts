@@ -56,7 +56,7 @@ export const epcFullInfoSelect = {
   budget_master: {
     select: {
       id: true,
-      value: true,
+      sapTotalAmount: true,
     },
   },
   created_by: {

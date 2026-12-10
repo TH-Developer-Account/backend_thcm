@@ -443,6 +443,23 @@ export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDecimalFilter<$PrismaModel>
 }
 
+export type EnumBudgetTransactionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.BudgetTransactionType | Prisma.EnumBudgetTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.BudgetTransactionType[] | Prisma.ListEnumBudgetTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BudgetTransactionType[] | Prisma.ListEnumBudgetTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBudgetTransactionTypeFilter<$PrismaModel> | $Enums.BudgetTransactionType
+}
+
+export type EnumBudgetTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BudgetTransactionType | Prisma.EnumBudgetTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.BudgetTransactionType[] | Prisma.ListEnumBudgetTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BudgetTransactionType[] | Prisma.ListEnumBudgetTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBudgetTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.BudgetTransactionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBudgetTransactionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBudgetTransactionTypeFilter<$PrismaModel>
+}
+
 export type EnumProductTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.ProductType | Prisma.EnumProductTypeFieldRefInput<$PrismaModel>
   in?: $Enums.ProductType[] | Prisma.ListEnumProductTypeFieldRefInput<$PrismaModel>
@@ -1399,6 +1416,23 @@ export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedDecimalFilter<$PrismaModel>
   _min?: Prisma.NestedDecimalFilter<$PrismaModel>
   _max?: Prisma.NestedDecimalFilter<$PrismaModel>
+}
+
+export type NestedEnumBudgetTransactionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.BudgetTransactionType | Prisma.EnumBudgetTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.BudgetTransactionType[] | Prisma.ListEnumBudgetTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BudgetTransactionType[] | Prisma.ListEnumBudgetTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBudgetTransactionTypeFilter<$PrismaModel> | $Enums.BudgetTransactionType
+}
+
+export type NestedEnumBudgetTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BudgetTransactionType | Prisma.EnumBudgetTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.BudgetTransactionType[] | Prisma.ListEnumBudgetTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BudgetTransactionType[] | Prisma.ListEnumBudgetTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBudgetTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.BudgetTransactionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBudgetTransactionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBudgetTransactionTypeFilter<$PrismaModel>
 }
 
 export type NestedEnumProductTypeFilter<$PrismaModel = never> = {
