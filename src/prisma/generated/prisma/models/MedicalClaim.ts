@@ -71,6 +71,7 @@ export type MedicalClaimMinAggregateOutputType = {
   signatureName: string | null
   signatureDate: Date | null
   submittedAt: Date | null
+  enrollmentId: string | null
   created_at: Date | null
   updated_at: Date | null
 }
@@ -102,6 +103,7 @@ export type MedicalClaimMaxAggregateOutputType = {
   signatureName: string | null
   signatureDate: Date | null
   submittedAt: Date | null
+  enrollmentId: string | null
   created_at: Date | null
   updated_at: Date | null
 }
@@ -133,6 +135,8 @@ export type MedicalClaimCountAggregateOutputType = {
   signatureName: number
   signatureDate: number
   submittedAt: number
+  enrollmentId: number
+  meta: number
   created_at: number
   updated_at: number
   _all: number
@@ -184,6 +188,7 @@ export type MedicalClaimMinAggregateInputType = {
   signatureName?: true
   signatureDate?: true
   submittedAt?: true
+  enrollmentId?: true
   created_at?: true
   updated_at?: true
 }
@@ -215,6 +220,7 @@ export type MedicalClaimMaxAggregateInputType = {
   signatureName?: true
   signatureDate?: true
   submittedAt?: true
+  enrollmentId?: true
   created_at?: true
   updated_at?: true
 }
@@ -246,6 +252,8 @@ export type MedicalClaimCountAggregateInputType = {
   signatureName?: true
   signatureDate?: true
   submittedAt?: true
+  enrollmentId?: true
+  meta?: true
   created_at?: true
   updated_at?: true
   _all?: true
@@ -364,6 +372,8 @@ export type MedicalClaimGroupByOutputType = {
   signatureName: string | null
   signatureDate: Date | null
   submittedAt: Date | null
+  enrollmentId: string | null
+  meta: runtime.JsonValue | null
   created_at: Date
   updated_at: Date
   _count: MedicalClaimCountAggregateOutputType | null
@@ -418,8 +428,11 @@ export type MedicalClaimWhereInput = {
   signatureName?: Prisma.StringNullableFilter<"MedicalClaim"> | string | null
   signatureDate?: Prisma.DateTimeNullableFilter<"MedicalClaim"> | Date | string | null
   submittedAt?: Prisma.DateTimeNullableFilter<"MedicalClaim"> | Date | string | null
+  enrollmentId?: Prisma.StringNullableFilter<"MedicalClaim"> | string | null
+  meta?: Prisma.JsonNullableFilter<"MedicalClaim">
   created_at?: Prisma.DateTimeFilter<"MedicalClaim"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"MedicalClaim"> | Date | string
+  enrollment?: Prisma.XOR<Prisma.MedicalInsuranceEnrollmentNullableScalarRelationFilter, Prisma.MedicalInsuranceEnrollmentWhereInput> | null
   workspace?: Prisma.XOR<Prisma.WorkspaceScalarRelationFilter, Prisma.WorkspaceWhereInput>
   initiatedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   guest?: Prisma.XOR<Prisma.GuestNullableScalarRelationFilter, Prisma.GuestWhereInput> | null
@@ -453,8 +466,11 @@ export type MedicalClaimOrderByWithRelationInput = {
   signatureName?: Prisma.SortOrderInput | Prisma.SortOrder
   signatureDate?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  enrollmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  meta?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
+  enrollment?: Prisma.MedicalInsuranceEnrollmentOrderByWithRelationInput
   workspace?: Prisma.WorkspaceOrderByWithRelationInput
   initiatedBy?: Prisma.UserOrderByWithRelationInput
   guest?: Prisma.GuestOrderByWithRelationInput
@@ -491,8 +507,11 @@ export type MedicalClaimWhereUniqueInput = Prisma.AtLeast<{
   signatureName?: Prisma.StringNullableFilter<"MedicalClaim"> | string | null
   signatureDate?: Prisma.DateTimeNullableFilter<"MedicalClaim"> | Date | string | null
   submittedAt?: Prisma.DateTimeNullableFilter<"MedicalClaim"> | Date | string | null
+  enrollmentId?: Prisma.StringNullableFilter<"MedicalClaim"> | string | null
+  meta?: Prisma.JsonNullableFilter<"MedicalClaim">
   created_at?: Prisma.DateTimeFilter<"MedicalClaim"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"MedicalClaim"> | Date | string
+  enrollment?: Prisma.XOR<Prisma.MedicalInsuranceEnrollmentNullableScalarRelationFilter, Prisma.MedicalInsuranceEnrollmentWhereInput> | null
   workspace?: Prisma.XOR<Prisma.WorkspaceScalarRelationFilter, Prisma.WorkspaceWhereInput>
   initiatedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   guest?: Prisma.XOR<Prisma.GuestNullableScalarRelationFilter, Prisma.GuestWhereInput> | null
@@ -526,6 +545,8 @@ export type MedicalClaimOrderByWithAggregationInput = {
   signatureName?: Prisma.SortOrderInput | Prisma.SortOrder
   signatureDate?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  enrollmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  meta?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   _count?: Prisma.MedicalClaimCountOrderByAggregateInput
@@ -565,6 +586,8 @@ export type MedicalClaimScalarWhereWithAggregatesInput = {
   signatureName?: Prisma.StringNullableWithAggregatesFilter<"MedicalClaim"> | string | null
   signatureDate?: Prisma.DateTimeNullableWithAggregatesFilter<"MedicalClaim"> | Date | string | null
   submittedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"MedicalClaim"> | Date | string | null
+  enrollmentId?: Prisma.StringNullableWithAggregatesFilter<"MedicalClaim"> | string | null
+  meta?: Prisma.JsonNullableWithAggregatesFilter<"MedicalClaim">
   created_at?: Prisma.DateTimeWithAggregatesFilter<"MedicalClaim"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"MedicalClaim"> | Date | string
 }
@@ -593,8 +616,10 @@ export type MedicalClaimCreateInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
+  enrollment?: Prisma.MedicalInsuranceEnrollmentCreateNestedOneWithoutClaimsInput
   workspace: Prisma.WorkspaceCreateNestedOneWithoutMedicalClaimsInput
   initiatedBy: Prisma.UserCreateNestedOneWithoutInitiated_medical_claimsInput
   guest?: Prisma.GuestCreateNestedOneWithoutMedicalClaimsInput
@@ -628,6 +653,8 @@ export type MedicalClaimUncheckedCreateInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  enrollmentId?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
   bills?: Prisma.MedicalClaimBillUncheckedCreateNestedManyWithoutClaimInput
@@ -657,8 +684,10 @@ export type MedicalClaimUpdateInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollment?: Prisma.MedicalInsuranceEnrollmentUpdateOneWithoutClaimsNestedInput
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutMedicalClaimsNestedInput
   initiatedBy?: Prisma.UserUpdateOneRequiredWithoutInitiated_medical_claimsNestedInput
   guest?: Prisma.GuestUpdateOneWithoutMedicalClaimsNestedInput
@@ -692,6 +721,8 @@ export type MedicalClaimUncheckedUpdateInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bills?: Prisma.MedicalClaimBillUncheckedUpdateManyWithoutClaimNestedInput
@@ -724,6 +755,8 @@ export type MedicalClaimCreateManyInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  enrollmentId?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
 }
@@ -752,6 +785,7 @@ export type MedicalClaimUpdateManyMutationInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -783,6 +817,8 @@ export type MedicalClaimUncheckedUpdateManyInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -824,6 +860,8 @@ export type MedicalClaimCountOrderByAggregateInput = {
   signatureName?: Prisma.SortOrder
   signatureDate?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
+  enrollmentId?: Prisma.SortOrder
+  meta?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
@@ -864,6 +902,7 @@ export type MedicalClaimMaxOrderByAggregateInput = {
   signatureName?: Prisma.SortOrder
   signatureDate?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
+  enrollmentId?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
@@ -895,6 +934,7 @@ export type MedicalClaimMinOrderByAggregateInput = {
   signatureName?: Prisma.SortOrder
   signatureDate?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
+  enrollmentId?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
@@ -1015,6 +1055,48 @@ export type MedicalClaimUpdateOneRequiredWithoutBillsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MedicalClaimUpdateToOneWithWhereWithoutBillsInput, Prisma.MedicalClaimUpdateWithoutBillsInput>, Prisma.MedicalClaimUncheckedUpdateWithoutBillsInput>
 }
 
+export type MedicalClaimCreateNestedManyWithoutEnrollmentInput = {
+  create?: Prisma.XOR<Prisma.MedicalClaimCreateWithoutEnrollmentInput, Prisma.MedicalClaimUncheckedCreateWithoutEnrollmentInput> | Prisma.MedicalClaimCreateWithoutEnrollmentInput[] | Prisma.MedicalClaimUncheckedCreateWithoutEnrollmentInput[]
+  connectOrCreate?: Prisma.MedicalClaimCreateOrConnectWithoutEnrollmentInput | Prisma.MedicalClaimCreateOrConnectWithoutEnrollmentInput[]
+  createMany?: Prisma.MedicalClaimCreateManyEnrollmentInputEnvelope
+  connect?: Prisma.MedicalClaimWhereUniqueInput | Prisma.MedicalClaimWhereUniqueInput[]
+}
+
+export type MedicalClaimUncheckedCreateNestedManyWithoutEnrollmentInput = {
+  create?: Prisma.XOR<Prisma.MedicalClaimCreateWithoutEnrollmentInput, Prisma.MedicalClaimUncheckedCreateWithoutEnrollmentInput> | Prisma.MedicalClaimCreateWithoutEnrollmentInput[] | Prisma.MedicalClaimUncheckedCreateWithoutEnrollmentInput[]
+  connectOrCreate?: Prisma.MedicalClaimCreateOrConnectWithoutEnrollmentInput | Prisma.MedicalClaimCreateOrConnectWithoutEnrollmentInput[]
+  createMany?: Prisma.MedicalClaimCreateManyEnrollmentInputEnvelope
+  connect?: Prisma.MedicalClaimWhereUniqueInput | Prisma.MedicalClaimWhereUniqueInput[]
+}
+
+export type MedicalClaimUpdateManyWithoutEnrollmentNestedInput = {
+  create?: Prisma.XOR<Prisma.MedicalClaimCreateWithoutEnrollmentInput, Prisma.MedicalClaimUncheckedCreateWithoutEnrollmentInput> | Prisma.MedicalClaimCreateWithoutEnrollmentInput[] | Prisma.MedicalClaimUncheckedCreateWithoutEnrollmentInput[]
+  connectOrCreate?: Prisma.MedicalClaimCreateOrConnectWithoutEnrollmentInput | Prisma.MedicalClaimCreateOrConnectWithoutEnrollmentInput[]
+  upsert?: Prisma.MedicalClaimUpsertWithWhereUniqueWithoutEnrollmentInput | Prisma.MedicalClaimUpsertWithWhereUniqueWithoutEnrollmentInput[]
+  createMany?: Prisma.MedicalClaimCreateManyEnrollmentInputEnvelope
+  set?: Prisma.MedicalClaimWhereUniqueInput | Prisma.MedicalClaimWhereUniqueInput[]
+  disconnect?: Prisma.MedicalClaimWhereUniqueInput | Prisma.MedicalClaimWhereUniqueInput[]
+  delete?: Prisma.MedicalClaimWhereUniqueInput | Prisma.MedicalClaimWhereUniqueInput[]
+  connect?: Prisma.MedicalClaimWhereUniqueInput | Prisma.MedicalClaimWhereUniqueInput[]
+  update?: Prisma.MedicalClaimUpdateWithWhereUniqueWithoutEnrollmentInput | Prisma.MedicalClaimUpdateWithWhereUniqueWithoutEnrollmentInput[]
+  updateMany?: Prisma.MedicalClaimUpdateManyWithWhereWithoutEnrollmentInput | Prisma.MedicalClaimUpdateManyWithWhereWithoutEnrollmentInput[]
+  deleteMany?: Prisma.MedicalClaimScalarWhereInput | Prisma.MedicalClaimScalarWhereInput[]
+}
+
+export type MedicalClaimUncheckedUpdateManyWithoutEnrollmentNestedInput = {
+  create?: Prisma.XOR<Prisma.MedicalClaimCreateWithoutEnrollmentInput, Prisma.MedicalClaimUncheckedCreateWithoutEnrollmentInput> | Prisma.MedicalClaimCreateWithoutEnrollmentInput[] | Prisma.MedicalClaimUncheckedCreateWithoutEnrollmentInput[]
+  connectOrCreate?: Prisma.MedicalClaimCreateOrConnectWithoutEnrollmentInput | Prisma.MedicalClaimCreateOrConnectWithoutEnrollmentInput[]
+  upsert?: Prisma.MedicalClaimUpsertWithWhereUniqueWithoutEnrollmentInput | Prisma.MedicalClaimUpsertWithWhereUniqueWithoutEnrollmentInput[]
+  createMany?: Prisma.MedicalClaimCreateManyEnrollmentInputEnvelope
+  set?: Prisma.MedicalClaimWhereUniqueInput | Prisma.MedicalClaimWhereUniqueInput[]
+  disconnect?: Prisma.MedicalClaimWhereUniqueInput | Prisma.MedicalClaimWhereUniqueInput[]
+  delete?: Prisma.MedicalClaimWhereUniqueInput | Prisma.MedicalClaimWhereUniqueInput[]
+  connect?: Prisma.MedicalClaimWhereUniqueInput | Prisma.MedicalClaimWhereUniqueInput[]
+  update?: Prisma.MedicalClaimUpdateWithWhereUniqueWithoutEnrollmentInput | Prisma.MedicalClaimUpdateWithWhereUniqueWithoutEnrollmentInput[]
+  updateMany?: Prisma.MedicalClaimUpdateManyWithWhereWithoutEnrollmentInput | Prisma.MedicalClaimUpdateManyWithWhereWithoutEnrollmentInput[]
+  deleteMany?: Prisma.MedicalClaimScalarWhereInput | Prisma.MedicalClaimScalarWhereInput[]
+}
+
 export type MedicalClaimCreateNestedManyWithoutGuestInput = {
   create?: Prisma.XOR<Prisma.MedicalClaimCreateWithoutGuestInput, Prisma.MedicalClaimUncheckedCreateWithoutGuestInput> | Prisma.MedicalClaimCreateWithoutGuestInput[] | Prisma.MedicalClaimUncheckedCreateWithoutGuestInput[]
   connectOrCreate?: Prisma.MedicalClaimCreateOrConnectWithoutGuestInput | Prisma.MedicalClaimCreateOrConnectWithoutGuestInput[]
@@ -1081,8 +1163,10 @@ export type MedicalClaimCreateWithoutInitiatedByInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
+  enrollment?: Prisma.MedicalInsuranceEnrollmentCreateNestedOneWithoutClaimsInput
   workspace: Prisma.WorkspaceCreateNestedOneWithoutMedicalClaimsInput
   guest?: Prisma.GuestCreateNestedOneWithoutMedicalClaimsInput
   bills?: Prisma.MedicalClaimBillCreateNestedManyWithoutClaimInput
@@ -1114,6 +1198,8 @@ export type MedicalClaimUncheckedCreateWithoutInitiatedByInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  enrollmentId?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
   bills?: Prisma.MedicalClaimBillUncheckedCreateNestedManyWithoutClaimInput
@@ -1175,6 +1261,8 @@ export type MedicalClaimScalarWhereInput = {
   signatureName?: Prisma.StringNullableFilter<"MedicalClaim"> | string | null
   signatureDate?: Prisma.DateTimeNullableFilter<"MedicalClaim"> | Date | string | null
   submittedAt?: Prisma.DateTimeNullableFilter<"MedicalClaim"> | Date | string | null
+  enrollmentId?: Prisma.StringNullableFilter<"MedicalClaim"> | string | null
+  meta?: Prisma.JsonNullableFilter<"MedicalClaim">
   created_at?: Prisma.DateTimeFilter<"MedicalClaim"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"MedicalClaim"> | Date | string
 }
@@ -1203,8 +1291,10 @@ export type MedicalClaimCreateWithoutWorkspaceInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
+  enrollment?: Prisma.MedicalInsuranceEnrollmentCreateNestedOneWithoutClaimsInput
   initiatedBy: Prisma.UserCreateNestedOneWithoutInitiated_medical_claimsInput
   guest?: Prisma.GuestCreateNestedOneWithoutMedicalClaimsInput
   bills?: Prisma.MedicalClaimBillCreateNestedManyWithoutClaimInput
@@ -1236,6 +1326,8 @@ export type MedicalClaimUncheckedCreateWithoutWorkspaceInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  enrollmentId?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
   bills?: Prisma.MedicalClaimBillUncheckedCreateNestedManyWithoutClaimInput
@@ -1291,8 +1383,10 @@ export type MedicalClaimCreateWithoutBillsInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
+  enrollment?: Prisma.MedicalInsuranceEnrollmentCreateNestedOneWithoutClaimsInput
   workspace: Prisma.WorkspaceCreateNestedOneWithoutMedicalClaimsInput
   initiatedBy: Prisma.UserCreateNestedOneWithoutInitiated_medical_claimsInput
   guest?: Prisma.GuestCreateNestedOneWithoutMedicalClaimsInput
@@ -1325,6 +1419,8 @@ export type MedicalClaimUncheckedCreateWithoutBillsInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  enrollmentId?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
 }
@@ -1369,8 +1465,10 @@ export type MedicalClaimUpdateWithoutBillsInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollment?: Prisma.MedicalInsuranceEnrollmentUpdateOneWithoutClaimsNestedInput
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutMedicalClaimsNestedInput
   initiatedBy?: Prisma.UserUpdateOneRequiredWithoutInitiated_medical_claimsNestedInput
   guest?: Prisma.GuestUpdateOneWithoutMedicalClaimsNestedInput
@@ -1403,8 +1501,102 @@ export type MedicalClaimUncheckedUpdateWithoutBillsInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type MedicalClaimCreateWithoutEnrollmentInput = {
+  id?: string
+  referenceNumber: string
+  status?: string
+  mobile?: string | null
+  email?: string | null
+  createdByGuest?: boolean
+  ticketNumber?: string | null
+  grade?: string | null
+  location?: string | null
+  employeeName?: string | null
+  patientName?: string | null
+  claimCover?: $Enums.ClaimCover | null
+  spouseName?: string | null
+  medicalAdvanceTaken?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  eligibleAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  alreadySettled?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalClaimed?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hospitalisationEligibleAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hospitalisationAlreadySettled?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  declarationAcceptedAt?: Date | string | null
+  signatureName?: string | null
+  signatureDate?: Date | string | null
+  submittedAt?: Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string
+  updated_at?: Date | string
+  workspace: Prisma.WorkspaceCreateNestedOneWithoutMedicalClaimsInput
+  initiatedBy: Prisma.UserCreateNestedOneWithoutInitiated_medical_claimsInput
+  guest?: Prisma.GuestCreateNestedOneWithoutMedicalClaimsInput
+  bills?: Prisma.MedicalClaimBillCreateNestedManyWithoutClaimInput
+}
+
+export type MedicalClaimUncheckedCreateWithoutEnrollmentInput = {
+  id?: string
+  referenceNumber: string
+  workspaceId: string
+  initiatedById: string
+  guestId?: string | null
+  status?: string
+  mobile?: string | null
+  email?: string | null
+  createdByGuest?: boolean
+  ticketNumber?: string | null
+  grade?: string | null
+  location?: string | null
+  employeeName?: string | null
+  patientName?: string | null
+  claimCover?: $Enums.ClaimCover | null
+  spouseName?: string | null
+  medicalAdvanceTaken?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  eligibleAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  alreadySettled?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalClaimed?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hospitalisationEligibleAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hospitalisationAlreadySettled?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  declarationAcceptedAt?: Date | string | null
+  signatureName?: string | null
+  signatureDate?: Date | string | null
+  submittedAt?: Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string
+  updated_at?: Date | string
+  bills?: Prisma.MedicalClaimBillUncheckedCreateNestedManyWithoutClaimInput
+}
+
+export type MedicalClaimCreateOrConnectWithoutEnrollmentInput = {
+  where: Prisma.MedicalClaimWhereUniqueInput
+  create: Prisma.XOR<Prisma.MedicalClaimCreateWithoutEnrollmentInput, Prisma.MedicalClaimUncheckedCreateWithoutEnrollmentInput>
+}
+
+export type MedicalClaimCreateManyEnrollmentInputEnvelope = {
+  data: Prisma.MedicalClaimCreateManyEnrollmentInput | Prisma.MedicalClaimCreateManyEnrollmentInput[]
+  skipDuplicates?: boolean
+}
+
+export type MedicalClaimUpsertWithWhereUniqueWithoutEnrollmentInput = {
+  where: Prisma.MedicalClaimWhereUniqueInput
+  update: Prisma.XOR<Prisma.MedicalClaimUpdateWithoutEnrollmentInput, Prisma.MedicalClaimUncheckedUpdateWithoutEnrollmentInput>
+  create: Prisma.XOR<Prisma.MedicalClaimCreateWithoutEnrollmentInput, Prisma.MedicalClaimUncheckedCreateWithoutEnrollmentInput>
+}
+
+export type MedicalClaimUpdateWithWhereUniqueWithoutEnrollmentInput = {
+  where: Prisma.MedicalClaimWhereUniqueInput
+  data: Prisma.XOR<Prisma.MedicalClaimUpdateWithoutEnrollmentInput, Prisma.MedicalClaimUncheckedUpdateWithoutEnrollmentInput>
+}
+
+export type MedicalClaimUpdateManyWithWhereWithoutEnrollmentInput = {
+  where: Prisma.MedicalClaimScalarWhereInput
+  data: Prisma.XOR<Prisma.MedicalClaimUpdateManyMutationInput, Prisma.MedicalClaimUncheckedUpdateManyWithoutEnrollmentInput>
 }
 
 export type MedicalClaimCreateWithoutGuestInput = {
@@ -1431,8 +1623,10 @@ export type MedicalClaimCreateWithoutGuestInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
+  enrollment?: Prisma.MedicalInsuranceEnrollmentCreateNestedOneWithoutClaimsInput
   workspace: Prisma.WorkspaceCreateNestedOneWithoutMedicalClaimsInput
   initiatedBy: Prisma.UserCreateNestedOneWithoutInitiated_medical_claimsInput
   bills?: Prisma.MedicalClaimBillCreateNestedManyWithoutClaimInput
@@ -1464,6 +1658,8 @@ export type MedicalClaimUncheckedCreateWithoutGuestInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  enrollmentId?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
   bills?: Prisma.MedicalClaimBillUncheckedCreateNestedManyWithoutClaimInput
@@ -1521,6 +1717,8 @@ export type MedicalClaimCreateManyInitiatedByInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  enrollmentId?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
 }
@@ -1549,8 +1747,10 @@ export type MedicalClaimUpdateWithoutInitiatedByInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollment?: Prisma.MedicalInsuranceEnrollmentUpdateOneWithoutClaimsNestedInput
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutMedicalClaimsNestedInput
   guest?: Prisma.GuestUpdateOneWithoutMedicalClaimsNestedInput
   bills?: Prisma.MedicalClaimBillUpdateManyWithoutClaimNestedInput
@@ -1582,6 +1782,8 @@ export type MedicalClaimUncheckedUpdateWithoutInitiatedByInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bills?: Prisma.MedicalClaimBillUncheckedUpdateManyWithoutClaimNestedInput
@@ -1613,6 +1815,8 @@ export type MedicalClaimUncheckedUpdateManyWithoutInitiatedByInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1643,6 +1847,8 @@ export type MedicalClaimCreateManyWorkspaceInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  enrollmentId?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
 }
@@ -1671,8 +1877,10 @@ export type MedicalClaimUpdateWithoutWorkspaceInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollment?: Prisma.MedicalInsuranceEnrollmentUpdateOneWithoutClaimsNestedInput
   initiatedBy?: Prisma.UserUpdateOneRequiredWithoutInitiated_medical_claimsNestedInput
   guest?: Prisma.GuestUpdateOneWithoutMedicalClaimsNestedInput
   bills?: Prisma.MedicalClaimBillUpdateManyWithoutClaimNestedInput
@@ -1704,6 +1912,8 @@ export type MedicalClaimUncheckedUpdateWithoutWorkspaceInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bills?: Prisma.MedicalClaimBillUncheckedUpdateManyWithoutClaimNestedInput
@@ -1735,6 +1945,138 @@ export type MedicalClaimUncheckedUpdateManyWithoutWorkspaceInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type MedicalClaimCreateManyEnrollmentInput = {
+  id?: string
+  referenceNumber: string
+  workspaceId: string
+  initiatedById: string
+  guestId?: string | null
+  status?: string
+  mobile?: string | null
+  email?: string | null
+  createdByGuest?: boolean
+  ticketNumber?: string | null
+  grade?: string | null
+  location?: string | null
+  employeeName?: string | null
+  patientName?: string | null
+  claimCover?: $Enums.ClaimCover | null
+  spouseName?: string | null
+  medicalAdvanceTaken?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  eligibleAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  alreadySettled?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalClaimed?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hospitalisationEligibleAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hospitalisationAlreadySettled?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  declarationAcceptedAt?: Date | string | null
+  signatureName?: string | null
+  signatureDate?: Date | string | null
+  submittedAt?: Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string
+  updated_at?: Date | string
+}
+
+export type MedicalClaimUpdateWithoutEnrollmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ticketNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimCover?: Prisma.NullableEnumClaimCoverFieldUpdateOperationsInput | $Enums.ClaimCover | null
+  spouseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalAdvanceTaken?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  eligibleAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  alreadySettled?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalClaimed?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hospitalisationEligibleAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hospitalisationAlreadySettled?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  declarationAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutMedicalClaimsNestedInput
+  initiatedBy?: Prisma.UserUpdateOneRequiredWithoutInitiated_medical_claimsNestedInput
+  guest?: Prisma.GuestUpdateOneWithoutMedicalClaimsNestedInput
+  bills?: Prisma.MedicalClaimBillUpdateManyWithoutClaimNestedInput
+}
+
+export type MedicalClaimUncheckedUpdateWithoutEnrollmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  initiatedById?: Prisma.StringFieldUpdateOperationsInput | string
+  guestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ticketNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimCover?: Prisma.NullableEnumClaimCoverFieldUpdateOperationsInput | $Enums.ClaimCover | null
+  spouseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalAdvanceTaken?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  eligibleAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  alreadySettled?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalClaimed?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hospitalisationEligibleAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hospitalisationAlreadySettled?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  declarationAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bills?: Prisma.MedicalClaimBillUncheckedUpdateManyWithoutClaimNestedInput
+}
+
+export type MedicalClaimUncheckedUpdateManyWithoutEnrollmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  initiatedById?: Prisma.StringFieldUpdateOperationsInput | string
+  guestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ticketNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimCover?: Prisma.NullableEnumClaimCoverFieldUpdateOperationsInput | $Enums.ClaimCover | null
+  spouseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalAdvanceTaken?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  eligibleAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  alreadySettled?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalClaimed?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hospitalisationEligibleAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hospitalisationAlreadySettled?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  declarationAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1765,6 +2107,8 @@ export type MedicalClaimCreateManyGuestInput = {
   signatureName?: string | null
   signatureDate?: Date | string | null
   submittedAt?: Date | string | null
+  enrollmentId?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
 }
@@ -1793,8 +2137,10 @@ export type MedicalClaimUpdateWithoutGuestInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollment?: Prisma.MedicalInsuranceEnrollmentUpdateOneWithoutClaimsNestedInput
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutMedicalClaimsNestedInput
   initiatedBy?: Prisma.UserUpdateOneRequiredWithoutInitiated_medical_claimsNestedInput
   bills?: Prisma.MedicalClaimBillUpdateManyWithoutClaimNestedInput
@@ -1826,6 +2172,8 @@ export type MedicalClaimUncheckedUpdateWithoutGuestInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bills?: Prisma.MedicalClaimBillUncheckedUpdateManyWithoutClaimNestedInput
@@ -1857,6 +2205,8 @@ export type MedicalClaimUncheckedUpdateManyWithoutGuestInput = {
   signatureName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1919,8 +2269,11 @@ export type MedicalClaimSelect<ExtArgs extends runtime.Types.Extensions.Internal
   signatureName?: boolean
   signatureDate?: boolean
   submittedAt?: boolean
+  enrollmentId?: boolean
+  meta?: boolean
   created_at?: boolean
   updated_at?: boolean
+  enrollment?: boolean | Prisma.MedicalClaim$enrollmentArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   initiatedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   guest?: boolean | Prisma.MedicalClaim$guestArgs<ExtArgs>
@@ -1955,8 +2308,11 @@ export type MedicalClaimSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   signatureName?: boolean
   signatureDate?: boolean
   submittedAt?: boolean
+  enrollmentId?: boolean
+  meta?: boolean
   created_at?: boolean
   updated_at?: boolean
+  enrollment?: boolean | Prisma.MedicalClaim$enrollmentArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   initiatedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   guest?: boolean | Prisma.MedicalClaim$guestArgs<ExtArgs>
@@ -1989,8 +2345,11 @@ export type MedicalClaimSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   signatureName?: boolean
   signatureDate?: boolean
   submittedAt?: boolean
+  enrollmentId?: boolean
+  meta?: boolean
   created_at?: boolean
   updated_at?: boolean
+  enrollment?: boolean | Prisma.MedicalClaim$enrollmentArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   initiatedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   guest?: boolean | Prisma.MedicalClaim$guestArgs<ExtArgs>
@@ -2023,12 +2382,15 @@ export type MedicalClaimSelectScalar = {
   signatureName?: boolean
   signatureDate?: boolean
   submittedAt?: boolean
+  enrollmentId?: boolean
+  meta?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type MedicalClaimOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "referenceNumber" | "workspaceId" | "initiatedById" | "guestId" | "status" | "mobile" | "email" | "createdByGuest" | "ticketNumber" | "grade" | "location" | "employeeName" | "patientName" | "claimCover" | "spouseName" | "medicalAdvanceTaken" | "eligibleAmount" | "alreadySettled" | "totalClaimed" | "hospitalisationEligibleAmount" | "hospitalisationAlreadySettled" | "declarationAcceptedAt" | "signatureName" | "signatureDate" | "submittedAt" | "created_at" | "updated_at", ExtArgs["result"]["medicalClaim"]>
+export type MedicalClaimOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "referenceNumber" | "workspaceId" | "initiatedById" | "guestId" | "status" | "mobile" | "email" | "createdByGuest" | "ticketNumber" | "grade" | "location" | "employeeName" | "patientName" | "claimCover" | "spouseName" | "medicalAdvanceTaken" | "eligibleAmount" | "alreadySettled" | "totalClaimed" | "hospitalisationEligibleAmount" | "hospitalisationAlreadySettled" | "declarationAcceptedAt" | "signatureName" | "signatureDate" | "submittedAt" | "enrollmentId" | "meta" | "created_at" | "updated_at", ExtArgs["result"]["medicalClaim"]>
 export type MedicalClaimInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  enrollment?: boolean | Prisma.MedicalClaim$enrollmentArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   initiatedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   guest?: boolean | Prisma.MedicalClaim$guestArgs<ExtArgs>
@@ -2036,11 +2398,13 @@ export type MedicalClaimInclude<ExtArgs extends runtime.Types.Extensions.Interna
   _count?: boolean | Prisma.MedicalClaimCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MedicalClaimIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  enrollment?: boolean | Prisma.MedicalClaim$enrollmentArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   initiatedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   guest?: boolean | Prisma.MedicalClaim$guestArgs<ExtArgs>
 }
 export type MedicalClaimIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  enrollment?: boolean | Prisma.MedicalClaim$enrollmentArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   initiatedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   guest?: boolean | Prisma.MedicalClaim$guestArgs<ExtArgs>
@@ -2049,6 +2413,7 @@ export type MedicalClaimIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types
 export type $MedicalClaimPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MedicalClaim"
   objects: {
+    enrollment: Prisma.$MedicalInsuranceEnrollmentPayload<ExtArgs> | null
     workspace: Prisma.$WorkspacePayload<ExtArgs>
     initiatedBy: Prisma.$UserPayload<ExtArgs>
     guest: Prisma.$GuestPayload<ExtArgs> | null
@@ -2081,6 +2446,8 @@ export type $MedicalClaimPayload<ExtArgs extends runtime.Types.Extensions.Intern
     signatureName: string | null
     signatureDate: Date | null
     submittedAt: Date | null
+    enrollmentId: string | null
+    meta: runtime.JsonValue | null
     created_at: Date
     updated_at: Date
   }, ExtArgs["result"]["medicalClaim"]>
@@ -2477,6 +2844,7 @@ readonly fields: MedicalClaimFieldRefs;
  */
 export interface Prisma__MedicalClaimClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  enrollment<T extends Prisma.MedicalClaim$enrollmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MedicalClaim$enrollmentArgs<ExtArgs>>): Prisma.Prisma__MedicalInsuranceEnrollmentClient<runtime.Types.Result.GetResult<Prisma.$MedicalInsuranceEnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   workspace<T extends Prisma.WorkspaceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkspaceDefaultArgs<ExtArgs>>): Prisma.Prisma__WorkspaceClient<runtime.Types.Result.GetResult<Prisma.$WorkspacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   initiatedBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   guest<T extends Prisma.MedicalClaim$guestArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MedicalClaim$guestArgs<ExtArgs>>): Prisma.Prisma__GuestClient<runtime.Types.Result.GetResult<Prisma.$GuestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2536,6 +2904,8 @@ export interface MedicalClaimFieldRefs {
   readonly signatureName: Prisma.FieldRef<"MedicalClaim", 'String'>
   readonly signatureDate: Prisma.FieldRef<"MedicalClaim", 'DateTime'>
   readonly submittedAt: Prisma.FieldRef<"MedicalClaim", 'DateTime'>
+  readonly enrollmentId: Prisma.FieldRef<"MedicalClaim", 'String'>
+  readonly meta: Prisma.FieldRef<"MedicalClaim", 'Json'>
   readonly created_at: Prisma.FieldRef<"MedicalClaim", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"MedicalClaim", 'DateTime'>
 }
@@ -2936,6 +3306,25 @@ export type MedicalClaimDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many MedicalClaims to delete.
    */
   limit?: number
+}
+
+/**
+ * MedicalClaim.enrollment
+ */
+export type MedicalClaim$enrollmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MedicalInsuranceEnrollment
+   */
+  select?: Prisma.MedicalInsuranceEnrollmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MedicalInsuranceEnrollment
+   */
+  omit?: Prisma.MedicalInsuranceEnrollmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MedicalInsuranceEnrollmentInclude<ExtArgs> | null
+  where?: Prisma.MedicalInsuranceEnrollmentWhereInput
 }
 
 /**

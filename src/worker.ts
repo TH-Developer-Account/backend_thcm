@@ -2,17 +2,17 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import {
-  startLeadImportWorker,
-  startLeadExportWorker,
-  startEpcExportWorker,
-  startNotificationDeliveryWorker,
-  startVendorOnboardingExportWorker,
-  startMedicalClaimExportWorker,
-  startMedicalClaimImportWorker,
-  startEventReportGenerationWorker,
-  startMachineTelemetrySyncWorker,
-  startMachineBillingSyncWorker,
-  startCrfShortfallAutoResolveWorker,
+	startLeadImportWorker,
+	startLeadExportWorker,
+	startEpcExportWorker,
+	startNotificationDeliveryWorker,
+	startVendorOnboardingExportWorker,
+	startMedicalClaimExportWorker,
+	startMedicalClaimInitiateAllWorker,
+	startEventReportGenerationWorker,
+	startMachineTelemetrySyncWorker,
+	startMachineBillingSyncWorker,
+	startCrfShortfallAutoResolveWorker,
 } from "./workers";
 import { registerCrfShortfallAutoResolveSchedule } from "@map/crf/crfShortfallAutoResolve.queue";
 import { registerMachineTelemetrySyncSchedule } from "@modules/machine-telemetry/machineTelemetry.queue";
@@ -49,17 +49,17 @@ console.info("[Worker] Starting workers...");
 // production SAP URL is in place.
 // ─────────────────────────────────────────────────────────────────────────────
 const workers = [
-  startLeadImportWorker(),
-  startLeadExportWorker(),
-  startEpcExportWorker(),
-  startNotificationDeliveryWorker(),
-  startVendorOnboardingExportWorker(),
-  startMedicalClaimExportWorker(),
-  startMedicalClaimImportWorker(),
-  startEventReportGenerationWorker(),
-  startMachineTelemetrySyncWorker(),
-  startCrfShortfallAutoResolveWorker(),
-  startMachineBillingSyncWorker(),
+	startLeadImportWorker(),
+	startLeadExportWorker(),
+	startEpcExportWorker(),
+	startNotificationDeliveryWorker(),
+	startVendorOnboardingExportWorker(),
+	startMedicalClaimExportWorker(),
+	startMedicalClaimInitiateAllWorker(),
+	startEventReportGenerationWorker(),
+	startMachineTelemetrySyncWorker(),
+	startCrfShortfallAutoResolveWorker(),
+	startMachineBillingSyncWorker(),
 ];
 
 console.info(`[Worker] ${workers.length} workers running`);
@@ -69,10 +69,10 @@ console.info(`[Worker] ${workers.length} workers running`);
 // BullMQ de-duplicates repeatable jobs by their repeat options, so this
 // never creates a duplicate schedule.
 registerMachineTelemetrySyncSchedule().catch((error) => {
-  console.error(
-    "[Worker] Failed to register machine telemetry sync schedule:",
-    error,
-  );
+	console.error(
+		"[Worker] Failed to register machine telemetry sync schedule:",
+		error,
+	);
 });
 
 // Registers the 2am-daily repeat rule for the GR + Invoice billing sync.
@@ -82,19 +82,19 @@ registerMachineTelemetrySyncSchedule().catch((error) => {
 // that's already registered in Redis from before; it just avoids
 // re-confirming it while the worker that would consume it is also off.
 registerMachineBillingSyncSchedule().catch((error) => {
-  console.error(
-    "[Worker] Failed to register machine billing sync schedule:",
-    error,
-  );
+	console.error(
+		"[Worker] Failed to register machine billing sync schedule:",
+		error,
+	);
 });
 
 // Registers the hourly repeat rule for the CRF shortfall auto-resolve
 // sweep. Same de-duplication guarantee as above — safe on every restart.
 registerCrfShortfallAutoResolveSchedule().catch((error) => {
-  console.error(
-    "[Worker] Failed to register CRF shortfall auto-resolve schedule:",
-    error,
-  );
+	console.error(
+		"[Worker] Failed to register CRF shortfall auto-resolve schedule:",
+		error,
+	);
 });
 
 // ── Graceful shutdown ─────────────────────────────────────────────────────────
@@ -102,12 +102,12 @@ registerCrfShortfallAutoResolveSchedule().catch((error) => {
 // then exit. This prevents killing a job mid-insert on a deploy.
 
 async function shutdown(signal: string) {
-  console.info(`[Worker] ${signal} received — shutting down gracefully`);
+	console.info(`[Worker] ${signal} received — shutting down gracefully`);
 
-  await Promise.all(workers.map((worker) => worker.close()));
+	await Promise.all(workers.map((worker) => worker.close()));
 
-  console.info("[Worker] All workers closed. Exiting.");
-  process.exit(0);
+	console.info("[Worker] All workers closed. Exiting.");
+	process.exit(0);
 }
 
 process.on("SIGTERM", () => shutdown("SIGTERM"));

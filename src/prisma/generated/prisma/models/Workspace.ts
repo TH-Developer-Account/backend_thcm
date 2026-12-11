@@ -181,6 +181,7 @@ export type WorkspaceWhereInput = {
   appAdministrators?: Prisma.AppAdministratorListRelationFilter
   vendorOnboardings?: Prisma.VendorOnboardingListRelationFilter
   medicalClaims?: Prisma.MedicalClaimListRelationFilter
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentListRelationFilter
   workflowTemplates?: Prisma.WorkflowTemplateListRelationFilter
   workflows?: Prisma.WorkflowInstanceListRelationFilter
   importExportLogs?: Prisma.ImportExportLogListRelationFilter
@@ -199,6 +200,7 @@ export type WorkspaceOrderByWithRelationInput = {
   appAdministrators?: Prisma.AppAdministratorOrderByRelationAggregateInput
   vendorOnboardings?: Prisma.VendorOnboardingOrderByRelationAggregateInput
   medicalClaims?: Prisma.MedicalClaimOrderByRelationAggregateInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentOrderByRelationAggregateInput
   workflowTemplates?: Prisma.WorkflowTemplateOrderByRelationAggregateInput
   workflows?: Prisma.WorkflowInstanceOrderByRelationAggregateInput
   importExportLogs?: Prisma.ImportExportLogOrderByRelationAggregateInput
@@ -220,6 +222,7 @@ export type WorkspaceWhereUniqueInput = Prisma.AtLeast<{
   appAdministrators?: Prisma.AppAdministratorListRelationFilter
   vendorOnboardings?: Prisma.VendorOnboardingListRelationFilter
   medicalClaims?: Prisma.MedicalClaimListRelationFilter
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentListRelationFilter
   workflowTemplates?: Prisma.WorkflowTemplateListRelationFilter
   workflows?: Prisma.WorkflowInstanceListRelationFilter
   importExportLogs?: Prisma.ImportExportLogListRelationFilter
@@ -258,6 +261,7 @@ export type WorkspaceCreateInput = {
   appAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutWorkspaceInput
@@ -276,6 +280,7 @@ export type WorkspaceUncheckedCreateInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -294,6 +299,7 @@ export type WorkspaceUpdateInput = {
   appAdministrators?: Prisma.AppAdministratorUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutWorkspaceNestedInput
@@ -312,6 +318,7 @@ export type WorkspaceUncheckedUpdateInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -519,6 +526,20 @@ export type WorkspaceUpdateOneRequiredWithoutMedicalClaimsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WorkspaceUpdateToOneWithWhereWithoutMedicalClaimsInput, Prisma.WorkspaceUpdateWithoutMedicalClaimsInput>, Prisma.WorkspaceUncheckedUpdateWithoutMedicalClaimsInput>
 }
 
+export type WorkspaceCreateNestedOneWithoutMedicalInsuranceEnrollmentsInput = {
+  create?: Prisma.XOR<Prisma.WorkspaceCreateWithoutMedicalInsuranceEnrollmentsInput, Prisma.WorkspaceUncheckedCreateWithoutMedicalInsuranceEnrollmentsInput>
+  connectOrCreate?: Prisma.WorkspaceCreateOrConnectWithoutMedicalInsuranceEnrollmentsInput
+  connect?: Prisma.WorkspaceWhereUniqueInput
+}
+
+export type WorkspaceUpdateOneRequiredWithoutMedicalInsuranceEnrollmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkspaceCreateWithoutMedicalInsuranceEnrollmentsInput, Prisma.WorkspaceUncheckedCreateWithoutMedicalInsuranceEnrollmentsInput>
+  connectOrCreate?: Prisma.WorkspaceCreateOrConnectWithoutMedicalInsuranceEnrollmentsInput
+  upsert?: Prisma.WorkspaceUpsertWithoutMedicalInsuranceEnrollmentsInput
+  connect?: Prisma.WorkspaceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WorkspaceUpdateToOneWithWhereWithoutMedicalInsuranceEnrollmentsInput, Prisma.WorkspaceUpdateWithoutMedicalInsuranceEnrollmentsInput>, Prisma.WorkspaceUncheckedUpdateWithoutMedicalInsuranceEnrollmentsInput>
+}
+
 export type WorkspaceCreateWithoutUsersInput = {
   id?: string
   name: string
@@ -530,6 +551,7 @@ export type WorkspaceCreateWithoutUsersInput = {
   appAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutWorkspaceInput
@@ -547,6 +569,7 @@ export type WorkspaceUncheckedCreateWithoutUsersInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -580,6 +603,7 @@ export type WorkspaceUpdateWithoutUsersInput = {
   appAdministrators?: Prisma.AppAdministratorUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutWorkspaceNestedInput
@@ -597,6 +621,7 @@ export type WorkspaceUncheckedUpdateWithoutUsersInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -614,6 +639,7 @@ export type WorkspaceCreateWithoutAppsInput = {
   appAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutWorkspaceInput
@@ -631,6 +657,7 @@ export type WorkspaceUncheckedCreateWithoutAppsInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -664,6 +691,7 @@ export type WorkspaceUpdateWithoutAppsInput = {
   appAdministrators?: Prisma.AppAdministratorUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutWorkspaceNestedInput
@@ -681,6 +709,7 @@ export type WorkspaceUncheckedUpdateWithoutAppsInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -698,6 +727,7 @@ export type WorkspaceCreateWithoutAppAdministratorsInput = {
   userProfiles?: Prisma.UserProfileCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutWorkspaceInput
@@ -715,6 +745,7 @@ export type WorkspaceUncheckedCreateWithoutAppAdministratorsInput = {
   userProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -748,6 +779,7 @@ export type WorkspaceUpdateWithoutAppAdministratorsInput = {
   userProfiles?: Prisma.UserProfileUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutWorkspaceNestedInput
@@ -765,6 +797,7 @@ export type WorkspaceUncheckedUpdateWithoutAppAdministratorsInput = {
   userProfiles?: Prisma.UserProfileUncheckedUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -782,6 +815,7 @@ export type WorkspaceCreateWithoutProfilesInput = {
   appAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutWorkspaceInput
@@ -799,6 +833,7 @@ export type WorkspaceUncheckedCreateWithoutProfilesInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -832,6 +867,7 @@ export type WorkspaceUpdateWithoutProfilesInput = {
   appAdministrators?: Prisma.AppAdministratorUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutWorkspaceNestedInput
@@ -849,6 +885,7 @@ export type WorkspaceUncheckedUpdateWithoutProfilesInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -866,6 +903,7 @@ export type WorkspaceCreateWithoutUserProfilesInput = {
   appAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutWorkspaceInput
@@ -883,6 +921,7 @@ export type WorkspaceUncheckedCreateWithoutUserProfilesInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -916,6 +955,7 @@ export type WorkspaceUpdateWithoutUserProfilesInput = {
   appAdministrators?: Prisma.AppAdministratorUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutWorkspaceNestedInput
@@ -933,6 +973,7 @@ export type WorkspaceUncheckedUpdateWithoutUserProfilesInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -951,6 +992,7 @@ export type WorkspaceCreateWithoutWorkflowTemplatesInput = {
   appAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutWorkspaceInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutWorkspaceInput
@@ -968,6 +1010,7 @@ export type WorkspaceUncheckedCreateWithoutWorkflowTemplatesInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutWorkspaceInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -1001,6 +1044,7 @@ export type WorkspaceUpdateWithoutWorkflowTemplatesInput = {
   appAdministrators?: Prisma.AppAdministratorUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutWorkspaceNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutWorkspaceNestedInput
@@ -1018,6 +1062,7 @@ export type WorkspaceUncheckedUpdateWithoutWorkflowTemplatesInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutWorkspaceNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -1035,6 +1080,7 @@ export type WorkspaceCreateWithoutWorkflowsInput = {
   appAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutWorkspaceInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutWorkspaceInput
@@ -1052,6 +1098,7 @@ export type WorkspaceUncheckedCreateWithoutWorkflowsInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutWorkspaceInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -1085,6 +1132,7 @@ export type WorkspaceUpdateWithoutWorkflowsInput = {
   appAdministrators?: Prisma.AppAdministratorUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutWorkspaceNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutWorkspaceNestedInput
@@ -1102,6 +1150,7 @@ export type WorkspaceUncheckedUpdateWithoutWorkflowsInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutWorkspaceNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -1119,6 +1168,7 @@ export type WorkspaceCreateWithoutImportExportLogsInput = {
   appAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceCreateNestedManyWithoutWorkspaceInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutWorkspaceInput
@@ -1136,6 +1186,7 @@ export type WorkspaceUncheckedCreateWithoutImportExportLogsInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutWorkspaceInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -1169,6 +1220,7 @@ export type WorkspaceUpdateWithoutImportExportLogsInput = {
   appAdministrators?: Prisma.AppAdministratorUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUpdateManyWithoutWorkspaceNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutWorkspaceNestedInput
@@ -1186,6 +1238,7 @@ export type WorkspaceUncheckedUpdateWithoutImportExportLogsInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutWorkspaceNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -1203,6 +1256,7 @@ export type WorkspaceCreateWithoutNotificationsInput = {
   appAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutWorkspaceInput
@@ -1220,6 +1274,7 @@ export type WorkspaceUncheckedCreateWithoutNotificationsInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -1253,6 +1308,7 @@ export type WorkspaceUpdateWithoutNotificationsInput = {
   appAdministrators?: Prisma.AppAdministratorUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutWorkspaceNestedInput
@@ -1270,6 +1326,7 @@ export type WorkspaceUncheckedUpdateWithoutNotificationsInput = {
   appAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -1286,6 +1343,7 @@ export type WorkspaceCreateWithoutVendorOnboardingsInput = {
   userProfiles?: Prisma.UserProfileCreateNestedManyWithoutWorkspaceInput
   appAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutWorkspaceInput
@@ -1303,6 +1361,7 @@ export type WorkspaceUncheckedCreateWithoutVendorOnboardingsInput = {
   userProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutWorkspaceInput
   appAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutWorkspaceInput
   medicalClaims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -1336,6 +1395,7 @@ export type WorkspaceUpdateWithoutVendorOnboardingsInput = {
   userProfiles?: Prisma.UserProfileUpdateManyWithoutWorkspaceNestedInput
   appAdministrators?: Prisma.AppAdministratorUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutWorkspaceNestedInput
@@ -1353,6 +1413,7 @@ export type WorkspaceUncheckedUpdateWithoutVendorOnboardingsInput = {
   userProfiles?: Prisma.UserProfileUncheckedUpdateManyWithoutWorkspaceNestedInput
   appAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutWorkspaceNestedInput
   medicalClaims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -1370,6 +1431,7 @@ export type WorkspaceCreateWithoutMedicalClaimsInput = {
   userProfiles?: Prisma.UserProfileCreateNestedManyWithoutWorkspaceInput
   appAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutWorkspaceInput
@@ -1387,6 +1449,7 @@ export type WorkspaceUncheckedCreateWithoutMedicalClaimsInput = {
   userProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutWorkspaceInput
   appAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutWorkspaceInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutWorkspaceInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedCreateNestedManyWithoutWorkspaceInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutWorkspaceInput
   workflows?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutWorkspaceInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -1420,6 +1483,7 @@ export type WorkspaceUpdateWithoutMedicalClaimsInput = {
   userProfiles?: Prisma.UserProfileUpdateManyWithoutWorkspaceNestedInput
   appAdministrators?: Prisma.AppAdministratorUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutWorkspaceNestedInput
@@ -1437,6 +1501,95 @@ export type WorkspaceUncheckedUpdateWithoutMedicalClaimsInput = {
   userProfiles?: Prisma.UserProfileUncheckedUpdateManyWithoutWorkspaceNestedInput
   appAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutWorkspaceNestedInput
   vendorOnboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutWorkspaceNestedInput
+  medicalInsuranceEnrollments?: Prisma.MedicalInsuranceEnrollmentUncheckedUpdateManyWithoutWorkspaceNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutWorkspaceNestedInput
+  workflows?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutWorkspaceNestedInput
+  importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutWorkspaceNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutWorkspaceNestedInput
+}
+
+export type WorkspaceCreateWithoutMedicalInsuranceEnrollmentsInput = {
+  id?: string
+  name: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  users?: Prisma.WorkspaceUserCreateNestedManyWithoutWorkspaceInput
+  apps?: Prisma.WorkspaceAppCreateNestedManyWithoutWorkspaceInput
+  profiles?: Prisma.ProfileCreateNestedManyWithoutWorkspaceInput
+  userProfiles?: Prisma.UserProfileCreateNestedManyWithoutWorkspaceInput
+  appAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutWorkspaceInput
+  vendorOnboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutWorkspaceInput
+  medicalClaims?: Prisma.MedicalClaimCreateNestedManyWithoutWorkspaceInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutWorkspaceInput
+  workflows?: Prisma.WorkflowInstanceCreateNestedManyWithoutWorkspaceInput
+  importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutWorkspaceInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutWorkspaceInput
+}
+
+export type WorkspaceUncheckedCreateWithoutMedicalInsuranceEnrollmentsInput = {
+  id?: string
+  name: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  users?: Prisma.WorkspaceUserUncheckedCreateNestedManyWithoutWorkspaceInput
+  apps?: Prisma.WorkspaceAppUncheckedCreateNestedManyWithoutWorkspaceInput
+  profiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutWorkspaceInput
+  userProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutWorkspaceInput
+  appAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutWorkspaceInput
+  vendorOnboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutWorkspaceInput
+  medicalClaims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutWorkspaceInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutWorkspaceInput
+  workflows?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutWorkspaceInput
+  importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutWorkspaceInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutWorkspaceInput
+}
+
+export type WorkspaceCreateOrConnectWithoutMedicalInsuranceEnrollmentsInput = {
+  where: Prisma.WorkspaceWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkspaceCreateWithoutMedicalInsuranceEnrollmentsInput, Prisma.WorkspaceUncheckedCreateWithoutMedicalInsuranceEnrollmentsInput>
+}
+
+export type WorkspaceUpsertWithoutMedicalInsuranceEnrollmentsInput = {
+  update: Prisma.XOR<Prisma.WorkspaceUpdateWithoutMedicalInsuranceEnrollmentsInput, Prisma.WorkspaceUncheckedUpdateWithoutMedicalInsuranceEnrollmentsInput>
+  create: Prisma.XOR<Prisma.WorkspaceCreateWithoutMedicalInsuranceEnrollmentsInput, Prisma.WorkspaceUncheckedCreateWithoutMedicalInsuranceEnrollmentsInput>
+  where?: Prisma.WorkspaceWhereInput
+}
+
+export type WorkspaceUpdateToOneWithWhereWithoutMedicalInsuranceEnrollmentsInput = {
+  where?: Prisma.WorkspaceWhereInput
+  data: Prisma.XOR<Prisma.WorkspaceUpdateWithoutMedicalInsuranceEnrollmentsInput, Prisma.WorkspaceUncheckedUpdateWithoutMedicalInsuranceEnrollmentsInput>
+}
+
+export type WorkspaceUpdateWithoutMedicalInsuranceEnrollmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.WorkspaceUserUpdateManyWithoutWorkspaceNestedInput
+  apps?: Prisma.WorkspaceAppUpdateManyWithoutWorkspaceNestedInput
+  profiles?: Prisma.ProfileUpdateManyWithoutWorkspaceNestedInput
+  userProfiles?: Prisma.UserProfileUpdateManyWithoutWorkspaceNestedInput
+  appAdministrators?: Prisma.AppAdministratorUpdateManyWithoutWorkspaceNestedInput
+  vendorOnboardings?: Prisma.VendorOnboardingUpdateManyWithoutWorkspaceNestedInput
+  medicalClaims?: Prisma.MedicalClaimUpdateManyWithoutWorkspaceNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutWorkspaceNestedInput
+  workflows?: Prisma.WorkflowInstanceUpdateManyWithoutWorkspaceNestedInput
+  importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutWorkspaceNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutWorkspaceNestedInput
+}
+
+export type WorkspaceUncheckedUpdateWithoutMedicalInsuranceEnrollmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.WorkspaceUserUncheckedUpdateManyWithoutWorkspaceNestedInput
+  apps?: Prisma.WorkspaceAppUncheckedUpdateManyWithoutWorkspaceNestedInput
+  profiles?: Prisma.ProfileUncheckedUpdateManyWithoutWorkspaceNestedInput
+  userProfiles?: Prisma.UserProfileUncheckedUpdateManyWithoutWorkspaceNestedInput
+  appAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutWorkspaceNestedInput
+  vendorOnboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutWorkspaceNestedInput
+  medicalClaims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutWorkspaceNestedInput
   workflows?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutWorkspaceNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -1456,6 +1609,7 @@ export type WorkspaceCountOutputType = {
   appAdministrators: number
   vendorOnboardings: number
   medicalClaims: number
+  medicalInsuranceEnrollments: number
   workflowTemplates: number
   workflows: number
   importExportLogs: number
@@ -1470,6 +1624,7 @@ export type WorkspaceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   appAdministrators?: boolean | WorkspaceCountOutputTypeCountAppAdministratorsArgs
   vendorOnboardings?: boolean | WorkspaceCountOutputTypeCountVendorOnboardingsArgs
   medicalClaims?: boolean | WorkspaceCountOutputTypeCountMedicalClaimsArgs
+  medicalInsuranceEnrollments?: boolean | WorkspaceCountOutputTypeCountMedicalInsuranceEnrollmentsArgs
   workflowTemplates?: boolean | WorkspaceCountOutputTypeCountWorkflowTemplatesArgs
   workflows?: boolean | WorkspaceCountOutputTypeCountWorkflowsArgs
   importExportLogs?: boolean | WorkspaceCountOutputTypeCountImportExportLogsArgs
@@ -1538,6 +1693,13 @@ export type WorkspaceCountOutputTypeCountMedicalClaimsArgs<ExtArgs extends runti
 /**
  * WorkspaceCountOutputType without action
  */
+export type WorkspaceCountOutputTypeCountMedicalInsuranceEnrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MedicalInsuranceEnrollmentWhereInput
+}
+
+/**
+ * WorkspaceCountOutputType without action
+ */
 export type WorkspaceCountOutputTypeCountWorkflowTemplatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.WorkflowTemplateWhereInput
 }
@@ -1576,6 +1738,7 @@ export type WorkspaceSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   appAdministrators?: boolean | Prisma.Workspace$appAdministratorsArgs<ExtArgs>
   vendorOnboardings?: boolean | Prisma.Workspace$vendorOnboardingsArgs<ExtArgs>
   medicalClaims?: boolean | Prisma.Workspace$medicalClaimsArgs<ExtArgs>
+  medicalInsuranceEnrollments?: boolean | Prisma.Workspace$medicalInsuranceEnrollmentsArgs<ExtArgs>
   workflowTemplates?: boolean | Prisma.Workspace$workflowTemplatesArgs<ExtArgs>
   workflows?: boolean | Prisma.Workspace$workflowsArgs<ExtArgs>
   importExportLogs?: boolean | Prisma.Workspace$importExportLogsArgs<ExtArgs>
@@ -1613,6 +1776,7 @@ export type WorkspaceInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   appAdministrators?: boolean | Prisma.Workspace$appAdministratorsArgs<ExtArgs>
   vendorOnboardings?: boolean | Prisma.Workspace$vendorOnboardingsArgs<ExtArgs>
   medicalClaims?: boolean | Prisma.Workspace$medicalClaimsArgs<ExtArgs>
+  medicalInsuranceEnrollments?: boolean | Prisma.Workspace$medicalInsuranceEnrollmentsArgs<ExtArgs>
   workflowTemplates?: boolean | Prisma.Workspace$workflowTemplatesArgs<ExtArgs>
   workflows?: boolean | Prisma.Workspace$workflowsArgs<ExtArgs>
   importExportLogs?: boolean | Prisma.Workspace$importExportLogsArgs<ExtArgs>
@@ -1632,6 +1796,7 @@ export type $WorkspacePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     appAdministrators: Prisma.$AppAdministratorPayload<ExtArgs>[]
     vendorOnboardings: Prisma.$VendorOnboardingPayload<ExtArgs>[]
     medicalClaims: Prisma.$MedicalClaimPayload<ExtArgs>[]
+    medicalInsuranceEnrollments: Prisma.$MedicalInsuranceEnrollmentPayload<ExtArgs>[]
     workflowTemplates: Prisma.$WorkflowTemplatePayload<ExtArgs>[]
     workflows: Prisma.$WorkflowInstancePayload<ExtArgs>[]
     importExportLogs: Prisma.$ImportExportLogPayload<ExtArgs>[]
@@ -2043,6 +2208,7 @@ export interface Prisma__WorkspaceClient<T, Null = never, ExtArgs extends runtim
   appAdministrators<T extends Prisma.Workspace$appAdministratorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$appAdministratorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppAdministratorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   vendorOnboardings<T extends Prisma.Workspace$vendorOnboardingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$vendorOnboardingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VendorOnboardingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   medicalClaims<T extends Prisma.Workspace$medicalClaimsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$medicalClaimsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MedicalClaimPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  medicalInsuranceEnrollments<T extends Prisma.Workspace$medicalInsuranceEnrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$medicalInsuranceEnrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MedicalInsuranceEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workflowTemplates<T extends Prisma.Workspace$workflowTemplatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$workflowTemplatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workflows<T extends Prisma.Workspace$workflowsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$workflowsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowInstancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   importExportLogs<T extends Prisma.Workspace$importExportLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$importExportLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImportExportLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2638,6 +2804,30 @@ export type Workspace$medicalClaimsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.MedicalClaimScalarFieldEnum | Prisma.MedicalClaimScalarFieldEnum[]
+}
+
+/**
+ * Workspace.medicalInsuranceEnrollments
+ */
+export type Workspace$medicalInsuranceEnrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MedicalInsuranceEnrollment
+   */
+  select?: Prisma.MedicalInsuranceEnrollmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MedicalInsuranceEnrollment
+   */
+  omit?: Prisma.MedicalInsuranceEnrollmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MedicalInsuranceEnrollmentInclude<ExtArgs> | null
+  where?: Prisma.MedicalInsuranceEnrollmentWhereInput
+  orderBy?: Prisma.MedicalInsuranceEnrollmentOrderByWithRelationInput | Prisma.MedicalInsuranceEnrollmentOrderByWithRelationInput[]
+  cursor?: Prisma.MedicalInsuranceEnrollmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MedicalInsuranceEnrollmentScalarFieldEnum | Prisma.MedicalInsuranceEnrollmentScalarFieldEnum[]
 }
 
 /**

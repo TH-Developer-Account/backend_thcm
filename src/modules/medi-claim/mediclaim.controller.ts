@@ -29,7 +29,28 @@ import {
 	notifyStageApprovers,
 	assignWorkflow,
 } from "@workflow/workflow.service";
+import type { Prisma } from "../../prisma/generated/prisma/client";
 import { APP_KEY } from "./mediclaim.routes";
+import {
+	findCurrentEnrollment,
+	lockEnrollment,
+} from "./mediclaim.enrollment.service";
+import {
+	claimFinancialYear,
+	expireStaleInitiatedClaims,
+} from "./mediclaim.yearEnd.service";
+import {
+	decideFirstSubmission,
+	getYearEndState,
+	mergeClaimMeta,
+} from "./mediclaim.yearEnd";
+import {
+	assertCoverAllowedByEnrollment,
+	assertSpectaclePatientsMatchCover,
+	financialYearLabel,
+	getCurrentFinancialYear,
+	isEnrollmentEnforced,
+} from "./mediclaim.enrollment.helper";
 
 import {
 	buildMedicalClaimWhereClause,
@@ -39,6 +60,7 @@ import {
 	resolveMedicalClaimSubjectIdsForApprovalTab,
 	generateMedicalClaimReferenceNumber,
 	computeMedicalClaimEligibility,
+	type MedicalClaimEligibility,
 	getLiveEligibilityForClaim,
 	assertBillsWithinEligibility,
 	upsertMedicalClaimBills,
@@ -58,6 +80,15 @@ const attachSignedUrlsToBills = async <T extends { s3Key: string | null }>(
 		})),
 	);
 
+/** What the claim form needs from the retiree's enrollment: is the spouse covered, and which year. */
+const loadEnrollmentSummary = async (enrollmentId: string | null) => {
+	if (!enrollmentId) return null;
+	return prisma.medicalInsuranceEnrollment.findUnique({
+		where: { id: enrollmentId },
+		select: { financialYear: true, spouseCovered: true, spouseName: true },
+	});
+};
+
 // POST /medical-claims — staff initiates
 export const initiateMedicalClaim = async (
 	req: Request,
@@ -69,10 +100,34 @@ export const initiateMedicalClaim = async (
 		const workspaceId = await resolveWorkspaceId(userId as string);
 		if (!userId) throw new ApiError(401, "Unauthorized");
 
-		const { employeeName, ticketNumber, mobile, email } = req.body;
+		const { employeeName, mobile, email } = req.body;
 		if (!employeeName || !mobile || !email) {
 			throw new ApiError(400, "Employee name, mobile and email are required");
 		}
+
+		// Retirees on this financial year's enrollment list are linked to it (so
+		// spouse cover, limits and year-end all follow the list). When enforcement
+		// is on, a retiree who is not on the list cannot be initiated.
+		const enrollment = await findCurrentEnrollment(
+			prisma,
+			workspaceId,
+			req.body.ticketNumber,
+		);
+		if (isEnrollmentEnforced()) {
+			if (!enrollment) {
+				throw new ApiError(
+					400,
+					`${req.body.ticketNumber ? String(req.body.ticketNumber).trim().toUpperCase() : "This retiree"} is not on the ${financialYearLabel(getCurrentFinancialYear())} enrollment list. Add them under Retiree Enrollment first.`,
+				);
+			}
+			if (enrollment.mobile && enrollment.mobile !== String(mobile).trim()) {
+				throw new ApiError(
+					400,
+					"The mobile number doesn't match the enrollment list for this retiree.",
+				);
+			}
+		}
+		const ticketNumber = enrollment?.ticketNumber ?? req.body.ticketNumber;
 
 		const result = await prisma.$transaction(async (tx) => {
 			const referenceNumber = generateMedicalClaimReferenceNumber(employeeName);
@@ -85,6 +140,7 @@ export const initiateMedicalClaim = async (
 					ticketNumber,
 					mobile,
 					email,
+					enrollmentId: enrollment?.id,
 				},
 			});
 
@@ -102,6 +158,8 @@ export const initiateMedicalClaim = async (
 						guestId: existingGuest?.id,
 						ticketNumber,
 						excludeClaimId: created.id,
+						enrollmentId: enrollment?.id,
+						referenceDate: created.created_at,
 					});
 					if (eligibility) {
 						await tx.medicalClaim.update({
@@ -218,6 +276,12 @@ export const getMedicalClaimFormByToken = async (
 		// initiation and go stale (e.g. another claim was submitted since), so
 		// the form gets live numbers, including what is currently on hold.
 		const liveEligibility = await getLiveEligibilityForClaim(prisma, claim);
+		const enrollment = await loadEnrollmentSummary(claim.enrollmentId);
+
+		// Year-end reminder banner + whether this claim can still be submitted.
+		const decision = decideFirstSubmission({
+			claimFinancialYear: claimFinancialYear({ enrollment, created_at: claim.created_at }),
+		});
 
 		res.status(200).json({
 			success: true,
@@ -225,11 +289,39 @@ export const getMedicalClaimFormByToken = async (
 				...claim,
 				bills: billsWithSignedUrls,
 				liveEligibility,
+				enrollment,
+				yearEnd: {
+					...getYearEndState(),
+					canSubmit: decision.allowed,
+					blockedMessage: decision.allowed ? null : decision.message,
+				},
 			},
 		});
 	} catch (error) {
 		next(error);
 	}
+};
+
+/**
+ * Cover rules tied to the retiree's enrollment: SPOUSE / BOTH only when the
+ * spouse premium is paid; a spectacles line's person must match the cover.
+ * Claims made before enrollments existed (no enrollmentId) skip the spouse
+ * rule but still get the cover/person consistency check.
+ */
+const assertClaimMatchesEnrollment = async (
+	tx: Prisma.TransactionClient,
+	enrollmentId: string | null,
+	claimCover: string | null | undefined,
+	bills: Array<{ claimHead: unknown; patient?: unknown }>,
+) => {
+	if (enrollmentId) {
+		const enrollment = await tx.medicalInsuranceEnrollment.findUnique({
+			where: { id: enrollmentId },
+			select: { spouseCovered: true },
+		});
+		if (enrollment) assertCoverAllowedByEnrollment(claimCover, enrollment.spouseCovered);
+	}
+	assertSpectaclePatientsMatchCover(bills, claimCover);
 };
 
 // POST /medical-claims/public/:token/submit
@@ -267,6 +359,24 @@ export const submitMedicalClaimForm = async (
 			throw new ApiError(400, "Grade is required to compute eligibility");
 		if (!mobile) throw new ApiError(400, "A mobile number is required");
 
+		// Applies to the FIRST submission only (this endpoint is only reachable
+		// while the claim is AWAITING_EX_EMPLOYEE). The claim is counted in the
+		// year of its list; once that year has ended it can't be submitted.
+		const submissionEnrollment = await loadEnrollmentSummary(claim.enrollmentId);
+		const submissionYear = claimFinancialYear({
+			enrollment: submissionEnrollment,
+			created_at: claim.created_at,
+		});
+		const decision = decideFirstSubmission({
+			claimFinancialYear: submissionYear,
+		});
+		if (!decision.allowed) {
+			if (decision.reason === "EXPIRED") {
+				await expireStaleInitiatedClaims(new Date(), true);
+			}
+			throw new ApiError(decision.status, decision.message);
+		}
+
 		let guestPlainPassword: string | null = null;
 
 		const result = await prisma.$transaction(async (tx) => {
@@ -286,10 +396,18 @@ export const submitMedicalClaimForm = async (
 				guestPlainPassword = plainPassword;
 			}
 
+			// Serialise this retiree's submissions: two claims sent at the same
+			// moment must not both pass the limit check.
+			await lockEnrollment(tx, claim.enrollmentId);
+			await assertClaimMatchesEnrollment(tx, claim.enrollmentId, claimCover, bills);
+
 			const eligibility = await computeMedicalClaimEligibility(tx, grade, {
 				guestId: guest.id,
 				ticketNumber: claim.ticketNumber ?? undefined,
 				excludeClaimId: claim.id,
+				enrollmentId: claim.enrollmentId,
+				// First submission: the claim counts from today, in its list's year.
+				referenceDate: new Date(),
 			});
 			if (!eligibility)
 				throw new ApiError(
@@ -318,6 +436,9 @@ export const submitMedicalClaimForm = async (
 					signatureName,
 					signatureDate,
 					submittedAt: new Date(),
+					meta: mergeClaimMeta(claim.meta, {
+						eligibilityYear: submissionYear,
+					}) as Prisma.InputJsonValue,
 					status: "IN_PROGRESS",
 				},
 			});
@@ -469,6 +590,8 @@ export const listMedicalClaims = async (
 		const userId = req.user?.id;
 		const workspaceId = await resolveWorkspaceId(userId as string);
 		if (!userId) throw new ApiError(401, "Unauthorized");
+
+		await expireStaleInitiatedClaims();
 
 		const tab = (req.query.tab as MedicalClaimListingTab) || "claims";
 		const search = (req.query.search as string) || "";
@@ -809,6 +932,7 @@ export const getGuestMedicalClaimById = async (
 
 		const billsWithSignedUrls = await attachSignedUrlsToBills(claim.bills);
 		const liveEligibility = await getLiveEligibilityForClaim(prisma, claim);
+		const enrollment = await loadEnrollmentSummary(claim.enrollmentId);
 
 		res.status(200).json({
 			success: true,
@@ -819,6 +943,7 @@ export const getGuestMedicalClaimById = async (
 						?.reason ?? null,
 				bills: billsWithSignedUrls,
 				liveEligibility,
+				enrollment,
 			},
 		});
 	} catch (error) {
@@ -862,10 +987,16 @@ export const resubmitGuestMedicalClaim = async (
 		await prisma.$transaction(async (tx) => {
 			// excludeClaimId keeps this claim's own bills out of the hold, so
 			// resubmitting never counts the claim against itself.
+			await lockEnrollment(tx, claim.enrollmentId);
+			await assertClaimMatchesEnrollment(tx, claim.enrollmentId, claimCover, bills);
+
 			const eligibility = await computeMedicalClaimEligibility(tx, grade, {
 				guestId,
 				ticketNumber: claim.ticketNumber ?? undefined,
 				excludeClaimId: claim.id,
+				enrollmentId: claim.enrollmentId,
+				// A March claim resubmitted in April is still a March claim.
+				referenceDate: claim.submittedAt ?? claim.created_at,
 			});
 			if (!eligibility)
 				throw new ApiError(
@@ -1107,6 +1238,322 @@ export const setMedicalClaimBillRemarks = async (
 		);
 
 		res.status(200).json({ success: true, message: "Remarks updated" });
+	} catch (error) {
+		next(error);
+	}
+};
+
+// ── Grades ───────────────────────────────────────────────────────────────────
+
+// GET /medi-claim/grades, /medi-claim/guest/grades, /medi-claim/public/:token/grades
+// Same list for the staff form, the retiree's portal and the emailed link.
+export const listGradeEligibilities = async (
+	_req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const rows = await prisma.gradeEligibility.findMany({
+			orderBy: { grade: "asc" },
+			select: { id: true, grade: true, annualCap: true },
+		});
+		res.status(200).json({
+			success: true,
+			data: rows.map((row) => ({
+				value: row.id,
+				label: row.grade,
+				annualCap: row.annualCap === null ? null : Number(row.annualCap),
+			})),
+		});
+	} catch (error) {
+		next(error);
+	}
+};
+
+// ── Retiree portal: start a new claim ────────────────────────────────────────
+//
+// HR initiates a retiree once for the year (the emailed link is their first
+// claim). After that the retiree logs in and starts further claims themselves,
+// as many as they like, until their limit for the year is used.
+
+type GuestIdentity = { id: string; mobile: string | null; email: string | null };
+
+const GUEST_CLAIM_SELECT = {
+	initiatedById: true,
+	grade: true,
+	location: true,
+	claimCover: true,
+	spouseName: true,
+	email: true,
+} as const;
+
+type GuestEnrollment = Prisma.MedicalInsuranceEnrollmentGetPayload<{
+	include: { claims: { select: typeof GUEST_CLAIM_SELECT } };
+}>;
+
+/** A flat shape on purpose: unions on a boolean don't narrow without strictNullChecks. */
+type GuestAssessment = {
+	canCreate: boolean;
+	reason: string | null;
+	enrollment: GuestEnrollment;
+	latest: GuestEnrollment["claims"][number];
+	grade: string;
+	eligibility: MedicalClaimEligibility;
+};
+
+/** Can this retiree start a claim now? Also gives the numbers the form needs. */
+const assessGuestNewClaim = async (
+	guest: GuestIdentity,
+): Promise<GuestAssessment> => {
+	const year = getCurrentFinancialYear();
+	const enrollment = await prisma.medicalInsuranceEnrollment.findFirst({
+		where: {
+			financialYear: year,
+			OR: [
+				{ claims: { some: { guestId: guest.id } } },
+				...(guest.mobile ? [{ mobile: guest.mobile }] : []),
+			],
+		},
+		include: {
+			claims: {
+				orderBy: { created_at: "desc" },
+				select: GUEST_CLAIM_SELECT,
+			},
+		},
+	});
+
+	const blocked = (reason: string) =>
+		({ canCreate: false, reason }) as GuestAssessment;
+
+	if (!enrollment) {
+		return blocked(
+			`You are not on the ${financialYearLabel(year)} medical enrollment list. Please contact HR.`,
+		);
+	}
+	const latest = enrollment.claims[0];
+	if (!latest) {
+		return blocked(
+			"HR has not started a medical claim for you this year yet. Please contact HR.",
+		);
+	}
+
+	const grade =
+		(await resolveGradeForTicketNumber(prisma, enrollment.ticketNumber)) ??
+		latest.grade ??
+		enrollment.grade ??
+		null;
+	if (!grade) {
+		return blocked("Your grade is not available yet. Please contact HR.");
+	}
+
+	const eligibility = await computeMedicalClaimEligibility(prisma, grade, {
+		guestId: guest.id,
+		ticketNumber: enrollment.ticketNumber,
+		enrollmentId: enrollment.id,
+		referenceDate: new Date(),
+	});
+	if (!eligibility) {
+		return blocked("No eligibility is set up for your grade. Please contact HR.");
+	}
+
+	const hospitalisationLeft = eligibility.hospitalisation?.availableAmount ?? 0;
+	if (eligibility.availableAmount <= 0 && hospitalisationLeft <= 0) {
+		return blocked(
+			`Your ${financialYearLabel(year)} limit is fully used, or held by claims that are still being processed.`,
+		);
+	}
+
+	return { canCreate: true, reason: null, enrollment, latest, grade, eligibility };
+};
+
+// GET /medi-claim/guest/profile
+export const getGuestClaimProfile = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const guest = req.guest!;
+		const result = await assessGuestNewClaim(guest);
+		if (!result.canCreate) {
+			res.status(200).json({
+				success: true,
+				data: { canCreate: false, reason: result.reason },
+			});
+			return;
+		}
+		const { enrollment, latest, grade, eligibility } = result;
+		res.status(200).json({
+			success: true,
+			data: {
+				canCreate: true,
+				reason: null,
+				employeeName: enrollment.employeeName,
+				ticketNumber: enrollment.ticketNumber,
+				grade,
+				location: latest.location ?? enrollment.location,
+				claimCover:
+					latest.claimCover ?? (enrollment.spouseCovered ? "BOTH" : "SELF"),
+				spouseName: enrollment.spouseName ?? latest.spouseName,
+				mobile: guest.mobile,
+				email: guest.email ?? latest.email,
+				alreadySettled: eligibility.alreadySettled,
+				eligibleAmount: eligibility.eligibleAmount,
+				liveEligibility: eligibility,
+			},
+		});
+	} catch (error) {
+		next(error);
+	}
+};
+
+// POST /medi-claim/guest/submit
+// The retiree starts AND submits a new claim in one step; the workflow starts
+// immediately, like the first claim from the emailed link.
+export const createGuestMedicalClaim = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const guest = req.guest!;
+		const {
+			location,
+			patientName,
+			claimCover,
+			spouseName,
+			medicalAdvanceTaken,
+			declarationAccepted,
+			signatureName,
+			signatureDate,
+		} = req.body;
+		const bills = req.body.bills ? JSON.parse(req.body.bills) : [];
+		const files = (req.files as Express.Multer.File[]) ?? [];
+
+		if (!declarationAccepted)
+			throw new ApiError(400, "Declaration must be accepted before submitting");
+		if (!Array.isArray(bills) || bills.length === 0) {
+			throw new ApiError(400, "At least one claim head entry is required");
+		}
+
+		const assessment = await assessGuestNewClaim(guest);
+		if (!assessment.canCreate) {
+			throw new ApiError(403, assessment.reason);
+		}
+		const { enrollment, latest, grade } = assessment;
+
+		const result = await prisma.$transaction(async (tx) => {
+			// Two claims sent at the same moment must not both pass the limit check.
+			await lockEnrollment(tx, enrollment.id);
+			await assertClaimMatchesEnrollment(tx, enrollment.id, claimCover, bills);
+
+			const eligibility = await computeMedicalClaimEligibility(tx, grade, {
+				guestId: guest.id,
+				ticketNumber: enrollment.ticketNumber,
+				enrollmentId: enrollment.id,
+				referenceDate: new Date(),
+			});
+			if (!eligibility) {
+				throw new ApiError(400, `No eligibility configured for grade "${grade}"`);
+			}
+			assertBillsWithinEligibility(bills, grade, eligibility);
+
+			const created = await tx.medicalClaim.create({
+				data: {
+					workspaceId: enrollment.workspaceId,
+					// The HR user who initiated this retiree owns the claim.
+					initiatedById: latest.initiatedById,
+					referenceNumber: generateMedicalClaimReferenceNumber(
+						enrollment.employeeName,
+					),
+					guestId: guest.id,
+					createdByGuest: true,
+					enrollmentId: enrollment.id,
+					employeeName: enrollment.employeeName,
+					ticketNumber: enrollment.ticketNumber,
+					mobile: guest.mobile,
+					email: guest.email ?? latest.email,
+					grade,
+					location: location ?? latest.location ?? enrollment.location,
+					patientName,
+					claimCover,
+					spouseName: spouseName ?? enrollment.spouseName,
+					medicalAdvanceTaken,
+					eligibleAmount: eligibility.eligibleAmount,
+					alreadySettled: eligibility.alreadySettled,
+					declarationAcceptedAt: new Date(),
+					signatureName,
+					signatureDate,
+					submittedAt: new Date(),
+					meta: mergeClaimMeta(null, {
+						eligibilityYear: enrollment.financialYear,
+					}) as Prisma.InputJsonValue,
+					status: "IN_PROGRESS",
+				},
+			});
+
+			const totalClaimed = await upsertMedicalClaimBills(
+				tx,
+				created.id,
+				bills,
+				files,
+				{ requireAttachment: true },
+			);
+			const updated = await tx.medicalClaim.update({
+				where: { id: created.id },
+				data: { totalClaimed },
+			});
+
+			const app = await tx.app.findUnique({
+				where: { key: APP_KEY },
+				select: { id: true },
+			});
+			if (!app) throw new ApiError(404, `App "${APP_KEY}" not found`);
+
+			const assigned = await assignWorkflow(tx, {
+				subjectType: APP_KEY,
+				subjectId: updated.id,
+				workspaceId: updated.workspaceId,
+				appId: app.id,
+				userId: updated.initiatedById,
+			});
+
+			await tx.activityLog.create({
+				data: {
+					subjectType: APP_KEY,
+					subjectId: updated.id,
+					actorId: null,
+					action: "MEDICAL_CLAIM_SUBMITTED",
+				},
+			});
+
+			await notify({
+				workspaceId: updated.workspaceId,
+				recipientId: updated.initiatedById,
+				type: "GENERIC",
+				title: "Medical claim submitted",
+				body: `${updated.employeeName ?? "The retiree"} has submitted another medical claim. It is now in the approval workflow.`,
+			});
+
+			return { updated, assigned };
+		});
+
+		if (result.assigned.stageOneId) {
+			await notifyStageApprovers({
+				workflowId: result.assigned.workflowInstance.id,
+				subjectType: APP_KEY,
+				subjectId: result.updated.id,
+				appId: APP_KEY,
+				stageId: result.assigned.stageOneId,
+				approverIds: result.assigned.stageOneApproverIds,
+			});
+		}
+
+		res.status(201).json({
+			success: true,
+			message: "Claim submitted successfully",
+			data: result.updated,
+		});
 	} catch (error) {
 		next(error);
 	}

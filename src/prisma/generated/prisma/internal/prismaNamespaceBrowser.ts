@@ -105,6 +105,7 @@ export const ModelName = {
   AccessToken: 'AccessToken',
   MedicalClaim: 'MedicalClaim',
   MedicalClaimBill: 'MedicalClaimBill',
+  MedicalInsuranceEnrollment: 'MedicalInsuranceEnrollment',
   GradeEligibility: 'GradeEligibility',
   Guest: 'Guest',
   BusinessPartner: 'BusinessPartner',
@@ -1086,6 +1087,8 @@ export const MedicalClaimScalarFieldEnum = {
   signatureName: 'signatureName',
   signatureDate: 'signatureDate',
   submittedAt: 'submittedAt',
+  enrollmentId: 'enrollmentId',
+  meta: 'meta',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
@@ -1104,10 +1107,36 @@ export const MedicalClaimBillScalarFieldEnum = {
   approvedClaimAmount: 'approvedClaimAmount',
   remarks: 'remarks',
   approved: 'approved',
-  s3Key: 's3Key'
+  s3Key: 's3Key',
+  patient: 'patient',
+  meta: 'meta'
 } as const
 
 export type MedicalClaimBillScalarFieldEnum = (typeof MedicalClaimBillScalarFieldEnum)[keyof typeof MedicalClaimBillScalarFieldEnum]
+
+
+export const MedicalInsuranceEnrollmentScalarFieldEnum = {
+  id: 'id',
+  workspaceId: 'workspaceId',
+  financialYear: 'financialYear',
+  ticketNumber: 'ticketNumber',
+  employeeName: 'employeeName',
+  grade: 'grade',
+  location: 'location',
+  email: 'email',
+  mobile: 'mobile',
+  spouseCovered: 'spouseCovered',
+  spouseName: 'spouseName',
+  premiumAmount: 'premiumAmount',
+  spousePremiumAmount: 'spousePremiumAmount',
+  importLogId: 'importLogId',
+  createdById: 'createdById',
+  meta: 'meta',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MedicalInsuranceEnrollmentScalarFieldEnum = (typeof MedicalInsuranceEnrollmentScalarFieldEnum)[keyof typeof MedicalInsuranceEnrollmentScalarFieldEnum]
 
 
 export const GradeEligibilityScalarFieldEnum = {

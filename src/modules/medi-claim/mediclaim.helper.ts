@@ -6,6 +6,17 @@ import { uploadToS3, deleteReportImage } from "@shared/utils/aws-s3.services";
 import { XlsxRow } from "@import-export/utils/xlsxWriter";
 import { APP_KEY } from "./mediclaim.routes";
 import legacyData from "./legacyBalances.json";
+import {
+	buildSubLimits,
+	countedBillAmount,
+	evaluateSubLimits,
+	getFinancialYearBounds,
+	normalizePatient,
+	OPHTHALMIC_CLAIM_HEAD,
+	type Patient,
+} from "./mediclaim.sublimits";
+
+export * from "./mediclaim.sublimits";
 
 type Tx = Prisma.TransactionClient;
 
@@ -23,12 +34,12 @@ const CLAIM_SEARCH_FIELDS = [
 
 /**
  * Which window "this year's" claims are counted over.
- *   false → calendar year (Jan–Dec) — how the backend has always counted.
  *   true  → financial year (Apr–Mar) — what the process document describes.
+ *   false → calendar year (Jan–Dec) — the old behaviour.
  * Mirrors MEDICLAIM_BACKEND.financialYearEligibility on the frontend: flip
  * BOTH together, otherwise the period label and the numbers disagree.
  */
-export const FINANCIAL_YEAR_ELIGIBILITY = false;
+export const FINANCIAL_YEAR_ELIGIBILITY = true;
 
 /** Hospitalisation is tracked separately, under this existing claim head. */
 export const HOSPITALISATION_CLAIM_HEAD = "EXCESS_HOSPITALISATION";
@@ -52,9 +63,13 @@ export const isHospitalisationGrade = (grade?: string | null): boolean =>
 
 export function getEligibilityWindowStart(ref: Date = new Date()): Date {
 	if (!FINANCIAL_YEAR_ELIGIBILITY) return new Date(ref.getFullYear(), 0, 1);
-	const startYear =
-		ref.getMonth() >= 3 ? ref.getFullYear() : ref.getFullYear() - 1;
-	return new Date(startYear, 3, 1);
+	return getFinancialYearBounds(ref).start;
+}
+
+/** Exclusive end of the eligibility window that starts at getEligibilityWindowStart(). */
+export function getEligibilityWindowEnd(ref: Date = new Date()): Date {
+	if (!FINANCIAL_YEAR_ELIGIBILITY) return new Date(ref.getFullYear() + 1, 0, 1);
+	return getFinancialYearBounds(ref).end;
 }
 
 const toNumber = (value: unknown): number => {
@@ -74,6 +89,8 @@ export interface MedicalClaimBillInputRaw {
 	billName?: string;
 	billDate?: string;
 	amount: number;
+	/** SELF | SPOUSE — who the bill is for. Required for EG spectacles. */
+	patient?: string | null;
 	attachmentIndex?: number | null; // may be missing/null before validation
 }
 
@@ -301,7 +318,18 @@ export function getLegacyMediclaimRecord(
 
 type AmountBuckets = { standard: number; hospitalisation: number };
 
-type ClaimHistory = { settled: AmountBuckets; held: AmountBuckets };
+type ClaimHistory = {
+	settled: AmountBuckets;
+	held: AmountBuckets;
+	/** settled + held, this window, by claim head (feeds the EG sub-limits). */
+	byHead: Record<string, number>;
+};
+
+const emptyHistory = (): ClaimHistory => ({
+	settled: { standard: 0, hospitalisation: 0 },
+	held: { standard: 0, hospitalisation: 0 },
+	byHead: {},
+});
 
 /**
  * What this retiree has already used, and what is currently held, inside the
@@ -315,15 +343,32 @@ type ClaimHistory = { settled: AmountBuckets; held: AmountBuckets };
  */
 async function sumGuestClaimHistory(
 	tx: Tx,
-	guestId: string,
+	scope: { guestId?: string; enrollmentId?: string; ref?: Date },
 	excludeClaimId?: string,
 ): Promise<ClaimHistory> {
+	const ref = scope.ref ?? new Date();
+	// A claim counts if it belongs to this retiree's enrollment (its financial
+	// year is fixed by the enrollment, whatever today's date is), or — for claims
+	// made before enrollments existed — it is the same Guest's claim created in
+	// the same financial year as `ref`.
+	const owners: Prisma.MedicalClaimWhereInput[] = [];
+	if (scope.enrollmentId) owners.push({ enrollmentId: scope.enrollmentId });
+	if (scope.guestId) {
+		owners.push({
+			guestId: scope.guestId,
+			created_at: {
+				gte: getEligibilityWindowStart(ref),
+				lt: getEligibilityWindowEnd(ref),
+			},
+		});
+	}
+	if (!owners.length) return emptyHistory();
+
 	const bills = await tx.medicalClaimBill.findMany({
 		where: {
 			claim: {
-				guestId,
+				OR: owners,
 				status: { in: [...SETTLED_CLAIM_STATUSES, ...HOLD_CLAIM_STATUSES] },
-				created_at: { gte: getEligibilityWindowStart() },
 				...(excludeClaimId ? { id: { not: excludeClaimId } } : {}),
 			},
 		},
@@ -336,10 +381,7 @@ async function sumGuestClaimHistory(
 		},
 	});
 
-	const history: ClaimHistory = {
-		settled: { standard: 0, hospitalisation: 0 },
-		held: { standard: 0, hospitalisation: 0 },
-	};
+	const history = emptyHistory();
 
 	for (const bill of bills) {
 		const bucket =
@@ -350,16 +392,70 @@ async function sumGuestClaimHistory(
 			String(bill.claim.status),
 		);
 
+		const counted = countedBillAmount(bill, isSettled);
 		if (isSettled) {
-			history.settled[bucket] += toNumber(bill.approvedClaimAmount);
+			history.settled[bucket] += counted;
 		} else {
-			history.held[bucket] += bill.approved
-				? toNumber(bill.approvedClaimAmount ?? bill.amount)
-				: toNumber(bill.amount);
+			history.held[bucket] += counted;
 		}
+		const head = String(bill.claimHead);
+		history.byHead[head] = (history.byHead[head] ?? 0) + counted;
 	}
 
 	return history;
+}
+
+/**
+ * Who already has a spectacles (ophthalmic) claim in the current or previous
+ * financial year — those people can't claim again until the FY after next
+ * (once in two financial years).
+ *
+ * Only bills that actually use money count: a settled line approved for 0 does
+ * not block. Bills saved before the `patient` column existed have no person
+ * on them; they are counted against SELF, the claimant.
+ */
+async function findBlockedSpectaclePatients(
+	tx: Tx,
+	who: { guestId?: string; ticketNumber?: string },
+	excludeClaimId?: string,
+	ref: Date = new Date(),
+): Promise<Patient[]> {
+	const { previousStart, end } = getFinancialYearBounds(ref);
+	// Same retiree = same Guest login OR the same ticket number (a second
+	// login for the same retiree must not reset the once-in-two-years rule).
+	const owners: Prisma.MedicalClaimWhereInput[] = [];
+	if (who.guestId) owners.push({ guestId: who.guestId });
+	if (who.ticketNumber) owners.push({ ticketNumber: who.ticketNumber });
+	if (!owners.length) return [];
+
+	const bills = await tx.medicalClaimBill.findMany({
+		where: {
+			claimHead: OPHTHALMIC_CLAIM_HEAD as any,
+			claim: {
+				OR: owners,
+				status: { in: [...SETTLED_CLAIM_STATUSES, ...HOLD_CLAIM_STATUSES] },
+				created_at: { gte: previousStart, lt: end },
+				...(excludeClaimId ? { id: { not: excludeClaimId } } : {}),
+			},
+		},
+		select: {
+			amount: true,
+			approved: true,
+			approvedClaimAmount: true,
+			patient: true,
+			claim: { select: { status: true } },
+		},
+	});
+
+	const blocked = new Set<Patient>();
+	for (const bill of bills) {
+		const isSettled = (SETTLED_CLAIM_STATUSES as readonly string[]).includes(
+			String(bill.claim.status),
+		);
+		if (countedBillAmount(bill, isSettled) <= 0) continue;
+		blocked.add(normalizePatient(bill.patient) ?? "SELF");
+	}
+	return [...blocked];
 }
 
 // Server-side only — never trust a client-submitted eligible/settled amount.
@@ -390,9 +486,15 @@ export async function computeMedicalClaimEligibility(
 		guestId?: string;
 		ticketNumber?: string;
 		excludeClaimId?: string;
+		/** The retiree's enrollment for the claim's financial year, when it has one. */
+		enrollmentId?: string | null;
+		/** Date that decides the financial year — the claim's created_at, or now at initiation. */
+		referenceDate?: Date;
 	} = {},
 ) {
 	const { guestId, ticketNumber, excludeClaimId } = options;
+	const enrollmentId = options.enrollmentId ?? undefined;
+	const referenceDate = options.referenceDate ?? new Date();
 
 	const eligibility = await tx.gradeEligibility.findUnique({
 		where: { grade },
@@ -405,12 +507,11 @@ export async function computeMedicalClaimEligibility(
 	// negative) instead of "not eligible yet".
 	if (!eligibility || eligibility.annualCap === null) return null;
 
-	const history: ClaimHistory = guestId
-		? await sumGuestClaimHistory(tx, guestId, excludeClaimId)
-		: {
-				settled: { standard: 0, hospitalisation: 0 },
-				held: { standard: 0, hospitalisation: 0 },
-			};
+	const history: ClaimHistory = await sumGuestClaimHistory(
+		tx,
+		{ guestId, enrollmentId, ref: referenceDate },
+		excludeClaimId,
+	);
 
 	let alreadySettled = history.settled.standard;
 
@@ -446,6 +547,20 @@ export async function computeMedicalClaimEligibility(
 			}
 		: null;
 
+	// EG sub-limits (dental, health check-up, spectacles). They sit INSIDE the
+	// regular bucket above, so the ₹75,000 total still applies on top of them.
+	const subLimits = isHospitalisationGrade(grade)
+		? buildSubLimits(
+				history.byHead,
+				await findBlockedSpectaclePatients(
+					tx,
+					{ guestId, ticketNumber },
+					excludeClaimId,
+					referenceDate,
+				),
+			)
+		: null;
+
 	return {
 		annualCap,
 		eligibleAmount,
@@ -453,6 +568,7 @@ export async function computeMedicalClaimEligibility(
 		inProgressAmount,
 		availableAmount,
 		hospitalisation,
+		subLimits,
 	};
 }
 
@@ -475,6 +591,9 @@ export async function getLiveEligibilityForClaim(
 		mobile: string | null;
 		grade: string | null;
 		ticketNumber: string | null;
+		enrollmentId?: string | null;
+		/** Decides the financial year; omitted = today. */
+		created_at?: Date | null;
 	},
 ): Promise<MedicalClaimEligibility | null> {
 	if (!claim.grade) return null;
@@ -492,6 +611,9 @@ export async function getLiveEligibilityForClaim(
 		guestId,
 		ticketNumber: claim.ticketNumber ?? undefined,
 		excludeClaimId: claim.id,
+		enrollmentId: claim.enrollmentId,
+		// A March claim resubmitted or approved in April is still a March claim.
+		referenceDate: claim.created_at ?? undefined,
 	});
 }
 
@@ -557,6 +679,11 @@ export function assertBillsWithinEligibility(
 			`Hospitalisation total ${formatInr(totals.hospitalisation)} exceeds the ${formatInr(availableAmount)} available.${hold}`,
 		);
 	}
+
+	// EG sub-limits: dental, health check-up, spectacles (inside the regular
+	// bucket checked above).
+	const subLimitProblem = evaluateSubLimits(bills, grade, eligibility.subLimits);
+	if (subLimitProblem) throw new ApiError(400, subLimitProblem);
 }
 
 // Resolves grade for a retiree at claim-initiation time, before any form
@@ -701,6 +828,8 @@ export const upsertMedicalClaimBills = async (
 			billName: bill.billName,
 			billDate: bill.billDate ? new Date(bill.billDate) : null,
 			amount: bill.amount,
+			// Who the bill is for. Spectacles are limited per person.
+			patient: normalizePatient(bill.patient),
 			s3Key,
 		};
 

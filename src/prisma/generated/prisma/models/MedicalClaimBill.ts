@@ -48,6 +48,7 @@ export type MedicalClaimBillMinAggregateOutputType = {
   remarks: string | null
   approved: boolean | null
   s3Key: string | null
+  patient: string | null
 }
 
 export type MedicalClaimBillMaxAggregateOutputType = {
@@ -62,6 +63,7 @@ export type MedicalClaimBillMaxAggregateOutputType = {
   remarks: string | null
   approved: boolean | null
   s3Key: string | null
+  patient: string | null
 }
 
 export type MedicalClaimBillCountAggregateOutputType = {
@@ -76,6 +78,8 @@ export type MedicalClaimBillCountAggregateOutputType = {
   remarks: number
   approved: number
   s3Key: number
+  patient: number
+  meta: number
   _all: number
 }
 
@@ -102,6 +106,7 @@ export type MedicalClaimBillMinAggregateInputType = {
   remarks?: true
   approved?: true
   s3Key?: true
+  patient?: true
 }
 
 export type MedicalClaimBillMaxAggregateInputType = {
@@ -116,6 +121,7 @@ export type MedicalClaimBillMaxAggregateInputType = {
   remarks?: true
   approved?: true
   s3Key?: true
+  patient?: true
 }
 
 export type MedicalClaimBillCountAggregateInputType = {
@@ -130,6 +136,8 @@ export type MedicalClaimBillCountAggregateInputType = {
   remarks?: true
   approved?: true
   s3Key?: true
+  patient?: true
+  meta?: true
   _all?: true
 }
 
@@ -231,6 +239,8 @@ export type MedicalClaimBillGroupByOutputType = {
   remarks: string | null
   approved: boolean
   s3Key: string | null
+  patient: string | null
+  meta: runtime.JsonValue | null
   _count: MedicalClaimBillCountAggregateOutputType | null
   _avg: MedicalClaimBillAvgAggregateOutputType | null
   _sum: MedicalClaimBillSumAggregateOutputType | null
@@ -268,6 +278,8 @@ export type MedicalClaimBillWhereInput = {
   remarks?: Prisma.StringNullableFilter<"MedicalClaimBill"> | string | null
   approved?: Prisma.BoolFilter<"MedicalClaimBill"> | boolean
   s3Key?: Prisma.StringNullableFilter<"MedicalClaimBill"> | string | null
+  patient?: Prisma.StringNullableFilter<"MedicalClaimBill"> | string | null
+  meta?: Prisma.JsonNullableFilter<"MedicalClaimBill">
   claim?: Prisma.XOR<Prisma.MedicalClaimScalarRelationFilter, Prisma.MedicalClaimWhereInput>
 }
 
@@ -283,6 +295,8 @@ export type MedicalClaimBillOrderByWithRelationInput = {
   remarks?: Prisma.SortOrderInput | Prisma.SortOrder
   approved?: Prisma.SortOrder
   s3Key?: Prisma.SortOrderInput | Prisma.SortOrder
+  patient?: Prisma.SortOrderInput | Prisma.SortOrder
+  meta?: Prisma.SortOrderInput | Prisma.SortOrder
   claim?: Prisma.MedicalClaimOrderByWithRelationInput
 }
 
@@ -301,6 +315,8 @@ export type MedicalClaimBillWhereUniqueInput = Prisma.AtLeast<{
   remarks?: Prisma.StringNullableFilter<"MedicalClaimBill"> | string | null
   approved?: Prisma.BoolFilter<"MedicalClaimBill"> | boolean
   s3Key?: Prisma.StringNullableFilter<"MedicalClaimBill"> | string | null
+  patient?: Prisma.StringNullableFilter<"MedicalClaimBill"> | string | null
+  meta?: Prisma.JsonNullableFilter<"MedicalClaimBill">
   claim?: Prisma.XOR<Prisma.MedicalClaimScalarRelationFilter, Prisma.MedicalClaimWhereInput>
 }, "id">
 
@@ -316,6 +332,8 @@ export type MedicalClaimBillOrderByWithAggregationInput = {
   remarks?: Prisma.SortOrderInput | Prisma.SortOrder
   approved?: Prisma.SortOrder
   s3Key?: Prisma.SortOrderInput | Prisma.SortOrder
+  patient?: Prisma.SortOrderInput | Prisma.SortOrder
+  meta?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.MedicalClaimBillCountOrderByAggregateInput
   _avg?: Prisma.MedicalClaimBillAvgOrderByAggregateInput
   _max?: Prisma.MedicalClaimBillMaxOrderByAggregateInput
@@ -338,6 +356,8 @@ export type MedicalClaimBillScalarWhereWithAggregatesInput = {
   remarks?: Prisma.StringNullableWithAggregatesFilter<"MedicalClaimBill"> | string | null
   approved?: Prisma.BoolWithAggregatesFilter<"MedicalClaimBill"> | boolean
   s3Key?: Prisma.StringNullableWithAggregatesFilter<"MedicalClaimBill"> | string | null
+  patient?: Prisma.StringNullableWithAggregatesFilter<"MedicalClaimBill"> | string | null
+  meta?: Prisma.JsonNullableWithAggregatesFilter<"MedicalClaimBill">
 }
 
 export type MedicalClaimBillCreateInput = {
@@ -351,6 +371,8 @@ export type MedicalClaimBillCreateInput = {
   remarks?: string | null
   approved?: boolean
   s3Key?: string | null
+  patient?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   claim: Prisma.MedicalClaimCreateNestedOneWithoutBillsInput
 }
 
@@ -366,6 +388,8 @@ export type MedicalClaimBillUncheckedCreateInput = {
   remarks?: string | null
   approved?: boolean
   s3Key?: string | null
+  patient?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type MedicalClaimBillUpdateInput = {
@@ -379,6 +403,8 @@ export type MedicalClaimBillUpdateInput = {
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   s3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   claim?: Prisma.MedicalClaimUpdateOneRequiredWithoutBillsNestedInput
 }
 
@@ -394,6 +420,8 @@ export type MedicalClaimBillUncheckedUpdateInput = {
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   s3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type MedicalClaimBillCreateManyInput = {
@@ -408,6 +436,8 @@ export type MedicalClaimBillCreateManyInput = {
   remarks?: string | null
   approved?: boolean
   s3Key?: string | null
+  patient?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type MedicalClaimBillUpdateManyMutationInput = {
@@ -421,6 +451,8 @@ export type MedicalClaimBillUpdateManyMutationInput = {
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   s3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type MedicalClaimBillUncheckedUpdateManyInput = {
@@ -435,6 +467,8 @@ export type MedicalClaimBillUncheckedUpdateManyInput = {
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   s3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type MedicalClaimBillListRelationFilter = {
@@ -459,6 +493,8 @@ export type MedicalClaimBillCountOrderByAggregateInput = {
   remarks?: Prisma.SortOrder
   approved?: Prisma.SortOrder
   s3Key?: Prisma.SortOrder
+  patient?: Prisma.SortOrder
+  meta?: Prisma.SortOrder
 }
 
 export type MedicalClaimBillAvgOrderByAggregateInput = {
@@ -478,6 +514,7 @@ export type MedicalClaimBillMaxOrderByAggregateInput = {
   remarks?: Prisma.SortOrder
   approved?: Prisma.SortOrder
   s3Key?: Prisma.SortOrder
+  patient?: Prisma.SortOrder
 }
 
 export type MedicalClaimBillMinOrderByAggregateInput = {
@@ -492,6 +529,7 @@ export type MedicalClaimBillMinOrderByAggregateInput = {
   remarks?: Prisma.SortOrder
   approved?: Prisma.SortOrder
   s3Key?: Prisma.SortOrder
+  patient?: Prisma.SortOrder
 }
 
 export type MedicalClaimBillSumOrderByAggregateInput = {
@@ -556,6 +594,8 @@ export type MedicalClaimBillCreateWithoutClaimInput = {
   remarks?: string | null
   approved?: boolean
   s3Key?: string | null
+  patient?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type MedicalClaimBillUncheckedCreateWithoutClaimInput = {
@@ -569,6 +609,8 @@ export type MedicalClaimBillUncheckedCreateWithoutClaimInput = {
   remarks?: string | null
   approved?: boolean
   s3Key?: string | null
+  patient?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type MedicalClaimBillCreateOrConnectWithoutClaimInput = {
@@ -612,6 +654,8 @@ export type MedicalClaimBillScalarWhereInput = {
   remarks?: Prisma.StringNullableFilter<"MedicalClaimBill"> | string | null
   approved?: Prisma.BoolFilter<"MedicalClaimBill"> | boolean
   s3Key?: Prisma.StringNullableFilter<"MedicalClaimBill"> | string | null
+  patient?: Prisma.StringNullableFilter<"MedicalClaimBill"> | string | null
+  meta?: Prisma.JsonNullableFilter<"MedicalClaimBill">
 }
 
 export type MedicalClaimBillCreateManyClaimInput = {
@@ -625,6 +669,8 @@ export type MedicalClaimBillCreateManyClaimInput = {
   remarks?: string | null
   approved?: boolean
   s3Key?: string | null
+  patient?: string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type MedicalClaimBillUpdateWithoutClaimInput = {
@@ -638,6 +684,8 @@ export type MedicalClaimBillUpdateWithoutClaimInput = {
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   s3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type MedicalClaimBillUncheckedUpdateWithoutClaimInput = {
@@ -651,6 +699,8 @@ export type MedicalClaimBillUncheckedUpdateWithoutClaimInput = {
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   s3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type MedicalClaimBillUncheckedUpdateManyWithoutClaimInput = {
@@ -664,6 +714,8 @@ export type MedicalClaimBillUncheckedUpdateManyWithoutClaimInput = {
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   s3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 
@@ -680,6 +732,8 @@ export type MedicalClaimBillSelect<ExtArgs extends runtime.Types.Extensions.Inte
   remarks?: boolean
   approved?: boolean
   s3Key?: boolean
+  patient?: boolean
+  meta?: boolean
   claim?: boolean | Prisma.MedicalClaimDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["medicalClaimBill"]>
 
@@ -695,6 +749,8 @@ export type MedicalClaimBillSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   remarks?: boolean
   approved?: boolean
   s3Key?: boolean
+  patient?: boolean
+  meta?: boolean
   claim?: boolean | Prisma.MedicalClaimDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["medicalClaimBill"]>
 
@@ -710,6 +766,8 @@ export type MedicalClaimBillSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   remarks?: boolean
   approved?: boolean
   s3Key?: boolean
+  patient?: boolean
+  meta?: boolean
   claim?: boolean | Prisma.MedicalClaimDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["medicalClaimBill"]>
 
@@ -725,9 +783,11 @@ export type MedicalClaimBillSelectScalar = {
   remarks?: boolean
   approved?: boolean
   s3Key?: boolean
+  patient?: boolean
+  meta?: boolean
 }
 
-export type MedicalClaimBillOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "claimId" | "claimHead" | "billNo" | "billName" | "billDate" | "amount" | "approvedClaimAmount" | "remarks" | "approved" | "s3Key", ExtArgs["result"]["medicalClaimBill"]>
+export type MedicalClaimBillOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "claimId" | "claimHead" | "billNo" | "billName" | "billDate" | "amount" | "approvedClaimAmount" | "remarks" | "approved" | "s3Key" | "patient" | "meta", ExtArgs["result"]["medicalClaimBill"]>
 export type MedicalClaimBillInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   claim?: boolean | Prisma.MedicalClaimDefaultArgs<ExtArgs>
 }
@@ -755,6 +815,8 @@ export type $MedicalClaimBillPayload<ExtArgs extends runtime.Types.Extensions.In
     remarks: string | null
     approved: boolean
     s3Key: string | null
+    patient: string | null
+    meta: runtime.JsonValue | null
   }, ExtArgs["result"]["medicalClaimBill"]>
   composites: {}
 }
@@ -1190,6 +1252,8 @@ export interface MedicalClaimBillFieldRefs {
   readonly remarks: Prisma.FieldRef<"MedicalClaimBill", 'String'>
   readonly approved: Prisma.FieldRef<"MedicalClaimBill", 'Boolean'>
   readonly s3Key: Prisma.FieldRef<"MedicalClaimBill", 'String'>
+  readonly patient: Prisma.FieldRef<"MedicalClaimBill", 'String'>
+  readonly meta: Prisma.FieldRef<"MedicalClaimBill", 'Json'>
 }
     
 
