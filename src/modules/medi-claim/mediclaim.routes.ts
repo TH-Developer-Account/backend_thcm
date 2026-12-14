@@ -4,6 +4,7 @@ import asyncHandler from "@shared/middleware/async.middleware";
 import {
   requireAuth,
   authorize,
+  requireAppAdministration,
 } from "@kernel/auth/auth.middleware";
 import { requireGuestAuth } from "@guest/guest.middleware";
 import { requireMedicalClaimAccessToken } from "./mediclaim.middleware";
@@ -33,6 +34,7 @@ import {
   importEnrollmentsHandler,
   createEnrollmentHandler,
   updateEnrollmentHandler,
+  changeEnrollmentContactHandler,
   initiateEnrollmentHandler,
   previewInitiateAllHandler,
   initiateAllEnrollmentsHandler,
@@ -42,6 +44,8 @@ import {
 const router = Router();
 export const APP_KEY = "MEDICAL_CLAIM";
 const MODULE = "MEDICAL_CLAIM_INITIATION";
+// The retiree list (add, import, edit, initiate): HR and administrators.
+const ENROLLMENT_MODULE = "MEDICAL_CLAIM_ENROLLMENT";
 
 const upload = multer({ storage: multer.memoryStorage() });
 
@@ -89,50 +93,57 @@ router.get(
 router.get(
   "/enrollments",
   requireAuth,
-  authorize(APP_KEY, MODULE, "read"),
+  authorize(APP_KEY, ENROLLMENT_MODULE, "read"),
   asyncHandler(listEnrollmentsHandler),
 );
 router.get(
   "/enrollments/initiate-all/preview",
   requireAuth,
-  authorize(APP_KEY, MODULE, "read"),
+  authorize(APP_KEY, ENROLLMENT_MODULE, "read"),
   asyncHandler(previewInitiateAllHandler),
 );
 router.get(
   "/enrollments/initiate-all/:jobId",
   requireAuth,
-  authorize(APP_KEY, MODULE, "read"),
+  authorize(APP_KEY, ENROLLMENT_MODULE, "read"),
   asyncHandler(getInitiateAllStatusHandler),
 );
 router.post(
   "/enrollments/import",
   requireAuth,
-  authorize(APP_KEY, MODULE, "write"),
+  authorize(APP_KEY, ENROLLMENT_MODULE, "write"),
   upload.single("file"),
   asyncHandler(importEnrollmentsHandler),
 );
 router.post(
   "/enrollments/initiate-all",
   requireAuth,
-  authorize(APP_KEY, MODULE, "write"),
+  authorize(APP_KEY, ENROLLMENT_MODULE, "write"),
   asyncHandler(initiateAllEnrollmentsHandler),
 );
 router.post(
   "/enrollments",
   requireAuth,
-  authorize(APP_KEY, MODULE, "write"),
+  authorize(APP_KEY, ENROLLMENT_MODULE, "write"),
   asyncHandler(createEnrollmentHandler),
 );
 router.patch(
   "/enrollments/:id",
   requireAuth,
-  authorize(APP_KEY, MODULE, "write"),
+  authorize(APP_KEY, ENROLLMENT_MODULE, "write"),
   asyncHandler(updateEnrollmentHandler),
+);
+// Exception to the email / mobile lock: administrators only.
+router.post(
+  "/enrollments/:id/contact",
+  requireAuth,
+  requireAppAdministration(async () => APP_KEY),
+  asyncHandler(changeEnrollmentContactHandler),
 );
 router.post(
   "/enrollments/:id/initiate",
   requireAuth,
-  authorize(APP_KEY, MODULE, "write"),
+  authorize(APP_KEY, ENROLLMENT_MODULE, "write"),
   asyncHandler(initiateEnrollmentHandler),
 );
 

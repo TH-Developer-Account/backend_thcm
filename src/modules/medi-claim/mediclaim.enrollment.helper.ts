@@ -155,16 +155,22 @@ export function missingRequiredColumns(headers: string[]): string[] {
 		missing.push("ticketNumber");
 	if (!FIELD_ALIASES.employeeName.some((alias) => present.has(alias)))
 		missing.push("employeeName");
+	for (const field of ["grade", "email", "mobile"] as const) {
+		if (!FIELD_ALIASES[field].some((alias) => present.has(alias)))
+			missing.push(field);
+	}
 	return missing;
 }
 
 const NAME_PATTERN = /^[\p{L}][\p{L} .'-]*$/u;
 const TICKET_PATTERN = /^[A-Z0-9-]{2,30}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GRADE_PATTERN = /^[A-Z0-9][A-Z0-9 -]{0,19}$/;
 
 /**
- * Validates one sheet row. Only ticketNumber and employeeName are mandatory;
- * every other cell is optional but, if filled, must be well-formed.
+ * Validates one sheet row. Ticket number, name, grade, email and mobile are
+ * mandatory (a retiree can't be initiated without them); every other cell is
+ * optional but, if filled, must be well-formed.
  * `warnings` never block the row.
  */
 export function validateEnrollmentRow(raw: Record<string, string>): {
@@ -198,16 +204,31 @@ export function validateEnrollmentRow(raw: Record<string, string>): {
 		});
 	}
 
+	const gradeText = pick(raw, "grade").toUpperCase();
+	if (!gradeText) {
+		errors.push({ field: "grade", message: "Grade is required" });
+	} else if (!GRADE_PATTERN.test(gradeText)) {
+		errors.push({
+			field: "grade",
+			message: "Grade may only contain letters, numbers, spaces and hyphens",
+		});
+	}
+
 	const emailText = normalizeEmail(pick(raw, "email"));
 	let email: string | null = null;
-	if (emailText) {
-		if (EMAIL_PATTERN.test(emailText)) email = emailText;
-		else errors.push({ field: "email", message: "Invalid email format" });
+	if (!emailText) {
+		errors.push({ field: "email", message: "Email is required" });
+	} else if (EMAIL_PATTERN.test(emailText)) {
+		email = emailText;
+	} else {
+		errors.push({ field: "email", message: "Invalid email format" });
 	}
 
 	const mobileText = pick(raw, "mobile");
 	let mobile: string | null = null;
-	if (mobileText) {
+	if (!mobileText) {
+		errors.push({ field: "mobile", message: "Mobile is required" });
+	} else {
 		mobile = normalizeMobile(mobileText);
 		if (!mobile) {
 			errors.push({
@@ -257,7 +278,7 @@ export function validateEnrollmentRow(raw: Record<string, string>): {
 		values: {
 			ticketNumber,
 			employeeName,
-			grade: pick(raw, "grade").toUpperCase() || null,
+			grade: gradeText,
 			location: pick(raw, "location") || null,
 			email,
 			mobile,
@@ -345,11 +366,13 @@ export function deriveEnrollmentStatus(claimStatuses: string[]): EnrollmentListS
 /** What is missing before this retiree can be initiated (empty = ready). */
 export function missingForInitiation(row: {
 	employeeName?: string | null;
+	grade?: string | null;
 	email?: string | null;
 	mobile?: string | null;
 }): string[] {
 	const missing: string[] = [];
 	if (!row.employeeName) missing.push("name");
+	if (!row.grade) missing.push("grade");
 	if (!row.email) missing.push("email");
 	if (!row.mobile) missing.push("mobile");
 	return missing;

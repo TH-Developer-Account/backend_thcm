@@ -15,6 +15,7 @@ import {
 import { getYearEndState } from "./mediclaim.yearEnd";
 import {
 	assertImportableFinancialYear,
+	changeEnrollmentContact,
 	importEnrollmentRows,
 	initiateEnrollment,
 	listEnrollments,
@@ -229,6 +230,30 @@ export const updateEnrollmentHandler = async (
 		}
 
 		const updated = await updateEnrollment(String(req.params.id), workspaceId, patch);
+		res.status(200).json({ success: true, data: updated });
+	} catch (error) {
+		next(error);
+	}
+};
+
+// POST /medi-claim/enrollments/:id/contact   { email?, mobile?, reason }
+// Administrators only (route guard): corrects a locked email / mobile.
+export const changeEnrollmentContactHandler = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const userId = requireUser(req);
+		const workspaceId = await resolveWorkspaceId(userId);
+		const updated = await changeEnrollmentContact({
+			id: String(req.params.id),
+			workspaceId,
+			userId,
+			email: req.body?.email ? String(req.body.email) : null,
+			mobile: req.body?.mobile ? String(req.body.mobile) : null,
+			reason: String(req.body?.reason ?? ""),
+		});
 		res.status(200).json({ success: true, data: updated });
 	} catch (error) {
 		next(error);

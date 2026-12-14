@@ -37,9 +37,13 @@ import { APP_KEY } from "./mediclaim.routes";
 //
 // Uniqueness (per workspace + financial year):
 //   ticketNumber — one row per retiree (re-upload updates it)
-//   mobile       — one retiree per mobile (the Guest login key; never changes)
-//   email        — NOT unique: retirees change email, and the claim link goes
-//                  to the current one
+//   mobile       — one retiree per mobile (the Guest login key)
+//   email        — NOT unique within the list
+//
+// Email and mobile can be corrected freely until a claim is started for the
+// retiree. After that they are locked: the retiree's guest login and claim
+// link depend on them. An administrator can still change them, with a reason
+// (changeEnrollmentContact below).
 // ─────────────────────────────────────────────────────────────────────────────
 
 type Tx = Prisma.TransactionClient;
@@ -47,6 +51,13 @@ type Tx = Prisma.TransactionClient;
 const SETTLED = ["APPROVED", "CLOSED"];
 const HELD = ["IN_PROGRESS", "CLARIFICATION_REQUESTED"];
 const OPEN_FOR_LINK = "AWAITING_EX_EMPLOYEE";
+
+const LOCKED_CONTACT_MESSAGE =
+	"Email and mobile can't be changed once a claim has been started for this retiree. Ask an administrator if it must be corrected.";
+
+/** A claim has been started for this retiree (the contact details are now locked). */
+const hasStartedClaims = async (tx: Tx, enrollmentId: string): Promise<boolean> =>
+	(await tx.medicalClaim.count({ where: { enrollmentId } })) > 0;
 
 const isUniqueViolation = (error: unknown): boolean =>
 	(error as { code?: string } | null)?.code === "P2002";
@@ -108,12 +119,17 @@ export async function saveEnrollmentRow(params: {
 						`Mobile ${values.mobile} already belongs to ${holder.ticketNumber} (${holder.employeeName}) on this list.`,
 					);
 				}
-				if (existing?.mobile && existing.mobile !== values.mobile) {
-					throw new ApiError(
-						409,
-						`Mobile can't be changed once set (currently ${existing.mobile}).`,
-					);
-				}
+			}
+
+			// Locked once a claim has been started (an administrator can still
+			// change them from the list).
+			if (
+				existing &&
+				((values.mobile && existing.mobile && values.mobile !== existing.mobile) ||
+					(values.email && existing.email && values.email !== existing.email)) &&
+				(await hasStartedClaims(tx, existing.id))
+			) {
+				throw new ApiError(409, LOCKED_CONTACT_MESSAGE);
 			}
 
 			// Soft checks — reported, never blocking.
@@ -183,15 +199,6 @@ export async function saveEnrollmentRow(params: {
 				where: { id: existing.id },
 				data: shared,
 			});
-
-			// The retiree's link goes to the current email: a claim still waiting
-			// on them follows an email change.
-			if (values.email && values.email !== existing.email) {
-				await tx.medicalClaim.updateMany({
-					where: { enrollmentId: existing.id, status: OPEN_FOR_LINK },
-					data: { email: values.email },
-				});
-			}
 
 			return { id: existing.id, status: "updated" as const, warnings };
 		});
@@ -385,23 +392,35 @@ export async function updateEnrollment(
 		if (patch.spousePremiumAmount !== undefined)
 			data.spousePremiumAmount = patch.spousePremiumAmount;
 
+		if (patch.grade !== undefined && !data.grade)
+			throw new ApiError(400, "Grade is required");
+
 		let newEmail: string | null | undefined;
 		if (patch.email !== undefined) {
 			newEmail = patch.email ? normalizeEmail(patch.email) : null;
-			if (newEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail))
+			if (!newEmail) throw new ApiError(400, "Email is required");
+			if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail))
 				throw new ApiError(400, "Invalid email format");
-			data.email = newEmail;
+			if (newEmail !== existing.email) {
+				if (await hasStartedClaims(tx, id))
+					throw new ApiError(409, LOCKED_CONTACT_MESSAGE);
+				data.email = newEmail;
+			}
 		}
 
 		if (patch.mobile !== undefined && patch.mobile !== existing.mobile) {
-			if (existing.mobile)
-				throw new ApiError(
-					409,
-					`Mobile can't be changed once set (currently ${existing.mobile}).`,
-				);
 			const mobile = patch.mobile ? normalizeMobile(patch.mobile) : null;
-			if (patch.mobile && !mobile)
-				throw new ApiError(400, "Mobile must be a 10-digit Indian number starting with 6-9");
+			if (!mobile)
+				throw new ApiError(
+					400,
+					patch.mobile
+						? "Mobile must be a 10-digit Indian number starting with 6-9"
+						: "Mobile is required",
+				);
+			if (mobile !== existing.mobile) {
+				if (await hasStartedClaims(tx, id))
+					throw new ApiError(409, LOCKED_CONTACT_MESSAGE);
+			}
 			if (mobile) {
 				const holder = await tx.medicalInsuranceEnrollment.findFirst({
 					where: {
@@ -419,22 +438,121 @@ export async function updateEnrollment(
 		}
 
 		try {
-			const updated = await tx.medicalInsuranceEnrollment.update({
+			return await tx.medicalInsuranceEnrollment.update({
 				where: { id },
 				data,
 			});
-			if (newEmail && newEmail !== existing.email) {
-				await tx.medicalClaim.updateMany({
-					where: { enrollmentId: id, status: OPEN_FOR_LINK },
-					data: { email: newEmail },
-				});
-			}
-			return updated;
 		} catch (error) {
 			if (isUniqueViolation(error))
 				throw new ApiError(409, "That mobile is already on this year's list.");
 			throw error;
 		}
+	});
+}
+
+// ── administrator: correct a locked email / mobile ───────────────────────────
+
+/**
+ * The exception to the lock: an administrator corrects a retiree's email and/or
+ * mobile after a claim was started. It keeps everything that depends on them in
+ * step: the retiree's guest login (mobile + email), every claim of this retiree
+ * on the list, and the audit trail. A claim still waiting for the retiree is
+ * emailed again by "Re-send link" afterwards.
+ */
+export async function changeEnrollmentContact(params: {
+	id: string;
+	workspaceId: string;
+	userId: string;
+	email?: string | null;
+	mobile?: string | null;
+	reason: string;
+}) {
+	const { id, workspaceId, userId } = params;
+	const reason = params.reason.trim();
+	if (reason.length < 3) throw new ApiError(400, "Please give a reason (at least 3 characters)");
+
+	return prisma.$transaction(async (tx) => {
+		const existing = await tx.medicalInsuranceEnrollment.findFirst({
+			where: { id, workspaceId },
+		});
+		if (!existing) throw new ApiError(404, "Enrollment not found");
+
+		const email = params.email ? normalizeEmail(params.email) : existing.email;
+		if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+			throw new ApiError(400, "Enter a valid email");
+		const mobile = params.mobile ? normalizeMobile(params.mobile) : existing.mobile;
+		if (!mobile)
+			throw new ApiError(400, "Mobile must be a 10-digit Indian number starting with 6-9");
+
+		if (email === existing.email && mobile === existing.mobile)
+			throw new ApiError(400, "Nothing to change");
+
+		if (mobile !== existing.mobile) {
+			const holder = await tx.medicalInsuranceEnrollment.findFirst({
+				where: {
+					workspaceId,
+					financialYear: existing.financialYear,
+					mobile,
+					NOT: { id },
+				},
+				select: { ticketNumber: true },
+			});
+			if (holder)
+				throw new ApiError(409, `Mobile ${mobile} already belongs to ${holder.ticketNumber}.`);
+		}
+
+		// The retiree's guest login follows the change.
+		const claims = await tx.medicalClaim.findMany({
+			where: { enrollmentId: id },
+			orderBy: { created_at: "desc" },
+			select: { id: true, guestId: true },
+		});
+		const guestId = claims.find((claim) => claim.guestId)?.guestId ?? null;
+		if (guestId) {
+			if (mobile !== existing.mobile) {
+				const other = await tx.guest.findFirst({
+					where: { mobile, NOT: { id: guestId } },
+					select: { id: true },
+				});
+				if (other)
+					throw new ApiError(409, `Mobile ${mobile} is already used by another login.`);
+			}
+			if (email !== existing.email) {
+				const other = await tx.guest.findFirst({
+					where: { email, NOT: { id: guestId } },
+					select: { id: true },
+				});
+				if (other)
+					throw new ApiError(409, `Email ${email} is already used by another login.`);
+			}
+			await tx.guest.update({ where: { id: guestId }, data: { mobile, email } });
+		}
+
+		const updated = await tx.medicalInsuranceEnrollment.update({
+			where: { id },
+			data: { email, mobile },
+		});
+		await tx.medicalClaim.updateMany({
+			where: { enrollmentId: id },
+			data: { email, mobile },
+		});
+
+		if (claims[0]) {
+			await tx.activityLog.create({
+				data: {
+					subjectType: APP_KEY as never,
+					subjectId: claims[0].id,
+					actorId: userId,
+					action: "MEDICAL_RETIREE_CONTACT_CHANGED",
+					metadata: {
+						reason,
+						from: { email: existing.email, mobile: existing.mobile },
+						to: { email, mobile },
+					},
+				},
+			});
+		}
+		return updated;
 	});
 }
 
