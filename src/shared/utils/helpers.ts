@@ -36,3 +36,32 @@ export const businessPartnerSelect = {
   officeType: true,
   vendorCode: true,
 } satisfies Prisma.BusinessPartnerSelect;
+
+// India has a single fixed UTC+5:30 offset (no DST), so this is a plain
+// constant rather than a timezone-library lookup.
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+// getCurrentFiscalYear
+//
+// Returns the current fiscal year as "YYYY-YY" (e.g. "2026-27") — the same
+// string shape already stored in BudgetMaster.fiscal_year and used as the
+// placeholder on the Budget Master admin form (masters.config.ts). Boundary
+// is April-March, the same boundary already documented on
+// BudgetMaster.isActive in schema.prisma ("Flips false once this fiscal
+// year's window closes (default boundary: April–March)").
+//
+// Computed in India time regardless of the server's own timezone — same
+// reasoning as dealerAuditDeadline.job.ts's endOfDayIndia/indiaDate: a
+// server running in UTC (or anywhere else) must not misjudge which fiscal
+// year it is for the few hours around midnight IST on the April 1
+// boundary. Pure and parameter-free by default so callers (e.g.
+// getMasterData) can just call it, but accepts an explicit `ref` for
+// testing.
+export function getCurrentFiscalYear(ref: Date = new Date()): string {
+  const ist = new Date(ref.getTime() + IST_OFFSET_MS);
+  const year = ist.getUTCFullYear();
+  const month = ist.getUTCMonth(); // 0-indexed; 3 = April
+  const startYear = month >= 3 ? year : year - 1;
+  const endYear = String(startYear + 1);
+  return `${startYear}-${endYear}`;
+}

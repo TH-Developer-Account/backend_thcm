@@ -1,6 +1,7 @@
 // backend - controller
 import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
+import { getCurrentFiscalYear } from "@shared/utils/helpers";
 
 import { Prisma, ProductType } from "../../prisma/generated/prisma/client";
 import { Request, Response, NextFunction } from "express";
@@ -91,7 +92,8 @@ export const getMasterData = async (req: Request, res: Response) => {
       // hide a past fiscal year's budgets from the admin screen, where they
       // still need to be visible (to edit/reactivate). isActive is returned
       // as a field instead; the EPC-side dropdown filters it out client-side,
-      // the same way it already filters budget options by zone.
+      // the same way it already filters budget options by zone — and, as of
+      // this pass, by fiscal year too (see currentFiscalYear below).
       prisma.budgetMaster.findMany({
         select: {
           id: true,
@@ -161,6 +163,13 @@ export const getMasterData = async (req: Request, res: Response) => {
     });
 
     res.json({
+      // ✅ NEW — "YYYY-YYYY" (e.g. "2026-2027"), same shape as
+      // budgetMasters[].fiscalYear below, so a consumer can filter the
+      // list with a plain string compare (fiscalYear === currentFiscalYear)
+      // instead of re-deriving "what's the current fiscal year" itself.
+      // See shared/utils/helpers.ts's getCurrentFiscalYear for the
+      // Apr-Mar boundary and IST-safety rationale.
+      currentFiscalYear: getCurrentFiscalYear(),
       regions: zoneOptions,
       branches: formatOptions(branches, {
         label: (b) => b.branch_name,

@@ -40,8 +40,7 @@ export const assertCanMutateTemplate = (
 ) => {
   if (caller.isSuperAdmin) return;
 
-  const isOwnUserTemplate =
-    template.ownerType === "USER" && template.created_by_id === caller.userId;
+  const isOwnUserTemplate = template.created_by_id === caller.userId;
 
   if (!isOwnUserTemplate) {
     throw new ApiError(

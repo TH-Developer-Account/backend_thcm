@@ -7,9 +7,11 @@
 //   - true  → ConSite's bulk paginated fetch (machineTelemetryConSiteSync),
 //             filtered down to this machine's serials via its existing
 //             SyncOptions.machineSerialNumber.
-//   - false/null → the original per-machine C4C fetch
-//             (machineTelemetryC4CSync), same filtering mechanism — this
-//             sync was NOT deleted; InSite machines still need it.
+//   - false/null → InSite's bulk paginated fetch
+//             (machineTelemetryInsiteSync), same filtering mechanism.
+//             This used to be the old per-machine C4C fetch
+//             (machineTelemetryC4CSync.service.ts) — replaced entirely now
+//             that InSite has a real bulk endpoint, same shape as ConSite's.
 //
 // Both sub-syncs write into the same MachineTelemetry table; this module
 // just orchestrates which machines go to which one and merges the two
@@ -23,9 +25,9 @@ import {
   SyncSummary as ConSiteSyncSummary,
 } from "./machineTelemetryConSiteSync.service";
 import {
-  runC4CSync,
-  SyncSummary as C4CSyncSummary,
-} from "./machineTelemetryC4CSync.service";
+  runInsiteSync,
+  SyncSummary as InsiteSyncSummary,
+} from "./machineTelemetryInsiteSync.service";
 
 export type CombinedSyncSummary = {
   total: number;
@@ -33,10 +35,10 @@ export type CombinedSyncSummary = {
   failed: number;
   failedSerialNumbers: string[];
   consite: ConSiteSyncSummary;
-  insite: C4CSyncSummary;
+  insite: InsiteSyncSummary;
 };
 
-const EMPTY_SUMMARY: ConSiteSyncSummary | C4CSyncSummary = {
+const EMPTY_SUMMARY: ConSiteSyncSummary | InsiteSyncSummary = {
   total: 0,
   succeeded: 0,
   failed: 0,
@@ -73,7 +75,7 @@ export async function runMachineTelemetrySync(
 
   // Anything not confirmed ConSite — including isConsiteMachine: null for
   // a key-account machine that hasn't been classified yet — goes to the
-  // InSite/C4C path. Run scripts/classifyMachineTelematicsSource.ts to
+  // InSite path. Run scripts/classifyMachineTelematicsSource.ts to
   // clear any remaining nulls; this is just the safe default in the
   // meantime, not silent data loss either way (every key-account machine
   // lands in exactly one of the two groups).
@@ -90,17 +92,20 @@ export async function runMachineTelemetrySync(
   // other's actual execution: it keeps running in the background
   // (unawaited, unobserved, its eventual result or error simply discarded),
   // since JS promises aren't cancellable. That's a real incident we hit —
-  // ConSite threw fast, InSite's thousands of in-flight C4C calls kept
-  // going with nobody watching, and the job was already reported "failed"
-  // before InSite even finished. allSettled waits for both no matter what,
-  // so we always see both outcomes and never orphan one mid-flight.
+  // ConSite threw fast, InSite's thousands of in-flight calls (from the
+  // old per-machine C4C path) kept going with nobody watching, and the job
+  // was already reported "failed" before InSite even finished. allSettled
+  // waits for both no matter what, so we always see both outcomes and
+  // never orphan one mid-flight. This reasoning still holds even now that
+  // InSite is bulk-paginated rather than per-machine — a bulk fetch can
+  // still be slow or throw mid-pagination.
   const [consiteResult, insiteResult] = await Promise.allSettled([
     consiteSerialNumbers.length > 0
       ? runConSiteSync({ machineSerialNumber: consiteSerialNumbers })
       : Promise.resolve(EMPTY_SUMMARY as ConSiteSyncSummary),
     insiteSerialNumbers.length > 0
-      ? runC4CSync({ machineSerialNumber: insiteSerialNumbers })
-      : Promise.resolve(EMPTY_SUMMARY as C4CSyncSummary),
+      ? runInsiteSync({ machineSerialNumber: insiteSerialNumbers })
+      : Promise.resolve(EMPTY_SUMMARY as InsiteSyncSummary),
   ]);
 
   const consiteOutcome = resolveOutcome(consiteResult, consiteSerialNumbers);
@@ -169,12 +174,12 @@ export async function runMachineTelemetrySync(
 // machine count regardless of which side (if any) threw, and the caller
 // still gets the error itself to log/decide what to do with.
 
-type SyncOutcome<T extends ConSiteSyncSummary | C4CSyncSummary> = {
+type SyncOutcome<T extends ConSiteSyncSummary | InsiteSyncSummary> = {
   summary: T;
   error: Error | null;
 };
 
-function resolveOutcome<T extends ConSiteSyncSummary | C4CSyncSummary>(
+function resolveOutcome<T extends ConSiteSyncSummary | InsiteSyncSummary>(
   result: PromiseSettledResult<T>,
   serialNumbers: string[],
 ): SyncOutcome<T> {
