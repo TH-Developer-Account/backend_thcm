@@ -22,6 +22,7 @@ import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
 import { activeWorkflowInclude } from "@shared/utils/contants";
 import { notifyGuestOfClarification } from "@medi-claim/mediclaim.helper";
+import { computeFactoryAuditClassification } from "@factoryAudit/factoryAudit.helper";
 import { runEventProposalFinalApprovalHooks } from "@map/crf/services/crfOrder.services";
 import { notifyCppApproved } from "@cpp/cpp.mail";
 // NOTE: path alias guessed by analogy with the CRF import directly above —
@@ -31,11 +32,11 @@ import { notifyCppApproved } from "@cpp/cpp.mail";
 import { runHandoutFinalApprovalHook } from "@modules/handouts/handoutsDecision.services";
 
 import {
-	Prisma,
-	WorkflowSubjectType,
-	WorkflowStatus,
-	ApprovalStatus,
-	StageStatus,
+  Prisma,
+  WorkflowSubjectType,
+  WorkflowStatus,
+  ApprovalStatus,
+  StageStatus,
 } from "../../prisma/generated/prisma/client";
 import { sendReportMail } from "@dealerAudit/dealerAuditReport.service";
 import logger from "@shared/utils/logger";
@@ -60,81 +61,81 @@ import logger from "@shared/utils/logger";
 // ─────────────────────────────────────────────────────────────────────────────
 
 const ownerIdResolvers: Record<
-	WorkflowSubjectType,
-	(subjectId: string) => Promise<string | null>
+  WorkflowSubjectType,
+  (subjectId: string) => Promise<string | null>
 > = {
-	EVENT_PROPOSAL: async (subjectId) => {
-		const epc = await prisma.eventProposal.findUnique({
-			where: { id: subjectId },
-			select: { created_by_id: true },
-		});
-		return epc?.created_by_id ?? null;
-	},
-	VENDOR_ONBOARDING: async (subjectId) => {
-		const onboarding = await prisma.vendorOnboarding.findUnique({
-			where: { id: subjectId },
-			select: { initiatedById: true },
-		});
-		return onboarding?.initiatedById ?? null;
-	},
+  EVENT_PROPOSAL: async (subjectId) => {
+    const epc = await prisma.eventProposal.findUnique({
+      where: { id: subjectId },
+      select: { created_by_id: true },
+    });
+    return epc?.created_by_id ?? null;
+  },
+  VENDOR_ONBOARDING: async (subjectId) => {
+    const onboarding = await prisma.vendorOnboarding.findUnique({
+      where: { id: subjectId },
+      select: { initiatedById: true },
+    });
+    return onboarding?.initiatedById ?? null;
+  },
 
-	MEDICAL_CLAIM: async (subjectId) => {
-		const claim = await prisma.medicalClaim.findUnique({
-			where: { id: subjectId },
-			select: { initiatedById: true },
-		});
-		return claim?.initiatedById ?? null;
-	},
+  MEDICAL_CLAIM: async (subjectId) => {
+    const claim = await prisma.medicalClaim.findUnique({
+      where: { id: subjectId },
+      select: { initiatedById: true },
+    });
+    return claim?.initiatedById ?? null;
+  },
 
-	// The reviewer proposes the approval workflow, so anything an approver
-	// sends back goes to the reviewer.
-	DEALER_AUDIT_INSTANCE: async (subjectId) => {
-		const audit = await prisma.dealerAuditInstance.findUnique({
-			where: { id: subjectId },
-			select: { reviewerId: true },
-		});
-		return audit?.reviewerId ?? null;
-	},
+  // The reviewer proposes the approval workflow, so anything an approver
+  // sends back goes to the reviewer.
+  DEALER_AUDIT_INSTANCE: async (subjectId) => {
+    const audit = await prisma.dealerAuditInstance.findUnique({
+      where: { id: subjectId },
+      select: { reviewerId: true },
+    });
+    return audit?.reviewerId ?? null;
+  },
 
-	FACTORY_AUDIT_INSTANCE: async (subjectId) => {
-		const audit = await prisma.factoryAuditInstance.findUnique({
-			where: { id: subjectId },
-			select: { createdByUserId: true },
-		});
-		return audit?.createdByUserId ?? null;
-	},
+  FACTORY_AUDIT_INSTANCE: async (subjectId) => {
+    const audit = await prisma.factoryAuditInstance.findUnique({
+      where: { id: subjectId },
+      select: { createdByUserId: true },
+    });
+    return audit?.createdByUserId ?? null;
+  },
 
-	CPP_REQUEST: async (subjectId) => {
-		const row = await prisma.cppRequest.findUnique({
-			where: { id: subjectId },
-			select: { initiatedById: true },
-		});
-		return row?.initiatedById ?? null;
-	},
-	HANDOUT_REQUEST: async (subjectId) => {
-		const handout = await prisma.handoutRequest.findUnique({
-			where: { id: subjectId },
-			select: { requestedById: true },
-		});
-		return handout?.requestedById ?? null;
-	},
+  CPP_REQUEST: async (subjectId) => {
+    const row = await prisma.cppRequest.findUnique({
+      where: { id: subjectId },
+      select: { initiatedById: true },
+    });
+    return row?.initiatedById ?? null;
+  },
+  HANDOUT_REQUEST: async (subjectId) => {
+    const handout = await prisma.handoutRequest.findUnique({
+      where: { id: subjectId },
+      select: { requestedById: true },
+    });
+    return handout?.requestedById ?? null;
+  },
 };
 
 export async function getSubjectOwnerId(
-	subjectType: WorkflowSubjectType,
-	subjectId: string,
+  subjectType: WorkflowSubjectType,
+  subjectId: string,
 ): Promise<string> {
-	const resolver = ownerIdResolvers[subjectType];
-	if (!resolver) {
-		throw new ApiError(400, `Unknown workflow subject type "${subjectType}"`);
-	}
+  const resolver = ownerIdResolvers[subjectType];
+  if (!resolver) {
+    throw new ApiError(400, `Unknown workflow subject type "${subjectType}"`);
+  }
 
-	const ownerId = await resolver(subjectId);
-	if (!ownerId) {
-		throw new ApiError(404, `${subjectType} not found for id "${subjectId}"`);
-	}
+  const ownerId = await resolver(subjectId);
+  if (!ownerId) {
+    throw new ApiError(404, `${subjectType} not found for id "${subjectId}"`);
+  }
 
-	return ownerId;
+  return ownerId;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -151,57 +152,57 @@ export async function getSubjectOwnerId(
 // ─────────────────────────────────────────────────────────────────────────────
 
 const subjectResolvers: Record<
-	WorkflowSubjectType,
-	(subjectId: string) => Promise<Record<string, unknown> | null>
+  WorkflowSubjectType,
+  (subjectId: string) => Promise<Record<string, unknown> | null>
 > = {
-	EVENT_PROPOSAL: (subjectId) =>
-		prisma.eventProposal.findUnique({ where: { id: subjectId } }),
+  EVENT_PROPOSAL: (subjectId) =>
+    prisma.eventProposal.findUnique({ where: { id: subjectId } }),
 
-	VENDOR_ONBOARDING: (subjectId) =>
-		prisma.vendorOnboarding.findUnique({ where: { id: subjectId } }),
+  VENDOR_ONBOARDING: (subjectId) =>
+    prisma.vendorOnboarding.findUnique({ where: { id: subjectId } }),
 
-	MEDICAL_CLAIM: (subjectId) =>
-		prisma.medicalClaim.findUnique({ where: { id: subjectId } }),
+  MEDICAL_CLAIM: (subjectId) =>
+    prisma.medicalClaim.findUnique({ where: { id: subjectId } }),
 
-	DEALER_AUDIT_INSTANCE: (subjectId) =>
-		prisma.dealerAuditInstance.findUnique({ where: { id: subjectId } }),
+  DEALER_AUDIT_INSTANCE: (subjectId) =>
+    prisma.dealerAuditInstance.findUnique({ where: { id: subjectId } }),
 
-	FACTORY_AUDIT_INSTANCE: (subjectId) =>
-		prisma.factoryAuditInstance.findUnique({ where: { id: subjectId } }),
+  FACTORY_AUDIT_INSTANCE: (subjectId) =>
+    prisma.factoryAuditInstance.findUnique({ where: { id: subjectId } }),
 
-	CPP_REQUEST: (subjectId) =>
-		prisma.cppRequest.findUnique({ where: { id: subjectId } }),
+  CPP_REQUEST: (subjectId) =>
+    prisma.cppRequest.findUnique({ where: { id: subjectId } }),
 
-	HANDOUT_REQUEST: (subjectId) =>
-		prisma.handoutRequest.findUnique({ where: { id: subjectId } }),
+  HANDOUT_REQUEST: (subjectId) =>
+    prisma.handoutRequest.findUnique({ where: { id: subjectId } }),
 };
 
 export async function findSubjectById(
-	subjectType: WorkflowSubjectType,
-	subjectId: string,
+  subjectType: WorkflowSubjectType,
+  subjectId: string,
 ): Promise<Record<string, unknown>> {
-	const resolver = subjectResolvers[subjectType];
-	if (!resolver) {
-		throw new ApiError(400, `Unknown workflow subject type "${subjectType}"`);
-	}
+  const resolver = subjectResolvers[subjectType];
+  if (!resolver) {
+    throw new ApiError(400, `Unknown workflow subject type "${subjectType}"`);
+  }
 
-	const subject = await resolver(subjectId);
-	if (!subject) {
-		throw new ApiError(404, `${subjectType} not found for id "${subjectId}"`);
-	}
+  const subject = await resolver(subjectId);
+  if (!subject) {
+    throw new ApiError(404, `${subjectType} not found for id "${subjectId}"`);
+  }
 
-	return subject;
+  return subject;
 }
 
 export async function getActiveWorkflowForSubject(
-	subjectType: WorkflowSubjectType,
-	subjectId: string,
+  subjectType: WorkflowSubjectType,
+  subjectId: string,
 ) {
-	return prisma.workflowInstance.findFirst({
-		where: { subjectType, subjectId, isActive: true },
-		orderBy: { created_at: "desc" },
-		include: activeWorkflowInclude,
-	});
+  return prisma.workflowInstance.findFirst({
+    where: { subjectType, subjectId, isActive: true },
+    orderBy: { created_at: "desc" },
+    include: activeWorkflowInclude,
+  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -212,6 +213,10 @@ export async function getActiveWorkflowForSubject(
 // and clarifyStage — the only thing that varies per call site is which
 // status string gets passed in.
 //
+// DEALER_AUDIT_INSTANCE and FACTORY_AUDIT_INSTANCE are both deliberate
+// no-ops: neither model has a stored status column — lifecycle is read off
+// their linked WorkflowInstance(s), same reasoning documented for the old
+// commented-out AUDIT_INSTANCE branch this replaces.
 // DEALER_AUDIT_INSTANCE maps workflow statuses to audit statuses.
 // FACTORY_AUDIT_INSTANCE is a deliberate no-op: the model has no stored
 // status column, so its lifecycle is read off its linked WorkflowInstance(s).
@@ -220,53 +225,53 @@ export async function getActiveWorkflowForSubject(
 type Tx = Prisma.TransactionClient;
 
 const statusUpdaters: Record<
-	WorkflowSubjectType,
-	(tx: Tx, subjectId: string, status: string) => Promise<unknown>
+  WorkflowSubjectType,
+  (tx: Tx, subjectId: string, status: string) => Promise<unknown>
 > = {
-	EVENT_PROPOSAL: (tx, subjectId, status) =>
-		tx.eventProposal.update({ where: { id: subjectId }, data: { status } }),
+  EVENT_PROPOSAL: (tx, subjectId, status) =>
+    tx.eventProposal.update({ where: { id: subjectId }, data: { status } }),
 
-	VENDOR_ONBOARDING: (tx, subjectId, status) =>
-		tx.vendorOnboarding.update({ where: { id: subjectId }, data: { status } }),
+  VENDOR_ONBOARDING: (tx, subjectId, status) =>
+    tx.vendorOnboarding.update({ where: { id: subjectId }, data: { status } }),
 
-	MEDICAL_CLAIM: (tx, subjectId, status) =>
-		tx.medicalClaim.update({ where: { id: subjectId }, data: { status } }),
+  MEDICAL_CLAIM: (tx, subjectId, status) =>
+    tx.medicalClaim.update({ where: { id: subjectId }, data: { status } }),
 
-	DEALER_AUDIT_INSTANCE: (tx, subjectId, status) => {
-		const next: Record<string, string> = {
-			APPROVED: "CLOSED", // approval completes the audit
-			REJECTED: "REJECTED",
-			PENDING: "UNDER_REVIEW", // returned by an approver
-			IN_PROGRESS: "PENDING_APPROVAL", // reviewer resubmitted
-		};
-		return tx.dealerAuditInstance.update({
-			where: { id: subjectId },
-			data: {
-				status: next[status] ?? status,
-				...(status === "APPROVED" || status === "REJECTED"
-					? { closedAt: new Date() }
-					: {}),
-			},
-		});
-	},
-	FACTORY_AUDIT_INSTANCE: async () => undefined,
+  DEALER_AUDIT_INSTANCE: (tx, subjectId, status) => {
+    const next: Record<string, string> = {
+      APPROVED: "CLOSED", // approval completes the audit
+      REJECTED: "REJECTED",
+      PENDING: "UNDER_REVIEW", // returned by an approver
+      IN_PROGRESS: "PENDING_APPROVAL", // reviewer resubmitted
+    };
+    return tx.dealerAuditInstance.update({
+      where: { id: subjectId },
+      data: {
+        status: next[status] ?? status,
+        ...(status === "APPROVED" || status === "REJECTED"
+          ? { closedAt: new Date() }
+          : {}),
+      },
+    });
+  },
+  FACTORY_AUDIT_INSTANCE: async () => undefined,
 
-	CPP_REQUEST: (tx, subjectId, status) =>
-		tx.cppRequest.update({ where: { id: subjectId }, data: { status } }),
+  CPP_REQUEST: (tx, subjectId, status) =>
+    tx.cppRequest.update({ where: { id: subjectId }, data: { status } }),
 
-	HANDOUT_REQUEST: (tx, subjectId, status) =>
-		tx.handoutRequest.update({ where: { id: subjectId }, data: { status } }),
+  HANDOUT_REQUEST: (tx, subjectId, status) =>
+    tx.handoutRequest.update({ where: { id: subjectId }, data: { status } }),
 };
 
 export async function updateSubjectStatus(
-	tx: Tx,
-	subjectType: WorkflowSubjectType,
-	subjectId: string,
-	status: string,
+  tx: Tx,
+  subjectType: WorkflowSubjectType,
+  subjectId: string,
+  status: string,
 ): Promise<void> {
-	const updater = statusUpdaters[subjectType];
-	if (!updater) return; // unwired subject type — no-op, same as commented-out AUDIT_INSTANCE branches above
-	await updater(tx, subjectId, status);
+  const updater = statusUpdaters[subjectType];
+  if (!updater) return; // unwired subject type — no-op, same as commented-out AUDIT_INSTANCE branches above
+  await updater(tx, subjectId, status);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -298,34 +303,94 @@ export async function updateSubjectStatus(
 // ─────────────────────────────────────────────────────────────────────────────
 
 const clarifyResetStatus: Record<WorkflowSubjectType, string> = {
-	EVENT_PROPOSAL: "PENDING",
-	VENDOR_ONBOARDING: "IN_REVIEW",
-	MEDICAL_CLAIM: "CLARIFICATION_REQUESTED",
-	DEALER_AUDIT_INSTANCE: "PENDING",
-	FACTORY_AUDIT_INSTANCE: "PENDING", // UNVERIFIED — see comment above
-	CPP_REQUEST: "CLARIFICATION_REQUESTED",
-	HANDOUT_REQUEST: "CLARIFICATION_REQUESTED",
+  EVENT_PROPOSAL: "PENDING",
+  VENDOR_ONBOARDING: "IN_REVIEW",
+  MEDICAL_CLAIM: "CLARIFICATION_REQUESTED",
+  DEALER_AUDIT_INSTANCE: "PENDING",
+  FACTORY_AUDIT_INSTANCE: "PENDING", // UNVERIFIED — see comment above
+  CPP_REQUEST: "CLARIFICATION_REQUESTED",
+  HANDOUT_REQUEST: "CLARIFICATION_REQUESTED",
 };
 
 export function getClarifyResetStatus(
-	subjectType: WorkflowSubjectType,
+  subjectType: WorkflowSubjectType,
 ): string {
-	return clarifyResetStatus[subjectType] ?? "PENDING";
+  return clarifyResetStatus[subjectType] ?? "PENDING";
 }
 
 const postClarifyHooks: Partial<
-	Record<WorkflowSubjectType, (tx: Tx, subjectId: string) => Promise<void>>
+  Record<WorkflowSubjectType, (tx: Tx, subjectId: string) => Promise<void>>
 > = {
-	MEDICAL_CLAIM: (tx, subjectId) => notifyGuestOfClarification(tx, subjectId),
+  MEDICAL_CLAIM: (tx, subjectId) => notifyGuestOfClarification(tx, subjectId),
 };
 
 export async function runPostClarifyHook(
-	tx: Tx,
-	subjectType: WorkflowSubjectType,
-	subjectId: string,
+  tx: Tx,
+  subjectType: WorkflowSubjectType,
+  subjectId: string,
 ): Promise<void> {
-	const hook = postClarifyHooks[subjectType];
-	if (hook) await hook(tx, subjectId);
+  const hook = postClarifyHooks[subjectType];
+  if (hook) await hook(tx, subjectId);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// postApprovalHooks / runPostApprovalHook   ✅ NEW
+//
+// Mirror-image hook to postClarifyHooks, on the opposite end of the
+// lifecycle: "something to run once a workflow's FINAL stage is approved,"
+// rather than "something to run after a clarify." Nothing previously called
+// back into subject-specific domain logic on final approval — approveStage
+// only knew how to flip the subject's generic status (updateSubjectStatus)
+// and notify its owner.
+//
+// FACTORY_AUDIT_INSTANCE needs this because VendorClassificationHistory
+// (its own model) has a *required* `workflowInstanceId` — by the schema's
+// own design, a classification decision can't be recorded until the
+// workflow that ratified it exists and has actually reached final
+// approval. There was no extension point that could satisfy that before
+// this hook.
+//
+// Called from workflow.service.ts's approveStage, INSIDE the same
+// transaction that flips WorkflowInstance.status to APPROVED — not after
+// commit like the notify() calls, because this is a data write (the
+// classification decision itself) that must be atomic with the approval,
+// not a side-effect notification.
+//
+// Partial, not a full Record — most subject types have no post-approval
+// domain action and simply have no entry here, same as postClarifyHooks.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const postApprovalHooks: Partial<
+  Record<
+    WorkflowSubjectType,
+    (tx: Tx, subjectId: string, workflowInstanceId: string) => Promise<void>
+  >
+> = {
+  FACTORY_AUDIT_INSTANCE: async (tx, subjectId, workflowInstanceId) => {
+    const classification = await computeFactoryAuditClassification(
+      subjectId,
+      tx,
+    );
+    await tx.vendorClassificationHistory.create({
+      data: {
+        auditInstanceId: subjectId,
+        workflowInstanceId,
+        bandLabel: classification.bandLabel,
+        qualifiesFor: classification.qualifiesFor,
+        overallScorePercent: classification.overallPercent,
+      },
+    });
+  },
+};
+
+export async function runPostApprovalHook(
+  tx: Tx,
+  subjectType: WorkflowSubjectType,
+  subjectId: string,
+  workflowInstanceId: string,
+): Promise<void> {
+  const hook = postApprovalHooks[subjectType];
+  if (hook) await hook(tx, subjectId, workflowInstanceId);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -351,44 +416,44 @@ export async function runPostClarifyHook(
 // ─────────────────────────────────────────────────────────────────────────────
 
 const preApprovalValidators: Partial<
-	Record<WorkflowSubjectType, (subjectId: string) => Promise<void>>
+  Record<WorkflowSubjectType, (subjectId: string) => Promise<void>>
 > = {
-	DEALER_AUDIT_INSTANCE: async (subjectId) => {
-		// AuditItemResponse keeps one row per round now (never overwritten),
-		// so a flat count of reviewStatus != APPROVED would wrongly include
-		// old, already-superseded rounds forever. Only the latest iteration
-		// per item reflects current state — mirrors dealerAudit.service.ts's
-		// pickLatestPerItem; duplicated here rather than imported, since this
-		// shared kernel file shouldn't depend on a specific app's module.
-		const responses = await prisma.auditItemResponse.findMany({
-			where: { auditInstanceId: subjectId },
-			select: { itemId: true, iteration: true, reviewStatus: true },
-		});
-		const latestByItem = new Map<string, (typeof responses)[number]>();
-		for (const response of responses) {
-			const current = latestByItem.get(response.itemId);
-			if (!current || response.iteration > current.iteration) {
-				latestByItem.set(response.itemId, response);
-			}
-		}
-		const unresolved = [...latestByItem.values()].filter(
-			(r) => r.reviewStatus !== "APPROVED",
-		).length;
-		if (unresolved > 0) {
-			throw new ApiError(
-				400,
-				`${unresolved} item(s) still need a review decision before this can be approved`,
-			);
-		}
-	},
+  DEALER_AUDIT_INSTANCE: async (subjectId) => {
+    // AuditItemResponse keeps one row per round now (never overwritten),
+    // so a flat count of reviewStatus != APPROVED would wrongly include
+    // old, already-superseded rounds forever. Only the latest iteration
+    // per item reflects current state — mirrors dealerAudit.service.ts's
+    // pickLatestPerItem; duplicated here rather than imported, since this
+    // shared kernel file shouldn't depend on a specific app's module.
+    const responses = await prisma.auditItemResponse.findMany({
+      where: { auditInstanceId: subjectId },
+      select: { itemId: true, iteration: true, reviewStatus: true },
+    });
+    const latestByItem = new Map<string, (typeof responses)[number]>();
+    for (const response of responses) {
+      const current = latestByItem.get(response.itemId);
+      if (!current || response.iteration > current.iteration) {
+        latestByItem.set(response.itemId, response);
+      }
+    }
+    const unresolved = [...latestByItem.values()].filter(
+      (r) => r.reviewStatus !== "APPROVED",
+    ).length;
+    if (unresolved > 0) {
+      throw new ApiError(
+        400,
+        `${unresolved} item(s) still need a review decision before this can be approved`,
+      );
+    }
+  },
 };
 
 export async function runPreApprovalValidation(
-	subjectType: WorkflowSubjectType,
-	subjectId: string,
+  subjectType: WorkflowSubjectType,
+  subjectId: string,
 ): Promise<void> {
-	const validator = preApprovalValidators[subjectType];
-	if (validator) await validator(subjectId);
+  const validator = preApprovalValidators[subjectType];
+  if (validator) await validator(subjectId);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -435,39 +500,39 @@ export async function runPreApprovalValidation(
 // ─────────────────────────────────────────────────────────────────────────────
 
 const postFinalApprovalHooks: Partial<
-	Record<
-		WorkflowSubjectType,
-		(subjectId: string) => Promise<Record<string, unknown>>
-	>
+  Record<
+    WorkflowSubjectType,
+    (subjectId: string) => Promise<Record<string, unknown>>
+  >
 > = {
-	EVENT_PROPOSAL: (subjectId) => runEventProposalFinalApprovalHooks(subjectId),
-	// Approved mail to TCS (CC proposer). Runs after the approval commit.
-	CPP_REQUEST: async (subjectId) => {
-		await notifyCppApproved(subjectId);
-		return {};
-	},
-	HANDOUT_REQUEST: (subjectId) => runHandoutFinalApprovalHook(subjectId),
-	// Report PDF to the dealer, cc reviewer.
-	DEALER_AUDIT_INSTANCE: async (subjectId) => {
-		try {
-			await sendReportMail(subjectId);
-		} catch (error) {
-			// Approval is already saved. "Email report" on the report page resends.
-			logger.error(
-				`[DealerAudit] Report mail failed for ${subjectId}: ${(error as Error).message}`,
-			);
-		}
-		return {};
-	},
+  EVENT_PROPOSAL: (subjectId) => runEventProposalFinalApprovalHooks(subjectId),
+  // Approved mail to TCS (CC proposer). Runs after the approval commit.
+  CPP_REQUEST: async (subjectId) => {
+    await notifyCppApproved(subjectId);
+    return {};
+  },
+  HANDOUT_REQUEST: (subjectId) => runHandoutFinalApprovalHook(subjectId),
+  // Report PDF to the dealer, cc reviewer.
+  DEALER_AUDIT_INSTANCE: async (subjectId) => {
+    try {
+      await sendReportMail(subjectId);
+    } catch (error) {
+      // Approval is already saved. "Email report" on the report page resends.
+      logger.error(
+        `[DealerAudit] Report mail failed for ${subjectId}: ${(error as Error).message}`,
+      );
+    }
+    return {};
+  },
 };
 
 export async function runPostFinalApprovalHook(
-	subjectType: WorkflowSubjectType,
-	subjectId: string,
+  subjectType: WorkflowSubjectType,
+  subjectId: string,
 ): Promise<Record<string, unknown>> {
-	const hook = postFinalApprovalHooks[subjectType];
-	if (!hook) return {};
-	return hook(subjectId);
+  const hook = postFinalApprovalHooks[subjectType];
+  if (!hook) return {};
+  return hook(subjectId);
 }
 
 // Subject-specific action name + status for the "resubmitted" transition —
@@ -480,176 +545,176 @@ export async function runPostFinalApprovalHook(
 // approve-only chain, resubmit path unused until Reject/Clarify semantics
 // are defined. DEALER_AUDIT_INSTANCE's is real and correct.
 const resubmitActionBySubjectType: Record<WorkflowSubjectType, string> = {
-	EVENT_PROPOSAL: "EPC_RESUBMITTED",
-	VENDOR_ONBOARDING: "VENDOR_FORM_SUBMITTED",
-	MEDICAL_CLAIM: "MEDICAL_CLAIM_RESUBMITTED",
-	DEALER_AUDIT_INSTANCE: "DEALER_AUDIT_RESUBMITTED",
-	FACTORY_AUDIT_INSTANCE: "FACTORY_AUDIT_RESUBMITTED", // UNVERIFIED PLACEHOLDER — see note above
-	CPP_REQUEST: "CPP_RESUBMITTED",
-	HANDOUT_REQUEST: "HANDOUT_RESUBMITTED",
+  EVENT_PROPOSAL: "EPC_RESUBMITTED",
+  VENDOR_ONBOARDING: "VENDOR_FORM_SUBMITTED",
+  MEDICAL_CLAIM: "MEDICAL_CLAIM_RESUBMITTED",
+  DEALER_AUDIT_INSTANCE: "DEALER_AUDIT_RESUBMITTED",
+  FACTORY_AUDIT_INSTANCE: "FACTORY_AUDIT_RESUBMITTED", // UNVERIFIED PLACEHOLDER — see note above
+  CPP_REQUEST: "CPP_RESUBMITTED",
+  HANDOUT_REQUEST: "HANDOUT_RESUBMITTED",
 };
 
 const resubmitStatusBySubjectType: Record<WorkflowSubjectType, string> = {
-	EVENT_PROPOSAL: "Resubmitted",
-	VENDOR_ONBOARDING: "IN_PROGRESS",
-	MEDICAL_CLAIM: "IN_PROGRESS",
-	DEALER_AUDIT_INSTANCE: "IN_PROGRESS",
-	FACTORY_AUDIT_INSTANCE: "IN_PROGRESS", // UNVERIFIED — see note above
-	CPP_REQUEST: "IN_PROGRESS",
-	HANDOUT_REQUEST: "PENDING_APPROVAL",
+  EVENT_PROPOSAL: "Resubmitted",
+  VENDOR_ONBOARDING: "IN_PROGRESS",
+  MEDICAL_CLAIM: "IN_PROGRESS",
+  DEALER_AUDIT_INSTANCE: "IN_PROGRESS",
+  FACTORY_AUDIT_INSTANCE: "IN_PROGRESS", // UNVERIFIED — see note above
+  CPP_REQUEST: "IN_PROGRESS",
+  HANDOUT_REQUEST: "PENDING_APPROVAL",
 };
 
 export function getResubmitAction(subjectType: WorkflowSubjectType): string {
-	return resubmitActionBySubjectType[subjectType];
+  return resubmitActionBySubjectType[subjectType];
 }
 
 export function getResubmitStatus(subjectType: WorkflowSubjectType): string {
-	return resubmitStatusBySubjectType[subjectType];
+  return resubmitStatusBySubjectType[subjectType];
 }
 
 // workflowSubject.helper.ts — new export
 export async function getCurrentStageApprovalOrThrow(
-	userId: string,
-	subjectType: WorkflowSubjectType,
-	subjectId: string,
+  userId: string,
+  subjectType: WorkflowSubjectType,
+  subjectId: string,
 ): Promise<{ workflowInstanceId: string; stageId: string }> {
-	const activeWorkflow = await prisma.workflowInstance.findFirst({
-		where: { subjectType, subjectId, isActive: true },
-		select: { id: true },
-	});
-	if (!activeWorkflow) {
-		throw new ApiError(404, "No active workflow found for this record");
-	}
+  const activeWorkflow = await prisma.workflowInstance.findFirst({
+    where: { subjectType, subjectId, isActive: true },
+    select: { id: true },
+  });
+  if (!activeWorkflow) {
+    throw new ApiError(404, "No active workflow found for this record");
+  }
 
-	const approval = await prisma.approval.findFirst({
-		where: {
-			approverId: userId,
-			isExternalApprover: false,
-			stage: {
-				workflowId: activeWorkflow.id,
-				isCurrentIteration: true,
-				status: "IN_PROGRESS",
-			},
-		},
-		select: { stageId: true },
-	});
-	if (!approval) {
-		throw new ApiError(
-			403,
-			"You are not authorized to act on this record's current stage",
-		);
-	}
+  const approval = await prisma.approval.findFirst({
+    where: {
+      approverId: userId,
+      isExternalApprover: false,
+      stage: {
+        workflowId: activeWorkflow.id,
+        isCurrentIteration: true,
+        status: "IN_PROGRESS",
+      },
+    },
+    select: { stageId: true },
+  });
+  if (!approval) {
+    throw new ApiError(
+      403,
+      "You are not authorized to act on this record's current stage",
+    );
+  }
 
-	return { workflowInstanceId: activeWorkflow.id, stageId: approval.stageId };
+  return { workflowInstanceId: activeWorkflow.id, stageId: approval.stageId };
 }
 
 export type PendingOn =
-	| { role: "NONE"; outcome: "APPROVED" | "REJECTED" }
-	| { role: "PROPOSER" }
-	| { role: "VENDOR" }
-	| { role: "GUEST" }
-	| { role: "APPROVER"; approvers: { id: string; name: string }[] };
+  | { role: "NONE"; outcome: "APPROVED" | "REJECTED" }
+  | { role: "PROPOSER" }
+  | { role: "VENDOR" }
+  | { role: "GUEST" }
+  | { role: "APPROVER"; approvers: { id: string; name: string }[] };
 
 type PendingOnApproval = {
-	status: ApprovalStatus;
-	approver: { id: string; first_name: string; last_name: string };
+  status: ApprovalStatus;
+  approver: { id: string; first_name: string; last_name: string };
 };
 
 type PendingOnStage = {
-	status: StageStatus;
-	approvals: PendingOnApproval[];
+  status: StageStatus;
+  approvals: PendingOnApproval[];
 };
 
 type PendingOnWorkflow = {
-	status: WorkflowStatus;
-	stages: PendingOnStage[];
+  status: WorkflowStatus;
+  stages: PendingOnStage[];
 };
 
 function isAwaitingProposer(currentStage: PendingOnStage | undefined): boolean {
-	return (
-		currentStage?.status === "IN_PROGRESS" &&
-		currentStage.approvals.length === 0
-	);
+  return (
+    currentStage?.status === "IN_PROGRESS" &&
+    currentStage.approvals.length === 0
+  );
 }
 
 export function computePendingOn(
-	workflow: PendingOnWorkflow | null,
+  workflow: PendingOnWorkflow | null,
 ): PendingOn {
-	if (!workflow) return { role: "PROPOSER" };
-	if (workflow.status === "APPROVED" || workflow.status === "REJECTED") {
-		return { role: "NONE", outcome: workflow.status };
-	}
+  if (!workflow) return { role: "PROPOSER" };
+  if (workflow.status === "APPROVED" || workflow.status === "REJECTED") {
+    return { role: "NONE", outcome: workflow.status };
+  }
 
-	const currentStage = workflow.stages.find((s) => s.status === "IN_PROGRESS");
-	if (isAwaitingProposer(currentStage)) return { role: "PROPOSER" };
+  const currentStage = workflow.stages.find((s) => s.status === "IN_PROGRESS");
+  if (isAwaitingProposer(currentStage)) return { role: "PROPOSER" };
 
-	const pendingApprovals =
-		currentStage?.approvals.filter((a) => a.status === "PENDING") ?? [];
+  const pendingApprovals =
+    currentStage?.approvals.filter((a) => a.status === "PENDING") ?? [];
 
-	return {
-		role: "APPROVER",
-		approvers: pendingApprovals.map((a) => ({
-			id: a.approver.id,
-			name: `${a.approver.first_name} ${a.approver.last_name}`,
-		})),
-	};
+  return {
+    role: "APPROVER",
+    approvers: pendingApprovals.map((a) => ({
+      id: a.approver.id,
+      name: `${a.approver.first_name} ${a.approver.last_name}`,
+    })),
+  };
 }
 
 // Batched — one query for every subject id on a page, instead of N calls.
 export async function getPendingOnForMany(
-	subjectType: WorkflowSubjectType,
-	subjectIds: string[],
+  subjectType: WorkflowSubjectType,
+  subjectIds: string[],
 ): Promise<Record<string, PendingOn>> {
-	if (subjectIds.length === 0) return {};
+  if (subjectIds.length === 0) return {};
 
-	const workflows = await prisma.workflowInstance.findMany({
-		where: { subjectType, subjectId: { in: subjectIds }, isActive: true },
-		select: {
-			subjectId: true,
-			status: true,
-			stages: {
-				where: { isCurrentIteration: true, status: "IN_PROGRESS" },
-				select: {
-					status: true,
-					approvals: {
-						where: { status: "PENDING" },
-						select: {
-							status: true,
-							approver: {
-								select: { id: true, first_name: true, last_name: true },
-							},
-						},
-					},
-				},
-			},
-		},
-	});
+  const workflows = await prisma.workflowInstance.findMany({
+    where: { subjectType, subjectId: { in: subjectIds }, isActive: true },
+    select: {
+      subjectId: true,
+      status: true,
+      stages: {
+        where: { isCurrentIteration: true, status: "IN_PROGRESS" },
+        select: {
+          status: true,
+          approvals: {
+            where: { status: "PENDING" },
+            select: {
+              status: true,
+              approver: {
+                select: { id: true, first_name: true, last_name: true },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
 
-	const bySubjectId = new Map(workflows.map((w) => [w.subjectId, w]));
-	return Object.fromEntries(
-		subjectIds.map((id) => [id, computePendingOn(bySubjectId.get(id) ?? null)]),
-	);
+  const bySubjectId = new Map(workflows.map((w) => [w.subjectId, w]));
+  return Object.fromEntries(
+    subjectIds.map((id) => [id, computePendingOn(bySubjectId.get(id) ?? null)]),
+  );
 }
 
 export function resolveVendorOnboardingPendingOn(
-	status: string,
-	workflowBasedPendingOn: PendingOn,
+  status: string,
+  workflowBasedPendingOn: PendingOn,
 ): PendingOn {
-	return status === "AWAITING_VENDOR"
-		? { role: "VENDOR" }
-		: workflowBasedPendingOn;
+  return status === "AWAITING_VENDOR"
+    ? { role: "VENDOR" }
+    : workflowBasedPendingOn;
 }
 
 const GUEST_TURN_STATUSES = new Set([
-	"AWAITING_EX_EMPLOYEE",
-	"CLARIFICATION_REQUESTED",
+  "AWAITING_EX_EMPLOYEE",
+  "CLARIFICATION_REQUESTED",
 ]);
 
 export function resolveMedicalClaimPendingOn(
-	status: string,
-	workflowBasedPendingOn: PendingOn,
+  status: string,
+  workflowBasedPendingOn: PendingOn,
 ): PendingOn {
-	return GUEST_TURN_STATUSES.has(status)
-		? { role: "GUEST" }
-		: workflowBasedPendingOn;
+  return GUEST_TURN_STATUSES.has(status)
+    ? { role: "GUEST" }
+    : workflowBasedPendingOn;
 }

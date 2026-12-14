@@ -39,6 +39,10 @@ import cppRoutes from "@modules/cpp/cpp.routes";
 // registered it, so every /api/v1/handouts call 404'd at the catch-all
 // below regardless of auth or RBAC.
 import handoutsRoutes from "@modules/handouts/handouts.routes";
+// Same situation as handouts above: the module, its service/controller and
+// its routes all exist, but nothing mounted them, so every
+// /api/v1/factory-audit call 404'd at the catch-all below.
+import factoryAuditRoutes from "@modules/factory-audit/factoryAudit.routes";
 import errorHandler from "@shared/middleware/error.middleware";
 import ApiError from "@shared/utils/apiError";
 import { startJobs } from "@shared/jobs/scheduler";
@@ -48,16 +52,16 @@ import { shopifyAuth } from "@kernel/auth/internalAuth.middleware";
 import { postShopifyOrderTracking } from "@modules/map/shopifyTracking.controller";
 
 const corsOptions = {
-	origin: process.env.FRONTEND_URL, // frontend URL
-	methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-	allowedHeaders: ["Content-Type", "Authorization"],
-	credentials: true, // allow cookies / auth headers
+  origin: process.env.FRONTEND_URL, // frontend URL
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true, // allow cookies / auth headers
 };
 
 const publicApiCors = cors({
-	origin: "https://www.brandshop.tatahitachi.co.in", // the one extra origin for this endpoint
-	methods: ["GET", "POST"],
-	credentials: true,
+  origin: "https://www.brandshop.tatahitachi.co.in", // the one extra origin for this endpoint
+  methods: ["GET", "POST"],
+  credentials: true,
 });
 
 const app = express();
@@ -70,10 +74,10 @@ app.use(express.json());
 // the handler behind it now serves both CRF and Handouts tracking
 // callbacks, picked by the `channel` field in the body.
 app.use(
-	"/api/v1/shopify/order-tracking",
-	publicApiCors,
-	shopifyAuth,
-	postShopifyOrderTracking,
+  "/api/v1/shopify/order-tracking",
+  publicApiCors,
+  shopifyAuth,
+  postShopifyOrderTracking,
 );
 
 app.use(cors(corsOptions));
@@ -108,6 +112,7 @@ app.use("/api/v1/machine-studies", machineStudyRoutes);
 app.use("/api/v1/crf-shop", crfShopRoutes);
 app.use("/api/v1/dealer-audit", dealerAuditRoutes);
 app.use("/api/v1/handouts", handoutsRoutes);
+app.use("/api/v1/factory-audit", factoryAuditRoutes);
 
 app.use("/api/v1/cpp", cppRoutes);
 // Scheduler
@@ -115,7 +120,7 @@ startJobs();
 
 /* 404 */
 app.use((req, res, next) => {
-	next(new ApiError(404, `Route not found: ${req.originalUrl}`));
+  next(new ApiError(404, `Route not found: ${req.originalUrl}`));
 });
 
 /* Global error handler */

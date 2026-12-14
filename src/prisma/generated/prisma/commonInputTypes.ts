@@ -918,38 +918,21 @@ export type EnumDealerReviewStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumDealerReviewStatusFilter<$PrismaModel>
 }
 
-export type EnumEvaluationStateFilter<$PrismaModel = never> = {
-  equals?: $Enums.EvaluationState | Prisma.EnumEvaluationStateFieldRefInput<$PrismaModel>
-  in?: $Enums.EvaluationState[] | Prisma.ListEnumEvaluationStateFieldRefInput<$PrismaModel>
-  notIn?: $Enums.EvaluationState[] | Prisma.ListEnumEvaluationStateFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumEvaluationStateFilter<$PrismaModel> | $Enums.EvaluationState
+export type EnumFactoryAuditInstanceTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.FactoryAuditInstanceType | Prisma.EnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.FactoryAuditInstanceType[] | Prisma.ListEnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FactoryAuditInstanceType[] | Prisma.ListEnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFactoryAuditInstanceTypeFilter<$PrismaModel> | $Enums.FactoryAuditInstanceType
 }
 
-export type EnumEvaluationStateWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.EvaluationState | Prisma.EnumEvaluationStateFieldRefInput<$PrismaModel>
-  in?: $Enums.EvaluationState[] | Prisma.ListEnumEvaluationStateFieldRefInput<$PrismaModel>
-  notIn?: $Enums.EvaluationState[] | Prisma.ListEnumEvaluationStateFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumEvaluationStateWithAggregatesFilter<$PrismaModel> | $Enums.EvaluationState
+export type EnumFactoryAuditInstanceTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FactoryAuditInstanceType | Prisma.EnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.FactoryAuditInstanceType[] | Prisma.ListEnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FactoryAuditInstanceType[] | Prisma.ListEnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFactoryAuditInstanceTypeWithAggregatesFilter<$PrismaModel> | $Enums.FactoryAuditInstanceType
   _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumEvaluationStateFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumEvaluationStateFilter<$PrismaModel>
-}
-
-export type EnumRoundTriggerReasonFilter<$PrismaModel = never> = {
-  equals?: $Enums.RoundTriggerReason | Prisma.EnumRoundTriggerReasonFieldRefInput<$PrismaModel>
-  in?: $Enums.RoundTriggerReason[] | Prisma.ListEnumRoundTriggerReasonFieldRefInput<$PrismaModel>
-  notIn?: $Enums.RoundTriggerReason[] | Prisma.ListEnumRoundTriggerReasonFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumRoundTriggerReasonFilter<$PrismaModel> | $Enums.RoundTriggerReason
-}
-
-export type EnumRoundTriggerReasonWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.RoundTriggerReason | Prisma.EnumRoundTriggerReasonFieldRefInput<$PrismaModel>
-  in?: $Enums.RoundTriggerReason[] | Prisma.ListEnumRoundTriggerReasonFieldRefInput<$PrismaModel>
-  notIn?: $Enums.RoundTriggerReason[] | Prisma.ListEnumRoundTriggerReasonFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumRoundTriggerReasonWithAggregatesFilter<$PrismaModel> | $Enums.RoundTriggerReason
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumRoundTriggerReasonFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumRoundTriggerReasonFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFactoryAuditInstanceTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFactoryAuditInstanceTypeFilter<$PrismaModel>
 }
 
 export type EnumAuditorRoleFilter<$PrismaModel = never> = {
@@ -1844,38 +1827,21 @@ export type NestedEnumDealerReviewStatusWithAggregatesFilter<$PrismaModel = neve
   _max?: Prisma.NestedEnumDealerReviewStatusFilter<$PrismaModel>
 }
 
-export type NestedEnumEvaluationStateFilter<$PrismaModel = never> = {
-  equals?: $Enums.EvaluationState | Prisma.EnumEvaluationStateFieldRefInput<$PrismaModel>
-  in?: $Enums.EvaluationState[] | Prisma.ListEnumEvaluationStateFieldRefInput<$PrismaModel>
-  notIn?: $Enums.EvaluationState[] | Prisma.ListEnumEvaluationStateFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumEvaluationStateFilter<$PrismaModel> | $Enums.EvaluationState
+export type NestedEnumFactoryAuditInstanceTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.FactoryAuditInstanceType | Prisma.EnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.FactoryAuditInstanceType[] | Prisma.ListEnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FactoryAuditInstanceType[] | Prisma.ListEnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFactoryAuditInstanceTypeFilter<$PrismaModel> | $Enums.FactoryAuditInstanceType
 }
 
-export type NestedEnumEvaluationStateWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.EvaluationState | Prisma.EnumEvaluationStateFieldRefInput<$PrismaModel>
-  in?: $Enums.EvaluationState[] | Prisma.ListEnumEvaluationStateFieldRefInput<$PrismaModel>
-  notIn?: $Enums.EvaluationState[] | Prisma.ListEnumEvaluationStateFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumEvaluationStateWithAggregatesFilter<$PrismaModel> | $Enums.EvaluationState
+export type NestedEnumFactoryAuditInstanceTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FactoryAuditInstanceType | Prisma.EnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.FactoryAuditInstanceType[] | Prisma.ListEnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FactoryAuditInstanceType[] | Prisma.ListEnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFactoryAuditInstanceTypeWithAggregatesFilter<$PrismaModel> | $Enums.FactoryAuditInstanceType
   _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumEvaluationStateFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumEvaluationStateFilter<$PrismaModel>
-}
-
-export type NestedEnumRoundTriggerReasonFilter<$PrismaModel = never> = {
-  equals?: $Enums.RoundTriggerReason | Prisma.EnumRoundTriggerReasonFieldRefInput<$PrismaModel>
-  in?: $Enums.RoundTriggerReason[] | Prisma.ListEnumRoundTriggerReasonFieldRefInput<$PrismaModel>
-  notIn?: $Enums.RoundTriggerReason[] | Prisma.ListEnumRoundTriggerReasonFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumRoundTriggerReasonFilter<$PrismaModel> | $Enums.RoundTriggerReason
-}
-
-export type NestedEnumRoundTriggerReasonWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.RoundTriggerReason | Prisma.EnumRoundTriggerReasonFieldRefInput<$PrismaModel>
-  in?: $Enums.RoundTriggerReason[] | Prisma.ListEnumRoundTriggerReasonFieldRefInput<$PrismaModel>
-  notIn?: $Enums.RoundTriggerReason[] | Prisma.ListEnumRoundTriggerReasonFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumRoundTriggerReasonWithAggregatesFilter<$PrismaModel> | $Enums.RoundTriggerReason
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumRoundTriggerReasonFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumRoundTriggerReasonFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFactoryAuditInstanceTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFactoryAuditInstanceTypeFilter<$PrismaModel>
 }
 
 export type NestedEnumAuditorRoleFilter<$PrismaModel = never> = {

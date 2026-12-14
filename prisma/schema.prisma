@@ -149,15 +149,17 @@ enum PartCategory {
   GENERAL
 }
 
-enum EvaluationState {
-  NEW
-  REAUDIT
-}
-
-enum RoundTriggerReason {
+// One flat model represents every round of a vendor's audit — the original
+// audit, a capped reopen, or an uncapped remarks sub-audit are all just
+// FactoryAuditInstance rows, distinguished by `type`. A child's `parentId`
+// always points DIRECTLY at the root — never chained. See
+// FactoryAuditInstance's own comment below. (Finalized design — replaces an
+// earlier AuditRound/AuditRoundCheckpointScope approach that was removed as
+// unnecessary indirection: a round IS an instance.)
+enum FactoryAuditInstanceType {
   INITIAL
-  FAILED_REAUDIT
-  REMARKS_SUBAUDIT
+  REOPEN
+  SUB_AUDIT
 }
 
 enum AssignmentStatus {
@@ -378,8 +380,11 @@ model User {
   importExportLogs             ImportExportLog[]
   budgetTransactions           BudgetTransaction[]
   businessPartnerContact       BusinessPartnerContact[]
-  uploadedEvidence             Evidence[]
-  factoryAuditRoundsTriggered  AuditRound[]             @relation("FactoryAuditRoundTriggeredBy")
+  uploadedEvidence              Evidence[]
+  // Factory Audit — flat-instance design: "triggering" a reopen/sub-audit is
+  // just creating another FactoryAuditInstance row, already covered by
+  // factoryAuditInstancesCreated below. There is no separate AuditRound
+  // model any more, so no separate "rounds triggered" relation either.
   factoryAuditAssignments      AuditAssignment[]        @relation("FactoryAuditAssignmentAuditor")
   factoryCheckpointReviews     AuditCheckpointResult[]  @relation("FactoryAuditCheckpointReviewer")
   factoryAuditInstancesCreated FactoryAuditInstance[]   @relation("FactoryAuditInstanceCreatedBy")
@@ -387,7 +392,7 @@ model User {
   dealerAuditsToReview         DealerAuditInstance[]    @relation("DealerAuditReviewer")
   // ── CRF × Shopify (souvenirs) ────────────────────────────────────────
   createdCrfs                  CRF[]                    @relation("CrfCreatedBy")
-  crfsAsRecipient              CRF[]                    @relation("CrfRecipientUser")
+  crfsAsRecipient               CRF[]                    @relation("CrfRecipientUser")
   handoutRequests              HandoutRequest[]         @relation("HandoutRequestedBy")
   handoutsDelivered            HandoutRequest[]         @relation("HandoutDeliveredBy")
 
@@ -2068,17 +2073,30 @@ model Evidence {
 // ─────────────────────────────────────────────
 // SHARED: realizes the previously-agreed Supplier master entity
 // (decisions-and-architecture.md) — kept minimal; not today's focus.
+//
+// processCategory (e.g. "Forging", "Machining") is the vendor's one
+// canonical process category, used to auto-resolve which published
+// FactoryAuditTemplate applies when an admin schedules an audit — same
+// auto-derivation pattern BusinessPartner.officeType plays for Dealer
+// Audit. Confirmed decision: a vendor has exactly one category, set once
+// here (not picked per-audit).
+//
+// currentClassificationBandLabel/currentClassificationQualifiesFor are a
+// denormalized snapshot of the vendor's latest ratified
+// VendorClassificationHistory row — no FK to a separate bands table:
+// FactoryClassificationBand was removed as unnecessary indirection, with
+// the four bands living as a hardcoded FACTORY_CLASSIFICATION_BANDS
+// constant array in factoryAudit.helper.ts instead.
 // ─────────────────────────────────────────────
-
 model Supplier {
-  id                             String    @id @default(uuid())
-  name                           String
-  code                           String    @unique
-  isActive                       Boolean   @default(true)
-  currentClassificationBandId    String?
-  currentClassificationDecidedAt DateTime?
-
-  currentClassificationBand FactoryClassificationBand? @relation(fields: [currentClassificationBandId], references: [id])
+  id                                  String    @id @default(uuid())
+  name                                String
+  code                                String    @unique
+  processCategory                     String // e.g. "Forging", "Machining" — drives template auto-resolution
+  isActive                            Boolean   @default(true)
+  currentClassificationBandLabel      String?
+  currentClassificationQualifiesFor   PartCategory[]
+  currentClassificationDecidedAt      DateTime?
 
   auditInstances FactoryAuditInstance[]
 }
@@ -2227,6 +2245,30 @@ model AuditItemResponse {
   @@unique([auditInstanceId, itemId, iteration])
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// FACTORY AUDIT — FINALIZED FLAT-INSTANCE DESIGN
+//
+// One flat model (FactoryAuditInstance) represents every round of a
+// vendor's audit — the original audit, a capped reopen, or an uncapped
+// remarks sub-audit are all just rows here, distinguished by `type`. A
+// child's `parentId` always points DIRECTLY at the root — never chained.
+//
+// There is no separate AuditRound / AuditRoundCheckpointScope /
+// AuditAssignmentCheckpoint / CheckpointRubricLevel / FactoryClassificationBand
+// model — each was explicitly removed as unnecessary indirection once the
+// round-is-an-instance design was settled:
+//   - AuditRound: collapsed into FactoryAuditInstance itself (type + parentId).
+//   - AuditRoundCheckpointScope / AuditAssignmentCheckpoint: collapsed into a
+//     single `scopedCheckpointIds String[]` on FactoryAuditInstance, shared by
+//     every assignment under it (every auditor scores every in-scope
+//     checkpoint — no per-assignment division of labor by checkpoint).
+//   - CheckpointRubricLevel: collapsed into a single `criteria Json` field on
+//     FactoryAuditCheckpoint, keyed "0"–"4" (one description per score level).
+//   - FactoryClassificationBand: removed in favor of a hardcoded
+//     FACTORY_CLASSIFICATION_BANDS constant array in factoryAudit.helper.ts
+//     (bands are global and fixed, not admin-configurable per template).
+// ─────────────────────────────────────────────────────────────────────────────
+
 model FactoryAuditTemplate {
   id              String                  @id @default(uuid())
   processCategory String // e.g. "Forging", "Machining"
@@ -2256,7 +2298,8 @@ model FactoryAuditSection {
   // Stricter bar applied only when the instance's targetPartCategories
   // includes S, C, or A (not GENERAL-only) — confirmed from the checksheets'
   // "SCA category vendors: minimum 50% in Manufacturing Control & Quality
-  // Management" rule. Null means no elevated bar for this section.
+  // Management" rule. Null means no elevated bar for this section. Applied
+  // in computeFactoryAuditClassification (see factoryAudit.helper.ts).
   elevatedPassThresholdForCriticalParts Float?
 
   template    FactoryAuditTemplate     @relation(fields: [templateId], references: [id], onDelete: Cascade)
@@ -2274,145 +2317,93 @@ model FactoryAuditCheckpoint {
   weight           Float
   requiresEvidence Boolean @default(true)
 
-  section          FactoryAuditSection         @relation(fields: [sectionId], references: [id], onDelete: Cascade)
-  rubricLevels     CheckpointRubricLevel[]
-  responses        AuditResponse[]
-  results          AuditCheckpointResult[]
-  roundScopes      AuditRoundCheckpointScope[]
-  assignmentScopes AuditAssignmentCheckpoint[]
+  // One description per score level (0 = worst, 4 = best), keyed as a
+  // string — {"0": "...", "1": "...", ..., "4": "..."}. Bespoke per
+  // checkpoint — every checkpoint's five level descriptions are unique
+  // text, never reused across checkpoints (confirmed from all six
+  // checksheets inspected). Enforced at the service layer
+  // (assertValidCriteria in factoryAudit.services.ts), not by the DB.
+  criteria Json
+
+  section   FactoryAuditSection     @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  responses FactoryAuditResponse[]
+  results   AuditCheckpointResult[]
 
   @@unique([sectionId, order])
 }
 
-// Bespoke per checkpoint — every checkpoint's five level descriptions are
-// unique text, never reused across checkpoints, confirmed from all six
-// checksheets inspected.
-model CheckpointRubricLevel {
-  id           String @id @default(uuid())
-  checkpointId String
-  level        Int // 0–4
-  description  String
-
-  checkpoint FactoryAuditCheckpoint @relation(fields: [checkpointId], references: [id], onDelete: Cascade)
-
-  @@unique([checkpointId, level])
-}
-
-// Global, not per-template — identical across all six checksheets checked.
-model FactoryClassificationBand {
-  id         String @id @default(uuid())
-  label      String // e.g. "Very Good", "Good", "Average", "No Approval"
-  minPercent Float
-  maxPercent Float
-
-  // Which part categories a vendor lands here is qualified to supply.
-  qualifiesFor        PartCategory[]
-  currentForSuppliers Supplier[]
-
-  history VendorClassificationHistory[]
-
-  @@unique([label])
-}
-
 model FactoryAuditInstance {
-  id                   String          @id @default(uuid())
+  id                   String                   @id @default(uuid())
+  // null = root (the original INITIAL audit); otherwise points directly at
+  // the root — never at another child (flat by design, confirmed).
+  parentId             String?
+  type                 FactoryAuditInstanceType @default(INITIAL)
   vendorId             String
   templateId           String // snapshotted at creation
-  evaluationState      EvaluationState @default(NEW)
-  targetPartCategories PartCategory[] // which categories this audit is being run against
-  reopenUsed           Boolean         @default(false) // enforces the one-time reopen cap
+  workspaceId          String
+  targetPartCategories PartCategory[] // which categories this audit run covers
+  // Empty = every checkpoint in the template (always true for INITIAL);
+  // populated = only these checkpoints are in scope (REOPEN/SUB_AUDIT).
+  scopedCheckpointIds  String[]                 @default([])
+  // One-time cap — only meaningful/checked on the ROOT row.
+  reopenUsed           Boolean                  @default(false)
   createdByUserId      String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  vendor                Supplier                      @relation(fields: [vendorId], references: [id])
-  template              FactoryAuditTemplate          @relation(fields: [templateId], references: [id])
-  rounds                AuditRound[]
-  classificationHistory VendorClassificationHistory[]
-  createdBy             User                          @relation("FactoryAuditInstanceCreatedBy", fields: [createdByUserId], references: [id])
+  vendor    Supplier             @relation(fields: [vendorId], references: [id])
+  template  FactoryAuditTemplate @relation(fields: [templateId], references: [id])
+  createdBy User                 @relation("FactoryAuditInstanceCreatedBy", fields: [createdByUserId], references: [id])
 
-  // No stored status field — lifecycle is read off the linked WorkflowInstance(s)
-  // via (subjectType: FACTORY_AUDIT_INSTANCE, subjectId: this.id).
-}
+  parent   FactoryAuditInstance?  @relation("FactoryAuditInstanceHierarchy", fields: [parentId], references: [id])
+  children FactoryAuditInstance[] @relation("FactoryAuditInstanceHierarchy")
 
-// One row per scoring round: the initial audit, a capped fail-reopen, or an
-// uncapped remarks sub-audit. Distinguishing WHY a round exists in one place
-// rather than scattering trigger logic across other tables.
-model AuditRound {
-  id                String             @id @default(uuid())
-  auditInstanceId   String
-  roundNumber       Int
-  triggerReason     RoundTriggerReason
-  triggeredByUserId String? // null for the initial round (system-scheduled, not human-triggered)
-  openedAt          DateTime           @default(now())
-  closedAt          DateTime?
-
-  auditInstance FactoryAuditInstance @relation(fields: [auditInstanceId], references: [id], onDelete: Cascade)
-  triggeredBy   User?                @relation("FactoryAuditRoundTriggeredBy", fields: [triggeredByUserId], references: [id])
-
-  checkpointScope       AuditRoundCheckpointScope[]
   assignments           AuditAssignment[]
   results               AuditCheckpointResult[]
   classificationHistory VendorClassificationHistory[]
 
-  @@unique([auditInstanceId, roundNumber])
-}
+  // No stored status field — lifecycle is read off AuditAssignment.status
+  // (who's submitted), whether AuditCheckpointResult rows exist (finalized
+  // or not), the linked WorkflowInstance (approval status), and
+  // VendorClassificationHistory (ratified decision, if any).
 
-// Which checkpoints are in play for a given round — all of them for round 1,
-// only the failed/remarked subset for later rounds.
-model AuditRoundCheckpointScope {
-  id           String @id @default(uuid())
-  roundId      String
-  checkpointId String
-
-  round      AuditRound             @relation(fields: [roundId], references: [id], onDelete: Cascade)
-  checkpoint FactoryAuditCheckpoint @relation(fields: [checkpointId], references: [id])
-
-  @@unique([roundId, checkpointId])
+  @@index([vendorId])
+  @@index([parentId])
 }
 
 model AuditAssignment {
-  id        String           @id @default(uuid())
-  roundId   String
-  auditorId String
-  role      AuditorRole
-  status    AssignmentStatus @default(ASSIGNED)
+  id              String           @id @default(uuid())
+  auditInstanceId String
+  auditorId       String
+  role            AuditorRole
+  status          AssignmentStatus @default(ASSIGNED)
 
   // Self-reference for the reassignment audit trail — the superseded
   // assignment is kept as-is for history, a new row is created for the
-  // replacement auditor covering only the checkpoints not yet submitted.
+  // replacement auditor. Modeled but the reassignment action itself isn't
+  // built yet (known gap — see factory-audit FE context doc).
   reassignedFromId String?
 
-  round          AuditRound        @relation(fields: [roundId], references: [id], onDelete: Cascade)
-  auditor        User              @relation("FactoryAuditAssignmentAuditor", fields: [auditorId], references: [id])
-  reassignedFrom AuditAssignment?  @relation("AssignmentReassignment", fields: [reassignedFromId], references: [id])
-  reassignedTo   AuditAssignment[] @relation("AssignmentReassignment")
+  auditInstance  FactoryAuditInstance @relation(fields: [auditInstanceId], references: [id], onDelete: Cascade)
+  auditor        User                 @relation("FactoryAuditAssignmentAuditor", fields: [auditorId], references: [id])
+  reassignedFrom AuditAssignment?     @relation("AssignmentReassignment", fields: [reassignedFromId], references: [id])
+  reassignedTo   AuditAssignment[]    @relation("AssignmentReassignment")
 
-  checkpointScope AuditAssignmentCheckpoint[]
-  responses       AuditResponse[]
+  responses FactoryAuditResponse[]
 
-  @@unique([roundId, auditorId])
+  @@unique([auditInstanceId, auditorId])
 }
 
-// Explicit per-assignment checkpoint scope — needed because reassignment
-// splits one round's checkpoint set across two assignments (original auditor
-// keeps what they already submitted; replacement gets the rest).
-model AuditAssignmentCheckpoint {
-  id           String @id @default(uuid())
-  assignmentId String
-  checkpointId String
-
-  assignment AuditAssignment        @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
-  checkpoint FactoryAuditCheckpoint @relation(fields: [checkpointId], references: [id])
-
-  @@unique([assignmentId, checkpointId])
-}
-
-model AuditResponse {
+// One auditor's score for one checkpoint, one iteration. iteration 1 = the
+// original draft/submit cycle; iteration 2 = the one post-submission
+// revision-window edit. Named distinctly from Dealer Audit's
+// AuditItemResponse to avoid any confusion between the two modules.
+model FactoryAuditResponse {
   id              String  @id @default(uuid())
   assignmentId    String
   checkpointId    String
+  iteration       Int     @default(1)
   score           Float? // 0–4
   isNotApplicable Boolean @default(false)
   remark          String?
@@ -2420,48 +2411,49 @@ model AuditResponse {
   assignment AuditAssignment        @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   checkpoint FactoryAuditCheckpoint @relation(fields: [checkpointId], references: [id])
 
-  @@unique([assignmentId, checkpointId])
+  @@unique([assignmentId, checkpointId, iteration])
 }
 
-// The stored aggregate — averaged across that round's AuditResponse rows for
+// FINAL, frozen, computed once per instance at finalize — averaged across
+// that instance's FactoryAuditResponse rows (current iteration only) for
 // this checkpoint, plus the reviewer's own overlay (flag + named remark),
-// distinct from each auditor's individual remark on AuditResponse.
+// distinct from each auditor's individual remark on FactoryAuditResponse.
 model AuditCheckpointResult {
-  id           String   @id @default(uuid())
-  roundId      String
-  checkpointId String
-  score        Float? // averaged, null if every response was NA
-  computedAt   DateTime @default(now())
+  id              String   @id @default(uuid())
+  auditInstanceId String
+  checkpointId    String
+  score           Float? // averaged, null if every response was N/A
+  computedAt      DateTime @default(now())
 
   reviewerFlaggedForImprovement Boolean   @default(false)
   reviewerRemark                String?
   reviewerId                    String?
   reviewerRemarkedAt            DateTime?
 
-  round      AuditRound             @relation(fields: [roundId], references: [id], onDelete: Cascade)
-  checkpoint FactoryAuditCheckpoint @relation(fields: [checkpointId], references: [id])
-  reviewer   User?                  @relation("FactoryAuditCheckpointReviewer", fields: [reviewerId], references: [id])
+  auditInstance FactoryAuditInstance   @relation(fields: [auditInstanceId], references: [id], onDelete: Cascade)
+  checkpoint    FactoryAuditCheckpoint @relation(fields: [checkpointId], references: [id])
+  reviewer      User?                  @relation("FactoryAuditCheckpointReviewer", fields: [reviewerId], references: [id])
 
-  @@unique([roundId, checkpointId])
+  @@unique([auditInstanceId, checkpointId])
 }
 
-// Append-only — one row per classification decision, whichever round
-// produced it. Landing in the "No Approval" band IS the reject outcome;
-// no separate rejected/approved flag needed since that's just which band
-// was achieved.
+// Append-only — one row per classification decision, whichever instance
+// produced it. Landing in the "No Approval" band IS the reject outcome; no
+// separate rejected/approved flag needed since that's just which band was
+// achieved. Only written once a human has approved the classification
+// WorkflowInstance (see kernel/workflow/workflowSubject.helper.ts's
+// FACTORY_AUDIT_INSTANCE postApprovalHook) — never at finalize time.
 model VendorClassificationHistory {
   id                  String   @id @default(uuid())
-  auditInstanceId     String
-  roundId             String
-  bandId              String
+  auditInstanceId     String // which round/instance produced it
+  bandLabel           String
+  qualifiesFor        PartCategory[]
   overallScorePercent Float
-  workflowInstanceId  String // the specific classification WorkflowInstance that produced this entry
+  workflowInstanceId  String // the specific approval workflow that ratified it — REQUIRED
   decidedAt           DateTime @default(now())
 
-  auditInstance    FactoryAuditInstance      @relation(fields: [auditInstanceId], references: [id], onDelete: Cascade)
-  round            AuditRound                @relation(fields: [roundId], references: [id])
-  band             FactoryClassificationBand @relation(fields: [bandId], references: [id])
-  workflowInstance WorkflowInstance          @relation(fields: [workflowInstanceId], references: [id])
+  auditInstance    FactoryAuditInstance @relation(fields: [auditInstanceId], references: [id], onDelete: Cascade)
+  workflowInstance WorkflowInstance     @relation(fields: [workflowInstanceId], references: [id])
 }
 
 model MachineStudy {
