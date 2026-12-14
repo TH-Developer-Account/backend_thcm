@@ -131,7 +131,8 @@ export const ModelName = {
   MachineTelemetry: 'MachineTelemetry',
   CppRequest: 'CppRequest',
   CppAttachment: 'CppAttachment',
-  CppSlotAssignment: 'CppSlotAssignment'
+  CppSlotAssignment: 'CppSlotAssignment',
+  Inventory: 'Inventory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1598,6 +1599,27 @@ export const CppSlotAssignmentScalarFieldEnum = {
 } as const
 
 export type CppSlotAssignmentScalarFieldEnum = (typeof CppSlotAssignmentScalarFieldEnum)[keyof typeof CppSlotAssignmentScalarFieldEnum]
+
+
+export const InventoryScalarFieldEnum = {
+  serialNumber: 'serialNumber',
+  locationType: 'locationType',
+  bpCode: 'bpCode',
+  bpName: 'bpName',
+  productId: 'productId',
+  productDescription: 'productDescription',
+  plant: 'plant',
+  plantName: 'plantName',
+  storageLocation: 'storageLocation',
+  stock: 'stock',
+  model: 'model',
+  status: 'status',
+  syncedAt: 'syncedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryScalarFieldEnum = (typeof InventoryScalarFieldEnum)[keyof typeof InventoryScalarFieldEnum]
 
 
 export const SortOrder = {

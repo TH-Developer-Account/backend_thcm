@@ -422,3 +422,8 @@ export type CppAttachment = Prisma.CppAttachmentModel
  * 
  */
 export type CppSlotAssignment = Prisma.CppSlotAssignmentModel
+/**
+ * Model Inventory
+ * 
+ */
+export type Inventory = Prisma.InventoryModel

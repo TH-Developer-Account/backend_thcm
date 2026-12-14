@@ -34,7 +34,8 @@
       "@medi-claim/*": ["./src/modules/medi-claim/*"],
       "@dealerAudit/*": ["./src/modules/dealer-audit/*"],
       "@cpp/*": ["./src/modules/cpp/*"],
-      "@factoryAudit/*": ["./src/modules/factory-audit/*"]
+      "@factoryAudit/*": ["./src/modules/factory-audit/*"],
+      "@inventory/*": ["./src/modules/inventory/*"]
     }
   },
   "include": [

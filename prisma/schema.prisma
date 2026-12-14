@@ -2703,3 +2703,29 @@ model CppSlotAssignment {
   @@index([workspaceId, roleKey, scope])
   @@index([userId])
 }
+model Inventory {
+  serialNumber String @id // Msn (plant feed) / CSERIAL_NUMBER (dealer feed)
+
+  locationType String
+
+  // Dealer-side (ByD) — null when locationType = PLANT
+  bpCode             String? // CSITE_ID
+  bpName             String? // TSITE_ID — display name, straight from source
+  productId          String? // CPRODUCT_ID
+  productDescription String? // TPRODUCT_ID
+
+  // Plant-side (S4 MM) — null when locationType = DEALER
+  plant           String? // e.g. "1006"
+  plantName       String? // e.g. "THCM  - Dharwad"
+  storageLocation String? // e.g. "Saleable"
+  stock           Int?
+  model           String? // e.g. "SPMV" — plant-side model code, distinct from productId/productDescription
+  status          String? // e.g. "ESTO"
+
+  syncedAt  DateTime // set once per job run, same convention as MachineTelemetry.syncedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([bpCode])
+  @@index([locationType])
+}

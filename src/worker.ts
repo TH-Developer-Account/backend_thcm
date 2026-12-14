@@ -12,11 +12,13 @@ import {
   startEventReportGenerationWorker,
   startMachineTelemetrySyncWorker,
   startMachineBillingSyncWorker,
+  startInventorySyncWorker,
   startCrfShortfallAutoResolveWorker,
 } from "./workers";
 import { registerCrfShortfallAutoResolveSchedule } from "@map/crf/crfShortfallAutoResolve.queue";
 import { registerMachineTelemetrySyncSchedule } from "@modules/machine-telemetry/machineTelemetry.queue";
 import { registerMachineBillingSyncSchedule } from "@modules/machine-billing/machineBilling.queue";
+import { registerInventorySyncSchedule } from "@modules/inventory/inventory.queue";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // worker.ts — separate process entry point
@@ -60,6 +62,7 @@ const workers = [
   startMachineTelemetrySyncWorker(),
   startCrfShortfallAutoResolveWorker(),
   startMachineBillingSyncWorker(),
+  startInventorySyncWorker(),
 ];
 
 console.info(`[Worker] ${workers.length} workers running`);
@@ -86,6 +89,12 @@ registerMachineBillingSyncSchedule().catch((error) => {
     "[Worker] Failed to register machine billing sync schedule:",
     error,
   );
+});
+
+// Registers the 4am-daily repeat rule for the plant + dealer inventory
+// sync. Same de-duplication guarantee as above — safe on every restart.
+registerInventorySyncSchedule().catch((error) => {
+  console.error("[Worker] Failed to register inventory sync schedule:", error);
 });
 
 // Registers the hourly repeat rule for the CRF shortfall auto-resolve
