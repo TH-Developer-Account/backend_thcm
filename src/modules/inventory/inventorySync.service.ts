@@ -1,15 +1,24 @@
 // modules/inventory/inventorySync.service.ts
 //
 // Orchestrator: fetches both inventory sources, maps each to the common
-// InventoryUpsertRow shape, and upserts into Inventory. Agnostic of which
-// source a row came from — adding a third inventory feed later means
-// adding one more fetch+map adapter, not touching the write path here.
-// Same shape as machineTelemetrySync.service.ts (fan out into
-// independent per-source syncs, one combined summary).
+// InventoryUpsertRow shape, and replaces the entire Inventory table with
+// that result. Agnostic of which source a row came from — adding a third
+// inventory feed later means adding one more fetch+map adapter, not
+// touching the write path here.
 //
-// "Overwrite as seen": a serial number dropping out of one feed and
-// appearing in the other simply gets upserted with the new locationType
-// and columns on the next run — no stale-row cleanup needed (confirmed).
+// "Flush and replace" (confirmed): each run is a full snapshot from both
+// feeds, not an incremental upsert. The table is cleared and rewritten
+// from scratch every run, inside one transaction, so:
+//   - a serial number that silently drops out of both feeds no longer
+//     lingers forever with a stale syncedAt — it's simply gone next run.
+//   - a serial number moving between locationType (dealer -> plant or
+//     back) can never hit a stale-row primary-key conflict, since nothing
+//     from the previous run survives the delete.
+//   - a bad row anywhere in the batch rolls back the delete too (same
+//     transaction), so a failed run leaves yesterday's data in place
+//     rather than a half-written table. This is an explicit trade-off
+//     against per-row resilience: there is no partial success:
+//     either the whole snapshot lands, or none of it does.
 
 import { prisma } from "@shared/config/prisma";
 import logger from "@shared/utils/logger";
@@ -20,31 +29,43 @@ import {
 import { mapDealerRow, mapPlantRow } from "./inventoryMapper";
 import { InventoryUpsertRow } from "./inventory.types";
 
-// Chunk size for batched upserts — same value and reasoning as
-// machineTelemetryConSiteSync.service.ts's DB_WRITE_BATCH_SIZE: large
-// enough to cut round-trips, small enough to keep one failed chunk's
-// blast radius bounded rather than losing an entire sync run to one bad
-// transaction.
-const DB_WRITE_BATCH_SIZE = 500;
-
 export type InventorySyncSummary = {
   plantRowsFetched: number;
   dealerRowsFetched: number;
-  rowsUpserted: number;
-  failed: number;
-  failedSerialNumbers: string[];
+  rowsWritten: number;
+  duplicatesDropped: number;
 };
 
-function chunk<T>(items: T[], size: number): T[][] {
-  const chunks: T[][] = [];
-  for (let i = 0; i < items.length; i += size) {
-    chunks.push(items.slice(i, i + size));
+// Inventory.serialNumber is one global primary key — a given serial number
+// can only ever be a single row (PLANT or DEALER, never both). If the same
+// serial number legitimately appears in both feeds within one run, a later
+// entry overwrites an earlier one here (dealer rows are appended after
+// plant rows below, so dealer wins on a same-run collision) — this keeps
+// the write a plain createMany with no risk of a duplicate-key failure.
+function dedupeBySerialNumber(rows: InventoryUpsertRow[]): {
+  rows: InventoryUpsertRow[];
+  duplicatesDropped: number;
+} {
+  const bySerialNumber = new Map<string, InventoryUpsertRow>();
+  for (const row of rows) {
+    bySerialNumber.set(row.serialNumber, row);
   }
-  return chunks;
+
+  return {
+    rows: Array.from(bySerialNumber.values()),
+    duplicatesDropped: rows.length - bySerialNumber.size,
+  };
 }
 
-function toUpsertArgs(row: InventoryUpsertRow, syncedAt: Date) {
-  const data = {
+// Single transaction: if createMany throws (one malformed row is enough),
+// the deleteMany rolls back with it — the table never ends up emptied by
+// a run that didn't fully succeed.
+async function replaceAllRows(
+  rows: InventoryUpsertRow[],
+  syncedAt: Date,
+): Promise<number> {
+  const data = rows.map((row) => ({
+    serialNumber: row.serialNumber,
     locationType: row.locationType,
     bpCode: row.bpCode ?? null,
     bpName: row.bpName ?? null,
@@ -57,46 +78,14 @@ function toUpsertArgs(row: InventoryUpsertRow, syncedAt: Date) {
     model: row.model ?? null,
     status: row.status ?? null,
     syncedAt,
-  };
+  }));
 
-  return {
-    where: { serialNumber: row.serialNumber },
-    create: { serialNumber: row.serialNumber, ...data },
-    update: data,
-  };
-}
+  await prisma.$transaction([
+    prisma.inventory.deleteMany({}),
+    prisma.inventory.createMany({ data }),
+  ]);
 
-// Upserts in bounded-size batches rather than one `$transaction` over the
-// whole set — a plant+dealer run can be tens of thousands of rows, and a
-// single oversized transaction risks a long-held DB lock / timeout for no
-// benefit here: rows are independent, so there's nothing a cross-row
-// transaction buys. Each row's own failure (e.g. a serial number with
-// stray characters) is isolated rather than aborting the whole batch.
-async function upsertRows(
-  rows: InventoryUpsertRow[],
-  syncedAt: Date,
-): Promise<{ succeeded: number; failedSerialNumbers: string[] }> {
-  const failedSerialNumbers: string[] = [];
-  let succeeded = 0;
-
-  for (const batch of chunk(rows, DB_WRITE_BATCH_SIZE)) {
-    const results = await Promise.allSettled(
-      batch.map((row) => prisma.inventory.upsert(toUpsertArgs(row, syncedAt))),
-    );
-
-    results.forEach((result, index) => {
-      if (result.status === "fulfilled") {
-        succeeded += 1;
-      } else {
-        failedSerialNumbers.push(batch[index].serialNumber);
-        logger.error(
-          `[InventorySync] Failed to upsert serial ${batch[index].serialNumber}: ${result.reason}`,
-        );
-      }
-    });
-  }
-
-  return { succeeded, failedSerialNumbers };
+  return data.length;
 }
 
 export async function runInventorySync(): Promise<InventorySyncSummary> {
@@ -106,22 +95,21 @@ export async function runInventorySync(): Promise<InventorySyncSummary> {
   ]);
 
   const syncedAt = new Date();
-  const upsertRowsToWrite: InventoryUpsertRow[] = [
+  const mappedRows: InventoryUpsertRow[] = [
     ...plantRows.map(mapPlantRow),
     ...dealerRows.map(mapDealerRow),
   ];
 
-  const { succeeded, failedSerialNumbers } = await upsertRows(
-    upsertRowsToWrite,
-    syncedAt,
-  );
+  const { rows: rowsToWrite, duplicatesDropped } =
+    dedupeBySerialNumber(mappedRows);
+
+  const rowsWritten = await replaceAllRows(rowsToWrite, syncedAt);
 
   const summary: InventorySyncSummary = {
     plantRowsFetched: plantRows.length,
     dealerRowsFetched: dealerRows.length,
-    rowsUpserted: succeeded,
-    failed: failedSerialNumbers.length,
-    failedSerialNumbers,
+    rowsWritten,
+    duplicatesDropped,
   };
 
   logger.info(`[InventorySync] ${JSON.stringify(summary)}`);

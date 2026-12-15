@@ -8,12 +8,18 @@
 // scripts/classifyMachineTelematicsSource.ts / scripts/importKeyAccountMachines.ts.
 //
 // Run with:
-//   npx ts-node -r tsconfig-paths/register src/scripts/runInventorySyncManually.ts
+//   npx ts-node scripts/runInventorySyncManually.ts
 //
 // Needs the same env vars worker.ts does (DATABASE_URL, plus the new
 // SAP_TH_MM_INVENTORY_* / SAP_BYD_INVENTORY_BASE_URL vars) — dotenv.config()
 // below loads them from .env the same way worker.ts does, so this works
 // run directly from the project root without a separate build step.
+//
+// runInventorySync() is a flush-and-replace: it clears the whole
+// Inventory table and rewrites it from the two feeds in one transaction,
+// so this script has no "N rows failed" case to report any more — it
+// either succeeds (table now holds today's snapshot) or throws (table is
+// untouched, still holding the last successful run's data).
 
 import dotenv from "dotenv";
 dotenv.config();
@@ -28,10 +34,9 @@ async function main() {
 
   console.info("[runInventorySyncManually] Summary:", summary);
 
-  if (summary.failed > 0) {
+  if (summary.duplicatesDropped > 0) {
     console.warn(
-      `[runInventorySyncManually] ${summary.failed} row(s) failed to upsert:`,
-      summary.failedSerialNumbers,
+      `[runInventorySyncManually] ${summary.duplicatesDropped} serial number(s) appeared in both feeds in this run — dealer row kept, plant row dropped.`,
     );
   }
 
@@ -67,7 +72,10 @@ async function main() {
 
 main()
   .catch((error) => {
-    console.error("[runInventorySyncManually] Sync failed:", error);
+    console.error(
+      "[runInventorySyncManually] Sync failed — table left untouched (flush-and-replace rolled back):",
+      error,
+    );
     process.exitCode = 1;
   })
   .finally(async () => {

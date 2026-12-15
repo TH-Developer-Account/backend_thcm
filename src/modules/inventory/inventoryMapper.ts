@@ -40,6 +40,13 @@ export function mapPlantRow(row: PlantInventoryRaw): InventoryUpsertRow {
   };
 }
 
+// The dealer feed's $select has no quantity/stock field at all (confirmed:
+// RPZDD11FF18CD537E67EA1149QueryResults only exposes the five site/product
+// columns below) — a dealer row's mere presence in the feed is the only
+// signal ByD gives us, so it's recorded as a fixed presence flag (1),
+// never a real counted quantity like the plant side's Stock.
+const DEALER_PRESENCE_STOCK = 1;
+
 export function mapDealerRow(row: DealerInventoryRaw): InventoryUpsertRow {
   return {
     serialNumber: row.CSERIAL_NUMBER,
@@ -53,7 +60,7 @@ export function mapDealerRow(row: DealerInventoryRaw): InventoryUpsertRow {
     plant: null,
     plantName: null,
     storageLocation: null,
-    stock: null,
+    stock: DEALER_PRESENCE_STOCK,
     model: null,
     status: null,
   };
