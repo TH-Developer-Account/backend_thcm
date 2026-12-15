@@ -512,6 +512,21 @@ const postFinalApprovalHooks: Partial<
     return {};
   },
   HANDOUT_REQUEST: (subjectId) => runHandoutFinalApprovalHook(subjectId),
+  // Approved claim PDF to the employee and the TCS person. Loaded on demand:
+  // the mail module pulls in the PDF service, which imports this file.
+  MEDICAL_CLAIM: async (subjectId) => {
+    try {
+      const { sendMedicalClaimApprovedMails } =
+        await import("@medi-claim/mediclaim.approvedMail");
+      await sendMedicalClaimApprovedMails(subjectId);
+    } catch (error) {
+      // Approval is already saved. A failed mail never undoes it.
+      logger.error(
+        `[MediClaim] Approved mail failed for ${subjectId}: ${(error as Error).message}`,
+      );
+    }
+    return {};
+  },
   // Report PDF to the dealer, cc reviewer.
   DEALER_AUDIT_INSTANCE: async (subjectId) => {
     try {

@@ -183,6 +183,10 @@ const emailStageApprovers = async ({
               to: approver.email as string,
               subject: `Approval required - ${subjectMeta.displayLabel}`,
               templateName: "approval-pending",
+              // CPP only: marks the mail as a test (see mail.queue.ts).
+              ...(String(subjectType) === "CPP_REQUEST"
+                ? { testMode: true }
+                : {}),
               templateData: {
                 appName,
                 approverName: `${approver.first_name} ${approver.last_name}`,

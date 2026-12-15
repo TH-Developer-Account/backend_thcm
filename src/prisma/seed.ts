@@ -177,6 +177,13 @@ async function main() {
 			appId: mediclaimApp.id,
 		},
 	});
+	await prisma.module.create({
+		data: {
+			key: "MEDICAL_CLAIM_ENROLLMENT",
+			name: "Medical Retiree Enrollment",
+			appId: mediclaimApp.id,
+		},
+	});
 
 	await prisma.module.createMany({
 		data: [

@@ -987,6 +987,30 @@ export const isCppApprovalTab = (
 ): tab is "pendingOnMe" | "approvedByMe" =>
 	tab === "pendingOnMe" || tab === "approvedByMe";
 
+const CPP_SEARCH_FIELDS = [
+	"referenceNumber",
+	"supplierName",
+	"supplierCode",
+] as const;
+
+/** "A,B" -> the allowed values in it, or undefined when there are none. */
+const listParam = (
+	value: unknown,
+	allowed: readonly string[],
+): string[] | undefined => {
+	if (typeof value !== "string") return undefined;
+	const items = value.split(",").filter((item) => allowed.includes(item));
+	return items.length ? items : undefined;
+};
+
+/** YYYY-MM-DD as an IST instant, or undefined when it is not a date. */
+const istDate = (value: unknown, time: string): Date | undefined => {
+	if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+		return undefined;
+	const date = new Date(`${value}T${time}+05:30`);
+	return Number.isNaN(date.getTime()) ? undefined : date;
+};
+
 export function parseCppListingParams(query: Record<string, unknown>) {
 	const pageIndex = Math.max(
 		0,
@@ -1014,6 +1038,11 @@ export function parseCppListingParams(query: Record<string, unknown>) {
 		search:
 			typeof query.search === "string" ? query.search.trim().slice(0, 100) : "",
 		status: typeof query.status === "string" ? query.status : undefined,
+		searchBy: CPP_SEARCH_FIELDS.find((field) => field === query.searchBy),
+		categories: listParam(query.categories, CPP_CATEGORIES),
+		plants: listParam(query.plants, CPP_PLANTS),
+		updatedFrom: istDate(query.updatedFrom, "00:00:00.000"),
+		updatedTo: istDate(query.updatedTo, "23:59:59.999"),
 	};
 }
 
@@ -1039,23 +1068,24 @@ export function buildCppWhere(
 	} else if (params.tab === "drafts") where.status = CPP_STATUS.DRAFT;
 	else {
 		// "My requests" = everything I have actually submitted.
+		const picked = (params.status ?? "")
+			.split(",")
+			.filter((s) => isCppStatus(s) && s !== CPP_STATUS.DRAFT);
 		where.status =
-			params.status &&
-			params.status !== "all" &&
-			params.status !== CPP_STATUS.DRAFT &&
-			isCppStatus(params.status)
-				? params.status
-				: { not: CPP_STATUS.DRAFT };
+			picked.length > 1
+				? { in: picked }
+				: (picked[0] ?? { not: CPP_STATUS.DRAFT });
 	}
 
 	if (params.search) {
 		const contains = { contains: params.search, mode: "insensitive" as const };
-		where.OR = [
-			{ referenceNumber: contains },
-			{ supplierName: contains },
-			{ supplierCode: contains },
-		];
+		const fields = params.searchBy ? [params.searchBy] : CPP_SEARCH_FIELDS;
+		where.OR = fields.map((field) => ({ [field]: contains }));
 	}
+	if (params.categories) where.category = { in: params.categories };
+	if (params.plants) where.plant = { in: params.plants };
+	if (params.updatedFrom || params.updatedTo)
+		where.updated_at = { gte: params.updatedFrom, lte: params.updatedTo };
 	return where;
 }
 

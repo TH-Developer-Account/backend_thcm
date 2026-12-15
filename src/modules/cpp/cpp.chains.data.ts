@@ -87,14 +87,24 @@ const COMMITTEE: CppChainStepRaw = {
 	required: 3,
 };
 
-const CHAIRMEN_6_7: CppChainStepRaw = {
+const ALT_CHAIRMAN_6: CppChainStepRaw = {
 	stage: "WF2",
 	kind: "APPROVER",
-	mode: "ANY_ONE",
-	label: "Approver-6 / Approver-7",
-	title: "Alt Chairman / Chairman (any one)",
-	roleKeys: ["ALT_CHAIRMAN", "CHAIRMAN"],
+	label: "Approver-6",
+	title: "Alt Chairman",
+	roleKeys: ["ALT_CHAIRMAN"],
 };
+
+const CHAIRMAN_7: CppChainStepRaw = {
+	stage: "WF2",
+	kind: "APPROVER",
+	label: "Approver-7",
+	title: "Chairman",
+	roleKeys: ["CHAIRMAN"],
+};
+
+/** Alt Chairman approves first (Approver-6), then the Chairman (Approver-7). Two sequential stages. */
+const CHAIRMEN_6_7 = [ALT_CHAIRMAN_6, CHAIRMAN_7];
 
 const HEAD_SCM_SHORT_TITLE: CppChainStepRaw = {
 	stage: "WF1",
@@ -144,14 +154,24 @@ const SCM_HEAD_3: CppChainStepRaw = {
 	roleKeys: ["SCM_HEAD"],
 };
 
-const CHAIRMEN_7_8: CppChainStepRaw = {
+const ALT_CHAIRMAN_7: CppChainStepRaw = {
 	stage: "WF2",
 	kind: "APPROVER",
-	mode: "ANY_ONE",
-	label: "Approver-7 / Approver-8",
-	title: "Alt Chairman / Chairman (any one)",
-	roleKeys: ["ALT_CHAIRMAN", "CHAIRMAN"],
+	label: "Approver-7",
+	title: "Alt Chairman",
+	roleKeys: ["ALT_CHAIRMAN"],
 };
+
+const CHAIRMAN_8: CppChainStepRaw = {
+	stage: "WF2",
+	kind: "APPROVER",
+	label: "Approver-8",
+	title: "Chairman",
+	roleKeys: ["CHAIRMAN"],
+};
+
+/** Alt Chairman approves first (Approver-7), then the Chairman (Approver-8). Two sequential stages. */
+const CHAIRMEN_7_8 = [ALT_CHAIRMAN_7, CHAIRMAN_8];
 
 const MD_9: CppChainStepRaw = {
 	stage: "WF2",
@@ -188,14 +208,24 @@ const SCM_HEAD_1: CppChainStepRaw = {
 	roleKeys: ["SCM_HEAD"],
 };
 
-const CHAIRMEN_5_6: CppChainStepRaw = {
+const ALT_CHAIRMAN_5: CppChainStepRaw = {
 	stage: "WF2",
 	kind: "APPROVER",
-	mode: "ANY_ONE",
-	label: "Approver-5 / Approver-6",
-	title: "Alt Chairman / Chairman (any one)",
-	roleKeys: ["ALT_CHAIRMAN", "CHAIRMAN"],
+	label: "Approver-5",
+	title: "Alt Chairman",
+	roleKeys: ["ALT_CHAIRMAN"],
 };
+
+const CHAIRMAN_6: CppChainStepRaw = {
+	stage: "WF2",
+	kind: "APPROVER",
+	label: "Approver-6",
+	title: "Chairman",
+	roleKeys: ["CHAIRMAN"],
+};
+
+/** Alt Chairman approves first (Approver-5), then the Chairman (Approver-6). Two sequential stages. */
+const CHAIRMEN_5_6 = [ALT_CHAIRMAN_5, CHAIRMAN_6];
 
 const PLANT_HEAD: CppChainStepRaw = {
 	stage: "WF1",
@@ -237,14 +267,24 @@ const SCM_HEAD_4: CppChainStepRaw = {
 	roleKeys: ["SCM_HEAD"],
 };
 
-const CHAIRMEN_8_9: CppChainStepRaw = {
+const ALT_CHAIRMAN_8: CppChainStepRaw = {
 	stage: "WF2",
 	kind: "APPROVER",
-	mode: "ANY_ONE",
-	label: "Approver-8 / Approver-9",
-	title: "Alt Chairman / Chairman (any one)",
-	roleKeys: ["ALT_CHAIRMAN", "CHAIRMAN"],
+	label: "Approver-8",
+	title: "Alt Chairman",
+	roleKeys: ["ALT_CHAIRMAN"],
 };
+
+const CHAIRMAN_9: CppChainStepRaw = {
+	stage: "WF2",
+	kind: "APPROVER",
+	label: "Approver-9",
+	title: "Chairman",
+	roleKeys: ["CHAIRMAN"],
+};
+
+/** Alt Chairman approves first (Approver-8), then the Chairman (Approver-9). Two sequential stages. */
+const CHAIRMEN_8_9 = [ALT_CHAIRMAN_8, CHAIRMAN_9];
 
 const MD_10: CppChainStepRaw = {
 	stage: "WF2",
@@ -321,9 +361,8 @@ const FTR_M_WF1 = [
 	HEAD_SCM_1,
 	SCM_HEAD_2,
 ];
-const WF2_CH6_7 = [COMMITTEE, CHAIRMEN_6_7];
-const WF2_CH6_7_MD7 = [COMMITTEE, CHAIRMEN_6_7, MD_7];
-const WF2_CH6_7_MD8 = [COMMITTEE, CHAIRMEN_6_7, MD_8];
+const WF2_CH6_7 = [COMMITTEE, ...CHAIRMEN_6_7];
+const WF2_CH6_7_MD8 = [COMMITTEE, ...CHAIRMEN_6_7, MD_8];
 const FTR_S_WF1 = [
 	PROPOSER,
 	SPARES_SOURCING,
@@ -334,8 +373,8 @@ const FTR_S_WF1 = [
 	SPARE_PARTS_2,
 	SCM_HEAD_3,
 ];
-const WF2_CH7_8 = [COMMITTEE, CHAIRMEN_7_8];
-const WF2_CH7_8_MD9 = [COMMITTEE, CHAIRMEN_7_8, MD_9];
+const WF2_CH7_8 = [COMMITTEE, ...CHAIRMEN_7_8];
+const WF2_CH7_8_MD9 = [COMMITTEE, ...CHAIRMEN_7_8, MD_9];
 const PC_M_WF1 = [
 	PROPOSER,
 	CATEGORY_HEAD,
@@ -384,12 +423,24 @@ const PRO_S_WF1 = [
 	SPARE_PARTS_3,
 	SCM_HEAD_4,
 ];
-const WF2_CH8_9 = [COMMITTEE, CHAIRMEN_8_9];
-const WF2_CH8_9_MD10 = [COMMITTEE, CHAIRMEN_8_9, MD_10];
+const WF2_CH8_9 = [COMMITTEE, ...CHAIRMEN_8_9];
+const WF2_CH8_9_MD10 = [COMMITTEE, ...CHAIRMEN_8_9, MD_10];
 const IFTR_M_WF1 = [PROPOSER, INDIRECT_HEAD, HEAD_SCM_FEEDING];
 const IFTR_M_WF1_2 = [PROPOSER, INDIRECT_HEAD, HEAD_SCM_1, SCM_HEAD_2];
-const IFTR_S_WF1 = [PROPOSER, INDIRECT_HEAD, HEAD_SCM_1, SPARES_HEAD, SCM_HEAD_FEEDING];
-const IFTR_S_WF1_2 = [PROPOSER, INDIRECT_HEAD, HEAD_SCM_1, SPARES_HEAD, SCM_HEAD_3];
+const IFTR_S_WF1 = [
+	PROPOSER,
+	INDIRECT_HEAD,
+	HEAD_SCM_1,
+	SPARES_HEAD,
+	SCM_HEAD_FEEDING,
+];
+const IFTR_S_WF1_2 = [
+	PROPOSER,
+	INDIRECT_HEAD,
+	HEAD_SCM_1,
+	SPARES_HEAD,
+	SCM_HEAD_3,
+];
 const IOTP_M_WF1 = [PROPOSER, INDIRECT_HEAD, HEAD_SCM_1];
 
 export const CPP_CHAINS_RAW: CppChainRaw[] = [
@@ -406,7 +457,7 @@ export const CPP_CHAINS_RAW: CppChainRaw[] = [
 			COST_CONTROLLER,
 			HEAD_SCM_SHORT_TITLE,
 			SCM_HEAD_2,
-			...WF2_CH6_7_MD7,
+			...WF2_CH6_7_MD8,
 		],
 		"SCM_HEAD",
 	),
@@ -422,10 +473,10 @@ export const CPP_CHAINS_RAW: CppChainRaw[] = [
 	// 2 .Price Change
 	chain("PC-M-01", PC_SHEET, [...FTR_M_WF1], "SCM_HEAD", true),
 	chain("PC-M-02", PC_SHEET, [...FTR_M_WF1, ...WF2_CH6_7], "SCM_HEAD"),
-	chain("PC-M-03", PC_SHEET, [...FTR_M_WF1, ...WF2_CH6_7_MD7], "SCM_HEAD"),
+	chain("PC-M-03", PC_SHEET, [...FTR_M_WF1, ...WF2_CH6_7_MD8], "SCM_HEAD"),
 	chain("PC-M-04", PC_SHEET, [...FTR_M_WF1], "SCM_HEAD", true),
 	chain("PC-M-05", PC_SHEET, [...FTR_M_WF1, ...WF2_CH6_7], "SCM_HEAD"),
-	chain("PC-M-06", PC_SHEET, [...FTR_M_WF1, ...WF2_CH6_7_MD7], "SCM_HEAD"),
+	chain("PC-M-06", PC_SHEET, [...FTR_M_WF1, ...WF2_CH6_7_MD8], "SCM_HEAD"),
 	chain("PC-M-07", PC_SHEET, [...PC_M_WF1], "SCM_HEAD", true),
 	chain("PC-M-08", PC_SHEET, [...PC_M_WF1, ...WF2_CH6_7_MD8], "SCM_HEAD"),
 	chain("PC-S-01", PC_SHEET, [...PC_S_WF1], "SCM_HEAD", true),
@@ -438,15 +489,31 @@ export const CPP_CHAINS_RAW: CppChainRaw[] = [
 	chain("PC-S-08", PC_SHEET, [...PC_S_WF1, ...WF2_CH7_8_MD9], "SCM_HEAD"),
 	// 3. Steel Commodity Price Change
 	chain("STL-M-01", STL_SHEET, [...STL_M_WF1], "SCM_HEAD", true),
-	chain("STL-M-02", STL_SHEET, [...STL_M_WF1, COMMITTEE, CHAIRMEN_5_6], "SCM_HEAD"),
-	chain("STL-M-03", STL_SHEET, [...STL_M_WF1, COMMITTEE, CHAIRMEN_5_6, MD_7], "SCM_HEAD"),
+	chain(
+		"STL-M-02",
+		STL_SHEET,
+		[...STL_M_WF1, COMMITTEE, ...CHAIRMEN_5_6],
+		"SCM_HEAD",
+	),
+	chain(
+		"STL-M-03",
+		STL_SHEET,
+		[...STL_M_WF1, COMMITTEE, ...CHAIRMEN_5_6, MD_7],
+		"SCM_HEAD",
+	),
 	// 4. Emergency Onetime Purchase
 	chain("EOP-M-01", EOP_SHEET, [...EOP_M_WF1], "SCM_HEAD", true),
 	chain("EOP-M-02", EOP_SHEET, [...EOP_M_WF1, ...WF2_CH7_8], "SCM_HEAD"),
 	chain("EOP-M-03", EOP_SHEET, [...EOP_M_WF1, ...WF2_CH7_8_MD9], "SCM_HEAD"),
 	chain("EOP-S-01", EOP_SHEET, [...PC_S_WF1], "SCM_HEAD", true),
 	chain("EOP-S-02", EOP_SHEET, [...PC_S_WF1, ...WF2_CH7_8], "SCM_HEAD"),
-	chain("EOP-S-03", EOP_SHEET, [...PC_S_WF1, ...WF2_CH7_8_MD9], "SCM_HEAD", true),
+	chain(
+		"EOP-S-03",
+		EOP_SHEET,
+		[...PC_S_WF1, ...WF2_CH7_8_MD9],
+		"SCM_HEAD",
+		true,
+	),
 	// 5. Prototype Development
 	chain(
 		"PRO-M-01",
@@ -508,10 +575,20 @@ export const CPP_CHAINS_RAW: CppChainRaw[] = [
 	// 6. First time  Indirect Materia
 	chain("IFTR-M-01", IFTR_SHEET, [...IFTR_M_WF1], "HEAD_SCM"),
 	chain("IFTR-M-02", IFTR_SHEET, [...IFTR_M_WF1_2, ...WF2_CH6_7], "SCM_HEAD"),
-	chain("IFTR-M-03", IFTR_SHEET, [...IFTR_M_WF1_2, ...WF2_CH6_7_MD8], "SCM_HEAD"),
+	chain(
+		"IFTR-M-03",
+		IFTR_SHEET,
+		[...IFTR_M_WF1_2, ...WF2_CH6_7_MD8],
+		"SCM_HEAD",
+	),
 	chain("IFTR-S-01", IFTR_SHEET, [...IFTR_S_WF1], "SCM_HEAD"),
 	chain("IFTR-S-02", IFTR_SHEET, [...IFTR_S_WF1_2, ...WF2_CH6_7], "SCM_HEAD"),
-	chain("IFTR-S-03", IFTR_SHEET, [...IFTR_S_WF1_2, ...WF2_CH6_7_MD8], "SCM_HEAD"),
+	chain(
+		"IFTR-S-03",
+		IFTR_SHEET,
+		[...IFTR_S_WF1_2, ...WF2_CH6_7_MD8],
+		"SCM_HEAD",
+	),
 	// 7. Price Variation Indirect
 	chain("IPV-M-01", IPV_SHEET, [...IFTR_M_WF1], "HEAD_SCM"),
 	chain("IPV-M-02", IPV_SHEET, [...IFTR_M_WF1_2, ...WF2_CH6_7], "SCM_HEAD"),
@@ -522,10 +599,20 @@ export const CPP_CHAINS_RAW: CppChainRaw[] = [
 	// 8.One Time Purchase of indirect
 	chain("IOTP-M-01", IOTP_SHEET, [...IOTP_M_WF1], "SCM_HEAD", true),
 	chain("IOTP-M-02", IOTP_SHEET, [...IFTR_M_WF1_2, ...WF2_CH6_7], "HEAD_SCM"),
-	chain("IOTP-M-03", IOTP_SHEET, [...IFTR_M_WF1_2, ...WF2_CH6_7_MD8], "HEAD_SCM"),
+	chain(
+		"IOTP-M-03",
+		IOTP_SHEET,
+		[...IFTR_M_WF1_2, ...WF2_CH6_7_MD8],
+		"HEAD_SCM",
+	),
 	chain("IOTP-S-01", IOTP_SHEET, [...IFTR_S_WF1], "SCM_HEAD"),
 	chain("IOTP-S-02", IOTP_SHEET, [...IFTR_S_WF1_2, ...WF2_CH6_7], "HEAD_SCM"),
-	chain("IOTP-S-03", IOTP_SHEET, [...IFTR_S_WF1_2, ...WF2_CH6_7_MD8], "HEAD_SCM"),
+	chain(
+		"IOTP-S-03",
+		IOTP_SHEET,
+		[...IFTR_S_WF1_2, ...WF2_CH6_7_MD8],
+		"HEAD_SCM",
+	),
 	// 9. Crude Oil
 	chain("CRU-M-01", CRU_SHEET, [...IOTP_M_WF1], "SCM_HEAD", true),
 	chain(
@@ -539,7 +626,14 @@ export const CPP_CHAINS_RAW: CppChainRaw[] = [
 	chain(
 		"CRU-S-02",
 		CRU_SHEET,
-		[PROPOSER, INDIRECT_HEAD, HEAD_SCM_1, SPARES_HEAD, SCM_HEAD_3, MD_THCM_REPORTING],
+		[
+			PROPOSER,
+			INDIRECT_HEAD,
+			HEAD_SCM_1,
+			SPARES_HEAD,
+			SCM_HEAD_3,
+			MD_THCM_REPORTING,
+		],
 		"SCM_HEAD",
 		true,
 	),
