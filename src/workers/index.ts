@@ -48,6 +48,13 @@ import {
 } from "@modules/machine-billing/machineBilling.queue";
 import { runMachineBillingSync } from "@modules/machine-billing/machineBillingSync.service";
 
+// ── inventory (plant + dealer sync) ───────────────────────────────────────────
+import {
+  INVENTORY_SYNC_QUEUE_NAME,
+  InventorySyncJobData,
+} from "@modules/inventory/inventory.queue";
+import { runInventorySync } from "@modules/inventory/inventorySync.service";
+
 // ── crf-shortfall-auto-resolve (unresolved-shortfall timeout sweep) ──────────
 import {
 	CRF_SHORTFALL_AUTO_RESOLVE_QUEUE_NAME,
@@ -693,6 +700,39 @@ export function startMachineBillingSyncWorker() {
 	});
 
 	return worker;
+}
+
+// ── Inventory (Plant + Dealer) Sync Worker ────────────────────────────────────
+// Concurrency 1 — runInventorySync already fans out into its two source
+// fetches internally (Promise.all) and batches its own writes, so only
+// one combined run should ever be active at once; a second concurrent run
+// would just duplicate both fetches for no benefit. Same factory-function
+// shape as the telemetry/billing workers above, so worker.ts can start it
+// and close it on shutdown like the rest.
+
+export function startInventorySyncWorker() {
+  const worker = new Worker<InventorySyncJobData>(
+    INVENTORY_SYNC_QUEUE_NAME,
+    async () => {
+      return runInventorySync();
+    },
+    {
+      connection: redisConnectionQueue,
+      concurrency: 1,
+    },
+  );
+
+  worker.on("completed", (job) => {
+    logger.info(
+      `[inventory-sync] Job ${job.id} completed — ${job.returnvalue?.rowsUpserted ?? 0} upserted, ${job.returnvalue?.failed ?? 0} failed`,
+    );
+  });
+
+  worker.on("failed", (job, error) => {
+    logger.error(`[inventory-sync] Job ${job?.id} failed: ${error.message}`);
+  });
+
+  return worker;
 }
 
 // ── CRF Shortfall Auto-Resolve Worker ─────────────────────────────────────────

@@ -45,6 +45,7 @@ export type MachineMinAggregateOutputType = {
   custCode: string | null
   modelName: string | null
   siteLocation: string | null
+  modelId: string | null
   isConsiteMachine: boolean | null
   isKeyAccount: boolean | null
   mcDescription: string | null
@@ -72,6 +73,7 @@ export type MachineMaxAggregateOutputType = {
   custCode: string | null
   modelName: string | null
   siteLocation: string | null
+  modelId: string | null
   isConsiteMachine: boolean | null
   isKeyAccount: boolean | null
   mcDescription: string | null
@@ -99,6 +101,7 @@ export type MachineCountAggregateOutputType = {
   custCode: number
   modelName: number
   siteLocation: number
+  modelId: number
   isConsiteMachine: number
   isKeyAccount: number
   mcDescription: number
@@ -140,6 +143,7 @@ export type MachineMinAggregateInputType = {
   custCode?: true
   modelName?: true
   siteLocation?: true
+  modelId?: true
   isConsiteMachine?: true
   isKeyAccount?: true
   mcDescription?: true
@@ -167,6 +171,7 @@ export type MachineMaxAggregateInputType = {
   custCode?: true
   modelName?: true
   siteLocation?: true
+  modelId?: true
   isConsiteMachine?: true
   isKeyAccount?: true
   mcDescription?: true
@@ -194,6 +199,7 @@ export type MachineCountAggregateInputType = {
   custCode?: true
   modelName?: true
   siteLocation?: true
+  modelId?: true
   isConsiteMachine?: true
   isKeyAccount?: true
   mcDescription?: true
@@ -308,6 +314,7 @@ export type MachineGroupByOutputType = {
   custCode: string | null
   modelName: string | null
   siteLocation: string | null
+  modelId: string | null
   isConsiteMachine: boolean | null
   isKeyAccount: boolean
   mcDescription: string | null
@@ -358,6 +365,7 @@ export type MachineWhereInput = {
   custCode?: Prisma.StringNullableFilter<"Machine"> | string | null
   modelName?: Prisma.StringNullableFilter<"Machine"> | string | null
   siteLocation?: Prisma.StringNullableFilter<"Machine"> | string | null
+  modelId?: Prisma.StringNullableFilter<"Machine"> | string | null
   isConsiteMachine?: Prisma.BoolNullableFilter<"Machine"> | boolean | null
   isKeyAccount?: Prisma.BoolFilter<"Machine"> | boolean
   mcDescription?: Prisma.StringNullableFilter<"Machine"> | string | null
@@ -376,6 +384,7 @@ export type MachineWhereInput = {
   invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Machine"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Machine"> | Date | string
+  model?: Prisma.XOR<Prisma.MachineModelNullableScalarRelationFilter, Prisma.MachineModelWhereInput> | null
   telemetry?: Prisma.MachineTelemetryListRelationFilter
 }
 
@@ -386,6 +395,7 @@ export type MachineOrderByWithRelationInput = {
   custCode?: Prisma.SortOrderInput | Prisma.SortOrder
   modelName?: Prisma.SortOrderInput | Prisma.SortOrder
   siteLocation?: Prisma.SortOrderInput | Prisma.SortOrder
+  modelId?: Prisma.SortOrderInput | Prisma.SortOrder
   isConsiteMachine?: Prisma.SortOrderInput | Prisma.SortOrder
   isKeyAccount?: Prisma.SortOrder
   mcDescription?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -404,6 +414,7 @@ export type MachineOrderByWithRelationInput = {
   invoiceValue?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  model?: Prisma.MachineModelOrderByWithRelationInput
   telemetry?: Prisma.MachineTelemetryOrderByRelationAggregateInput
 }
 
@@ -417,6 +428,7 @@ export type MachineWhereUniqueInput = Prisma.AtLeast<{
   custCode?: Prisma.StringNullableFilter<"Machine"> | string | null
   modelName?: Prisma.StringNullableFilter<"Machine"> | string | null
   siteLocation?: Prisma.StringNullableFilter<"Machine"> | string | null
+  modelId?: Prisma.StringNullableFilter<"Machine"> | string | null
   isConsiteMachine?: Prisma.BoolNullableFilter<"Machine"> | boolean | null
   isKeyAccount?: Prisma.BoolFilter<"Machine"> | boolean
   mcDescription?: Prisma.StringNullableFilter<"Machine"> | string | null
@@ -435,6 +447,7 @@ export type MachineWhereUniqueInput = Prisma.AtLeast<{
   invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Machine"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Machine"> | Date | string
+  model?: Prisma.XOR<Prisma.MachineModelNullableScalarRelationFilter, Prisma.MachineModelWhereInput> | null
   telemetry?: Prisma.MachineTelemetryListRelationFilter
 }, "machineSerialNumber">
 
@@ -445,6 +458,7 @@ export type MachineOrderByWithAggregationInput = {
   custCode?: Prisma.SortOrderInput | Prisma.SortOrder
   modelName?: Prisma.SortOrderInput | Prisma.SortOrder
   siteLocation?: Prisma.SortOrderInput | Prisma.SortOrder
+  modelId?: Prisma.SortOrderInput | Prisma.SortOrder
   isConsiteMachine?: Prisma.SortOrderInput | Prisma.SortOrder
   isKeyAccount?: Prisma.SortOrder
   mcDescription?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -480,6 +494,7 @@ export type MachineScalarWhereWithAggregatesInput = {
   custCode?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
   modelName?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
   siteLocation?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  modelId?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
   isConsiteMachine?: Prisma.BoolNullableWithAggregatesFilter<"Machine"> | boolean | null
   isKeyAccount?: Prisma.BoolWithAggregatesFilter<"Machine"> | boolean
   mcDescription?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
@@ -525,6 +540,7 @@ export type MachineCreateInput = {
   invoiceValue?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  model?: Prisma.MachineModelCreateNestedOneWithoutMachinesInput
   telemetry?: Prisma.MachineTelemetryCreateNestedManyWithoutMachineInput
 }
 
@@ -535,6 +551,7 @@ export type MachineUncheckedCreateInput = {
   custCode?: string | null
   modelName?: string | null
   siteLocation?: string | null
+  modelId?: string | null
   isConsiteMachine?: boolean | null
   isKeyAccount?: boolean
   mcDescription?: string | null
@@ -581,6 +598,7 @@ export type MachineUpdateInput = {
   invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  model?: Prisma.MachineModelUpdateOneWithoutMachinesNestedInput
   telemetry?: Prisma.MachineTelemetryUpdateManyWithoutMachineNestedInput
 }
 
@@ -591,6 +609,7 @@ export type MachineUncheckedUpdateInput = {
   custCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   siteLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isConsiteMachine?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   isKeyAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mcDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -619,6 +638,7 @@ export type MachineCreateManyInput = {
   custCode?: string | null
   modelName?: string | null
   siteLocation?: string | null
+  modelId?: string | null
   isConsiteMachine?: boolean | null
   isKeyAccount?: boolean
   mcDescription?: string | null
@@ -673,6 +693,7 @@ export type MachineUncheckedUpdateManyInput = {
   custCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   siteLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isConsiteMachine?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   isKeyAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mcDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -693,6 +714,16 @@ export type MachineUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type MachineListRelationFilter = {
+  every?: Prisma.MachineWhereInput
+  some?: Prisma.MachineWhereInput
+  none?: Prisma.MachineWhereInput
+}
+
+export type MachineOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
 export type MachineCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   machineSerialNumber?: Prisma.SortOrder
@@ -700,6 +731,7 @@ export type MachineCountOrderByAggregateInput = {
   custCode?: Prisma.SortOrder
   modelName?: Prisma.SortOrder
   siteLocation?: Prisma.SortOrder
+  modelId?: Prisma.SortOrder
   isConsiteMachine?: Prisma.SortOrder
   isKeyAccount?: Prisma.SortOrder
   mcDescription?: Prisma.SortOrder
@@ -733,6 +765,7 @@ export type MachineMaxOrderByAggregateInput = {
   custCode?: Prisma.SortOrder
   modelName?: Prisma.SortOrder
   siteLocation?: Prisma.SortOrder
+  modelId?: Prisma.SortOrder
   isConsiteMachine?: Prisma.SortOrder
   isKeyAccount?: Prisma.SortOrder
   mcDescription?: Prisma.SortOrder
@@ -760,6 +793,7 @@ export type MachineMinOrderByAggregateInput = {
   custCode?: Prisma.SortOrder
   modelName?: Prisma.SortOrder
   siteLocation?: Prisma.SortOrder
+  modelId?: Prisma.SortOrder
   isConsiteMachine?: Prisma.SortOrder
   isKeyAccount?: Prisma.SortOrder
   mcDescription?: Prisma.SortOrder
@@ -791,6 +825,48 @@ export type MachineScalarRelationFilter = {
   isNot?: Prisma.MachineWhereInput
 }
 
+export type MachineCreateNestedManyWithoutModelInput = {
+  create?: Prisma.XOR<Prisma.MachineCreateWithoutModelInput, Prisma.MachineUncheckedCreateWithoutModelInput> | Prisma.MachineCreateWithoutModelInput[] | Prisma.MachineUncheckedCreateWithoutModelInput[]
+  connectOrCreate?: Prisma.MachineCreateOrConnectWithoutModelInput | Prisma.MachineCreateOrConnectWithoutModelInput[]
+  createMany?: Prisma.MachineCreateManyModelInputEnvelope
+  connect?: Prisma.MachineWhereUniqueInput | Prisma.MachineWhereUniqueInput[]
+}
+
+export type MachineUncheckedCreateNestedManyWithoutModelInput = {
+  create?: Prisma.XOR<Prisma.MachineCreateWithoutModelInput, Prisma.MachineUncheckedCreateWithoutModelInput> | Prisma.MachineCreateWithoutModelInput[] | Prisma.MachineUncheckedCreateWithoutModelInput[]
+  connectOrCreate?: Prisma.MachineCreateOrConnectWithoutModelInput | Prisma.MachineCreateOrConnectWithoutModelInput[]
+  createMany?: Prisma.MachineCreateManyModelInputEnvelope
+  connect?: Prisma.MachineWhereUniqueInput | Prisma.MachineWhereUniqueInput[]
+}
+
+export type MachineUpdateManyWithoutModelNestedInput = {
+  create?: Prisma.XOR<Prisma.MachineCreateWithoutModelInput, Prisma.MachineUncheckedCreateWithoutModelInput> | Prisma.MachineCreateWithoutModelInput[] | Prisma.MachineUncheckedCreateWithoutModelInput[]
+  connectOrCreate?: Prisma.MachineCreateOrConnectWithoutModelInput | Prisma.MachineCreateOrConnectWithoutModelInput[]
+  upsert?: Prisma.MachineUpsertWithWhereUniqueWithoutModelInput | Prisma.MachineUpsertWithWhereUniqueWithoutModelInput[]
+  createMany?: Prisma.MachineCreateManyModelInputEnvelope
+  set?: Prisma.MachineWhereUniqueInput | Prisma.MachineWhereUniqueInput[]
+  disconnect?: Prisma.MachineWhereUniqueInput | Prisma.MachineWhereUniqueInput[]
+  delete?: Prisma.MachineWhereUniqueInput | Prisma.MachineWhereUniqueInput[]
+  connect?: Prisma.MachineWhereUniqueInput | Prisma.MachineWhereUniqueInput[]
+  update?: Prisma.MachineUpdateWithWhereUniqueWithoutModelInput | Prisma.MachineUpdateWithWhereUniqueWithoutModelInput[]
+  updateMany?: Prisma.MachineUpdateManyWithWhereWithoutModelInput | Prisma.MachineUpdateManyWithWhereWithoutModelInput[]
+  deleteMany?: Prisma.MachineScalarWhereInput | Prisma.MachineScalarWhereInput[]
+}
+
+export type MachineUncheckedUpdateManyWithoutModelNestedInput = {
+  create?: Prisma.XOR<Prisma.MachineCreateWithoutModelInput, Prisma.MachineUncheckedCreateWithoutModelInput> | Prisma.MachineCreateWithoutModelInput[] | Prisma.MachineUncheckedCreateWithoutModelInput[]
+  connectOrCreate?: Prisma.MachineCreateOrConnectWithoutModelInput | Prisma.MachineCreateOrConnectWithoutModelInput[]
+  upsert?: Prisma.MachineUpsertWithWhereUniqueWithoutModelInput | Prisma.MachineUpsertWithWhereUniqueWithoutModelInput[]
+  createMany?: Prisma.MachineCreateManyModelInputEnvelope
+  set?: Prisma.MachineWhereUniqueInput | Prisma.MachineWhereUniqueInput[]
+  disconnect?: Prisma.MachineWhereUniqueInput | Prisma.MachineWhereUniqueInput[]
+  delete?: Prisma.MachineWhereUniqueInput | Prisma.MachineWhereUniqueInput[]
+  connect?: Prisma.MachineWhereUniqueInput | Prisma.MachineWhereUniqueInput[]
+  update?: Prisma.MachineUpdateWithWhereUniqueWithoutModelInput | Prisma.MachineUpdateWithWhereUniqueWithoutModelInput[]
+  updateMany?: Prisma.MachineUpdateManyWithWhereWithoutModelInput | Prisma.MachineUpdateManyWithWhereWithoutModelInput[]
+  deleteMany?: Prisma.MachineScalarWhereInput | Prisma.MachineScalarWhereInput[]
+}
+
 export type MachineCreateNestedOneWithoutTelemetryInput = {
   create?: Prisma.XOR<Prisma.MachineCreateWithoutTelemetryInput, Prisma.MachineUncheckedCreateWithoutTelemetryInput>
   connectOrCreate?: Prisma.MachineCreateOrConnectWithoutTelemetryInput
@@ -803,6 +879,119 @@ export type MachineUpdateOneRequiredWithoutTelemetryNestedInput = {
   upsert?: Prisma.MachineUpsertWithoutTelemetryInput
   connect?: Prisma.MachineWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.MachineUpdateToOneWithWhereWithoutTelemetryInput, Prisma.MachineUpdateWithoutTelemetryInput>, Prisma.MachineUncheckedUpdateWithoutTelemetryInput>
+}
+
+export type MachineCreateWithoutModelInput = {
+  id?: string
+  machineSerialNumber: string
+  customerId?: string | null
+  custCode?: string | null
+  modelName?: string | null
+  siteLocation?: string | null
+  isConsiteMachine?: boolean | null
+  isKeyAccount?: boolean
+  mcDescription?: string | null
+  mcStatus?: string | null
+  warrantyStart?: Date | string | null
+  warrantyEnd?: Date | string | null
+  masterWarranty?: number | null
+  serviceDealerCode?: string | null
+  purchaseOrderNo?: string | null
+  purchaseOrderDate?: Date | string | null
+  goodsReceiptDate?: Date | string | null
+  goodsReceiptValue?: number | null
+  plant?: string | null
+  invoiceNo?: string | null
+  invoiceDate?: Date | string | null
+  invoiceValue?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  telemetry?: Prisma.MachineTelemetryCreateNestedManyWithoutMachineInput
+}
+
+export type MachineUncheckedCreateWithoutModelInput = {
+  id?: string
+  machineSerialNumber: string
+  customerId?: string | null
+  custCode?: string | null
+  modelName?: string | null
+  siteLocation?: string | null
+  isConsiteMachine?: boolean | null
+  isKeyAccount?: boolean
+  mcDescription?: string | null
+  mcStatus?: string | null
+  warrantyStart?: Date | string | null
+  warrantyEnd?: Date | string | null
+  masterWarranty?: number | null
+  serviceDealerCode?: string | null
+  purchaseOrderNo?: string | null
+  purchaseOrderDate?: Date | string | null
+  goodsReceiptDate?: Date | string | null
+  goodsReceiptValue?: number | null
+  plant?: string | null
+  invoiceNo?: string | null
+  invoiceDate?: Date | string | null
+  invoiceValue?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  telemetry?: Prisma.MachineTelemetryUncheckedCreateNestedManyWithoutMachineInput
+}
+
+export type MachineCreateOrConnectWithoutModelInput = {
+  where: Prisma.MachineWhereUniqueInput
+  create: Prisma.XOR<Prisma.MachineCreateWithoutModelInput, Prisma.MachineUncheckedCreateWithoutModelInput>
+}
+
+export type MachineCreateManyModelInputEnvelope = {
+  data: Prisma.MachineCreateManyModelInput | Prisma.MachineCreateManyModelInput[]
+  skipDuplicates?: boolean
+}
+
+export type MachineUpsertWithWhereUniqueWithoutModelInput = {
+  where: Prisma.MachineWhereUniqueInput
+  update: Prisma.XOR<Prisma.MachineUpdateWithoutModelInput, Prisma.MachineUncheckedUpdateWithoutModelInput>
+  create: Prisma.XOR<Prisma.MachineCreateWithoutModelInput, Prisma.MachineUncheckedCreateWithoutModelInput>
+}
+
+export type MachineUpdateWithWhereUniqueWithoutModelInput = {
+  where: Prisma.MachineWhereUniqueInput
+  data: Prisma.XOR<Prisma.MachineUpdateWithoutModelInput, Prisma.MachineUncheckedUpdateWithoutModelInput>
+}
+
+export type MachineUpdateManyWithWhereWithoutModelInput = {
+  where: Prisma.MachineScalarWhereInput
+  data: Prisma.XOR<Prisma.MachineUpdateManyMutationInput, Prisma.MachineUncheckedUpdateManyWithoutModelInput>
+}
+
+export type MachineScalarWhereInput = {
+  AND?: Prisma.MachineScalarWhereInput | Prisma.MachineScalarWhereInput[]
+  OR?: Prisma.MachineScalarWhereInput[]
+  NOT?: Prisma.MachineScalarWhereInput | Prisma.MachineScalarWhereInput[]
+  id?: Prisma.StringFilter<"Machine"> | string
+  machineSerialNumber?: Prisma.StringFilter<"Machine"> | string
+  customerId?: Prisma.StringNullableFilter<"Machine"> | string | null
+  custCode?: Prisma.StringNullableFilter<"Machine"> | string | null
+  modelName?: Prisma.StringNullableFilter<"Machine"> | string | null
+  siteLocation?: Prisma.StringNullableFilter<"Machine"> | string | null
+  modelId?: Prisma.StringNullableFilter<"Machine"> | string | null
+  isConsiteMachine?: Prisma.BoolNullableFilter<"Machine"> | boolean | null
+  isKeyAccount?: Prisma.BoolFilter<"Machine"> | boolean
+  mcDescription?: Prisma.StringNullableFilter<"Machine"> | string | null
+  mcStatus?: Prisma.StringNullableFilter<"Machine"> | string | null
+  warrantyStart?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  warrantyEnd?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  masterWarranty?: Prisma.IntNullableFilter<"Machine"> | number | null
+  serviceDealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
+  purchaseOrderNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  purchaseOrderDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  goodsReceiptDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  goodsReceiptValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  plant?: Prisma.StringNullableFilter<"Machine"> | string | null
+  invoiceNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  invoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  createdAt?: Prisma.DateTimeFilter<"Machine"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Machine"> | Date | string
 }
 
 export type MachineCreateWithoutTelemetryInput = {
@@ -830,6 +1019,7 @@ export type MachineCreateWithoutTelemetryInput = {
   invoiceValue?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  model?: Prisma.MachineModelCreateNestedOneWithoutMachinesInput
 }
 
 export type MachineUncheckedCreateWithoutTelemetryInput = {
@@ -839,6 +1029,7 @@ export type MachineUncheckedCreateWithoutTelemetryInput = {
   custCode?: string | null
   modelName?: string | null
   siteLocation?: string | null
+  modelId?: string | null
   isConsiteMachine?: boolean | null
   isKeyAccount?: boolean
   mcDescription?: string | null
@@ -900,9 +1091,121 @@ export type MachineUpdateWithoutTelemetryInput = {
   invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  model?: Prisma.MachineModelUpdateOneWithoutMachinesNestedInput
 }
 
 export type MachineUncheckedUpdateWithoutTelemetryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  machineSerialNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  custCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  siteLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isConsiteMachine?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isKeyAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mcDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mcStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type MachineCreateManyModelInput = {
+  id?: string
+  machineSerialNumber: string
+  customerId?: string | null
+  custCode?: string | null
+  modelName?: string | null
+  siteLocation?: string | null
+  isConsiteMachine?: boolean | null
+  isKeyAccount?: boolean
+  mcDescription?: string | null
+  mcStatus?: string | null
+  warrantyStart?: Date | string | null
+  warrantyEnd?: Date | string | null
+  masterWarranty?: number | null
+  serviceDealerCode?: string | null
+  purchaseOrderNo?: string | null
+  purchaseOrderDate?: Date | string | null
+  goodsReceiptDate?: Date | string | null
+  goodsReceiptValue?: number | null
+  plant?: string | null
+  invoiceNo?: string | null
+  invoiceDate?: Date | string | null
+  invoiceValue?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type MachineUpdateWithoutModelInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  machineSerialNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  custCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  siteLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isConsiteMachine?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isKeyAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mcDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mcStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  telemetry?: Prisma.MachineTelemetryUpdateManyWithoutMachineNestedInput
+}
+
+export type MachineUncheckedUpdateWithoutModelInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  machineSerialNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  custCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  siteLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isConsiteMachine?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isKeyAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mcDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mcStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  telemetry?: Prisma.MachineTelemetryUncheckedUpdateManyWithoutMachineNestedInput
+}
+
+export type MachineUncheckedUpdateManyWithoutModelInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   machineSerialNumber?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -967,6 +1270,7 @@ export type MachineSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   custCode?: boolean
   modelName?: boolean
   siteLocation?: boolean
+  modelId?: boolean
   isConsiteMachine?: boolean
   isKeyAccount?: boolean
   mcDescription?: boolean
@@ -985,6 +1289,7 @@ export type MachineSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   invoiceValue?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  model?: boolean | Prisma.Machine$modelArgs<ExtArgs>
   telemetry?: boolean | Prisma.Machine$telemetryArgs<ExtArgs>
   _count?: boolean | Prisma.MachineCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["machine"]>
@@ -996,6 +1301,7 @@ export type MachineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   custCode?: boolean
   modelName?: boolean
   siteLocation?: boolean
+  modelId?: boolean
   isConsiteMachine?: boolean
   isKeyAccount?: boolean
   mcDescription?: boolean
@@ -1014,6 +1320,7 @@ export type MachineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   invoiceValue?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  model?: boolean | Prisma.Machine$modelArgs<ExtArgs>
 }, ExtArgs["result"]["machine"]>
 
 export type MachineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1023,6 +1330,7 @@ export type MachineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   custCode?: boolean
   modelName?: boolean
   siteLocation?: boolean
+  modelId?: boolean
   isConsiteMachine?: boolean
   isKeyAccount?: boolean
   mcDescription?: boolean
@@ -1041,6 +1349,7 @@ export type MachineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   invoiceValue?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  model?: boolean | Prisma.Machine$modelArgs<ExtArgs>
 }, ExtArgs["result"]["machine"]>
 
 export type MachineSelectScalar = {
@@ -1050,6 +1359,7 @@ export type MachineSelectScalar = {
   custCode?: boolean
   modelName?: boolean
   siteLocation?: boolean
+  modelId?: boolean
   isConsiteMachine?: boolean
   isKeyAccount?: boolean
   mcDescription?: boolean
@@ -1070,17 +1380,23 @@ export type MachineSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MachineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "machineSerialNumber" | "customerId" | "custCode" | "modelName" | "siteLocation" | "isConsiteMachine" | "isKeyAccount" | "mcDescription" | "mcStatus" | "warrantyStart" | "warrantyEnd" | "masterWarranty" | "serviceDealerCode" | "purchaseOrderNo" | "purchaseOrderDate" | "goodsReceiptDate" | "goodsReceiptValue" | "plant" | "invoiceNo" | "invoiceDate" | "invoiceValue" | "createdAt" | "updatedAt", ExtArgs["result"]["machine"]>
+export type MachineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "machineSerialNumber" | "customerId" | "custCode" | "modelName" | "siteLocation" | "modelId" | "isConsiteMachine" | "isKeyAccount" | "mcDescription" | "mcStatus" | "warrantyStart" | "warrantyEnd" | "masterWarranty" | "serviceDealerCode" | "purchaseOrderNo" | "purchaseOrderDate" | "goodsReceiptDate" | "goodsReceiptValue" | "plant" | "invoiceNo" | "invoiceDate" | "invoiceValue" | "createdAt" | "updatedAt", ExtArgs["result"]["machine"]>
 export type MachineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  model?: boolean | Prisma.Machine$modelArgs<ExtArgs>
   telemetry?: boolean | Prisma.Machine$telemetryArgs<ExtArgs>
   _count?: boolean | Prisma.MachineCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type MachineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type MachineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type MachineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  model?: boolean | Prisma.Machine$modelArgs<ExtArgs>
+}
+export type MachineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  model?: boolean | Prisma.Machine$modelArgs<ExtArgs>
+}
 
 export type $MachinePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Machine"
   objects: {
+    model: Prisma.$MachineModelPayload<ExtArgs> | null
     telemetry: Prisma.$MachineTelemetryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1090,6 +1406,7 @@ export type $MachinePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     custCode: string | null
     modelName: string | null
     siteLocation: string | null
+    modelId: string | null
     isConsiteMachine: boolean | null
     isKeyAccount: boolean
     mcDescription: string | null
@@ -1502,6 +1819,7 @@ readonly fields: MachineFieldRefs;
  */
 export interface Prisma__MachineClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  model<T extends Prisma.Machine$modelArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Machine$modelArgs<ExtArgs>>): Prisma.Prisma__MachineModelClient<runtime.Types.Result.GetResult<Prisma.$MachineModelPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   telemetry<T extends Prisma.Machine$telemetryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Machine$telemetryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MachineTelemetryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1538,6 +1856,7 @@ export interface MachineFieldRefs {
   readonly custCode: Prisma.FieldRef<"Machine", 'String'>
   readonly modelName: Prisma.FieldRef<"Machine", 'String'>
   readonly siteLocation: Prisma.FieldRef<"Machine", 'String'>
+  readonly modelId: Prisma.FieldRef<"Machine", 'String'>
   readonly isConsiteMachine: Prisma.FieldRef<"Machine", 'Boolean'>
   readonly isKeyAccount: Prisma.FieldRef<"Machine", 'Boolean'>
   readonly mcDescription: Prisma.FieldRef<"Machine", 'String'>
@@ -1810,6 +2129,10 @@ export type MachineCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    */
   data: Prisma.MachineCreateManyInput | Prisma.MachineCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MachineIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1880,6 +2203,10 @@ export type MachineUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many Machines to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MachineIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1946,6 +2273,25 @@ export type MachineDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Machines to delete.
    */
   limit?: number
+}
+
+/**
+ * Machine.model
+ */
+export type Machine$modelArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MachineModel
+   */
+  select?: Prisma.MachineModelSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MachineModel
+   */
+  omit?: Prisma.MachineModelOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MachineModelInclude<ExtArgs> | null
+  where?: Prisma.MachineModelWhereInput
 }
 
 /**

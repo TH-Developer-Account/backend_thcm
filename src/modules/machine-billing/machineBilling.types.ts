@@ -13,6 +13,8 @@ export type GRItemRaw = {
   Currency: string;
   Plant: string;
   PlantName: string;
+  ModelNo: string;
+  ModelNoText: string; // e.g. "Excavator - TMX20" -- not currently stored, see mapGRItemToUpdate
 };
 
 export type InvoiceItemRaw = {
@@ -46,6 +48,11 @@ export type MachineBillingUpdate = {
   goodsReceiptDate?: Date | null;
   goodsReceiptValue?: number | null;
   plant?: string | null;
+  modelName?: string | null;
+  // Not a literal Machine column -- carried alongside modelName purely so
+  // the writer can resolve/create the matching MachineModel row and set
+  // Machine.modelId. Only ever set together with modelName.
+  modelDescription?: string | null;
   invoiceNo?: string | null;
   invoiceDate?: Date | null;
   invoiceValue?: number | null;
