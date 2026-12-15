@@ -13,13 +13,40 @@ import { redisConnectionQueue } from "@shared/config/redis";
 // so Redis stays small.
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ─────────────────────────────────────────────────────────────────────────────
+// TEST MARKER — a mail with `testMode: true` gets "TEST EMAIL, PLEASE IGNORE" in its
+// subject and a banner at the top of its body. It is opt-in per mail, so only the
+// modules that set it (currently CPP) are affected. Remove `testMode` from the CPP
+// senders (or set MAIL_TEST_MARKER to false here) to switch it off.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const MAIL_TEST_MARKER = true;
+const TEST_MAIL_TEXT = "TEST EMAIL, PLEASE IGNORE";
+
+const withTestSubject = (subject: string, testMode?: boolean) =>
+	MAIL_TEST_MARKER && testMode ? `[${TEST_MAIL_TEXT}] ${subject}` : subject;
+
+// Banner placed at the very top of the mail body. Inline styles only (mail clients).
+const TEST_MAIL_BANNER = `<div style="margin:0; padding:10px 16px; background-color:#fef3c7; border-bottom:2px solid #f59e0b; color:#92400e; font-family:Arial,Helvetica,sans-serif; font-size:14px; font-weight:bold; text-align:center;">${TEST_MAIL_TEXT}</div>`;
+
+const withTestBanner = (html: string, testMode?: boolean) => {
+	if (!MAIL_TEST_MARKER || !testMode) return html;
+	// After the opening <body ...> tag; if a template has none, put it first.
+	const bodyOpen = /<body\b[^>]*>/i;
+	return bodyOpen.test(html)
+		? html.replace(bodyOpen, (tag) => `${tag}${TEST_MAIL_BANNER}`)
+		: `${TEST_MAIL_BANNER}${html}`;
+};
+
 export interface MailJobPayload {
-  to: string | string[];
-  cc?: string | string[];
-  subject: string;
-  templateName: string;
-  templateData: Record<string, unknown>;
-  attachments?: { filename: string; path: string }[];
+	to: string | string[];
+	cc?: string | string[];
+	subject: string;
+	templateName: string;
+	templateData: Record<string, unknown>;
+	attachments?: { filename: string; path: string }[];
+	/** Marks the mail as a test (subject + body banner). Set by CPP only. */
+	testMode?: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -36,19 +63,19 @@ const QUEUE_NAME = "mail-queue";
 // Controllers only import addMailJob — they never touch the queue directly.
 
 export const mailQueue = new Queue<MailJobPayload>(QUEUE_NAME, {
-  connection: redisConnectionQueue,
-  defaultJobOptions: {
-    attempts: 3,
-    backoff: {
-      // Exponential: attempt 1 fails → wait 2s, attempt 2 fails → wait 4s
-      type: "exponential",
-      delay: 2000,
-    },
-    // Auto-remove completed/failed jobs — keeps Redis lean.
-    // Retain last 50 completed and last 100 failed for debugging.
-    removeOnComplete: { count: 50 },
-    removeOnFail: { count: 100 },
-  },
+	connection: redisConnectionQueue,
+	defaultJobOptions: {
+		attempts: 3,
+		backoff: {
+			// Exponential: attempt 1 fails → wait 2s, attempt 2 fails → wait 4s
+			type: "exponential",
+			delay: 2000,
+		},
+		// Auto-remove completed/failed jobs — keeps Redis lean.
+		// Retain last 50 completed and last 100 failed for debugging.
+		removeOnComplete: { count: 50 },
+		removeOnFail: { count: 100 },
+	},
 });
 
 // ── Worker (consumer side) ────────────────────────────────────────────────────
@@ -56,31 +83,39 @@ export const mailQueue = new Queue<MailJobPayload>(QUEUE_NAME, {
 // SES sending rate, which is low while the account is in the sandbox.
 
 const mailWorker = new Worker<MailJobPayload>(
-  QUEUE_NAME,
-  async (job: Job<MailJobPayload>) => {
-    const { to, cc, subject, templateName, templateData, attachments } =
-      job.data;
+	QUEUE_NAME,
+	async (job: Job<MailJobPayload>) => {
+		const { to, cc, templateName, templateData, attachments, testMode } =
+			job.data;
+		const subject = withTestSubject(job.data.subject, testMode);
 
-    const html = compileTemplate(templateName, templateData);
+		// {{subject}} in the template (page title, inbox preview) shows the marked subject too.
+		const html = withTestBanner(
+			compileTemplate(
+				templateName,
+				testMode ? { ...templateData, subject } : templateData,
+			),
+			testMode,
+		);
 
-    await transporter.sendMail({
-      from: MAIL_FROM,
-      to,
-      ...(cc ? { cc } : {}),
-      subject,
-      html,
-      ...(attachments?.length ? { attachments } : {}),
-    });
+		await transporter.sendMail({
+			from: MAIL_FROM,
+			to,
+			...(cc ? { cc } : {}),
+			subject,
+			html,
+			...(attachments?.length ? { attachments } : {}),
+		});
 
-    logger.info(
-      `[MailWorker] Sent "${subject}" → ${[to].flat().join(", ")} ` +
-        `(job ${job.id}, attempt ${job.attemptsMade + 1})`,
-    );
-  },
-  {
-    connection: redisConnectionQueue,
-    concurrency: 1,
-  },
+		logger.info(
+			`[MailWorker] Sent "${subject}" → ${[to].flat().join(", ")} ` +
+				`(job ${job.id}, attempt ${job.attemptsMade + 1})`,
+		);
+	},
+	{
+		connection: redisConnectionQueue,
+		concurrency: 1,
+	},
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -92,15 +127,15 @@ const mailWorker = new Worker<MailJobPayload>(
 // ─────────────────────────────────────────────────────────────────────────────
 
 mailWorker.on("failed", (job, error) => {
-  logger.error(
-    `[MailWorker] Job ${job?.id} exhausted all retries. ` +
-      `Subject: "${job?.data?.subject}". Error: ${error.message}`,
-  );
+	logger.error(
+		`[MailWorker] Job ${job?.id} exhausted all retries. ` +
+			`Subject: "${job?.data?.subject}". Error: ${error.message}`,
+	);
 });
 
 mailWorker.on("error", (error) => {
-  // Worker-level errors (e.g. Redis disconnect) — not job-level failures
-  logger.error(`[MailWorker] Worker error: ${error.message}`);
+	// Worker-level errors (e.g. Redis disconnect) — not job-level failures
+	logger.error(`[MailWorker] Worker error: ${error.message}`);
 });
 
 export default mailWorker;

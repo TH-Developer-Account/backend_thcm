@@ -288,6 +288,11 @@ export type MedicalClaim = Prisma.MedicalClaimModel
  */
 export type MedicalClaimBill = Prisma.MedicalClaimBillModel
 /**
+ * Model MedicalInsuranceEnrollment
+ * 
+ */
+export type MedicalInsuranceEnrollment = Prisma.MedicalInsuranceEnrollmentModel
+/**
  * Model GradeEligibility
  * 
  */

@@ -29,7 +29,13 @@ import {
 	type CppPartRows,
 	type CppSummaryRow,
 } from "./cpp.sheet";
-import { asObject, errorText, fullName, textOf, toNumberOrNull } from "./cpp.utils";
+import {
+	asObject,
+	errorText,
+	fullName,
+	textOf,
+	toNumberOrNull,
+} from "./cpp.utils";
 
 export type { ImpactRow };
 
@@ -234,7 +240,10 @@ const textRows = (value: unknown, keys: string[]): TextRow[] =>
 		.filter((row) => Object.values(row).some(Boolean));
 
 /* Mandatory Check List: the answer the proposer saved (other.checklist). */
-const CHECKLIST: Array<{ label: string; key: (typeof MANDATORY_CHECKLIST)[number] }> = [
+const CHECKLIST: Array<{
+	label: string;
+	key: (typeof MANDATORY_CHECKLIST)[number];
+}> = [
 	{ label: "1) Annualized Impact Cal.", key: "annualisedImpact" },
 	{ label: "2) Model wise Impact Cal.", key: "modelImpact" },
 	{ label: "3) ZBC Calculation", key: "zbc" },
@@ -262,7 +271,9 @@ const impactRowOf = (plant: string): ImpactRow | null => {
 };
 
 /** Summary-sheet rows summed per form row. Percentages are fractions here. */
-function impactByPlantOf(rows: CppSummaryRow[]): Record<ImpactRow, PlantImpact> {
+function impactByPlantOf(
+	rows: CppSummaryRow[],
+): Record<ImpactRow, PlantImpact> {
 	const out = {} as Record<ImpactRow, PlantImpact>;
 	for (const key of CPP_IMPACT_PLANTS) {
 		const mine = rows.filter((r) => impactRowOf(r.plant) === key);
@@ -421,6 +432,19 @@ export function bucketForStage(stageName: string | null): Bucket {
 	return "skip";
 }
 
+/**
+ * Alt Chairman and Chairman are two sequential stages: "Approver-6 · Alt Chairman" and
+ * "Approver-7 · Chairman". Requests submitted before the split have ONE combined stage
+ * ("… · Alt Chairman / Chairman (any one)"); for those the person's seat decides.
+ */
+const chairmanSide = (
+	stageName: string | null,
+): "alt" | "chairman" | "either" => {
+	const name = (stageName ?? "").toLowerCase();
+	if (name.includes("alt chairman /")) return "either";
+	return name.includes("alt chairman") ? "alt" : "chairman";
+};
+
 const toSigner = (a: StageRow["approvals"][number]): CppSigner => ({
 	name: fullName(a.approver),
 	designation: a.approver.designation?.name ?? null,
@@ -451,6 +475,10 @@ const ACTION_LABELS: Record<string, string> = {
 	CLARIFICATION_REQUESTED: "Requested clarification",
 	WORKFLOW_ASSIGNED: "Workflow assigned",
 	WORKFLOW_STARTED: "Workflow started",
+	CPP_TCS_MAIL_SENT: "Approved mail sent to TCS",
+	CPP_TCS_MAIL_FAILED: "Approved mail to TCS failed",
+	CPP_TCS_MAIL_SKIPPED: "Approved mail not sent (no TCS user)",
+	CPP_TCS_MAIL_TRIGGERED: "Approved mail triggered to TCS",
 };
 
 /** Raw action -> words. Unknown actions are shown title-cased, without the CPP_ prefix. */
@@ -639,13 +667,18 @@ export async function assembleCppPdfData(id: string): Promise<CppPdfData> {
 		loadAuditTrail(id),
 	]);
 
-	/* ---- who is Alt Chairman and who is Chairman (one parallel stage) ---- */
+	/* ---- Alt Chairman and Chairman: two stages (the stage name says which; the seat is only needed for old combined stages) ---- */
 	const stages: StageRow[] = (workflow?.stages ?? []) as StageRow[];
 	const chairmanStage = stages.some(
 		(s) => bucketForStage(s.stageName) === "chairmen",
 	);
 	const chairmanRoles = new Map<string, string>(); // userId → roleKey
-	if (chairmanStage) {
+	const hasCombinedChairmanStage = stages.some(
+		(s) =>
+			bucketForStage(s.stageName) === "chairmen" &&
+			chairmanSide(s.stageName) === "either",
+	);
+	if (hasCombinedChairmanStage) {
 		const seats = await prisma.cppSlotAssignment.findMany({
 			where: {
 				workspaceId: request.workspaceId,
@@ -680,10 +713,12 @@ export async function assembleCppPdfData(id: string): Promise<CppPdfData> {
 		for (const approval of stage.approvals) {
 			const signer = toSigner(approval);
 			if (bucket === "chairmen") {
-				(chairmanRoles.get(approval.approver.id) === "ALT_CHAIRMAN"
-					? altChairman
-					: chairman
-				).push(signer);
+				const side = chairmanSide(stage.stageName);
+				const isAlt =
+					side === "alt" ||
+					(side === "either" &&
+						chairmanRoles.get(approval.approver.id) === "ALT_CHAIRMAN");
+				(isAlt ? altChairman : chairman).push(signer);
 			} else {
 				buckets[bucket].push(signer);
 			}
@@ -732,9 +767,9 @@ export async function assembleCppPdfData(id: string): Promise<CppPdfData> {
 			}
 		} catch (error) {
 			logger.warn(
-				`CPP PDF: could not read purchasing file for ${request.referenceNumber}: ${
-					errorText(error)
-				}`,
+				`CPP PDF: could not read purchasing file for ${request.referenceNumber}: ${errorText(
+					error,
+				)}`,
 			);
 		}
 	}
@@ -879,13 +914,10 @@ export async function assembleCppPdfData(id: string): Promise<CppPdfData> {
 		financial: financial.rows,
 		financialTotal: financial.total,
 
-		amortisation: textRows(sectionDataOf(request.sections, "amortisation").rows, [
-			"partNo",
-			"priceInclAmort",
-			"cutoffDate",
-			"amortQty",
-			"priceAfterAmort",
-		]),
+		amortisation: textRows(
+			sectionDataOf(request.sections, "amortisation").rows,
+			["partNo", "priceInclAmort", "cutoffDate", "amortQty", "priceAfterAmort"],
+		),
 		perMachine: textRows(volumes.perMachineImpact, [
 			"plant",
 			"model",

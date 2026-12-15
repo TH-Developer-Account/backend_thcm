@@ -301,7 +301,10 @@ export const listCppRequests = async (req: Request, res: Response) => {
 	const [rows, total] = await Promise.all([
 		prisma.cppRequest.findMany({
 			where,
-			orderBy: resolveCppOrderBy(req.query.sortBy, req.query.sortOrder),
+			orderBy: [
+				resolveCppOrderBy(req.query.sortBy, req.query.sortOrder),
+				{ id: "asc" },
+			],
 			skip: params.pageIndex * params.pageSize,
 			take: params.pageSize,
 		}),

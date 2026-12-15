@@ -10,6 +10,8 @@ import {
 } from "@vendor-onboarding/vendorOnboardingDocDofination";
 import {
 	assembleMedicalClaimPdfData,
+	computeMedicalClaimCacheVersion,
+	getMedicalClaimAttachmentS3Keys,
 	MedicalClaimPdfData,
 } from "@medi-claim/mediclaimAssembler";
 import { buildMedicalClaimDocDefinition } from "@medi-claim/mediclaimDocDefination";
@@ -41,9 +43,9 @@ import { buildCppDocDefinition } from "@modules/cpp/cppDocDefinition";
 //
 // getAttachmentS3Keys / computeCacheVersion are both optional, per-type
 // hooks (see pdf.services.ts for how they're used). Most document types
-// define neither — MEDICAL_CLAIM and the vendor copy keep the original,
+// define neither — the vendor copy keeps the original,
 // zero-extra-cost cache-hit path untouched. VENDOR_ONBOARDING (the internal
-// copy) and CPP_REQUEST define both, to append uploaded documents as extra
+// copy), MEDICAL_CLAIM and CPP_REQUEST define both, to append uploaded documents as extra
 // pages and invalidate the cached PDF whenever those documents, the status or
 // an approval changes.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -94,6 +96,13 @@ export const pdfDocumentRegistry: Record<
 		buildDocDefinition: (data: MedicalClaimPdfData) =>
 			buildMedicalClaimDocDefinition(data),
 		buildS3Key: (claimId: string) => `medical-claim-pdfs/${claimId}.pdf`,
+		// Bill files are appended after the record pages. The cache key also
+		// changes with status, line-item decisions, approvals and the audit
+		// trail, so an approved claim never serves its pre-approval PDF.
+		getAttachmentS3Keys: (data: MedicalClaimPdfData) =>
+			getMedicalClaimAttachmentS3Keys(data),
+		computeCacheVersion: (data: MedicalClaimPdfData) =>
+			computeMedicalClaimCacheVersion(data),
 	},
 	DEALER_AUDIT: {
 		assembleData: assembleDealerAuditPdfData,

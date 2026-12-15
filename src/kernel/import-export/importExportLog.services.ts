@@ -24,7 +24,7 @@ export type ImportExportType =
   | "EPC_EXPORT"
   | "VENDOR_ONBOARDING_EXPORT"
   | "MEDICAL_CLAIM_EXPORT"
-  | "MEDICAL_CLAIM_IMPORT";
+  | "MEDICAL_ENROLLMENT_IMPORT";
 export type ImportExportStatus =
   | "PENDING"
   | "PROCESSING"

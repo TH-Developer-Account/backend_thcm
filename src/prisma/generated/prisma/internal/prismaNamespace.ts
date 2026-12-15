@@ -438,6 +438,7 @@ export const ModelName = {
   AccessToken: 'AccessToken',
   MedicalClaim: 'MedicalClaim',
   MedicalClaimBill: 'MedicalClaimBill',
+  MedicalInsuranceEnrollment: 'MedicalInsuranceEnrollment',
   GradeEligibility: 'GradeEligibility',
   Guest: 'Guest',
   BusinessPartner: 'BusinessPartner',
@@ -485,7 +486,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "passwordResetToken" | "refreshToken" | "dailyVisitors" | "workspace" | "workspaceUser" | "app" | "workspaceApp" | "module" | "appAdministrator" | "profile" | "profilePermission" | "userProfile" | "eventProposal" | "workflowTemplate" | "templateStage" | "templateApprover" | "workflowInstance" | "stageInstance" | "approval" | "workFlowTemplateUser" | "activityLog" | "vertical" | "zone" | "branch" | "budgetMaster" | "budgetTransaction" | "eventName" | "division" | "designation" | "costCenter" | "productMaster" | "ePF" | "cRF" | "crfItem" | "crfOrder" | "handoutRequest" | "handoutItem" | "handoutOrder" | "lineItem" | "comment" | "operator" | "lead" | "pincode" | "eventReport" | "eventReportImage" | "importExportLog" | "notification" | "pushSubscription" | "vendorOnboarding" | "vendorOnboardingDocument" | "accessToken" | "medicalClaim" | "medicalClaimBill" | "gradeEligibility" | "guest" | "businessPartner" | "businessPartnerAddress" | "businessPartnerContact" | "evidence" | "supplier" | "checklistTemplate" | "checklistItem" | "dealerAuditCycle" | "dealerAuditInstance" | "auditItemResponse" | "factoryAuditTemplate" | "factoryAuditSection" | "factoryAuditCheckpoint" | "checkpointRubricLevel" | "factoryClassificationBand" | "factoryAuditInstance" | "auditRound" | "auditRoundCheckpointScope" | "auditAssignment" | "auditAssignmentCheckpoint" | "auditResponse" | "auditCheckpointResult" | "vendorClassificationHistory" | "machineStudy" | "machineStudyCycle" | "machine" | "machineTelemetry" | "cppRequest" | "cppAttachment" | "cppSlotAssignment"
+    modelProps: "user" | "passwordResetToken" | "refreshToken" | "dailyVisitors" | "workspace" | "workspaceUser" | "app" | "workspaceApp" | "module" | "appAdministrator" | "profile" | "profilePermission" | "userProfile" | "eventProposal" | "workflowTemplate" | "templateStage" | "templateApprover" | "workflowInstance" | "stageInstance" | "approval" | "workFlowTemplateUser" | "activityLog" | "vertical" | "zone" | "branch" | "budgetMaster" | "budgetTransaction" | "eventName" | "division" | "designation" | "costCenter" | "productMaster" | "ePF" | "cRF" | "crfItem" | "crfOrder" | "handoutRequest" | "handoutItem" | "handoutOrder" | "lineItem" | "comment" | "operator" | "lead" | "pincode" | "eventReport" | "eventReportImage" | "importExportLog" | "notification" | "pushSubscription" | "vendorOnboarding" | "vendorOnboardingDocument" | "accessToken" | "medicalClaim" | "medicalClaimBill" | "medicalInsuranceEnrollment" | "gradeEligibility" | "guest" | "businessPartner" | "businessPartnerAddress" | "businessPartnerContact" | "evidence" | "supplier" | "checklistTemplate" | "checklistItem" | "dealerAuditCycle" | "dealerAuditInstance" | "auditItemResponse" | "factoryAuditTemplate" | "factoryAuditSection" | "factoryAuditCheckpoint" | "checkpointRubricLevel" | "factoryClassificationBand" | "factoryAuditInstance" | "auditRound" | "auditRoundCheckpointScope" | "auditAssignment" | "auditAssignmentCheckpoint" | "auditResponse" | "auditCheckpointResult" | "vendorClassificationHistory" | "machineStudy" | "machineStudyCycle" | "machine" | "machineTelemetry" | "cppRequest" | "cppAttachment" | "cppSlotAssignment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4485,6 +4486,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MedicalInsuranceEnrollment: {
+      payload: Prisma.$MedicalInsuranceEnrollmentPayload<ExtArgs>
+      fields: Prisma.MedicalInsuranceEnrollmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MedicalInsuranceEnrollmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicalInsuranceEnrollmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MedicalInsuranceEnrollmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicalInsuranceEnrollmentPayload>
+        }
+        findFirst: {
+          args: Prisma.MedicalInsuranceEnrollmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicalInsuranceEnrollmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MedicalInsuranceEnrollmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicalInsuranceEnrollmentPayload>
+        }
+        findMany: {
+          args: Prisma.MedicalInsuranceEnrollmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicalInsuranceEnrollmentPayload>[]
+        }
+        create: {
+          args: Prisma.MedicalInsuranceEnrollmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicalInsuranceEnrollmentPayload>
+        }
+        createMany: {
+          args: Prisma.MedicalInsuranceEnrollmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MedicalInsuranceEnrollmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicalInsuranceEnrollmentPayload>[]
+        }
+        delete: {
+          args: Prisma.MedicalInsuranceEnrollmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicalInsuranceEnrollmentPayload>
+        }
+        update: {
+          args: Prisma.MedicalInsuranceEnrollmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicalInsuranceEnrollmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.MedicalInsuranceEnrollmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MedicalInsuranceEnrollmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MedicalInsuranceEnrollmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicalInsuranceEnrollmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.MedicalInsuranceEnrollmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicalInsuranceEnrollmentPayload>
+        }
+        aggregate: {
+          args: Prisma.MedicalInsuranceEnrollmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMedicalInsuranceEnrollment>
+        }
+        groupBy: {
+          args: Prisma.MedicalInsuranceEnrollmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MedicalInsuranceEnrollmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MedicalInsuranceEnrollmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MedicalInsuranceEnrollmentCountAggregateOutputType> | number
+        }
+      }
+    }
     GradeEligibility: {
       payload: Prisma.$GradeEligibilityPayload<ExtArgs>
       fields: Prisma.GradeEligibilityFieldRefs
@@ -7823,6 +7898,8 @@ export const MedicalClaimScalarFieldEnum = {
   signatureName: 'signatureName',
   signatureDate: 'signatureDate',
   submittedAt: 'submittedAt',
+  enrollmentId: 'enrollmentId',
+  meta: 'meta',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
@@ -7841,10 +7918,36 @@ export const MedicalClaimBillScalarFieldEnum = {
   approvedClaimAmount: 'approvedClaimAmount',
   remarks: 'remarks',
   approved: 'approved',
-  s3Key: 's3Key'
+  s3Key: 's3Key',
+  patient: 'patient',
+  meta: 'meta'
 } as const
 
 export type MedicalClaimBillScalarFieldEnum = (typeof MedicalClaimBillScalarFieldEnum)[keyof typeof MedicalClaimBillScalarFieldEnum]
+
+
+export const MedicalInsuranceEnrollmentScalarFieldEnum = {
+  id: 'id',
+  workspaceId: 'workspaceId',
+  financialYear: 'financialYear',
+  ticketNumber: 'ticketNumber',
+  employeeName: 'employeeName',
+  grade: 'grade',
+  location: 'location',
+  email: 'email',
+  mobile: 'mobile',
+  spouseCovered: 'spouseCovered',
+  spouseName: 'spouseName',
+  premiumAmount: 'premiumAmount',
+  spousePremiumAmount: 'spousePremiumAmount',
+  importLogId: 'importLogId',
+  createdById: 'createdById',
+  meta: 'meta',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MedicalInsuranceEnrollmentScalarFieldEnum = (typeof MedicalInsuranceEnrollmentScalarFieldEnum)[keyof typeof MedicalInsuranceEnrollmentScalarFieldEnum]
 
 
 export const GradeEligibilityScalarFieldEnum = {
@@ -9185,6 +9288,7 @@ export type GlobalOmitConfig = {
   accessToken?: Prisma.AccessTokenOmit
   medicalClaim?: Prisma.MedicalClaimOmit
   medicalClaimBill?: Prisma.MedicalClaimBillOmit
+  medicalInsuranceEnrollment?: Prisma.MedicalInsuranceEnrollmentOmit
   gradeEligibility?: Prisma.GradeEligibilityOmit
   guest?: Prisma.GuestOmit
   businessPartner?: Prisma.BusinessPartnerOmit
