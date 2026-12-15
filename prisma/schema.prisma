@@ -2566,6 +2566,16 @@ model MachineStudyCycle {
   @@index([studyId])
 }
 
+model MachineModel {
+  id          String   @id @default(uuid())
+  name        String   @unique // e.g. "TMX20" -- from GR's ModelNo
+  description String?           // e.g. "Excavator - TMX20" -- from GR's ModelNoText
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  machines Machine[]
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Machine — master record for one physical machine. serialNumber is both
 // the business key and the primary key — no separate surrogate id.
@@ -2578,6 +2588,8 @@ model Machine {
   custCode     String? // raw SAP/C4C customer code — kept even if it can't be resolved to a BusinessPartner
   modelName    String? // e.g. "ZX490LCH-7G" — not in your screenshot's list, added so this data isn't lost
   siteLocation String? // same
+  modelId             String?
+  model               MachineModel? @relation(fields: [modelId], references: [id])
 
   // ── Telematics source classification (new) ──────────────────────────────
   // true  = ConSite (bulk API, via Common_Machine_Info_Search)
@@ -2621,6 +2633,7 @@ model Machine {
 
   @@index([custCode])
   @@index([isKeyAccount])
+  @@index([modelId])
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

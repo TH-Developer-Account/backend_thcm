@@ -425,6 +425,11 @@ export type MachineStudy = Prisma.MachineStudyModel
  */
 export type MachineStudyCycle = Prisma.MachineStudyCycleModel
 /**
+ * Model MachineModel
+ * 
+ */
+export type MachineModel = Prisma.MachineModelModel
+/**
  * Model Machine
  * 
  */

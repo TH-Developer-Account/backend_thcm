@@ -461,6 +461,7 @@ export const ModelName = {
   VendorClassificationHistory: 'VendorClassificationHistory',
   MachineStudy: 'MachineStudy',
   MachineStudyCycle: 'MachineStudyCycle',
+  MachineModel: 'MachineModel',
   Machine: 'Machine',
   MachineTelemetry: 'MachineTelemetry',
   CppRequest: 'CppRequest',
@@ -482,7 +483,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "passwordResetToken" | "refreshToken" | "dailyVisitors" | "workspace" | "workspaceUser" | "app" | "workspaceApp" | "module" | "appAdministrator" | "profile" | "profilePermission" | "userProfile" | "eventProposal" | "workflowTemplate" | "templateStage" | "templateApprover" | "workflowInstance" | "stageInstance" | "approval" | "workFlowTemplateUser" | "activityLog" | "vertical" | "zone" | "branch" | "budgetMaster" | "budgetTransaction" | "eventName" | "division" | "designation" | "costCenter" | "productMaster" | "ePF" | "cRF" | "crfItem" | "crfOrder" | "handoutRequest" | "handoutItem" | "handoutOrder" | "lineItem" | "comment" | "operator" | "lead" | "pincode" | "eventReport" | "eventReportImage" | "importExportLog" | "notification" | "pushSubscription" | "vendorOnboarding" | "vendorOnboardingDocument" | "accessToken" | "medicalClaim" | "medicalClaimBill" | "medicalInsuranceEnrollment" | "gradeEligibility" | "guest" | "businessPartner" | "businessPartnerAddress" | "businessPartnerContact" | "evidence" | "supplier" | "checklistTemplate" | "checklistItem" | "dealerAuditCycle" | "dealerAuditInstance" | "auditItemResponse" | "factoryAuditTemplate" | "factoryAuditSection" | "factoryAuditCheckpoint" | "factoryAuditInstance" | "auditAssignment" | "factoryAuditResponse" | "auditCheckpointResult" | "vendorClassificationHistory" | "machineStudy" | "machineStudyCycle" | "machine" | "machineTelemetry" | "cppRequest" | "cppAttachment" | "cppSlotAssignment" | "inventory"
+    modelProps: "user" | "passwordResetToken" | "refreshToken" | "dailyVisitors" | "workspace" | "workspaceUser" | "app" | "workspaceApp" | "module" | "appAdministrator" | "profile" | "profilePermission" | "userProfile" | "eventProposal" | "workflowTemplate" | "templateStage" | "templateApprover" | "workflowInstance" | "stageInstance" | "approval" | "workFlowTemplateUser" | "activityLog" | "vertical" | "zone" | "branch" | "budgetMaster" | "budgetTransaction" | "eventName" | "division" | "designation" | "costCenter" | "productMaster" | "ePF" | "cRF" | "crfItem" | "crfOrder" | "handoutRequest" | "handoutItem" | "handoutOrder" | "lineItem" | "comment" | "operator" | "lead" | "pincode" | "eventReport" | "eventReportImage" | "importExportLog" | "notification" | "pushSubscription" | "vendorOnboarding" | "vendorOnboardingDocument" | "accessToken" | "medicalClaim" | "medicalClaimBill" | "medicalInsuranceEnrollment" | "gradeEligibility" | "guest" | "businessPartner" | "businessPartnerAddress" | "businessPartnerContact" | "evidence" | "supplier" | "checklistTemplate" | "checklistItem" | "dealerAuditCycle" | "dealerAuditInstance" | "auditItemResponse" | "factoryAuditTemplate" | "factoryAuditSection" | "factoryAuditCheckpoint" | "factoryAuditInstance" | "auditAssignment" | "factoryAuditResponse" | "auditCheckpointResult" | "vendorClassificationHistory" | "machineStudy" | "machineStudyCycle" | "machineModel" | "machine" | "machineTelemetry" | "cppRequest" | "cppAttachment" | "cppSlotAssignment" | "inventory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -6184,6 +6185,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MachineModel: {
+      payload: Prisma.$MachineModelPayload<ExtArgs>
+      fields: Prisma.MachineModelFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MachineModelFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MachineModelFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>
+        }
+        findFirst: {
+          args: Prisma.MachineModelFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MachineModelFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>
+        }
+        findMany: {
+          args: Prisma.MachineModelFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>[]
+        }
+        create: {
+          args: Prisma.MachineModelCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>
+        }
+        createMany: {
+          args: Prisma.MachineModelCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MachineModelCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>[]
+        }
+        delete: {
+          args: Prisma.MachineModelDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>
+        }
+        update: {
+          args: Prisma.MachineModelUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>
+        }
+        deleteMany: {
+          args: Prisma.MachineModelDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MachineModelUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MachineModelUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>[]
+        }
+        upsert: {
+          args: Prisma.MachineModelUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>
+        }
+        aggregate: {
+          args: Prisma.MachineModelAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMachineModel>
+        }
+        groupBy: {
+          args: Prisma.MachineModelGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MachineModelGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MachineModelCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MachineModelCountAggregateOutputType> | number
+        }
+      }
+    }
     Machine: {
       payload: Prisma.$MachinePayload<ExtArgs>
       fields: Prisma.MachineFieldRefs
@@ -8045,6 +8120,17 @@ export const MachineStudyCycleScalarFieldEnum = {
 export type MachineStudyCycleScalarFieldEnum = (typeof MachineStudyCycleScalarFieldEnum)[keyof typeof MachineStudyCycleScalarFieldEnum]
 
 
+export const MachineModelScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MachineModelScalarFieldEnum = (typeof MachineModelScalarFieldEnum)[keyof typeof MachineModelScalarFieldEnum]
+
+
 export const MachineScalarFieldEnum = {
   id: 'id',
   machineSerialNumber: 'machineSerialNumber',
@@ -8052,6 +8138,7 @@ export const MachineScalarFieldEnum = {
   custCode: 'custCode',
   modelName: 'modelName',
   siteLocation: 'siteLocation',
+  modelId: 'modelId',
   isConsiteMachine: 'isConsiteMachine',
   isKeyAccount: 'isKeyAccount',
   mcDescription: 'mcDescription',
@@ -8973,6 +9060,7 @@ export type GlobalOmitConfig = {
   vendorClassificationHistory?: Prisma.VendorClassificationHistoryOmit
   machineStudy?: Prisma.MachineStudyOmit
   machineStudyCycle?: Prisma.MachineStudyCycleOmit
+  machineModel?: Prisma.MachineModelOmit
   machine?: Prisma.MachineOmit
   machineTelemetry?: Prisma.MachineTelemetryOmit
   cppRequest?: Prisma.CppRequestOmit

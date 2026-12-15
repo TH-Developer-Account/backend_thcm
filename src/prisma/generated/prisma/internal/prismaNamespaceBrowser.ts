@@ -128,6 +128,7 @@ export const ModelName = {
   VendorClassificationHistory: 'VendorClassificationHistory',
   MachineStudy: 'MachineStudy',
   MachineStudyCycle: 'MachineStudyCycle',
+  MachineModel: 'MachineModel',
   Machine: 'Machine',
   MachineTelemetry: 'MachineTelemetry',
   CppRequest: 'CppRequest',
@@ -1530,6 +1531,17 @@ export const MachineStudyCycleScalarFieldEnum = {
 export type MachineStudyCycleScalarFieldEnum = (typeof MachineStudyCycleScalarFieldEnum)[keyof typeof MachineStudyCycleScalarFieldEnum]
 
 
+export const MachineModelScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MachineModelScalarFieldEnum = (typeof MachineModelScalarFieldEnum)[keyof typeof MachineModelScalarFieldEnum]
+
+
 export const MachineScalarFieldEnum = {
   id: 'id',
   machineSerialNumber: 'machineSerialNumber',
@@ -1537,6 +1549,7 @@ export const MachineScalarFieldEnum = {
   custCode: 'custCode',
   modelName: 'modelName',
   siteLocation: 'siteLocation',
+  modelId: 'modelId',
   isConsiteMachine: 'isConsiteMachine',
   isKeyAccount: 'isKeyAccount',
   mcDescription: 'mcDescription',
