@@ -13,7 +13,11 @@ import {
 	startMachineTelemetrySyncWorker,
 	startMachineBillingSyncWorker,
 	startCrfShortfallAutoResolveWorker,
+	startMedicalYearEndWorker,
+	startMedicalSlaWorker,
 } from "./workers";
+import { registerMedicalYearEndSchedule } from "@medi-claim/mediclaimYearEnd.queue";
+import { registerMedicalSlaSchedule } from "@medi-claim/mediclaimSla.queue";
 import { registerCrfShortfallAutoResolveSchedule } from "@map/crf/crfShortfallAutoResolve.queue";
 import { registerMachineTelemetrySyncSchedule } from "@modules/machine-telemetry/machineTelemetry.queue";
 import { registerMachineBillingSyncSchedule } from "@modules/machine-billing/machineBilling.queue";
@@ -60,6 +64,8 @@ const workers = [
 	startMachineTelemetrySyncWorker(),
 	startCrfShortfallAutoResolveWorker(),
 	startMachineBillingSyncWorker(),
+	startMedicalYearEndWorker(),
+	startMedicalSlaWorker(),
 ];
 
 console.info(`[Worker] ${workers.length} workers running`);
@@ -95,6 +101,15 @@ registerCrfShortfallAutoResolveSchedule().catch((error) => {
 		"[Worker] Failed to register CRF shortfall auto-resolve schedule:",
 		error,
 	);
+});
+
+// Medical claims: daily year-end sweep (09:00 IST) and the hourly approval-SLA
+// escalation. Same de-duplication guarantee as above — safe on every restart.
+registerMedicalYearEndSchedule().catch((error) => {
+	console.error("[Worker] Failed to register medical year-end schedule:", error);
+});
+registerMedicalSlaSchedule().catch((error) => {
+	console.error("[Worker] Failed to register medical SLA schedule:", error);
 });
 
 // ── Graceful shutdown ─────────────────────────────────────────────────────────

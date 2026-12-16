@@ -101,9 +101,19 @@ export function getFinancialYearBounds(ref: Date = new Date()): FinancialYearBou
  *     is already approved, otherwise the claimed amount (money is reserved)
  */
 export function countedBillAmount(
-	bill: { amount: unknown; approved: boolean | null; approvedClaimAmount: unknown },
+	bill: {
+		amount: unknown;
+		approved: boolean | null;
+		approvedClaimAmount: unknown;
+		/** MedicalClaimBill.meta — a line rejected by a reviewer counts 0. */
+		meta?: unknown;
+	},
 	isSettled: boolean,
 ): number {
+	// A rejected line never uses money (see mediclaim.billRules.ts). Checked
+	// inline so this file stays free of imports.
+	const meta = bill.meta as { decision?: unknown } | null | undefined;
+	if (meta && typeof meta === "object" && meta.decision === "REJECTED") return 0;
 	if (isSettled) return toNumber(bill.approvedClaimAmount);
 	return bill.approved
 		? toNumber(bill.approvedClaimAmount ?? bill.amount)

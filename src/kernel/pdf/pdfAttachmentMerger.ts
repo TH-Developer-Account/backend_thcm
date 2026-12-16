@@ -1,6 +1,9 @@
 import { PDFDocument, PDFImage } from "pdf-lib";
 import path from "path";
 import { downloadFromS3 } from "@shared/utils/aws-s3.services";
+// ADDED: "could not be included" page + logging (see appendAttachmentsToPdf).
+import { StandardFonts, rgb } from "pdf-lib";
+import logger from "@shared/utils/logger";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PDF ATTACHMENT MERGER
@@ -34,6 +37,19 @@ async function embedImageAttachment(
   fileBuffer: Buffer,
   extension: string,
 ): Promise<PDFImage> {
+  // ADDED: go by the file's bytes first — phones often save a PNG as
+  // ".jpg" (or the reverse), which made embedJpg throw "SOI not found".
+  const isPng =
+    fileBuffer.length > 4 &&
+    fileBuffer[0] === 0x89 &&
+    fileBuffer[1] === 0x50 &&
+    fileBuffer[2] === 0x4e &&
+    fileBuffer[3] === 0x47;
+  const isJpg =
+    fileBuffer.length > 3 && fileBuffer[0] === 0xff && fileBuffer[1] === 0xd8;
+  if (isPng) return mergedDoc.embedPng(fileBuffer);
+  if (isJpg) return mergedDoc.embedJpg(fileBuffer);
+
   if (extension === ".png") {
     return mergedDoc.embedPng(fileBuffer);
   }
@@ -65,6 +81,48 @@ function fitImageToA4(image: PDFImage): {
   };
 }
 
+// ADDED: one A4 page saying an attachment could not be appended, so the
+// rest of the document is still delivered (see appendAttachmentsToPdf).
+async function addSkippedAttachmentPage(
+  mergedDoc: PDFDocument,
+  fileName: string,
+  reason: string,
+): Promise<void> {
+  const page = mergedDoc.addPage([A4_WIDTH_POINTS, A4_HEIGHT_POINTS]);
+  const font = await mergedDoc.embedFont(StandardFonts.Helvetica);
+  const bold = await mergedDoc.embedFont(StandardFonts.HelveticaBold);
+  const top = A4_HEIGHT_POINTS - PAGE_MARGIN_POINTS - 20;
+  // WinAnsi only: drop characters the standard font can't draw.
+  const safe = (text: string) => text.replace(/[^\x20-\x7E]/g, "?").slice(0, 110);
+  const grey = rgb(0.3, 0.3, 0.3);
+  page.drawText("Attachment could not be included", {
+    x: PAGE_MARGIN_POINTS,
+    y: top,
+    size: 14,
+    font: bold,
+    color: rgb(0.2, 0.2, 0.2),
+  });
+  page.drawText(safe(`File: ${fileName}`), { x: PAGE_MARGIN_POINTS, y: top - 24, size: 10, font, color: grey });
+  page.drawText(safe(`Reason: ${reason}`), { x: PAGE_MARGIN_POINTS, y: top - 40, size: 10, font, color: grey });
+  page.drawText("Open the original file from the record in the application.", {
+    x: PAGE_MARGIN_POINTS,
+    y: top - 56,
+    size: 10,
+    font,
+    color: grey,
+  });
+}
+
+// ADDED
+const describeMergeError = (error: unknown): string => {
+  const message = error instanceof Error ? error.message : String(error);
+  if (/encrypted/i.test(message)) return "the PDF is password-protected";
+  if (/NoSuchKey|not found|404/i.test(message)) return "the file is missing from storage";
+  if (/SOI|PNG|image/i.test(message)) return "the image file is damaged or not a PNG/JPEG";
+  if (/unsupported file extension/i.test(message)) return "this file type can't be added to a PDF";
+  return "the file could not be read";
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 // appendAttachmentsToPdf
 //
@@ -85,30 +143,59 @@ export async function appendAttachmentsToPdf(
 
   const mergedDoc = await PDFDocument.load(baseBuffer);
 
+  // ADDED: one bad attachment (password-protected PDF, damaged image, file
+  // missing from S3) used to fail the WHOLE download with a 500. Each file
+  // now runs in its own try: a PDF with only an owner password is copied
+  // anyway (ignoreEncryption); anything else that fails gets a short
+  // "could not be included" page and the rest of the document is kept.
   for (const s3Key of attachmentS3Keys) {
-    const fileBuffer = await downloadFromS3(s3Key);
-    const extension = path.extname(s3Key).toLowerCase();
+    try {
+      const fileBuffer = await downloadFromS3(s3Key);
+      const extension = path.extname(s3Key).toLowerCase();
 
-    if (extension === ".pdf") {
-      const attachmentDoc = await PDFDocument.load(fileBuffer);
-      const copiedPages = await mergedDoc.copyPages(
-        attachmentDoc,
-        attachmentDoc.getPageIndices(),
+      if (extension === ".pdf") {
+        const attachmentDoc = await PDFDocument.load(fileBuffer);
+        const copiedPages = await mergedDoc.copyPages(
+          attachmentDoc,
+          attachmentDoc.getPageIndices(),
+        );
+        copiedPages.forEach((page) => mergedDoc.addPage(page));
+        continue;
+      }
+
+      if (!IMAGE_EXTENSIONS.has(extension)) {
+        throw new Error(
+          `Cannot merge attachment "${s3Key}": unsupported file extension "${extension}"`,
+        );
+      }
+
+      const image = await embedImageAttachment(mergedDoc, fileBuffer, extension);
+      const page = mergedDoc.addPage([A4_WIDTH_POINTS, A4_HEIGHT_POINTS]);
+      const { width, height, x, y } = fitImageToA4(image);
+      page.drawImage(image, { x, y, width, height });
+    } catch (error) {
+      const extension = path.extname(s3Key).toLowerCase();
+      if (extension === ".pdf" && /encrypted/i.test((error as Error)?.message ?? "")) {
+        try {
+          const retryBuffer = await downloadFromS3(s3Key);
+          const attachmentDoc = await PDFDocument.load(retryBuffer, {
+            ignoreEncryption: true,
+          });
+          const copiedPages = await mergedDoc.copyPages(
+            attachmentDoc,
+            attachmentDoc.getPageIndices(),
+          );
+          copiedPages.forEach((page) => mergedDoc.addPage(page));
+          continue;
+        } catch (retryError) {
+          error = retryError;
+        }
+      }
+      logger.warn(
+        `[pdfAttachmentMerger] Skipped attachment "${s3Key}": ${(error as Error)?.message ?? error}`,
       );
-      copiedPages.forEach((page) => mergedDoc.addPage(page));
-      continue;
+      await addSkippedAttachmentPage(mergedDoc, path.basename(s3Key), describeMergeError(error));
     }
-
-    if (!IMAGE_EXTENSIONS.has(extension)) {
-      throw new Error(
-        `Cannot merge attachment "${s3Key}": unsupported file extension "${extension}"`,
-      );
-    }
-
-    const image = await embedImageAttachment(mergedDoc, fileBuffer, extension);
-    const page = mergedDoc.addPage([A4_WIDTH_POINTS, A4_HEIGHT_POINTS]);
-    const { width, height, x, y } = fitImageToA4(image);
-    page.drawImage(image, { x, y, width, height });
   }
 
   const mergedBytes = await mergedDoc.save();

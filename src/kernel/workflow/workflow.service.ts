@@ -15,6 +15,8 @@ import {
 	updateSubjectStatus,
 	getSubjectOwnerId,
 	runPostFinalApprovalHook,
+	getClarifyResetStatus,
+	runPostClarifyHook,
 } from "./workflowSubject.helper";
 import {
 	getSubjectNotificationMeta,
@@ -344,10 +346,18 @@ export const approveStage = async ({
 	stageId,
 	userId,
 	reason,
+	actorId,
 }: {
 	stageId: string;
+	/** The approver whose approval row is marked. */
 	userId: string;
 	reason: string;
+	/**
+	 * Who really acted, when it isn't the approver (e.g. the medical claim's
+	 * escalation team deciding on the approver's behalf). Optional; the
+	 * activity log then shows actorId and records onBehalfOf = userId.
+	 */
+	actorId?: string;
 }): Promise<Record<string, unknown>> => {
 	try {
 		const result: ApproveStageResult = await prisma.$transaction(async (tx) => {
@@ -410,6 +420,12 @@ export const approveStage = async ({
 					where: { id: nextStage.id },
 					data: { status: StageStatus.IN_PROGRESS },
 				});
+				// ADDED: startedAt starts the next stage's clock (approval SLAs
+				// such as the medical claim's 3 working days per stage).
+				await tx.stageInstance.update({
+					where: { id: nextStage.id },
+					data: { startedAt: new Date() },
+				});
 
 				await tx.workflowInstance.update({
 					where: { id: stage!.workflowId },
@@ -454,11 +470,14 @@ export const approveStage = async ({
 					subjectType: stage!.workflow.subjectType,
 					subjectId: stage!.workflow.subjectId,
 					actorId: userId,
+					// ADDED: who really acted, when deciding on an approver's behalf.
+					...(actorId ? { actorId } : {}),
 					action: "APPROVED",
 					workflowId: stage!.workflowId,
 					stageId: stageId as string,
 					metadata: {
 						reason: reason.trim(),
+						...(actorId && actorId !== userId ? { onBehalfOf: userId } : {}),
 					},
 				},
 			});
@@ -618,6 +637,213 @@ export const rejectStage = async ({
 	}
 
 	return result;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// clarifyStage
+//
+// An approver requests clarification: the current iteration is archived, a
+// fresh PENDING draft of every stage is built for the next iteration, and the
+// subject is reset to its "back to the proposer" status. Moved here from
+// clarifyStageController (unchanged behaviour) so a module can run its own
+// checks and then clarify in the same request — the medical claim's
+// claim-level decision endpoint does this.
+//
+// The proposer notification is sent after the transaction has committed.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const clarifyStage = async ({
+	stageId,
+	userId,
+	reason,
+	actorId,
+}: {
+	stageId: string;
+	/** The approver whose approval row is marked CLARIFY. */
+	userId: string;
+	reason: string;
+	/** Who really acted, when it isn't the approver (see approveStage). */
+	actorId?: string;
+}) => {
+	if (!reason || String(reason).trim().length < 3) {
+		throw new ApiError(
+			400,
+			"A reason of at least 3 characters is required for clarification",
+		);
+	}
+
+	const clarifyResult = await prisma.$transaction(async (tx) => {
+		const stage = await tx.stageInstance.findUnique({
+			where: { id: stageId },
+			include: {
+				approvals: true,
+				workflow: {
+					include: {
+						template: {
+							include: {
+								stages: {
+									include: { approvers: true },
+									orderBy: { stageOrder: "asc" },
+								},
+							},
+						},
+					},
+				},
+			},
+		});
+
+		if (!stage) throw new ApiError(404, "Stage not found");
+		if (!stage.isCurrentIteration) {
+			throw new ApiError(400, "This stage belongs to a past iteration");
+		}
+
+		const workflow = stage.workflow;
+		if (!workflow.isActive) {
+			throw new ApiError(
+				400,
+				"This workflow has been superseded and cannot be modified",
+			);
+		}
+		if (workflow.currentStage !== stage.stageOrder) {
+			throw new ApiError(400, "This stage is not currently active");
+		}
+		if (stage.status !== "IN_PROGRESS") {
+			throw new ApiError(400, "Stage is not in progress");
+		}
+
+		const approval = stage.approvals.find((a) => a.approverId === userId);
+		if (!approval) {
+			throw new ApiError(403, "You are not assigned to this stage");
+		}
+		if (approval.status !== "PENDING") {
+			throw new ApiError(400, "You have already acted on this approval");
+		}
+
+		await tx.approval.update({
+			where: { id: approval.id },
+			data: {
+				status: "CLARIFY",
+				reason: reason.trim(),
+				actedAt: new Date(),
+			},
+		});
+
+		// Archive the current iteration: an IN_PROGRESS stage was interrupted
+		// (REJECTED); PENDING / APPROVED keep their status.
+		await tx.stageInstance.updateMany({
+			where: {
+				workflowId: workflow.id,
+				isCurrentIteration: true,
+				status: "IN_PROGRESS",
+			},
+			data: { isCurrentIteration: false, status: "REJECTED" },
+		});
+		await tx.stageInstance.updateMany({
+			where: {
+				workflowId: workflow.id,
+				isCurrentIteration: true,
+				status: { in: ["PENDING", "APPROVED"] },
+			},
+			data: { isCurrentIteration: false },
+		});
+
+		// Next iteration's stages, all PENDING (a draft the proposer can edit
+		// before resubmitting; activation flips stage 1 to IN_PROGRESS).
+		const newIteration = workflow.iteration + 1;
+		for (const templateStage of workflow.template.stages) {
+			await tx.stageInstance.create({
+				data: {
+					stageName: templateStage.name,
+					workflowId: workflow.id,
+					stageOrder: templateStage.stageOrder,
+					iteration: newIteration,
+					isCurrentIteration: true,
+					strategy: templateStage.strategy,
+					minApprovals: templateStage.minApprovals,
+					status: "PENDING",
+					startedAt: null,
+					approvals: {
+						create: templateStage.approvers.map((a) => ({
+							approverId: a.userId,
+							status: "PENDING",
+							isExternalApprover: a.isExternalApprover,
+						})),
+					},
+				},
+			});
+		}
+
+		await tx.workflowInstance.update({
+			where: { id: workflow.id },
+			data: { iteration: newIteration, currentStage: 1 },
+		});
+
+		await updateSubjectStatus(
+			tx,
+			workflow.subjectType,
+			workflow.subjectId,
+			getClarifyResetStatus(workflow.subjectType),
+		);
+
+		await tx.activityLog.create({
+			data: {
+				subjectType: workflow.subjectType,
+				subjectId: workflow.subjectId,
+				actorId: actorId ?? userId,
+				action: "CLARIFY",
+				workflowId: workflow.id,
+				stageId,
+				metadata: {
+					reason: reason.trim(),
+					...(actorId && actorId !== userId ? { onBehalfOf: userId } : {}),
+				},
+			},
+		});
+
+		// After the log, so the hook (e.g. the medical claim's email to the
+		// retiree) can read this clarification's reason.
+		await runPostClarifyHook(tx, workflow.subjectType, workflow.subjectId);
+
+		return {
+			workflowId: workflow.id,
+			subjectType: workflow.subjectType,
+			subjectId: workflow.subjectId,
+			appId: workflow.appId,
+			requestedById: actorId ?? userId,
+		};
+	});
+
+	// ── Notify the proposer — strictly after the transaction has committed ──
+	try {
+		const [ownerId, requestedByUser] = await Promise.all([
+			getSubjectOwnerId(clarifyResult.subjectType, clarifyResult.subjectId),
+			prisma.user.findUnique({
+				where: { id: clarifyResult.requestedById },
+				select: { first_name: true, last_name: true },
+			}),
+		]);
+		const requestedByName = requestedByUser
+			? `${requestedByUser.first_name} ${requestedByUser.last_name}`.trim()
+			: "An approver";
+		if (ownerId) {
+			await notifyProposerOfClarify({
+				workflowId: clarifyResult.workflowId,
+				subjectType: clarifyResult.subjectType,
+				subjectId: clarifyResult.subjectId,
+				appId: clarifyResult.appId,
+				ownerId,
+				reason: String(reason).trim(),
+				requestedByName,
+			});
+		}
+	} catch (error: any) {
+		// The clarification is saved; a failed notification never undoes it.
+		logger.error(
+			`[workflow.service] Clarify notification failed for ${clarifyResult.subjectType} ${clarifyResult.subjectId}: ${error.message}`,
+		);
+	}
+
+	return clarifyResult;
 };
 
 export async function activateFirstStageForResubmit(

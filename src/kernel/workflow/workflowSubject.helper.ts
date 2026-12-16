@@ -353,6 +353,36 @@ export async function runPostClarifyHook(
 const preApprovalValidators: Partial<
 	Record<WorkflowSubjectType, (subjectId: string) => Promise<void>>
 > = {
+	// Medical claim: every bill line needs a decision (approved, or rejected
+	// by a reviewer) and at least one line must stay approved — otherwise the
+	// claim should be rejected instead. The claim decision endpoint saves the
+	// line decisions before it calls approveStage, so this holds for it; this
+	// guard stops the generic approve endpoint from skipping the line review.
+	MEDICAL_CLAIM: async (subjectId) => {
+		const bills = await prisma.medicalClaimBill.findMany({
+			where: { claimId: subjectId },
+			select: { approved: true, meta: true },
+		});
+		const isRejected = (meta: unknown) =>
+			Boolean(meta) &&
+			typeof meta === "object" &&
+			(meta as { decision?: unknown }).decision === "REJECTED";
+		const undecided = bills.filter(
+			(bill) => !bill.approved && !isRejected(bill.meta),
+		).length;
+		if (undecided > 0) {
+			throw new ApiError(
+				400,
+				`${undecided} bill line(s) still need an approve or reject decision`,
+			);
+		}
+		if (!bills.some((bill) => bill.approved && !isRejected(bill.meta))) {
+			throw new ApiError(
+				400,
+				"Every bill line is rejected. Reject the claim instead of approving it.",
+			);
+		}
+	},
 	DEALER_AUDIT_INSTANCE: async (subjectId) => {
 		// AuditItemResponse keeps one row per round now (never overwritten),
 		// so a flat count of reviewStatus != APPROVED would wrongly include

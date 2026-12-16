@@ -20,7 +20,11 @@ export type MedicalClaimExportJobData = {
   userId: string;
   tab: MedicalClaimListingTab;
   search: string;
+  /** Status / group / "OVERDUE" filter, same values as the listing's ?status=. */
+  status?: string;
   approvalSubjectIds?: string[]; // only present for pendingOnMe/approvedByMe
+  /** Resolved at enqueue time for status "OVERDUE". */
+  overdueClaimIds?: string[];
   format: "csv" | "xlsx";
   requestedBy: string;
   logId: string; // ImportExportLog record ID

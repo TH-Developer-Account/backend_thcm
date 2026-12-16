@@ -28,6 +28,19 @@ import {
   resubmitGuestMedicalClaim,
   setMedicalClaimBillApprovedAmounts,
   setMedicalClaimBillRemarks,
+  decideMedicalClaimHandler,
+  remindMedicalClaimHandler,
+  getPublicClaimProfile,
+  savePublicClaimProfile,
+  getGuestAccount,
+  saveGuestAccount,
+  sendGuestMobileOtp,
+  changeGuestMobileHandler,
+  requireMedicalAdminOrEscalation,
+  getMyMedicalClaimAccess,
+  getEscalationTeamHandler,
+  saveEscalationTeamHandler,
+  escalationCandidatesHandler,
 } from "./mediclaim.controller";
 import {
   listEnrollmentsHandler,
@@ -62,6 +75,21 @@ router.get(
   requireGuestAuth,
   asyncHandler(listGradeEligibilities),
 );
+// The retiree's own profile ("My Profile"): alternate contacts, address,
+// spouse contacts. Mobile changes need an OTP sent to the new number; the
+// email stays fixed (only an administrator can change it).
+router.get("/guest/account", requireGuestAuth, asyncHandler(getGuestAccount));
+router.put("/guest/account", requireGuestAuth, asyncHandler(saveGuestAccount));
+router.post(
+  "/guest/account/mobile/otp",
+  requireGuestAuth,
+  asyncHandler(sendGuestMobileOtp),
+);
+router.put(
+  "/guest/account/mobile",
+  requireGuestAuth,
+  asyncHandler(changeGuestMobileHandler),
+);
 router.post(
   "/guest/submit",
   requireGuestAuth,
@@ -78,6 +106,35 @@ router.patch(
   requireGuestAuth,
   upload.array("billAttachments"),
   asyncHandler(resubmitGuestMedicalClaim),
+);
+
+// ── Access + escalation team (registered before "/:id") ──
+// What the logged-in user can oversee (admin / escalation team).
+router.get(
+  "/me/access",
+  requireAuth,
+  authorize(APP_KEY, MODULE, "read"),
+  asyncHandler(getMyMedicalClaimAccess),
+);
+// The escalation team: Medical Claim administrators manage it from the UI.
+// Stored as activity-log rows (latest wins) — no database change.
+router.get(
+  "/settings/escalation-team/candidates",
+  requireAuth,
+  requireAppAdministration(async () => APP_KEY),
+  asyncHandler(escalationCandidatesHandler),
+);
+router.get(
+  "/settings/escalation-team",
+  requireAuth,
+  requireAppAdministration(async () => APP_KEY),
+  asyncHandler(getEscalationTeamHandler),
+);
+router.put(
+  "/settings/escalation-team",
+  requireAuth,
+  requireAppAdministration(async () => APP_KEY),
+  asyncHandler(saveEscalationTeamHandler),
 );
 
 // ── Grade list (registered before "/:id") ──
@@ -211,11 +268,40 @@ router.patch(
   asyncHandler(setMedicalClaimBillRemarks),
 );
 
+// Approver / TCS: every line decision + the claim-level action in ONE call.
+// Who may decide is checked against the claim's current workflow stage.
+router.post(
+  "/:id/decision",
+  requireAuth,
+  authorize(APP_KEY, MODULE, "read"),
+  asyncHandler(decideMedicalClaimHandler),
+);
+
+// Expedite: an administrator or the escalation team reminds whoever the
+// claim is waiting on.
+router.post(
+  "/:id/remind",
+  requireAuth,
+  authorize(APP_KEY, MODULE, "read"),
+  requireMedicalAdminOrEscalation,
+  asyncHandler(remindMedicalClaimHandler),
+);
+
 // ── First-touch, token-based (AWAITING_EX_EMPLOYEE only) ──
 router.get(
   "/public/:token/grades",
   requireMedicalClaimAccessToken,
   asyncHandler(listGradeEligibilities),
+);
+router.get(
+  "/public/:token/profile",
+  requireMedicalClaimAccessToken,
+  asyncHandler(getPublicClaimProfile),
+);
+router.put(
+  "/public/:token/profile",
+  requireMedicalClaimAccessToken,
+  asyncHandler(savePublicClaimProfile),
 );
 router.get(
   "/public/:token",

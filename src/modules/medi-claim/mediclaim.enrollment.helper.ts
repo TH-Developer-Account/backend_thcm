@@ -356,7 +356,10 @@ export function deriveEnrollmentStatus(claimStatuses: string[]): EnrollmentListS
 	if (claimStatuses.includes("AWAITING_EX_EMPLOYEE")) return "AWAITING_RETIREE";
 	if (
 		claimStatuses.some(
-			(status) => status === "IN_PROGRESS" || status === "CLARIFICATION_REQUESTED",
+			(status) =>
+				status === "IN_PROGRESS" ||
+				status === "RECOMMENDED_FOR_PAYMENT" ||
+				status === "CLARIFICATION_REQUESTED",
 		)
 	)
 		return "IN_PROGRESS";
