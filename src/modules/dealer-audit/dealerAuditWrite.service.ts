@@ -52,6 +52,7 @@ import {
 	requiredPhotos,
 } from "./dealerAuditRead.service";
 import { notifyDealer, notifyReviewer } from "./dealerAuditDeadline.job";
+import { addWorkingDays } from "./dealerAuditSchedule";
 
 const SUBJECT_TYPE = "DEALER_AUDIT_INSTANCE" as const;
 const CLARIFICATION_DAYS = 7;
@@ -623,7 +624,7 @@ export async function raiseClarification(req: Request, res: Response) {
 		}
 		return response;
 	});
-	const dueAt = new Date(Date.now() + CLARIFICATION_DAYS * 86_400_000);
+	const dueAt = addWorkingDays(new Date(), CLARIFICATION_DAYS);
 
 	await prisma.$transaction(async (tx) => {
 		// Flags set on other items but not included are cleared.
@@ -658,7 +659,7 @@ export async function raiseClarification(req: Request, res: Response) {
 	await notifyDealer(
 		audit.id,
 		"Clarification requested",
-		`Please respond within ${CLARIFICATION_DAYS} days. If you do not, the reviewer's score becomes final.`,
+		`Please respond within ${CLARIFICATION_DAYS} working days. If you do not, the reviewer's score becomes final.`,
 	);
 
 	ok(res, await buildAudit(scope, audit.id));
@@ -1025,15 +1026,14 @@ export async function createReAudit(req: Request, res: Response) {
 // The workflow module decides who may act. Final status is written by the
 // DEALER_AUDIT_INSTANCE status updater in workflowSubject.helper.ts.
 
-async function decide(req: Request, res: Response, approve: boolean) {
-	const userId = getAuthenticatedUser(req).id;
-	const auditId = param(req, "id");
-	const reason = text(
-		approve ? req.body?.remarks : req.body?.reason,
-		"Remarks",
-	);
-	if (!approve && !reason) throw new ApiError(400, "A reason is required");
-
+// Approve or reject one audit as the current approver. Shared by the single
+// and the bulk endpoints, so both follow the same workflow rules.
+async function decideOne(
+	userId: string,
+	auditId: string,
+	approve: boolean,
+	reason: string,
+) {
 	const { stageId } = await getCurrentStageApprovalOrThrow(
 		userId,
 		SUBJECT_TYPE,
@@ -1045,6 +1045,18 @@ async function decide(req: Request, res: Response, approve: boolean) {
 		await rejectStage({ stageId, userId, reason });
 		await log(prisma, userId, "REJECT", auditId, { reason });
 	}
+}
+
+async function decide(req: Request, res: Response, approve: boolean) {
+	const userId = getAuthenticatedUser(req).id;
+	const auditId = param(req, "id");
+	const reason = text(
+		approve ? req.body?.remarks : req.body?.reason,
+		"Remarks",
+	);
+	if (!approve && !reason) throw new ApiError(400, "A reason is required");
+
+	await decideOne(userId, auditId, approve, reason);
 	ok(res, await buildAudit(await resolveScope(req), auditId, userId));
 }
 
@@ -1053,3 +1065,74 @@ export const approveAudit = (req: Request, res: Response) =>
 
 export const rejectAudit = (req: Request, res: Response) =>
 	decide(req, res, false);
+
+// Most audits one bulk request may decide. Each decision is its own workflow
+// transaction, so the limit keeps a single request within a sensible time.
+export const BULK_DECISION_LIMIT = 100;
+
+export type BulkDecisionResult = {
+	auditId: string;
+	ok: boolean;
+	error?: string;
+};
+
+// Bulk approve or reject. Body:
+//   approve: { items: [{ auditId, remarks }] }
+//   reject:  { items: [{ auditId, reason }] }
+// Every item needs its own remark, as the single endpoints require. Items are
+// decided one after another, so one failure does not stop the rest. The
+// response lists the result for each item.
+async function decideBulk(req: Request, res: Response, approve: boolean) {
+	const userId = getAuthenticatedUser(req).id;
+	const items: unknown = req.body?.items;
+	if (!Array.isArray(items) || items.length === 0) {
+		throw new ApiError(400, "Select at least one audit");
+	}
+	if (items.length > BULK_DECISION_LIMIT) {
+		throw new ApiError(
+			400,
+			`Decide at most ${BULK_DECISION_LIMIT} audits at a time`,
+		);
+	}
+
+	const seen = new Set<string>();
+	const results: BulkDecisionResult[] = [];
+	for (const entry of items as Array<{
+		auditId?: unknown;
+		remarks?: string;
+		reason?: string;
+	}>) {
+		const auditId = typeof entry?.auditId === "string" ? entry.auditId : "";
+		try {
+			if (!auditId) throw new ApiError(400, "Each item needs an auditId");
+			if (seen.has(auditId)) {
+				throw new ApiError(400, "This audit is listed more than once");
+			}
+			seen.add(auditId);
+			const reason = text(approve ? entry.remarks : entry.reason, "Remarks");
+			if (!approve && !reason) {
+				throw new ApiError(400, "A reason is required");
+			}
+			await decideOne(userId, auditId, approve, reason);
+			results.push({ auditId, ok: true });
+		} catch (error) {
+			results.push({
+				auditId,
+				ok: false,
+				error:
+					error instanceof ApiError
+						? error.message
+						: "Could not decide this audit.",
+			});
+		}
+	}
+
+	const failed = results.filter((r) => !r.ok).length;
+	ok(res, { succeeded: results.length - failed, failed, results });
+}
+
+export const approveAuditsInBulk = (req: Request, res: Response) =>
+	decideBulk(req, res, true);
+
+export const rejectAuditsInBulk = (req: Request, res: Response) =>
+	decideBulk(req, res, false);

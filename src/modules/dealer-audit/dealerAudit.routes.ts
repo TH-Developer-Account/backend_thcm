@@ -34,6 +34,8 @@ import {
 	getReport,
 	getTrackerSummary,
 	getReviewQueueCounts,
+	listZones,
+	listDealerUsers,
 } from "./dealerAuditRead.service";
 import {
 	saveItem,
@@ -47,6 +49,8 @@ import {
 	submitReview,
 	approveAudit,
 	rejectAudit,
+	approveAuditsInBulk,
+	rejectAuditsInBulk,
 	generateReport,
 	sendForApproval,
 	remindAudits,
@@ -68,6 +72,9 @@ const upload = multer({ storage: multer.memoryStorage() });
 // authorize() checks only one. The service resolves the user's scope, returns
 // 403 without a grant and 404 for audits outside that scope.
 router.get("/tracker/summary", requireAuth, asyncHandler(getTrackerSummary));
+// Zone names for the zone filter, and the read-only dealer users listing.
+router.get("/zones", requireAuth, asyncHandler(listZones));
+router.get("/dealer-users", requireAuth, asyncHandler(listDealerUsers));
 router.get(
 	"/review-queue/counts",
 	requireAuth,
@@ -168,6 +175,17 @@ router.post(
 	requireAuth,
 	authorize(APP_KEY, MODULE_REVIEW, "write"),
 	asyncHandler(sendForApproval),
+);
+// Bulk routes come before "/audits/:id/..." so "bulk" is never read as an id.
+router.post(
+	"/audits/bulk/approve",
+	requireAuth,
+	asyncHandler(approveAuditsInBulk),
+);
+router.post(
+	"/audits/bulk/reject",
+	requireAuth,
+	asyncHandler(rejectAuditsInBulk),
 );
 router.post("/audits/:id/approve", requireAuth, asyncHandler(approveAudit));
 router.post("/audits/:id/reject", requireAuth, asyncHandler(rejectAudit));

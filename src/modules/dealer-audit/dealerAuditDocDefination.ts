@@ -61,6 +61,40 @@ const banner = (value: string): Content => ({
 	margin: [0, 0, 0, 8],
 });
 
+/** Image map entries for the report's photos, keyed as photo-<item index>-<photo index>. */
+const photoImages = (data: DealerAuditPdfData): Record<string, string> =>
+	Object.fromEntries(
+		data.items.flatMap((item, index) =>
+			item.photos.map(
+				(photo, n) => [`photo-${index}-${n}`, photo.dataUri] as const,
+			),
+		),
+	);
+
+/** One full-width row under a parameter, holding its photos. Empty when it has none. */
+const photoRows = (
+	item: DealerAuditPdfData["items"][number],
+	index: number,
+): TableCell[][] =>
+	item.photos.length === 0
+		? []
+		: [
+				[
+					{
+						colSpan: 5,
+						columns: item.photos.map((_, n) => ({
+							image: `photo-${index}-${n}`,
+							width: 120,
+							margin: [0, 4, 8, 4],
+						})),
+					},
+					{ text: "" },
+					{ text: "" },
+					{ text: "" },
+					{ text: "" },
+				],
+			];
+
 export function buildDealerAuditDocDefinition(
 	data: DealerAuditPdfData,
 ): TDocumentDefinitions {
@@ -81,7 +115,7 @@ export function buildDealerAuditDocDefinition(
 	return {
 		pageSize: "A4",
 		pageMargins: [30, 44, 30, 40],
-		images: LOGO_DATA_URI ? { logo: LOGO_DATA_URI } : {},
+		images: { ...(LOGO_DATA_URI ? { logo: LOGO_DATA_URI } : {}), ...photoImages(data) },
 		// Letterhead on every page, same as the other PDFs in the app: logo top left.
 		header: {
 			margin: [30, 12, 30, 0],
@@ -201,7 +235,8 @@ export function buildDealerAuditDocDefinition(
 							head("Reviewer"),
 							head("Remarks"),
 						],
-						...data.items.map((item) => [
+						...data.items.flatMap((item, index) => [
+[
 							{ text: item.sectionName },
 							{ text: item.label },
 							{
@@ -213,7 +248,9 @@ export function buildDealerAuditDocDefinition(
 								alignment: "center" as const,
 							},
 							{ text: item.reviewerRemark ?? "-" },
-						]),
+						],
+...photoRows(item, index),
+])
 					],
 				},
 				layout: BOXED,

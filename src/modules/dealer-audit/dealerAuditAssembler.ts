@@ -1,5 +1,21 @@
 import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
+import logger from "@shared/utils/logger";
+import { downloadFromS3 } from "@shared/utils/aws-s3.services";
+
+/** One photo from an item's evidence, embedded in the report. */
+export interface DealerAuditPdfPhoto {
+  dataUri: string;
+}
+
+// Photos per parameter in the report. Keeps the PDF a sensible size.
+const PDF_PHOTOS_PER_ITEM = 3;
+// Formats the PDF renderer can embed. HEIC and WebP are skipped.
+const EMBEDDABLE_MIME: Record<string, string> = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+};
 
 export interface DealerAuditPdfData {
   instanceId: string;
@@ -25,6 +41,7 @@ export interface DealerAuditPdfData {
     dealerScore: number | null;
     reviewerScore: number | null;
     reviewerRemark: string | null;
+    photos: DealerAuditPdfPhoto[];
   }[];
   totalScore: number;
   maxScore: number;
@@ -33,6 +50,54 @@ export interface DealerAuditPdfData {
 // Deliberately reads reviewerScore, not dealerScore, as the score of record
 // for the report — the reviewer's number is what was actually approved;
 // the dealer's self-score is context, not the final figure.
+/** Up to PDF_PHOTOS_PER_ITEM photos per item, from the latest response of each item. */
+async function photosForItems(
+  responseToItem: Map<string, string>,
+): Promise<Map<string, DealerAuditPdfPhoto[]>> {
+  const byItem = new Map<string, DealerAuditPdfPhoto[]>();
+  const responseIds = [...responseToItem.keys()];
+  if (responseIds.length === 0) return byItem;
+
+  const rows = await prisma.evidence.findMany({
+    where: {
+      OR: [
+        { auditItemResponseId: { in: responseIds } },
+        {
+          subjectType: "DEALER_ITEM_RESPONSE",
+          subjectId: { in: responseIds },
+        },
+      ],
+    },
+    orderBy: { capturedAt: "asc" },
+    select: {
+      s3Key: true,
+      auditItemResponseId: true,
+      subjectId: true,
+    },
+  });
+
+  for (const row of rows) {
+    const itemId = responseToItem.get(row.auditItemResponseId ?? row.subjectId ?? "");
+    if (!itemId) continue;
+    const list = byItem.get(itemId) ?? [];
+    byItem.set(itemId, list);
+    if (list.length >= PDF_PHOTOS_PER_ITEM) continue;
+
+    const ext = (row.s3Key.split(".").pop() ?? "").toLowerCase();
+    const mime = EMBEDDABLE_MIME[ext];
+    if (!mime) continue;
+    try {
+      const buffer = await downloadFromS3(row.s3Key);
+      list.push({ dataUri: `data:${mime};base64,${buffer.toString("base64")}` });
+    } catch (error) {
+      logger.warn(
+        `[DealerAudit] Report photo skipped (${row.s3Key}): ${(error as Error).message}`,
+      );
+    }
+  }
+  return byItem;
+}
+
 export async function assembleDealerAuditPdfData(
   instanceId: string,
 ): Promise<DealerAuditPdfData> {
@@ -82,6 +147,11 @@ export async function assembleDealerAuditPdfData(
     string,
     { name: string; maxScore: number; score: number }
   >();
+  const responseToItem = new Map<string, string>(
+    [...latestByItem.values()].map((r) => [r.id, r.itemId] as [string, string]),
+  );
+  const photosByItem = await photosForItems(responseToItem);
+
   const items = instance.template.items.map((item) => {
     const response = latestByItem.get(item.id);
     const sectionName = item.functionName || "General";
@@ -107,6 +177,7 @@ export async function assembleDealerAuditPdfData(
       dealerScore: response?.dealerScore ?? null,
       reviewerScore: response?.reviewerScore ?? null,
       reviewerRemark: response?.reviewerRemark ?? null,
+      photos: photosByItem.get(item.id) ?? [],
     };
   });
 

@@ -21,6 +21,7 @@ import { reportUrl, sendReportMail } from "./dealerAuditReport.service";
 import { assembleDealerAuditPdfData } from "./dealerAuditAssembler";
 import logger from "@shared/utils/logger";
 import { runBatchJob, BatchRunSummary } from "@shared/jobs/batchRunner";
+import { currentQuarter, periodLabelFor } from "./dealerAuditSchedule";
 
 // The one place officeType gets derived from BusinessPartner. Takes the
 // BusinessPartner directly, not a User — DealerAuditInstance belongs to the
@@ -107,14 +108,13 @@ async function resolveWorkspaceIdForUser(userId: string): Promise<string> {
 // Internal staff surface: view any instance, act as reviewer
 // ─────────────────────────────────────────────
 
-// "2026-Q3" style label, computed from the current date. Only used as a
-// default when the admin doesn't supply one explicitly — a manual trigger
-// might legitimately be for a past quarter (catching up a dealer who was
-// missed), so this is a convenience, not something forced on every call.
+// "2026-Q3" style label for the quarter that is current in India time
+// (Q1 Jan–Apr, Q2 May–Aug, Q3 Sep–Dec). Only used as a default when the admin
+// doesn't supply one explicitly — a manual trigger might legitimately be for a
+// past quarter (catching up a dealer who was missed), so this is a
+// convenience, not something forced on every call.
 function getCurrentQuarterLabel(): string {
-	const now = new Date();
-	const quarter = Math.floor(now.getUTCMonth() / 3) + 1;
-	return `${now.getUTCFullYear()}-Q${quarter}`;
+	return periodLabelFor(currentQuarter(new Date()));
 }
 
 // Shared by the manual trigger and the scheduler — the scheduler needs to
