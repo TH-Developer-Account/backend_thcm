@@ -4,13 +4,22 @@ import type {
 	TDocumentDefinitions,
 } from "pdfmake/interfaces";
 import { LOGO_DATA_URI } from "@vendor-onboarding/vendorOnboardingLogo";
-import { DealerAuditPdfData } from "./dealerAuditAssembler";
+import {
+	DealerAuditPdfData,
+	DealerAuditPdfItem,
+	LOW_SCORE_RATIO,
+} from "./dealerAuditAssembler";
 
 // Layout follows the "Summary" sheet of the HO Audit format, followed by the
-// parameter-wise detail.
+// category-wise detail: function, then category, then each parameter with its
+// photos. Parameters below LOW_SCORE_RATIO of their maximum are listed first
+// and highlighted in the detail.
 
 const TITLE = "INFRA ASSESSMENT OF TATA HITACHI DEALERSHIP NETWORK";
 const GREY = "#d9d9d9";
+const CATEGORY_FILL = "#f2f2f2";
+const LOW_FILL = "#fdecea";
+const LOW_RED = "#b91c1c";
 
 // Touchpoint strength bands from the Summary sheet.
 const BANDS = [
@@ -72,10 +81,7 @@ const photoImages = (data: DealerAuditPdfData): Record<string, string> =>
 	);
 
 /** One full-width row under a parameter, holding its photos. Empty when it has none. */
-const photoRows = (
-	item: DealerAuditPdfData["items"][number],
-	index: number,
-): TableCell[][] =>
+const photoRows = (item: DealerAuditPdfItem, index: number): TableCell[][] =>
 	item.photos.length === 0
 		? []
 		: [
@@ -95,6 +101,135 @@ const photoRows = (
 				],
 			];
 
+interface Total {
+	score: number;
+	max: number;
+}
+
+/** Score and maximum for each function and each function-category pair. */
+const totalsFor = (data: DealerAuditPdfData): Map<string, Total> => {
+	const totals = new Map<string, Total>();
+	const add = (key: string, item: DealerAuditPdfItem) => {
+		const total = totals.get(key) ?? { score: 0, max: 0 };
+		total.score += item.score;
+		total.max += item.maxScore;
+		totals.set(key, total);
+	};
+	for (const item of data.items) {
+		add(item.sectionName, item);
+		add(`${item.sectionName}\u0000${item.categoryName}`, item);
+	}
+	return totals;
+};
+
+/** A full-width heading row for a function or a category, with its total. */
+const headingRow = (
+	label: string,
+	total: Total | undefined,
+	fill: string,
+	bold: boolean,
+): TableCell[] => [
+	{
+		colSpan: 5,
+		text:
+			total && total.max > 0
+				? `${label}  ·  ${total.score} / ${total.max}  (${percentOf(total.score, total.max)})`
+				: label,
+		bold,
+		fillColor: fill,
+	},
+	{ text: "" },
+	{ text: "" },
+	{ text: "" },
+	{ text: "" },
+];
+
+/** One parameter row. Low scores are marked, shaded and in red. */
+const itemRow = (item: DealerAuditPdfItem): TableCell[] => {
+	const style = item.lowScore
+		? { fillColor: LOW_FILL, bold: true, color: LOW_RED }
+		: {};
+	return [
+		{
+			text: item.lowScore
+				? [{ text: "LOW  ", bold: true, color: LOW_RED }, { text: item.label }]
+				: item.label,
+			...style,
+		},
+		{
+			text: item.maxScore > 0 ? `${item.maxScore}` : "-",
+			alignment: "center",
+			...style,
+		},
+		{
+			text: item.dealerScore?.toString() ?? "-",
+			alignment: "center",
+			...style,
+		},
+		{
+			text: item.reviewerScore?.toString() ?? "-",
+			alignment: "center",
+			...style,
+		},
+		{ text: item.reviewerRemark ?? "-", ...style },
+	];
+};
+
+/** Low-scoring parameters, lowest percentage first, as a short table at the top of the detail. */
+const lowScoreTable = (data: DealerAuditPdfData): Content => {
+	const low = data.items
+		.filter((item) => item.lowScore)
+		.sort(
+			(a, b) =>
+				a.score / a.maxScore - b.score / b.maxScore ||
+				a.label.localeCompare(b.label),
+		);
+	const threshold = Math.round(LOW_SCORE_RATIO * 100);
+	if (low.length === 0) {
+		return {
+			text: `No parameter scored below ${threshold}% of its maximum.`,
+			margin: [0, 0, 0, 10],
+		};
+	}
+	return {
+		stack: [
+			{
+				text: `Low-scoring observations: ${low.length} parameter${low.length === 1 ? "" : "s"} below ${threshold}% of the maximum`,
+				bold: true,
+				color: LOW_RED,
+				margin: [0, 0, 0, 4],
+			},
+			{
+				table: {
+					headerRows: 1,
+					widths: ["*", 130, 40, 40],
+					body: [
+						[
+							head("Check Point"),
+							head("Function / Category"),
+							head("Score"),
+							head("Max"),
+						],
+						...low.map((item) => [
+							{ text: item.label, bold: true, color: LOW_RED },
+							{ text: `${item.sectionName} / ${item.categoryName}` },
+							{
+								text: `${item.score}`,
+								alignment: "center" as const,
+								bold: true,
+								color: LOW_RED,
+							},
+							{ text: `${item.maxScore}`, alignment: "center" as const },
+						]),
+					],
+				},
+				layout: BOXED,
+				margin: [0, 0, 0, 12],
+			},
+		],
+	};
+};
+
 export function buildDealerAuditDocDefinition(
 	data: DealerAuditPdfData,
 ): TDocumentDefinitions {
@@ -111,6 +246,38 @@ export function buildDealerAuditDocDefinition(
 		"Tata Hitachi Branch Official",
 		"Tata Hitachi Assessor",
 	];
+
+	const totals = totalsFor(data);
+	const detailRows: TableCell[][] = [];
+	let currentFunction: string | null = null;
+	let currentCategory: string | null = null;
+	data.items.forEach((item, index) => {
+		if (item.sectionName !== currentFunction) {
+			currentFunction = item.sectionName;
+			currentCategory = null;
+			detailRows.push(
+				headingRow(
+					item.sectionName,
+					totals.get(item.sectionName),
+					GREY,
+					true,
+				),
+			);
+		}
+		if (item.categoryName !== currentCategory) {
+			currentCategory = item.categoryName;
+			detailRows.push(
+				headingRow(
+					`   ${item.categoryName}`,
+					totals.get(`${item.sectionName}\u0000${item.categoryName}`),
+					CATEGORY_FILL,
+					false,
+				),
+			);
+		}
+		detailRows.push(itemRow(item));
+		detailRows.push(...photoRows(item, index));
+	});
 
 	return {
 		pageSize: "A4",
@@ -184,6 +351,11 @@ export function buildDealerAuditDocDefinition(
 				layout: BOXED,
 				margin: [0, 0, 0, 12],
 			},
+			{
+				text: `Grade: ${data.grade ?? "-"}`,
+				bold: true,
+				margin: [0, 0, 0, 8],
+			},
 			banner(
 				`Assessment Score of Touchpoint: ${data.percent}% - ${BANDS[bandIndex(data.percent)][1]}`,
 			),
@@ -216,41 +388,27 @@ export function buildDealerAuditDocDefinition(
 				unbreakable: true,
 			},
 			{
-				stack: [banner("PARAMETER-WISE DETAILS")],
+				stack: [banner("CATEGORY-WISE DETAILS")],
 				pageBreak: "before",
 			},
 			{
 				text: `${data.templateName} | ${data.periodLabel}`,
 				margin: [0, 0, 0, 6],
 			},
+			lowScoreTable(data),
 			{
 				table: {
 					headerRows: 1,
-					widths: [70, "*", 34, 44, 125],
+					widths: ["*", 36, 40, 44, 125],
 					body: [
 						[
-							head("Function"),
 							head("Check Point"),
+							head("Max"),
 							head("Dealer"),
 							head("Reviewer"),
 							head("Remarks"),
 						],
-						...data.items.flatMap((item, index) => [
-[
-							{ text: item.sectionName },
-							{ text: item.label },
-							{
-								text: item.dealerScore?.toString() ?? "-",
-								alignment: "center" as const,
-							},
-							{
-								text: item.reviewerScore?.toString() ?? "-",
-								alignment: "center" as const,
-							},
-							{ text: item.reviewerRemark ?? "-" },
-						],
-...photoRows(item, index),
-])
+						...detailRows,
 					],
 				},
 				layout: BOXED,

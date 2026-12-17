@@ -78,7 +78,7 @@ import {
 	toCppDetail,
 	toCppListItem,
 } from "./cpp.helper";
-import { reportAccessOf } from "./cpp.access";
+import { reportAccessOf, stageObserversByStage } from "./cpp.access";
 import { CPP_CHAINS, chainProblems, roleUsage } from "./cpp.rules";
 import { buildPartSummaryBuffer, parsePartSummary } from "./cpp.sheet";
 import {
@@ -267,7 +267,13 @@ export const getCppRequestById = async (req: Request, res: Response) => {
 		CPP_SUBJECT_TYPE,
 		id,
 	);
-	res.status(200).json({ success: true, data: { ...detail, activeWorkflow } });
+	const stageObservers = activeWorkflow
+		? await stageObserversByStage(workspaceId, activeWorkflow.stages)
+		: {};
+	res.status(200).json({
+		success: true,
+		data: { ...detail, activeWorkflow, stageObservers },
+	});
 };
 
 /**
@@ -320,10 +326,14 @@ export const listCppRequests = async (req: Request, res: Response) => {
 		: params.tab === "reports"
 			? await everApprovalSubjectIds(userId)
 			: [];
-	const reportAccess =
-		params.tab === "reports"
-			? await reportAccessOf(req, userId, workspaceId)
-			: undefined;
+	const access = await reportAccessOf(req, userId, workspaceId);
+	// Wider than "my requests": only these users get the Reports tab.
+	const canSeeReports =
+		access.admin ||
+		access.observer ||
+		access.priceFeeding ||
+		access.stageObserverIds.length > 0;
+	const reportAccess = params.tab === "reports" ? access : undefined;
 	const where = buildCppWhere(
 		workspaceId,
 		userId,
@@ -360,6 +370,7 @@ export const listCppRequests = async (req: Request, res: Response) => {
 		total,
 		page_index: params.pageIndex,
 		page_size: params.pageSize,
+		canSeeReports,
 	});
 };
 

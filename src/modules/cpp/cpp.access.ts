@@ -48,8 +48,9 @@ export const isCppAdmin = (req: Request): Promise<boolean> =>
 	});
 
 /**
- * Requests a stage observer may read: every request whose workflow has an
- * approval by the holder of the stage they observe (MD or Chairman).
+ * Requests a stage observer may read: every request whose current workflow has
+ * reached the stage they observe (MD or Chairman), i.e. the stage is no longer
+ * PENDING, and whose approval is by the holder of that stage.
  * Read-only by design: an observer never gets an approval row, so the
  * approve / clarify / comment checks (which need approverId === caller) refuse them.
  */
@@ -82,7 +83,10 @@ export const stageObserverSubjectIds = async (
 		const approvals = await prisma.approval.findMany({
 			where: {
 				approverId: { in: holderIds },
-				stage: { workflow: { subjectType: "CPP_REQUEST" } },
+				stage: {
+					status: { not: "PENDING" },
+					workflow: { subjectType: "CPP_REQUEST", isActive: true },
+				},
 			},
 			select: {
 				stage: { select: { workflow: { select: { subjectId: true } } } },
@@ -92,6 +96,78 @@ export const stageObserverSubjectIds = async (
 			subjectIds.add(approval.stage.workflow.subjectId);
 	}
 	return [...subjectIds];
+};
+
+export type StageObserver = { name: string; email: string };
+
+/**
+ * Read-only observer lines for the Workflow tab, keyed by stage id. A stage gets
+ * the observers of its observer seat only once it has started (same rule as
+ * stageObserverSubjectIds). Display only: no approval rows are created.
+ */
+export const stageObserversByStage = async (
+	workspaceId: string,
+	stages: Array<{
+		id: string;
+		status: string;
+		approvals: Array<{ approver: { id: string } | null }>;
+	}>,
+): Promise<Record<string, StageObserver[]>> => {
+	const result: Record<string, StageObserver[]> = {};
+	if (stages.length === 0) return result;
+
+	const observerSeats = await prisma.cppSlotAssignment.findMany({
+		where: {
+			workspaceId,
+			scope: "ALL",
+			roleKey: { in: CPP_STAGE_OBSERVERS.map((o) => o.observerKey) },
+		},
+		select: { roleKey: true, userId: true },
+	});
+	if (observerSeats.length === 0) return result;
+
+	const stageSeats = await prisma.cppSlotAssignment.findMany({
+		where: {
+			workspaceId,
+			scope: "ALL",
+			roleKey: { in: CPP_STAGE_OBSERVERS.map((o) => o.stageRoleKey) },
+		},
+		select: { roleKey: true, userId: true },
+	});
+
+	const observerUserIds = [...new Set(observerSeats.map((s) => s.userId))];
+	const observerUsers = await prisma.user.findMany({
+		where: { id: { in: observerUserIds } },
+		select: { id: true, first_name: true, last_name: true, email: true },
+	});
+	const userById = new Map(observerUsers.map((u) => [u.id, u]));
+
+	for (const stage of stages) {
+		if (stage.status === "PENDING") continue;
+		const approverIds = new Set(
+			stage.approvals.map((a) => a.approver?.id).filter(Boolean) as string[],
+		);
+		for (const { observerKey, stageRoleKey } of CPP_STAGE_OBSERVERS) {
+			const stageHolder = stageSeats.some(
+				(s) => s.roleKey === stageRoleKey && approverIds.has(s.userId),
+			);
+			if (!stageHolder) continue;
+			const observers = observerSeats
+				.filter((s) => s.roleKey === observerKey)
+				.map((s) => userById.get(s.userId))
+				.filter((u): u is NonNullable<typeof u> => Boolean(u))
+				.map((u) => ({
+					name:
+						[u.first_name, u.last_name].filter(Boolean).join(" ") ||
+						u.email ||
+						"",
+					email: u.email ?? "",
+				}));
+			if (observers.length)
+				result[stage.id] = [...(result[stage.id] ?? []), ...observers];
+		}
+	}
+	return result;
 };
 
 const canViewRequest = async (req: Request): Promise<void> => {

@@ -52,7 +52,7 @@ import {
 	requiredPhotos,
 } from "./dealerAuditRead.service";
 import { notifyDealer, notifyReviewer } from "./dealerAuditDeadline.job";
-import { addWorkingDays } from "./dealerAuditSchedule";
+import { addWorkingDays, gradeFor } from "./dealerAuditSchedule";
 
 const SUBJECT_TYPE = "DEALER_AUDIT_INSTANCE" as const;
 const CLARIFICATION_DAYS = 7;
@@ -569,6 +569,7 @@ export async function reviewItem(req: Request, res: Response) {
 		await move(prisma, audit.id, REVIEWABLE, {
 			status: AUDIT_STATUS.UNDER_REVIEW,
 			finalScore: null,
+			grade: null,
 		});
 	}
 	await prisma.auditItemResponse.update({
@@ -650,6 +651,7 @@ export async function raiseClarification(req: Request, res: Response) {
 			clarificationDueAt: dueAt,
 			lastReminderAt: null,
 			finalScore: null,
+			grade: null,
 		});
 		await log(tx, userId, "DEALER_AUDIT_CLARIFICATION_RAISED", audit.id, {
 			itemIds: ids,
@@ -723,6 +725,7 @@ export async function submitReview(req: Request, res: Response) {
 			status: AUDIT_STATUS.UNDER_REVIEW,
 			finalScore,
 			maxScore,
+			grade: gradeFor(finalScore, audit.template.gradeBands),
 		});
 		await log(tx, userId, "DEALER_AUDIT_REVIEW_SUBMITTED", audit.id);
 	});

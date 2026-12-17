@@ -36,6 +36,8 @@ import {
 	reminderSchedule,
 	addWorkingDays,
 	workingDaysUntil,
+	gradeFor,
+	resolveGradeBands,
 } from "./dealerAuditSchedule";
 
 const DAY = 86_400_000;
@@ -51,6 +53,25 @@ const MIN_REVIEW_DAYS = 7;
 // Must match the frontend route (DEALER_AUDIT_ROUTES.audits.detail).
 export const auditLink = (auditId: string) => `/audit/dealer/audits/${auditId}`;
 
+// Audit status as shown to people in emails. EXPIRED is the state an audit reaches
+// when it is not submitted by the cut-off (score 0, grade Poor).
+const STATUS_LABELS: Record<string, string> = {
+	DRAFT: "Not started",
+	IN_PROGRESS: "In progress",
+	SUBMITTED: "Submitted",
+	UNDER_REVIEW: "Under review",
+	CLARIFICATION_REQUIRED: "Clarification required",
+	RECTIFICATION_IN_PROGRESS: "Rectification in progress",
+	RESUBMITTED: "Resubmitted",
+	PENDING_APPROVAL: "Awaiting approval",
+	APPROVED: "Approved",
+	IMPROVEMENT_REQUIRED: "Improvement required",
+	CLOSED: "Closed",
+	REJECTED: "Rejected",
+	EXPIRED: "Expired",
+	CANCELLED: "Cancelled",
+};
+
 async function send(
 	auditId: string,
 	audience: "DEALER" | "REVIEWER",
@@ -63,6 +84,8 @@ async function send(
 			select: {
 				workspaceId: true,
 				periodLabel: true,
+				status: true,
+				template: { select: { name: true } },
 				reviewer: { select: { id: true, email: true } },
 				businessPartner: {
 					select: {
@@ -82,7 +105,9 @@ async function send(
 				: audit?.reviewer;
 		if (!audit || !recipient) return;
 
-		const label = `Dealer Audit — ${audit.businessPartner.bpName} (${audit.periodLabel})`;
+		const auditName = audit.template?.name ?? "Dealer Audit";
+		const statusLabel = STATUS_LABELS[audit.status] ?? audit.status;
+		const label = `${auditName} — ${audit.businessPartner.bpName} (${audit.periodLabel})`;
 		const link = auditLink(auditId);
 		await notify({
 			workspaceId: audit.workspaceId,
@@ -102,6 +127,8 @@ async function send(
 					title,
 					message,
 					subjectLabel: label,
+					auditName,
+					statusLabel,
 					dashboardUrl: `${process.env.FRONTEND_URL ?? ""}${link}`,
 				},
 			});
@@ -176,6 +203,8 @@ async function close(
 	// Whole numbers only. Throws, so the batch run reports this audit as failed.
 	assertWholeScore(finalScore);
 
+	const grade = gradeFor(finalScore, audit.template.gradeBands);
+	const gradeBands = resolveGradeBands(audit.template.gradeBands);
 	const action =
 		source === "ZERO" ? "DEALER_AUDIT_EXPIRED" : "DEALER_AUDIT_AUTO_FINALIZED";
 	const now = new Date();
@@ -187,6 +216,7 @@ async function close(
 				status: AUDIT_STATUS.CLOSED,
 				finalScore,
 				maxScore,
+				grade,
 				closedAt: now,
 				clarificationDueAt: null,
 				// escalatedAt marks "dealer's score was taken automatically".
@@ -199,7 +229,7 @@ async function close(
 				action,
 				subjectType: "DEALER_AUDIT_INSTANCE",
 				subjectId: audit.id,
-				metadata: { source, finalScore, maxScore },
+				metadata: { source, finalScore, maxScore, grade, gradeBands },
 			},
 		});
 		return true;
@@ -331,7 +361,7 @@ async function processAudit(audit: JobAudit, now: Date) {
 			audit,
 			"REVIEWER",
 			now,
-			reminderDays ? todayIsReminderDay : countdownDue(audit, deadline, now),
+			countdownDue(audit, deadline, now),
 			"Finish your review and send the audit for approval.",
 			quarter ? quarter.endDate : deadline,
 		);
@@ -353,7 +383,7 @@ async function processAudit(audit: JobAudit, now: Date) {
 		audit,
 		"REVIEWER",
 		now,
-		reminderDays ? todayIsReminderDay : countdownDue(audit, deadline, now),
+		countdownDue(audit, deadline, now),
 		"Complete your review, or the dealer's score becomes final.",
 		quarter ? quarter.endDate : deadline,
 	);

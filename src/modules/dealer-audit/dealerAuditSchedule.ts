@@ -51,6 +51,47 @@ export function gradeForScore(score: number): AuditGrade {
 	return band.grade;
 }
 
+/** One grade band, as stored in a checklist template's gradeBands JSON column. */
+export type GradeBand = { grade: AuditGrade; min: number; max: number };
+
+const GRADE_NAMES: readonly string[] = ["GOOD", "AVERAGE", "POOR"];
+
+const isGradeBand = (value: unknown): boolean => {
+	if (typeof value !== "object" || value === null) return false;
+	const band = value as Record<string, unknown>;
+	return (
+		typeof band.grade === "string" &&
+		GRADE_NAMES.includes(band.grade) &&
+		typeof band.min === "number" &&
+		typeof band.max === "number" &&
+		band.min <= band.max
+	);
+};
+
+/**
+ * The bands to grade with: the template's gradeBands JSON when it is a valid list,
+ * otherwise the agreed default bands. Always a plain copy, so it can be stored as
+ * a snapshot with the result.
+ */
+export function resolveGradeBands(value: unknown): GradeBand[] {
+	const source: readonly unknown[] =
+		Array.isArray(value) && value.length > 0 && value.every(isGradeBand)
+			? value
+			: GRADE_BANDS;
+	return source.map((band) => {
+		const { grade, min, max } = band as GradeBand;
+		return { grade, min, max };
+	});
+}
+
+/** Grade for a whole-number score under the given bands. Null when no band covers it. */
+export function gradeFor(score: number, bands: unknown = null): AuditGrade | null {
+	const band = resolveGradeBands(bands).find(
+		(candidate) => score >= candidate.min && score <= candidate.max,
+	);
+	return band ? band.grade : null;
+}
+
 /** Final result of an audit. A dealer who did not submit scores 0 (grade Poor). */
 export function finalScoreFor(input: {
 	submitted: boolean;

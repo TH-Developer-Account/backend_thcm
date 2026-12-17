@@ -2,6 +2,7 @@ import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
 import logger from "@shared/utils/logger";
 import { downloadFromS3 } from "@shared/utils/aws-s3.services";
+import { gradeFor } from "./dealerAuditSchedule";
 
 /** One photo from an item's evidence, embedded in the report. */
 export interface DealerAuditPdfPhoto {
@@ -16,6 +17,30 @@ const EMBEDDABLE_MIME: Record<string, string> = {
   jpeg: "image/jpeg",
   png: "image/png",
 };
+
+/**
+ * A scored parameter is "low" when it scores below this share of its maximum.
+ * The report lists these first and highlights them in the table.
+ */
+export const LOW_SCORE_RATIO = 0.5;
+
+export interface DealerAuditPdfItem {
+  /** Function (top-level grouping in the checklist). */
+  sectionName: string;
+  /** Category inside the function. */
+  categoryName: string;
+  label: string;
+  /** 0 for parameters that are not scored. */
+  maxScore: number;
+  /** Score of record, the same figure the totals use. */
+  score: number;
+  /** Submitted, scored, and below LOW_SCORE_RATIO of its maximum. */
+  lowScore: boolean;
+  dealerScore: number | null;
+  reviewerScore: number | null;
+  reviewerRemark: string | null;
+  photos: DealerAuditPdfPhoto[];
+}
 
 export interface DealerAuditPdfData {
   instanceId: string;
@@ -35,14 +60,9 @@ export interface DealerAuditPdfData {
   facility: string;
   functions: { name: string; maxScore: number; score: number }[];
   percent: number;
-  items: {
-    sectionName: string;
-    label: string;
-    dealerScore: number | null;
-    reviewerScore: number | null;
-    reviewerRemark: string | null;
-    photos: DealerAuditPdfPhoto[];
-  }[];
+  /** Stored grade, or the grade the totals earn under the template's bands. */
+  grade: string | null;
+  items: DealerAuditPdfItem[];
   totalScore: number;
   maxScore: number;
 }
@@ -133,7 +153,8 @@ export async function assembleDealerAuditPdfData(
 
   // Latest iteration per item — same rule used everywhere else this
   // history is read, never the raw response rows directly.
-  const latestByItem = new Map<string, (typeof instance.responses)[number]>();
+  type ResponseRow = (typeof instance.responses)[number];
+  const latestByItem = new Map<string, ResponseRow>();
   for (const response of instance.responses) {
     const current = latestByItem.get(response.itemId);
     if (!current || response.iteration > current.iteration) {
@@ -143,6 +164,13 @@ export async function assembleDealerAuditPdfData(
 
   // Same rule that produced the stored final score: nothing submitted = 0,
   // auto-finalised = dealer score, otherwise the reviewer's score.
+  const scoreOfRecord = (response: ResponseRow | undefined): number => {
+    if (!instance.submittedAt) return 0;
+    if (instance.escalatedAt) return response?.dealerScore ?? 0;
+    if (response?.isNotApplicable) return 0;
+    return response?.reviewerScore ?? response?.dealerScore ?? 0;
+  };
+
   const functions = new Map<
     string,
     { name: string; maxScore: number; score: number }
@@ -152,28 +180,36 @@ export async function assembleDealerAuditPdfData(
   );
   const photosByItem = await photosForItems(responseToItem);
 
-  const items = instance.template.items.map((item) => {
+  const items: DealerAuditPdfItem[] = instance.template.items.map((item) => {
     const response = latestByItem.get(item.id);
     const sectionName = item.functionName || "General";
+    const categoryName = item.categoryName || "General";
+    const maxScore = item.requiresScore ? (item.maxScore ?? 0) : 0;
+    const score = item.requiresScore ? scoreOfRecord(response) : 0;
+    const lowScore =
+      !!instance.submittedAt &&
+      item.requiresScore &&
+      !response?.isNotApplicable &&
+      maxScore > 0 &&
+      score < maxScore * LOW_SCORE_RATIO;
+
     if (item.requiresScore) {
       const row = functions.get(sectionName) ?? {
         name: sectionName,
         maxScore: 0,
         score: 0,
       };
-      row.maxScore += item.maxScore ?? 0;
-      row.score += !instance.submittedAt
-        ? 0
-        : instance.escalatedAt
-          ? (response?.dealerScore ?? 0)
-          : response?.isNotApplicable
-            ? 0
-            : (response?.reviewerScore ?? response?.dealerScore ?? 0);
+      row.maxScore += maxScore;
+      row.score += score;
       functions.set(sectionName, row);
     }
     return {
       sectionName,
+      categoryName,
       label: item.label,
+      maxScore,
+      score,
+      lowScore,
       dealerScore: response?.dealerScore ?? null,
       reviewerScore: response?.reviewerScore ?? null,
       reviewerRemark: response?.reviewerRemark ?? null,
@@ -186,6 +222,8 @@ export async function assembleDealerAuditPdfData(
     instance.maxScore ?? rows.reduce((sum, row) => sum + row.maxScore, 0);
   const totalScore =
     instance.finalScore ?? rows.reduce((sum, row) => sum + row.score, 0);
+  const grade =
+    instance.grade ?? gradeFor(totalScore, instance.template.gradeBands);
 
   const address = instance.businessPartner.addresses[0];
   const text = instance.template.items
@@ -212,6 +250,7 @@ export async function assembleDealerAuditPdfData(
     facility,
     functions: rows,
     percent: maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0,
+    grade,
     items,
     totalScore,
     maxScore,
