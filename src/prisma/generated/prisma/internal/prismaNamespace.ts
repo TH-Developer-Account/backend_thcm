@@ -454,23 +454,20 @@ export const ModelName = {
   FactoryAuditTemplate: 'FactoryAuditTemplate',
   FactoryAuditSection: 'FactoryAuditSection',
   FactoryAuditCheckpoint: 'FactoryAuditCheckpoint',
-  CheckpointRubricLevel: 'CheckpointRubricLevel',
-  FactoryClassificationBand: 'FactoryClassificationBand',
   FactoryAuditInstance: 'FactoryAuditInstance',
-  AuditRound: 'AuditRound',
-  AuditRoundCheckpointScope: 'AuditRoundCheckpointScope',
   AuditAssignment: 'AuditAssignment',
-  AuditAssignmentCheckpoint: 'AuditAssignmentCheckpoint',
-  AuditResponse: 'AuditResponse',
+  FactoryAuditResponse: 'FactoryAuditResponse',
   AuditCheckpointResult: 'AuditCheckpointResult',
   VendorClassificationHistory: 'VendorClassificationHistory',
   MachineStudy: 'MachineStudy',
   MachineStudyCycle: 'MachineStudyCycle',
+  MachineModel: 'MachineModel',
   Machine: 'Machine',
   MachineTelemetry: 'MachineTelemetry',
   CppRequest: 'CppRequest',
   CppAttachment: 'CppAttachment',
-  CppSlotAssignment: 'CppSlotAssignment'
+  CppSlotAssignment: 'CppSlotAssignment',
+  Inventory: 'Inventory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -486,7 +483,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "passwordResetToken" | "refreshToken" | "dailyVisitors" | "workspace" | "workspaceUser" | "app" | "workspaceApp" | "module" | "appAdministrator" | "profile" | "profilePermission" | "userProfile" | "eventProposal" | "workflowTemplate" | "templateStage" | "templateApprover" | "workflowInstance" | "stageInstance" | "approval" | "workFlowTemplateUser" | "activityLog" | "vertical" | "zone" | "branch" | "budgetMaster" | "budgetTransaction" | "eventName" | "division" | "designation" | "costCenter" | "productMaster" | "ePF" | "cRF" | "crfItem" | "crfOrder" | "handoutRequest" | "handoutItem" | "handoutOrder" | "lineItem" | "comment" | "operator" | "lead" | "pincode" | "eventReport" | "eventReportImage" | "importExportLog" | "notification" | "pushSubscription" | "vendorOnboarding" | "vendorOnboardingDocument" | "accessToken" | "medicalClaim" | "medicalClaimBill" | "medicalInsuranceEnrollment" | "gradeEligibility" | "guest" | "businessPartner" | "businessPartnerAddress" | "businessPartnerContact" | "evidence" | "supplier" | "checklistTemplate" | "checklistItem" | "dealerAuditCycle" | "dealerAuditInstance" | "auditItemResponse" | "factoryAuditTemplate" | "factoryAuditSection" | "factoryAuditCheckpoint" | "checkpointRubricLevel" | "factoryClassificationBand" | "factoryAuditInstance" | "auditRound" | "auditRoundCheckpointScope" | "auditAssignment" | "auditAssignmentCheckpoint" | "auditResponse" | "auditCheckpointResult" | "vendorClassificationHistory" | "machineStudy" | "machineStudyCycle" | "machine" | "machineTelemetry" | "cppRequest" | "cppAttachment" | "cppSlotAssignment"
+    modelProps: "user" | "passwordResetToken" | "refreshToken" | "dailyVisitors" | "workspace" | "workspaceUser" | "app" | "workspaceApp" | "module" | "appAdministrator" | "profile" | "profilePermission" | "userProfile" | "eventProposal" | "workflowTemplate" | "templateStage" | "templateApprover" | "workflowInstance" | "stageInstance" | "approval" | "workFlowTemplateUser" | "activityLog" | "vertical" | "zone" | "branch" | "budgetMaster" | "budgetTransaction" | "eventName" | "division" | "designation" | "costCenter" | "productMaster" | "ePF" | "cRF" | "crfItem" | "crfOrder" | "handoutRequest" | "handoutItem" | "handoutOrder" | "lineItem" | "comment" | "operator" | "lead" | "pincode" | "eventReport" | "eventReportImage" | "importExportLog" | "notification" | "pushSubscription" | "vendorOnboarding" | "vendorOnboardingDocument" | "accessToken" | "medicalClaim" | "medicalClaimBill" | "medicalInsuranceEnrollment" | "gradeEligibility" | "guest" | "businessPartner" | "businessPartnerAddress" | "businessPartnerContact" | "evidence" | "supplier" | "checklistTemplate" | "checklistItem" | "dealerAuditCycle" | "dealerAuditInstance" | "auditItemResponse" | "factoryAuditTemplate" | "factoryAuditSection" | "factoryAuditCheckpoint" | "factoryAuditInstance" | "auditAssignment" | "factoryAuditResponse" | "auditCheckpointResult" | "vendorClassificationHistory" | "machineStudy" | "machineStudyCycle" | "machineModel" | "machine" | "machineTelemetry" | "cppRequest" | "cppAttachment" | "cppSlotAssignment" | "inventory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -5670,154 +5667,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    CheckpointRubricLevel: {
-      payload: Prisma.$CheckpointRubricLevelPayload<ExtArgs>
-      fields: Prisma.CheckpointRubricLevelFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.CheckpointRubricLevelFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CheckpointRubricLevelPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.CheckpointRubricLevelFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CheckpointRubricLevelPayload>
-        }
-        findFirst: {
-          args: Prisma.CheckpointRubricLevelFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CheckpointRubricLevelPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.CheckpointRubricLevelFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CheckpointRubricLevelPayload>
-        }
-        findMany: {
-          args: Prisma.CheckpointRubricLevelFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CheckpointRubricLevelPayload>[]
-        }
-        create: {
-          args: Prisma.CheckpointRubricLevelCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CheckpointRubricLevelPayload>
-        }
-        createMany: {
-          args: Prisma.CheckpointRubricLevelCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.CheckpointRubricLevelCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CheckpointRubricLevelPayload>[]
-        }
-        delete: {
-          args: Prisma.CheckpointRubricLevelDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CheckpointRubricLevelPayload>
-        }
-        update: {
-          args: Prisma.CheckpointRubricLevelUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CheckpointRubricLevelPayload>
-        }
-        deleteMany: {
-          args: Prisma.CheckpointRubricLevelDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.CheckpointRubricLevelUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.CheckpointRubricLevelUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CheckpointRubricLevelPayload>[]
-        }
-        upsert: {
-          args: Prisma.CheckpointRubricLevelUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CheckpointRubricLevelPayload>
-        }
-        aggregate: {
-          args: Prisma.CheckpointRubricLevelAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateCheckpointRubricLevel>
-        }
-        groupBy: {
-          args: Prisma.CheckpointRubricLevelGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.CheckpointRubricLevelGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.CheckpointRubricLevelCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.CheckpointRubricLevelCountAggregateOutputType> | number
-        }
-      }
-    }
-    FactoryClassificationBand: {
-      payload: Prisma.$FactoryClassificationBandPayload<ExtArgs>
-      fields: Prisma.FactoryClassificationBandFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.FactoryClassificationBandFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryClassificationBandPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.FactoryClassificationBandFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryClassificationBandPayload>
-        }
-        findFirst: {
-          args: Prisma.FactoryClassificationBandFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryClassificationBandPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.FactoryClassificationBandFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryClassificationBandPayload>
-        }
-        findMany: {
-          args: Prisma.FactoryClassificationBandFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryClassificationBandPayload>[]
-        }
-        create: {
-          args: Prisma.FactoryClassificationBandCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryClassificationBandPayload>
-        }
-        createMany: {
-          args: Prisma.FactoryClassificationBandCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.FactoryClassificationBandCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryClassificationBandPayload>[]
-        }
-        delete: {
-          args: Prisma.FactoryClassificationBandDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryClassificationBandPayload>
-        }
-        update: {
-          args: Prisma.FactoryClassificationBandUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryClassificationBandPayload>
-        }
-        deleteMany: {
-          args: Prisma.FactoryClassificationBandDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.FactoryClassificationBandUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.FactoryClassificationBandUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryClassificationBandPayload>[]
-        }
-        upsert: {
-          args: Prisma.FactoryClassificationBandUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryClassificationBandPayload>
-        }
-        aggregate: {
-          args: Prisma.FactoryClassificationBandAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateFactoryClassificationBand>
-        }
-        groupBy: {
-          args: Prisma.FactoryClassificationBandGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.FactoryClassificationBandGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.FactoryClassificationBandCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.FactoryClassificationBandCountAggregateOutputType> | number
-        }
-      }
-    }
     FactoryAuditInstance: {
       payload: Prisma.$FactoryAuditInstancePayload<ExtArgs>
       fields: Prisma.FactoryAuditInstanceFieldRefs
@@ -5889,154 +5738,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.FactoryAuditInstanceCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.FactoryAuditInstanceCountAggregateOutputType> | number
-        }
-      }
-    }
-    AuditRound: {
-      payload: Prisma.$AuditRoundPayload<ExtArgs>
-      fields: Prisma.AuditRoundFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.AuditRoundFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.AuditRoundFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundPayload>
-        }
-        findFirst: {
-          args: Prisma.AuditRoundFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.AuditRoundFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundPayload>
-        }
-        findMany: {
-          args: Prisma.AuditRoundFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundPayload>[]
-        }
-        create: {
-          args: Prisma.AuditRoundCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundPayload>
-        }
-        createMany: {
-          args: Prisma.AuditRoundCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.AuditRoundCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundPayload>[]
-        }
-        delete: {
-          args: Prisma.AuditRoundDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundPayload>
-        }
-        update: {
-          args: Prisma.AuditRoundUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundPayload>
-        }
-        deleteMany: {
-          args: Prisma.AuditRoundDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.AuditRoundUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.AuditRoundUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundPayload>[]
-        }
-        upsert: {
-          args: Prisma.AuditRoundUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundPayload>
-        }
-        aggregate: {
-          args: Prisma.AuditRoundAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateAuditRound>
-        }
-        groupBy: {
-          args: Prisma.AuditRoundGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AuditRoundGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.AuditRoundCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AuditRoundCountAggregateOutputType> | number
-        }
-      }
-    }
-    AuditRoundCheckpointScope: {
-      payload: Prisma.$AuditRoundCheckpointScopePayload<ExtArgs>
-      fields: Prisma.AuditRoundCheckpointScopeFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.AuditRoundCheckpointScopeFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundCheckpointScopePayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.AuditRoundCheckpointScopeFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundCheckpointScopePayload>
-        }
-        findFirst: {
-          args: Prisma.AuditRoundCheckpointScopeFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundCheckpointScopePayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.AuditRoundCheckpointScopeFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundCheckpointScopePayload>
-        }
-        findMany: {
-          args: Prisma.AuditRoundCheckpointScopeFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundCheckpointScopePayload>[]
-        }
-        create: {
-          args: Prisma.AuditRoundCheckpointScopeCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundCheckpointScopePayload>
-        }
-        createMany: {
-          args: Prisma.AuditRoundCheckpointScopeCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.AuditRoundCheckpointScopeCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundCheckpointScopePayload>[]
-        }
-        delete: {
-          args: Prisma.AuditRoundCheckpointScopeDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundCheckpointScopePayload>
-        }
-        update: {
-          args: Prisma.AuditRoundCheckpointScopeUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundCheckpointScopePayload>
-        }
-        deleteMany: {
-          args: Prisma.AuditRoundCheckpointScopeDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.AuditRoundCheckpointScopeUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.AuditRoundCheckpointScopeUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundCheckpointScopePayload>[]
-        }
-        upsert: {
-          args: Prisma.AuditRoundCheckpointScopeUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditRoundCheckpointScopePayload>
-        }
-        aggregate: {
-          args: Prisma.AuditRoundCheckpointScopeAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateAuditRoundCheckpointScope>
-        }
-        groupBy: {
-          args: Prisma.AuditRoundCheckpointScopeGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AuditRoundCheckpointScopeGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.AuditRoundCheckpointScopeCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AuditRoundCheckpointScopeCountAggregateOutputType> | number
         }
       }
     }
@@ -6114,151 +5815,77 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    AuditAssignmentCheckpoint: {
-      payload: Prisma.$AuditAssignmentCheckpointPayload<ExtArgs>
-      fields: Prisma.AuditAssignmentCheckpointFieldRefs
+    FactoryAuditResponse: {
+      payload: Prisma.$FactoryAuditResponsePayload<ExtArgs>
+      fields: Prisma.FactoryAuditResponseFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.AuditAssignmentCheckpointFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditAssignmentCheckpointPayload> | null
+          args: Prisma.FactoryAuditResponseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryAuditResponsePayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.AuditAssignmentCheckpointFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditAssignmentCheckpointPayload>
+          args: Prisma.FactoryAuditResponseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryAuditResponsePayload>
         }
         findFirst: {
-          args: Prisma.AuditAssignmentCheckpointFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditAssignmentCheckpointPayload> | null
+          args: Prisma.FactoryAuditResponseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryAuditResponsePayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.AuditAssignmentCheckpointFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditAssignmentCheckpointPayload>
+          args: Prisma.FactoryAuditResponseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryAuditResponsePayload>
         }
         findMany: {
-          args: Prisma.AuditAssignmentCheckpointFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditAssignmentCheckpointPayload>[]
+          args: Prisma.FactoryAuditResponseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryAuditResponsePayload>[]
         }
         create: {
-          args: Prisma.AuditAssignmentCheckpointCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditAssignmentCheckpointPayload>
+          args: Prisma.FactoryAuditResponseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryAuditResponsePayload>
         }
         createMany: {
-          args: Prisma.AuditAssignmentCheckpointCreateManyArgs<ExtArgs>
+          args: Prisma.FactoryAuditResponseCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.AuditAssignmentCheckpointCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditAssignmentCheckpointPayload>[]
+          args: Prisma.FactoryAuditResponseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryAuditResponsePayload>[]
         }
         delete: {
-          args: Prisma.AuditAssignmentCheckpointDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditAssignmentCheckpointPayload>
+          args: Prisma.FactoryAuditResponseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryAuditResponsePayload>
         }
         update: {
-          args: Prisma.AuditAssignmentCheckpointUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditAssignmentCheckpointPayload>
+          args: Prisma.FactoryAuditResponseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryAuditResponsePayload>
         }
         deleteMany: {
-          args: Prisma.AuditAssignmentCheckpointDeleteManyArgs<ExtArgs>
+          args: Prisma.FactoryAuditResponseDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.AuditAssignmentCheckpointUpdateManyArgs<ExtArgs>
+          args: Prisma.FactoryAuditResponseUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.AuditAssignmentCheckpointUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditAssignmentCheckpointPayload>[]
+          args: Prisma.FactoryAuditResponseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryAuditResponsePayload>[]
         }
         upsert: {
-          args: Prisma.AuditAssignmentCheckpointUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditAssignmentCheckpointPayload>
+          args: Prisma.FactoryAuditResponseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FactoryAuditResponsePayload>
         }
         aggregate: {
-          args: Prisma.AuditAssignmentCheckpointAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateAuditAssignmentCheckpoint>
+          args: Prisma.FactoryAuditResponseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFactoryAuditResponse>
         }
         groupBy: {
-          args: Prisma.AuditAssignmentCheckpointGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AuditAssignmentCheckpointGroupByOutputType>[]
+          args: Prisma.FactoryAuditResponseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FactoryAuditResponseGroupByOutputType>[]
         }
         count: {
-          args: Prisma.AuditAssignmentCheckpointCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AuditAssignmentCheckpointCountAggregateOutputType> | number
-        }
-      }
-    }
-    AuditResponse: {
-      payload: Prisma.$AuditResponsePayload<ExtArgs>
-      fields: Prisma.AuditResponseFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.AuditResponseFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditResponsePayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.AuditResponseFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditResponsePayload>
-        }
-        findFirst: {
-          args: Prisma.AuditResponseFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditResponsePayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.AuditResponseFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditResponsePayload>
-        }
-        findMany: {
-          args: Prisma.AuditResponseFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditResponsePayload>[]
-        }
-        create: {
-          args: Prisma.AuditResponseCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditResponsePayload>
-        }
-        createMany: {
-          args: Prisma.AuditResponseCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.AuditResponseCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditResponsePayload>[]
-        }
-        delete: {
-          args: Prisma.AuditResponseDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditResponsePayload>
-        }
-        update: {
-          args: Prisma.AuditResponseUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditResponsePayload>
-        }
-        deleteMany: {
-          args: Prisma.AuditResponseDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.AuditResponseUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.AuditResponseUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditResponsePayload>[]
-        }
-        upsert: {
-          args: Prisma.AuditResponseUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditResponsePayload>
-        }
-        aggregate: {
-          args: Prisma.AuditResponseAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateAuditResponse>
-        }
-        groupBy: {
-          args: Prisma.AuditResponseGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AuditResponseGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.AuditResponseCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AuditResponseCountAggregateOutputType> | number
+          args: Prisma.FactoryAuditResponseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FactoryAuditResponseCountAggregateOutputType> | number
         }
       }
     }
@@ -6555,6 +6182,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.MachineStudyCycleCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.MachineStudyCycleCountAggregateOutputType> | number
+        }
+      }
+    }
+    MachineModel: {
+      payload: Prisma.$MachineModelPayload<ExtArgs>
+      fields: Prisma.MachineModelFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MachineModelFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MachineModelFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>
+        }
+        findFirst: {
+          args: Prisma.MachineModelFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MachineModelFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>
+        }
+        findMany: {
+          args: Prisma.MachineModelFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>[]
+        }
+        create: {
+          args: Prisma.MachineModelCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>
+        }
+        createMany: {
+          args: Prisma.MachineModelCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MachineModelCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>[]
+        }
+        delete: {
+          args: Prisma.MachineModelDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>
+        }
+        update: {
+          args: Prisma.MachineModelUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>
+        }
+        deleteMany: {
+          args: Prisma.MachineModelDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MachineModelUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MachineModelUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>[]
+        }
+        upsert: {
+          args: Prisma.MachineModelUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineModelPayload>
+        }
+        aggregate: {
+          args: Prisma.MachineModelAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMachineModel>
+        }
+        groupBy: {
+          args: Prisma.MachineModelGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MachineModelGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MachineModelCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MachineModelCountAggregateOutputType> | number
         }
       }
     }
@@ -6925,6 +6626,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CppSlotAssignmentCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CppSlotAssignmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    Inventory: {
+      payload: Prisma.$InventoryPayload<ExtArgs>
+      fields: Prisma.InventoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryPayload>
+        }
+        update: {
+          args: Prisma.InventoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventory>
+        }
+        groupBy: {
+          args: Prisma.InventoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryCountAggregateOutputType> | number
         }
       }
     }
@@ -8063,8 +7838,10 @@ export const SupplierScalarFieldEnum = {
   id: 'id',
   name: 'name',
   code: 'code',
+  processCategory: 'processCategory',
   isActive: 'isActive',
-  currentClassificationBandId: 'currentClassificationBandId',
+  currentClassificationBandLabel: 'currentClassificationBandLabel',
+  currentClassificationQualifiesFor: 'currentClassificationQualifiesFor',
   currentClassificationDecidedAt: 'currentClassificationDecidedAt'
 } as const
 
@@ -8218,39 +7995,22 @@ export const FactoryAuditCheckpointScalarFieldEnum = {
   label: 'label',
   checkPoint: 'checkPoint',
   weight: 'weight',
-  requiresEvidence: 'requiresEvidence'
+  requiresEvidence: 'requiresEvidence',
+  criteria: 'criteria'
 } as const
 
 export type FactoryAuditCheckpointScalarFieldEnum = (typeof FactoryAuditCheckpointScalarFieldEnum)[keyof typeof FactoryAuditCheckpointScalarFieldEnum]
 
 
-export const CheckpointRubricLevelScalarFieldEnum = {
-  id: 'id',
-  checkpointId: 'checkpointId',
-  level: 'level',
-  description: 'description'
-} as const
-
-export type CheckpointRubricLevelScalarFieldEnum = (typeof CheckpointRubricLevelScalarFieldEnum)[keyof typeof CheckpointRubricLevelScalarFieldEnum]
-
-
-export const FactoryClassificationBandScalarFieldEnum = {
-  id: 'id',
-  label: 'label',
-  minPercent: 'minPercent',
-  maxPercent: 'maxPercent',
-  qualifiesFor: 'qualifiesFor'
-} as const
-
-export type FactoryClassificationBandScalarFieldEnum = (typeof FactoryClassificationBandScalarFieldEnum)[keyof typeof FactoryClassificationBandScalarFieldEnum]
-
-
 export const FactoryAuditInstanceScalarFieldEnum = {
   id: 'id',
+  parentId: 'parentId',
+  type: 'type',
   vendorId: 'vendorId',
   templateId: 'templateId',
-  evaluationState: 'evaluationState',
+  workspaceId: 'workspaceId',
   targetPartCategories: 'targetPartCategories',
+  scopedCheckpointIds: 'scopedCheckpointIds',
   reopenUsed: 'reopenUsed',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
@@ -8260,31 +8020,9 @@ export const FactoryAuditInstanceScalarFieldEnum = {
 export type FactoryAuditInstanceScalarFieldEnum = (typeof FactoryAuditInstanceScalarFieldEnum)[keyof typeof FactoryAuditInstanceScalarFieldEnum]
 
 
-export const AuditRoundScalarFieldEnum = {
-  id: 'id',
-  auditInstanceId: 'auditInstanceId',
-  roundNumber: 'roundNumber',
-  triggerReason: 'triggerReason',
-  triggeredByUserId: 'triggeredByUserId',
-  openedAt: 'openedAt',
-  closedAt: 'closedAt'
-} as const
-
-export type AuditRoundScalarFieldEnum = (typeof AuditRoundScalarFieldEnum)[keyof typeof AuditRoundScalarFieldEnum]
-
-
-export const AuditRoundCheckpointScopeScalarFieldEnum = {
-  id: 'id',
-  roundId: 'roundId',
-  checkpointId: 'checkpointId'
-} as const
-
-export type AuditRoundCheckpointScopeScalarFieldEnum = (typeof AuditRoundCheckpointScopeScalarFieldEnum)[keyof typeof AuditRoundCheckpointScopeScalarFieldEnum]
-
-
 export const AuditAssignmentScalarFieldEnum = {
   id: 'id',
-  roundId: 'roundId',
+  auditInstanceId: 'auditInstanceId',
   auditorId: 'auditorId',
   role: 'role',
   status: 'status',
@@ -8294,30 +8032,22 @@ export const AuditAssignmentScalarFieldEnum = {
 export type AuditAssignmentScalarFieldEnum = (typeof AuditAssignmentScalarFieldEnum)[keyof typeof AuditAssignmentScalarFieldEnum]
 
 
-export const AuditAssignmentCheckpointScalarFieldEnum = {
-  id: 'id',
-  assignmentId: 'assignmentId',
-  checkpointId: 'checkpointId'
-} as const
-
-export type AuditAssignmentCheckpointScalarFieldEnum = (typeof AuditAssignmentCheckpointScalarFieldEnum)[keyof typeof AuditAssignmentCheckpointScalarFieldEnum]
-
-
-export const AuditResponseScalarFieldEnum = {
+export const FactoryAuditResponseScalarFieldEnum = {
   id: 'id',
   assignmentId: 'assignmentId',
   checkpointId: 'checkpointId',
+  iteration: 'iteration',
   score: 'score',
   isNotApplicable: 'isNotApplicable',
   remark: 'remark'
 } as const
 
-export type AuditResponseScalarFieldEnum = (typeof AuditResponseScalarFieldEnum)[keyof typeof AuditResponseScalarFieldEnum]
+export type FactoryAuditResponseScalarFieldEnum = (typeof FactoryAuditResponseScalarFieldEnum)[keyof typeof FactoryAuditResponseScalarFieldEnum]
 
 
 export const AuditCheckpointResultScalarFieldEnum = {
   id: 'id',
-  roundId: 'roundId',
+  auditInstanceId: 'auditInstanceId',
   checkpointId: 'checkpointId',
   score: 'score',
   computedAt: 'computedAt',
@@ -8333,8 +8063,8 @@ export type AuditCheckpointResultScalarFieldEnum = (typeof AuditCheckpointResult
 export const VendorClassificationHistoryScalarFieldEnum = {
   id: 'id',
   auditInstanceId: 'auditInstanceId',
-  roundId: 'roundId',
-  bandId: 'bandId',
+  bandLabel: 'bandLabel',
+  qualifiesFor: 'qualifiesFor',
   overallScorePercent: 'overallScorePercent',
   workflowInstanceId: 'workflowInstanceId',
   decidedAt: 'decidedAt'
@@ -8390,6 +8120,17 @@ export const MachineStudyCycleScalarFieldEnum = {
 export type MachineStudyCycleScalarFieldEnum = (typeof MachineStudyCycleScalarFieldEnum)[keyof typeof MachineStudyCycleScalarFieldEnum]
 
 
+export const MachineModelScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MachineModelScalarFieldEnum = (typeof MachineModelScalarFieldEnum)[keyof typeof MachineModelScalarFieldEnum]
+
+
 export const MachineScalarFieldEnum = {
   id: 'id',
   machineSerialNumber: 'machineSerialNumber',
@@ -8397,6 +8138,7 @@ export const MachineScalarFieldEnum = {
   custCode: 'custCode',
   modelName: 'modelName',
   siteLocation: 'siteLocation',
+  modelId: 'modelId',
   isConsiteMachine: 'isConsiteMachine',
   isKeyAccount: 'isKeyAccount',
   mcDescription: 'mcDescription',
@@ -8488,6 +8230,27 @@ export const CppSlotAssignmentScalarFieldEnum = {
 } as const
 
 export type CppSlotAssignmentScalarFieldEnum = (typeof CppSlotAssignmentScalarFieldEnum)[keyof typeof CppSlotAssignmentScalarFieldEnum]
+
+
+export const InventoryScalarFieldEnum = {
+  serialNumber: 'serialNumber',
+  locationType: 'locationType',
+  bpCode: 'bpCode',
+  bpName: 'bpName',
+  productId: 'productId',
+  productDescription: 'productDescription',
+  plant: 'plant',
+  plantName: 'plantName',
+  storageLocation: 'storageLocation',
+  stock: 'stock',
+  model: 'model',
+  status: 'status',
+  syncedAt: 'syncedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryScalarFieldEnum = (typeof InventoryScalarFieldEnum)[keyof typeof InventoryScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -9014,6 +8777,20 @@ export type ListEnumEvidenceSubjectTypeFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'PartCategory[]'
+ */
+export type ListEnumPartCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PartCategory[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PartCategory'
+ */
+export type EnumPartCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PartCategory'>
+    
+
+
+/**
  * Reference to a field of type 'TemplateLifecycleStatus'
  */
 export type EnumTemplateLifecycleStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TemplateLifecycleStatus'>
@@ -9042,44 +8819,16 @@ export type ListEnumDealerReviewStatusFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
- * Reference to a field of type 'PartCategory[]'
+ * Reference to a field of type 'FactoryAuditInstanceType'
  */
-export type ListEnumPartCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PartCategory[]'>
+export type EnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FactoryAuditInstanceType'>
     
 
 
 /**
- * Reference to a field of type 'PartCategory'
+ * Reference to a field of type 'FactoryAuditInstanceType[]'
  */
-export type EnumPartCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PartCategory'>
-    
-
-
-/**
- * Reference to a field of type 'EvaluationState'
- */
-export type EnumEvaluationStateFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EvaluationState'>
-    
-
-
-/**
- * Reference to a field of type 'EvaluationState[]'
- */
-export type ListEnumEvaluationStateFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EvaluationState[]'>
-    
-
-
-/**
- * Reference to a field of type 'RoundTriggerReason'
- */
-export type EnumRoundTriggerReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoundTriggerReason'>
-    
-
-
-/**
- * Reference to a field of type 'RoundTriggerReason[]'
- */
-export type ListEnumRoundTriggerReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoundTriggerReason[]'>
+export type ListEnumFactoryAuditInstanceTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FactoryAuditInstanceType[]'>
     
 
 
@@ -9304,23 +9053,20 @@ export type GlobalOmitConfig = {
   factoryAuditTemplate?: Prisma.FactoryAuditTemplateOmit
   factoryAuditSection?: Prisma.FactoryAuditSectionOmit
   factoryAuditCheckpoint?: Prisma.FactoryAuditCheckpointOmit
-  checkpointRubricLevel?: Prisma.CheckpointRubricLevelOmit
-  factoryClassificationBand?: Prisma.FactoryClassificationBandOmit
   factoryAuditInstance?: Prisma.FactoryAuditInstanceOmit
-  auditRound?: Prisma.AuditRoundOmit
-  auditRoundCheckpointScope?: Prisma.AuditRoundCheckpointScopeOmit
   auditAssignment?: Prisma.AuditAssignmentOmit
-  auditAssignmentCheckpoint?: Prisma.AuditAssignmentCheckpointOmit
-  auditResponse?: Prisma.AuditResponseOmit
+  factoryAuditResponse?: Prisma.FactoryAuditResponseOmit
   auditCheckpointResult?: Prisma.AuditCheckpointResultOmit
   vendorClassificationHistory?: Prisma.VendorClassificationHistoryOmit
   machineStudy?: Prisma.MachineStudyOmit
   machineStudyCycle?: Prisma.MachineStudyCycleOmit
+  machineModel?: Prisma.MachineModelOmit
   machine?: Prisma.MachineOmit
   machineTelemetry?: Prisma.MachineTelemetryOmit
   cppRequest?: Prisma.CppRequestOmit
   cppAttachment?: Prisma.CppAttachmentOmit
   cppSlotAssignment?: Prisma.CppSlotAssignmentOmit
+  inventory?: Prisma.InventoryOmit
 }
 
 /* Types for Logging */

@@ -10,9 +10,10 @@
 //
 // Flow: fetch every machine ConSite knows about → map to TelemetryRow →
 // attach dailyOperationHrs via one batched previous-reading lookup →
-// ensure any unknown serial numbers get a bare Machine row first (FK
-// safety — ConSite can know about a pin that hasn't been imported yet) →
-// batch-write into MachineTelemetry → log + return a summary.
+// ensure every identified serial number has a Machine row (FK safety —
+// ConSite can know about a pin that hasn't been imported yet) and is
+// flagged isConsiteMachine: true → batch-write into MachineTelemetry →
+// log + return a summary.
 //
 // Kept the same SyncOptions/SyncSummary shape as the C4C sync deliberately,
 // so machineTelemetrySync.service.ts can treat both paths interchangeably.
@@ -114,14 +115,24 @@ async function enrichRows(rows: RawTelemetryRow[]): Promise<TelemetryRow[]> {
   }));
 }
 
-// ── Machine existence (FK safety) ───────────────────────────────────────────
+// ── Machine existence + classification ──────────────────────────────────────
 //
 // MachineTelemetry.machineSerialNumber is FK'd to Machine. ConSite can
 // return a pin that hasn't been imported into Machine yet (e.g. a newly
 // delivered unit) — create a bare Machine row for it first, same
 // skipDuplicates-upsert pattern as scripts/importMachines.ts.
+//
+// Also sets isConsiteMachine: true for every one of these serial numbers,
+// new or pre-existing. ConSite actually returning live data for a machine
+// is stronger, more current evidence of its telematics source than the
+// one-time serial-number-substring heuristic in
+// machineTelematicsClassifier.ts/scripts/classifyMachineTelematicsSource.ts
+// — so a live ConSite fetch result corrects a stale, wrong, or never-run
+// classification, rather than leaving that solely to the classifier
+// script. The update is conditioned on isConsiteMachine not already being
+// true, so a machine that's already correctly flagged costs no write.
 
-async function ensureMachinesExist(
+async function ensureMachinesClassifiedAsConsite(
   machineSerialNumbers: string[],
 ): Promise<void> {
   if (machineSerialNumbers.length === 0) return;
@@ -137,16 +148,34 @@ async function ensureMachinesExist(
   const missing = machineSerialNumbers.filter(
     (serialNumber) => !existingSet.has(serialNumber),
   );
-  if (missing.length === 0) return;
 
-  await prisma.machine.createMany({
-    data: missing.map((machineSerialNumber) => ({ machineSerialNumber })),
-    skipDuplicates: true,
+  if (missing.length > 0) {
+    await prisma.machine.createMany({
+      data: missing.map((machineSerialNumber) => ({
+        machineSerialNumber,
+        isConsiteMachine: true,
+      })),
+      skipDuplicates: true,
+    });
+
+    logger.info(
+      `[MachineTelemetrySync] Created ${missing.length} new machine(s) from ConSite data: ${missing.join(", ")}`,
+    );
+  }
+
+  const { count: reclassifiedCount } = await prisma.machine.updateMany({
+    where: {
+      machineSerialNumber: { in: machineSerialNumbers },
+      isConsiteMachine: { not: true },
+    },
+    data: { isConsiteMachine: true },
   });
 
-  logger.info(
-    `[MachineTelemetrySync] Created ${missing.length} new machine(s) from ConSite data: ${missing.join(", ")}`,
-  );
+  if (reclassifiedCount > 0) {
+    logger.info(
+      `[MachineTelemetrySync] Marked ${reclassifiedCount} existing machine(s) as ConSite (isConsiteMachine) based on live ConSite data.`,
+    );
+  }
 }
 
 // ── Orchestration ────────────────────────────────────────────────────────────
@@ -164,6 +193,12 @@ export async function runConSiteSync(
 
   const rawRows: RawTelemetryRow[] = [];
   const failedSerialNumbers: string[] = [];
+  // Every serial number ConSite actually returned a record for — tracked
+  // separately from rows/failedSerialNumbers because classification
+  // (isConsiteMachine) is a question of data source, not of whether
+  // today's reading happened to pass coordinate validation. A machine
+  // with temporarily bad coordinates is still a ConSite machine.
+  const identifiedSerialNumbers: string[] = [];
 
   for (const record of allMachines) {
     if (requestedSet && !requestedSet.has(record.pin)) continue;
@@ -173,6 +208,8 @@ export async function runConSiteSync(
       failedSerialNumbers.push(record.pin ?? record.serialNo ?? "unknown");
       continue;
     }
+
+    identifiedSerialNumbers.push(row.machineSerialNumber);
 
     // Checked here, not left for enrichRows to discover — a NaN here
     // would otherwise throw out of enrichRows' single batch .map() and
@@ -186,11 +223,12 @@ export async function runConSiteSync(
     rawRows.push(row);
   }
 
-  // Looked up and attached BEFORE ensureMachinesExist/insert below, so this
-  // run's own rows can never be mistaken for "the previous reading".
+  // Looked up and attached BEFORE ensureMachinesClassifiedAsConsite/insert
+  // below, so this run's own rows can never be mistaken for "the previous
+  // reading".
   const rows = await enrichRows(rawRows);
 
-  await ensureMachinesExist(rows.map((row) => row.machineSerialNumber));
+  await ensureMachinesClassifiedAsConsite(identifiedSerialNumbers);
 
   for (let offset = 0; offset < rows.length; offset += DB_WRITE_BATCH_SIZE) {
     await prisma.machineTelemetry.createMany({

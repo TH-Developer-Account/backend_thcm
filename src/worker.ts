@@ -12,6 +12,7 @@ import {
 	startEventReportGenerationWorker,
 	startMachineTelemetrySyncWorker,
 	startMachineBillingSyncWorker,
+	startInventorySyncWorker,
 	startCrfShortfallAutoResolveWorker,
 	startMedicalYearEndWorker,
 	startMedicalSlaWorker,
@@ -21,6 +22,7 @@ import { registerMedicalSlaSchedule } from "@medi-claim/mediclaimSla.queue";
 import { registerCrfShortfallAutoResolveSchedule } from "@map/crf/crfShortfallAutoResolve.queue";
 import { registerMachineTelemetrySyncSchedule } from "@modules/machine-telemetry/machineTelemetry.queue";
 import { registerMachineBillingSyncSchedule } from "@modules/machine-billing/machineBilling.queue";
+import { registerInventorySyncSchedule } from "@modules/inventory/inventory.queue";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // worker.ts — separate process entry point
@@ -64,6 +66,7 @@ const workers = [
 	startMachineTelemetrySyncWorker(),
 	startCrfShortfallAutoResolveWorker(),
 	startMachineBillingSyncWorker(),
+	startInventorySyncWorker(),
 	startMedicalYearEndWorker(),
 	startMedicalSlaWorker(),
 ];
@@ -94,6 +97,12 @@ registerMachineBillingSyncSchedule().catch((error) => {
 	);
 });
 
+// Registers the 4am-daily repeat rule for the plant + dealer inventory
+// sync. Same de-duplication guarantee as above — safe on every restart.
+registerInventorySyncSchedule().catch((error) => {
+	console.error("[Worker] Failed to register inventory sync schedule:", error);
+});
+
 // Registers the hourly repeat rule for the CRF shortfall auto-resolve
 // sweep. Same de-duplication guarantee as above — safe on every restart.
 registerCrfShortfallAutoResolveSchedule().catch((error) => {
@@ -106,7 +115,10 @@ registerCrfShortfallAutoResolveSchedule().catch((error) => {
 // Medical claims: daily year-end sweep (09:00 IST) and the hourly approval-SLA
 // escalation. Same de-duplication guarantee as above — safe on every restart.
 registerMedicalYearEndSchedule().catch((error) => {
-	console.error("[Worker] Failed to register medical year-end schedule:", error);
+	console.error(
+		"[Worker] Failed to register medical year-end schedule:",
+		error,
+	);
 });
 registerMedicalSlaSchedule().catch((error) => {
 	console.error("[Worker] Failed to register medical SLA schedule:", error);

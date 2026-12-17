@@ -87,6 +87,8 @@ function mapGRItemToUpdate(row: GRItemRaw): MachineBillingUpdate {
     // downstream, these two columns need to become Decimal first.
     goodsReceiptValue: Math.round(parseFloat(row.GRValue)),
     plant: row.Plant,
+    modelName: row.ModelNo,
+    modelDescription: row.ModelNoText,
   };
 }
 
