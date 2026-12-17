@@ -2369,6 +2369,16 @@ model FactoryAuditCheckpoint {
   weight           Float
   requiresEvidence Boolean @default(true)
 
+  // Nullable, no default — same convention as every other field added to
+  // an existing checkpoint-shaped model once a feature needs it (see e.g.
+  // BudgetMaster.budgetType above): existing checkpoints simply have no
+  // honest min/max to backfill. Required only when requiresEvidence is
+  // true AND the template is being published (service-layer check,
+  // mirroring ChecklistItem/dealerAuditTemplate.validation.ts's identical
+  // rule for Dealer) — a draft can be saved with these still empty.
+  minEvidence Int?
+  maxEvidence Int?
+
   // One description per score level (0 = worst, 4 = best), keyed as a
   // string — {"0": "...", "1": "...", ..., "4": "..."}. Bespoke per
   // checkpoint — every checkpoint's five level descriptions are unique

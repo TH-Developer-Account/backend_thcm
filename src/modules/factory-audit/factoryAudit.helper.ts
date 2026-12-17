@@ -1,5 +1,4 @@
 import { prisma as defaultPrisma } from "@shared/config/prisma";
-import ApiError from "@shared/utils/apiError";
 import { Prisma, PartCategory } from "../../prisma/generated/prisma/client";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -83,36 +82,21 @@ function resolveBandByPercent(
   return band ?? NO_APPROVAL_BAND;
 }
 
-// Confirmed rule: the stricter bar applies whenever the audit's own
-// targetPartCategories includes at least one critical category (S, C, or
-// A) — a GENERAL-only audit always uses the regular passThreshold.
-const CRITICAL_PART_CATEGORIES: PartCategory[] = ["S", "C", "A"];
-
-function appliesElevatedThreshold(
-  targetPartCategories: PartCategory[],
-): boolean {
-  return targetPartCategories.some((category) =>
-    CRITICAL_PART_CATEGORIES.includes(category),
-  );
-}
-
-// Isolated on its own so "which threshold applies" stays one decision in
-// one place, rather than an inline ternary repeated at every call site that
-// needs a section's effective bar.
-function resolveSectionPassThreshold(
-  section: {
-    passThreshold: number;
-    elevatedPassThresholdForCriticalParts: number | null;
-  },
-  isCriticalPartAudit: boolean,
-): number {
-  if (
-    isCriticalPartAudit &&
-    section.elevatedPassThresholdForCriticalParts != null
-  ) {
-    return section.elevatedPassThresholdForCriticalParts;
-  }
-  return section.passThreshold;
+// A checkpoint's achievable max score is the highest level key in its own
+// criteria object. This used to be a hardcoded 4, back when every checkpoint
+// was required to carry exactly the five keys "0".."4" (see
+// factoryAudit.services.ts's assertValidCriteria). Now that a template can
+// define any non-empty set of whole-number levels per checkpoint, the max
+// has to be read off that checkpoint's own criteria instead — two
+// checkpoints in the same template are no longer guaranteed to share a
+// max score. Falls back to 4 only if criteria somehow has no numeric keys
+// (shouldn't happen past assertValidCriteria, but guards the division
+// below against a maxScore of 0).
+function getCheckpointMaxScore(criteria: Prisma.JsonValue): number {
+  const keys = Object.keys((criteria as Record<string, string>) ?? {})
+    .map(Number)
+    .filter((n) => Number.isInteger(n));
+  return keys.length ? Math.max(...keys) : 4;
 }
 
 export type FactoryAuditSectionResult = {
@@ -135,24 +119,10 @@ export async function computeFactoryAuditClassification(
   auditInstanceId: string,
   db: PrismaClientOrTx = defaultPrisma,
 ): Promise<FactoryAuditClassificationResult> {
-  // Run together — targetPartCategories is one fact about the whole
-  // instance, not per-checkpoint data, so it's fetched once here rather
-  // than joined onto every AuditCheckpointResult row.
-  const [results, instance] = await Promise.all([
-    db.auditCheckpointResult.findMany({
-      where: { auditInstanceId },
-      include: { checkpoint: { include: { section: true } } },
-    }),
-    db.factoryAuditInstance.findUnique({
-      where: { id: auditInstanceId },
-      select: { targetPartCategories: true },
-    }),
-  ]);
-  if (!instance) throw new ApiError(404, "Audit instance not found");
-
-  const isCriticalPartAudit = appliesElevatedThreshold(
-    instance.targetPartCategories,
-  );
+  const results = await db.auditCheckpointResult.findMany({
+    where: { auditInstanceId },
+    include: { checkpoint: { include: { section: true } } },
+  });
 
   const resultsBySectionId = new Map<string, typeof results>();
   for (const result of results) {
@@ -168,10 +138,6 @@ export async function computeFactoryAuditClassification(
 
   for (const sectionResults of resultsBySectionId.values()) {
     const section = sectionResults[0].checkpoint.section;
-    const passThreshold = resolveSectionPassThreshold(
-      section,
-      isCriticalPartAudit,
-    );
 
     let earned = 0;
     let weight = 0;
@@ -180,17 +146,23 @@ export async function computeFactoryAuditClassification(
       // comment) — excluded from both numerator and denominator, same
       // convention finalizeFactoryAuditRoundScoring already applies.
       if (result.score == null) continue;
-      earned += (result.score / 4) * result.checkpoint.weight;
+      const checkpointMaxScore = getCheckpointMaxScore(
+        result.checkpoint.criteria,
+      );
+      earned += (result.score / checkpointMaxScore) * result.checkpoint.weight;
       weight += result.checkpoint.weight;
     }
 
+    // elevatedPassThresholdForCriticalParts deliberately not applied yet —
+    // deferred by explicit product decision. Always compare against the
+    // regular passThreshold for now; revisit once "critical" is confirmed.
     const sectionFraction = weight > 0 ? earned / weight : 0;
     sections.push({
       sectionId: section.id,
       sectionName: section.name,
       percent: sectionFraction * 100,
-      passThreshold: passThreshold * 100,
-      passed: sectionFraction >= passThreshold,
+      passThreshold: section.passThreshold * 100,
+      passed: sectionFraction >= section.passThreshold,
     });
 
     overallEarned += earned;

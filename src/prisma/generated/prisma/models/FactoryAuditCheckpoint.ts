@@ -29,11 +29,15 @@ export type AggregateFactoryAuditCheckpoint = {
 export type FactoryAuditCheckpointAvgAggregateOutputType = {
   order: number | null
   weight: number | null
+  minEvidence: number | null
+  maxEvidence: number | null
 }
 
 export type FactoryAuditCheckpointSumAggregateOutputType = {
   order: number | null
   weight: number | null
+  minEvidence: number | null
+  maxEvidence: number | null
 }
 
 export type FactoryAuditCheckpointMinAggregateOutputType = {
@@ -44,6 +48,8 @@ export type FactoryAuditCheckpointMinAggregateOutputType = {
   checkPoint: string | null
   weight: number | null
   requiresEvidence: boolean | null
+  minEvidence: number | null
+  maxEvidence: number | null
 }
 
 export type FactoryAuditCheckpointMaxAggregateOutputType = {
@@ -54,6 +60,8 @@ export type FactoryAuditCheckpointMaxAggregateOutputType = {
   checkPoint: string | null
   weight: number | null
   requiresEvidence: boolean | null
+  minEvidence: number | null
+  maxEvidence: number | null
 }
 
 export type FactoryAuditCheckpointCountAggregateOutputType = {
@@ -64,6 +72,8 @@ export type FactoryAuditCheckpointCountAggregateOutputType = {
   checkPoint: number
   weight: number
   requiresEvidence: number
+  minEvidence: number
+  maxEvidence: number
   criteria: number
   _all: number
 }
@@ -72,11 +82,15 @@ export type FactoryAuditCheckpointCountAggregateOutputType = {
 export type FactoryAuditCheckpointAvgAggregateInputType = {
   order?: true
   weight?: true
+  minEvidence?: true
+  maxEvidence?: true
 }
 
 export type FactoryAuditCheckpointSumAggregateInputType = {
   order?: true
   weight?: true
+  minEvidence?: true
+  maxEvidence?: true
 }
 
 export type FactoryAuditCheckpointMinAggregateInputType = {
@@ -87,6 +101,8 @@ export type FactoryAuditCheckpointMinAggregateInputType = {
   checkPoint?: true
   weight?: true
   requiresEvidence?: true
+  minEvidence?: true
+  maxEvidence?: true
 }
 
 export type FactoryAuditCheckpointMaxAggregateInputType = {
@@ -97,6 +113,8 @@ export type FactoryAuditCheckpointMaxAggregateInputType = {
   checkPoint?: true
   weight?: true
   requiresEvidence?: true
+  minEvidence?: true
+  maxEvidence?: true
 }
 
 export type FactoryAuditCheckpointCountAggregateInputType = {
@@ -107,6 +125,8 @@ export type FactoryAuditCheckpointCountAggregateInputType = {
   checkPoint?: true
   weight?: true
   requiresEvidence?: true
+  minEvidence?: true
+  maxEvidence?: true
   criteria?: true
   _all?: true
 }
@@ -205,6 +225,8 @@ export type FactoryAuditCheckpointGroupByOutputType = {
   checkPoint: string
   weight: number
   requiresEvidence: boolean
+  minEvidence: number | null
+  maxEvidence: number | null
   criteria: runtime.JsonValue
   _count: FactoryAuditCheckpointCountAggregateOutputType | null
   _avg: FactoryAuditCheckpointAvgAggregateOutputType | null
@@ -239,6 +261,8 @@ export type FactoryAuditCheckpointWhereInput = {
   checkPoint?: Prisma.StringFilter<"FactoryAuditCheckpoint"> | string
   weight?: Prisma.FloatFilter<"FactoryAuditCheckpoint"> | number
   requiresEvidence?: Prisma.BoolFilter<"FactoryAuditCheckpoint"> | boolean
+  minEvidence?: Prisma.IntNullableFilter<"FactoryAuditCheckpoint"> | number | null
+  maxEvidence?: Prisma.IntNullableFilter<"FactoryAuditCheckpoint"> | number | null
   criteria?: Prisma.JsonFilter<"FactoryAuditCheckpoint">
   section?: Prisma.XOR<Prisma.FactoryAuditSectionScalarRelationFilter, Prisma.FactoryAuditSectionWhereInput>
   responses?: Prisma.FactoryAuditResponseListRelationFilter
@@ -253,6 +277,8 @@ export type FactoryAuditCheckpointOrderByWithRelationInput = {
   checkPoint?: Prisma.SortOrder
   weight?: Prisma.SortOrder
   requiresEvidence?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrderInput | Prisma.SortOrder
   criteria?: Prisma.SortOrder
   section?: Prisma.FactoryAuditSectionOrderByWithRelationInput
   responses?: Prisma.FactoryAuditResponseOrderByRelationAggregateInput
@@ -271,6 +297,8 @@ export type FactoryAuditCheckpointWhereUniqueInput = Prisma.AtLeast<{
   checkPoint?: Prisma.StringFilter<"FactoryAuditCheckpoint"> | string
   weight?: Prisma.FloatFilter<"FactoryAuditCheckpoint"> | number
   requiresEvidence?: Prisma.BoolFilter<"FactoryAuditCheckpoint"> | boolean
+  minEvidence?: Prisma.IntNullableFilter<"FactoryAuditCheckpoint"> | number | null
+  maxEvidence?: Prisma.IntNullableFilter<"FactoryAuditCheckpoint"> | number | null
   criteria?: Prisma.JsonFilter<"FactoryAuditCheckpoint">
   section?: Prisma.XOR<Prisma.FactoryAuditSectionScalarRelationFilter, Prisma.FactoryAuditSectionWhereInput>
   responses?: Prisma.FactoryAuditResponseListRelationFilter
@@ -285,6 +313,8 @@ export type FactoryAuditCheckpointOrderByWithAggregationInput = {
   checkPoint?: Prisma.SortOrder
   weight?: Prisma.SortOrder
   requiresEvidence?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrderInput | Prisma.SortOrder
   criteria?: Prisma.SortOrder
   _count?: Prisma.FactoryAuditCheckpointCountOrderByAggregateInput
   _avg?: Prisma.FactoryAuditCheckpointAvgOrderByAggregateInput
@@ -304,6 +334,8 @@ export type FactoryAuditCheckpointScalarWhereWithAggregatesInput = {
   checkPoint?: Prisma.StringWithAggregatesFilter<"FactoryAuditCheckpoint"> | string
   weight?: Prisma.FloatWithAggregatesFilter<"FactoryAuditCheckpoint"> | number
   requiresEvidence?: Prisma.BoolWithAggregatesFilter<"FactoryAuditCheckpoint"> | boolean
+  minEvidence?: Prisma.IntNullableWithAggregatesFilter<"FactoryAuditCheckpoint"> | number | null
+  maxEvidence?: Prisma.IntNullableWithAggregatesFilter<"FactoryAuditCheckpoint"> | number | null
   criteria?: Prisma.JsonWithAggregatesFilter<"FactoryAuditCheckpoint">
 }
 
@@ -314,6 +346,8 @@ export type FactoryAuditCheckpointCreateInput = {
   checkPoint: string
   weight: number
   requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
   criteria: Prisma.JsonNullValueInput | runtime.InputJsonValue
   section: Prisma.FactoryAuditSectionCreateNestedOneWithoutCheckpointsInput
   responses?: Prisma.FactoryAuditResponseCreateNestedManyWithoutCheckpointInput
@@ -328,6 +362,8 @@ export type FactoryAuditCheckpointUncheckedCreateInput = {
   checkPoint: string
   weight: number
   requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
   criteria: Prisma.JsonNullValueInput | runtime.InputJsonValue
   responses?: Prisma.FactoryAuditResponseUncheckedCreateNestedManyWithoutCheckpointInput
   results?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutCheckpointInput
@@ -340,6 +376,8 @@ export type FactoryAuditCheckpointUpdateInput = {
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   criteria?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   section?: Prisma.FactoryAuditSectionUpdateOneRequiredWithoutCheckpointsNestedInput
   responses?: Prisma.FactoryAuditResponseUpdateManyWithoutCheckpointNestedInput
@@ -354,6 +392,8 @@ export type FactoryAuditCheckpointUncheckedUpdateInput = {
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   criteria?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   responses?: Prisma.FactoryAuditResponseUncheckedUpdateManyWithoutCheckpointNestedInput
   results?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutCheckpointNestedInput
@@ -367,6 +407,8 @@ export type FactoryAuditCheckpointCreateManyInput = {
   checkPoint: string
   weight: number
   requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
   criteria: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
@@ -377,6 +419,8 @@ export type FactoryAuditCheckpointUpdateManyMutationInput = {
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   criteria?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
@@ -388,6 +432,8 @@ export type FactoryAuditCheckpointUncheckedUpdateManyInput = {
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   criteria?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
@@ -414,12 +460,16 @@ export type FactoryAuditCheckpointCountOrderByAggregateInput = {
   checkPoint?: Prisma.SortOrder
   weight?: Prisma.SortOrder
   requiresEvidence?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrder
   criteria?: Prisma.SortOrder
 }
 
 export type FactoryAuditCheckpointAvgOrderByAggregateInput = {
   order?: Prisma.SortOrder
   weight?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrder
 }
 
 export type FactoryAuditCheckpointMaxOrderByAggregateInput = {
@@ -430,6 +480,8 @@ export type FactoryAuditCheckpointMaxOrderByAggregateInput = {
   checkPoint?: Prisma.SortOrder
   weight?: Prisma.SortOrder
   requiresEvidence?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrder
 }
 
 export type FactoryAuditCheckpointMinOrderByAggregateInput = {
@@ -440,11 +492,15 @@ export type FactoryAuditCheckpointMinOrderByAggregateInput = {
   checkPoint?: Prisma.SortOrder
   weight?: Prisma.SortOrder
   requiresEvidence?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrder
 }
 
 export type FactoryAuditCheckpointSumOrderByAggregateInput = {
   order?: Prisma.SortOrder
   weight?: Prisma.SortOrder
+  minEvidence?: Prisma.SortOrder
+  maxEvidence?: Prisma.SortOrder
 }
 
 export type FactoryAuditCheckpointScalarRelationFilter = {
@@ -529,6 +585,8 @@ export type FactoryAuditCheckpointCreateWithoutSectionInput = {
   checkPoint: string
   weight: number
   requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
   criteria: Prisma.JsonNullValueInput | runtime.InputJsonValue
   responses?: Prisma.FactoryAuditResponseCreateNestedManyWithoutCheckpointInput
   results?: Prisma.AuditCheckpointResultCreateNestedManyWithoutCheckpointInput
@@ -541,6 +599,8 @@ export type FactoryAuditCheckpointUncheckedCreateWithoutSectionInput = {
   checkPoint: string
   weight: number
   requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
   criteria: Prisma.JsonNullValueInput | runtime.InputJsonValue
   responses?: Prisma.FactoryAuditResponseUncheckedCreateNestedManyWithoutCheckpointInput
   results?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutCheckpointInput
@@ -583,6 +643,8 @@ export type FactoryAuditCheckpointScalarWhereInput = {
   checkPoint?: Prisma.StringFilter<"FactoryAuditCheckpoint"> | string
   weight?: Prisma.FloatFilter<"FactoryAuditCheckpoint"> | number
   requiresEvidence?: Prisma.BoolFilter<"FactoryAuditCheckpoint"> | boolean
+  minEvidence?: Prisma.IntNullableFilter<"FactoryAuditCheckpoint"> | number | null
+  maxEvidence?: Prisma.IntNullableFilter<"FactoryAuditCheckpoint"> | number | null
   criteria?: Prisma.JsonFilter<"FactoryAuditCheckpoint">
 }
 
@@ -593,6 +655,8 @@ export type FactoryAuditCheckpointCreateWithoutResponsesInput = {
   checkPoint: string
   weight: number
   requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
   criteria: Prisma.JsonNullValueInput | runtime.InputJsonValue
   section: Prisma.FactoryAuditSectionCreateNestedOneWithoutCheckpointsInput
   results?: Prisma.AuditCheckpointResultCreateNestedManyWithoutCheckpointInput
@@ -606,6 +670,8 @@ export type FactoryAuditCheckpointUncheckedCreateWithoutResponsesInput = {
   checkPoint: string
   weight: number
   requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
   criteria: Prisma.JsonNullValueInput | runtime.InputJsonValue
   results?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutCheckpointInput
 }
@@ -633,6 +699,8 @@ export type FactoryAuditCheckpointUpdateWithoutResponsesInput = {
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   criteria?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   section?: Prisma.FactoryAuditSectionUpdateOneRequiredWithoutCheckpointsNestedInput
   results?: Prisma.AuditCheckpointResultUpdateManyWithoutCheckpointNestedInput
@@ -646,6 +714,8 @@ export type FactoryAuditCheckpointUncheckedUpdateWithoutResponsesInput = {
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   criteria?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   results?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutCheckpointNestedInput
 }
@@ -657,6 +727,8 @@ export type FactoryAuditCheckpointCreateWithoutResultsInput = {
   checkPoint: string
   weight: number
   requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
   criteria: Prisma.JsonNullValueInput | runtime.InputJsonValue
   section: Prisma.FactoryAuditSectionCreateNestedOneWithoutCheckpointsInput
   responses?: Prisma.FactoryAuditResponseCreateNestedManyWithoutCheckpointInput
@@ -670,6 +742,8 @@ export type FactoryAuditCheckpointUncheckedCreateWithoutResultsInput = {
   checkPoint: string
   weight: number
   requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
   criteria: Prisma.JsonNullValueInput | runtime.InputJsonValue
   responses?: Prisma.FactoryAuditResponseUncheckedCreateNestedManyWithoutCheckpointInput
 }
@@ -697,6 +771,8 @@ export type FactoryAuditCheckpointUpdateWithoutResultsInput = {
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   criteria?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   section?: Prisma.FactoryAuditSectionUpdateOneRequiredWithoutCheckpointsNestedInput
   responses?: Prisma.FactoryAuditResponseUpdateManyWithoutCheckpointNestedInput
@@ -710,6 +786,8 @@ export type FactoryAuditCheckpointUncheckedUpdateWithoutResultsInput = {
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   criteria?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   responses?: Prisma.FactoryAuditResponseUncheckedUpdateManyWithoutCheckpointNestedInput
 }
@@ -721,6 +799,8 @@ export type FactoryAuditCheckpointCreateManySectionInput = {
   checkPoint: string
   weight: number
   requiresEvidence?: boolean
+  minEvidence?: number | null
+  maxEvidence?: number | null
   criteria: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
@@ -731,6 +811,8 @@ export type FactoryAuditCheckpointUpdateWithoutSectionInput = {
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   criteria?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   responses?: Prisma.FactoryAuditResponseUpdateManyWithoutCheckpointNestedInput
   results?: Prisma.AuditCheckpointResultUpdateManyWithoutCheckpointNestedInput
@@ -743,6 +825,8 @@ export type FactoryAuditCheckpointUncheckedUpdateWithoutSectionInput = {
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   criteria?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   responses?: Prisma.FactoryAuditResponseUncheckedUpdateManyWithoutCheckpointNestedInput
   results?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutCheckpointNestedInput
@@ -755,6 +839,8 @@ export type FactoryAuditCheckpointUncheckedUpdateManyWithoutSectionInput = {
   checkPoint?: Prisma.StringFieldUpdateOperationsInput | string
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   requiresEvidence?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxEvidence?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   criteria?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
@@ -806,6 +892,8 @@ export type FactoryAuditCheckpointSelect<ExtArgs extends runtime.Types.Extension
   checkPoint?: boolean
   weight?: boolean
   requiresEvidence?: boolean
+  minEvidence?: boolean
+  maxEvidence?: boolean
   criteria?: boolean
   section?: boolean | Prisma.FactoryAuditSectionDefaultArgs<ExtArgs>
   responses?: boolean | Prisma.FactoryAuditCheckpoint$responsesArgs<ExtArgs>
@@ -821,6 +909,8 @@ export type FactoryAuditCheckpointSelectCreateManyAndReturn<ExtArgs extends runt
   checkPoint?: boolean
   weight?: boolean
   requiresEvidence?: boolean
+  minEvidence?: boolean
+  maxEvidence?: boolean
   criteria?: boolean
   section?: boolean | Prisma.FactoryAuditSectionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["factoryAuditCheckpoint"]>
@@ -833,6 +923,8 @@ export type FactoryAuditCheckpointSelectUpdateManyAndReturn<ExtArgs extends runt
   checkPoint?: boolean
   weight?: boolean
   requiresEvidence?: boolean
+  minEvidence?: boolean
+  maxEvidence?: boolean
   criteria?: boolean
   section?: boolean | Prisma.FactoryAuditSectionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["factoryAuditCheckpoint"]>
@@ -845,10 +937,12 @@ export type FactoryAuditCheckpointSelectScalar = {
   checkPoint?: boolean
   weight?: boolean
   requiresEvidence?: boolean
+  minEvidence?: boolean
+  maxEvidence?: boolean
   criteria?: boolean
 }
 
-export type FactoryAuditCheckpointOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sectionId" | "order" | "label" | "checkPoint" | "weight" | "requiresEvidence" | "criteria", ExtArgs["result"]["factoryAuditCheckpoint"]>
+export type FactoryAuditCheckpointOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sectionId" | "order" | "label" | "checkPoint" | "weight" | "requiresEvidence" | "minEvidence" | "maxEvidence" | "criteria", ExtArgs["result"]["factoryAuditCheckpoint"]>
 export type FactoryAuditCheckpointInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   section?: boolean | Prisma.FactoryAuditSectionDefaultArgs<ExtArgs>
   responses?: boolean | Prisma.FactoryAuditCheckpoint$responsesArgs<ExtArgs>
@@ -877,6 +971,8 @@ export type $FactoryAuditCheckpointPayload<ExtArgs extends runtime.Types.Extensi
     checkPoint: string
     weight: number
     requiresEvidence: boolean
+    minEvidence: number | null
+    maxEvidence: number | null
     criteria: runtime.JsonValue
   }, ExtArgs["result"]["factoryAuditCheckpoint"]>
   composites: {}
@@ -1311,6 +1407,8 @@ export interface FactoryAuditCheckpointFieldRefs {
   readonly checkPoint: Prisma.FieldRef<"FactoryAuditCheckpoint", 'String'>
   readonly weight: Prisma.FieldRef<"FactoryAuditCheckpoint", 'Float'>
   readonly requiresEvidence: Prisma.FieldRef<"FactoryAuditCheckpoint", 'Boolean'>
+  readonly minEvidence: Prisma.FieldRef<"FactoryAuditCheckpoint", 'Int'>
+  readonly maxEvidence: Prisma.FieldRef<"FactoryAuditCheckpoint", 'Int'>
   readonly criteria: Prisma.FieldRef<"FactoryAuditCheckpoint", 'Json'>
 }
     

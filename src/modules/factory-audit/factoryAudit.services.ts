@@ -27,11 +27,14 @@ import { computeFactoryAuditClassification } from "./factoryAudit.helper";
 // extra cleanup code, same trick as the Dealer side.
 // ─────────────────────────────────────────────
 
-// One description per score level (4 = best, 0 = worst), keyed by level as
-// a string — {"4": "...", ..., "0": "..."}. A plain Record, not a branded
-// type, but assertValidCriteria (below) is what actually guarantees the
-// five keys are present before this ever reaches Prisma — TS alone can't
-// enforce "exactly these five keys" on a Record<string, string>.
+// One description per score level, keyed by level as a string — e.g.
+// {"4": "...", ..., "0": "..."} for the common 5-level rubric every
+// checksheet seen so far uses, but a checkpoint is no longer required to
+// have exactly those keys or that count (see assertValidCriteria below). A
+// plain Record, not a branded type — assertValidCriteria is what actually
+// guarantees every key is a non-negative whole number with non-empty text
+// before this ever reaches Prisma; TS alone can't enforce that on a
+// Record<string, string>.
 type CriteriaByLevel = Record<string, string>;
 
 type CheckpointInput = {
@@ -40,8 +43,21 @@ type CheckpointInput = {
   checkPoint: string;
   weight: number;
   requiresEvidence?: boolean;
+  // Required (checked in assertEvidenceRulesForPublish below) only when
+  // requiresEvidence is true AND the template is being published — a
+  // draft can be saved with these still null/undefined, same two-mode
+  // convention Dealer's dealerAuditTemplate.validation.ts uses.
+  minEvidence?: number | null;
+  maxEvidence?: number | null;
   criteria: CriteriaByLevel;
 };
+
+// Mirrors modules/dealer-audit/dealerAuditTemplate.validation.ts's
+// LIMITS.evidenceMaxLimit. Duplicated rather than imported across
+// modules (consistent with how this module already keeps its own copy
+// of Dealer-shaped concepts, e.g. CriteriaByLevel vs Dealer's
+// scoreLevels) — keep the two values in sync if either changes.
+const FACTORY_EVIDENCE_MAX_LIMIT = 10;
 
 type SectionInput = {
   order: number;
@@ -51,23 +67,23 @@ type SectionInput = {
   checkpoints: CheckpointInput[];
 };
 
-const EXPECTED_CRITERIA_LEVELS = ["0", "1", "2", "3", "4"];
-
-// Every checkpoint on every checksheet inspected has exactly five level
-// descriptions (0–4) — confirmed against the real Sheetmetal/Forging/etc.
-// sheets, where each checkpoint row carries columns for 4,3,2,1,0. Unlike
-// the five-fixed-fields version of this model, a JSON column has no
-// DB-level or TS-level guarantee the right keys are present, so this check
-// is what actually enforces it now — at template-write time, not left to
-// surface later as a missing description mid-audit.
+// Every checkpoint needs at least one scored level, each keyed by a
+// non-negative whole number with non-empty criteria text. Checkpoints are
+// no longer required to share the same five keys "0".."4" — every real
+// checksheet seen so far happens to use exactly those five, but nothing
+// here depends on that anymore. computeFactoryAuditClassification
+// (factoryAudit.helper.ts) derives each checkpoint's own max achievable
+// score from the highest key present, rather than assuming 4, so two
+// checkpoints in the same template (or even the same section) can use
+// different level counts without the scoring math going wrong.
 function assertValidCriteria(
   checkpointLabel: string,
   criteria: CriteriaByLevel,
 ) {
-  const keys = Object.keys(criteria ?? {}).sort();
+  const keys = Object.keys(criteria ?? {});
   const isValid =
-    keys.length === EXPECTED_CRITERIA_LEVELS.length &&
-    keys.every((key, i) => key === EXPECTED_CRITERIA_LEVELS[i]) &&
+    keys.length > 0 &&
+    keys.every((key) => Number.isInteger(Number(key)) && Number(key) >= 0) &&
     keys.every(
       (key) =>
         typeof criteria[key] === "string" && criteria[key].trim().length > 0,
@@ -75,7 +91,7 @@ function assertValidCriteria(
   if (!isValid) {
     throw new ApiError(
       400,
-      `Checkpoint "${checkpointLabel}" must have criteria for exactly levels 0–4, got [${keys.join(", ")}]`,
+      `Checkpoint "${checkpointLabel}" must have criteria for at least one whole-number level (0 or higher), each with non-empty text — got [${keys.join(", ")}]`,
     );
   }
 }
@@ -97,6 +113,54 @@ function assertValidSections(sections: SectionInput[]) {
   }
 }
 
+// Publish-time only (same two-mode shape as Dealer's parseTemplateBody
+// mode: "draft" | "publish") — a draft can be saved with evidence
+// required and no min/max yet; publishing blocks until they're set.
+// Takes the persisted tree (post-save), not the raw input, so this is
+// the single source of truth for "is this template actually publishable"
+// regardless of which mutation last touched it.
+function assertEvidenceRulesForPublish(
+  sections: ReadonlyArray<{
+    checkpoints: ReadonlyArray<{
+      label: string;
+      requiresEvidence: boolean;
+      minEvidence: number | null;
+      maxEvidence: number | null;
+    }>;
+  }>,
+) {
+  const errors: string[] = [];
+  for (const section of sections) {
+    for (const checkpoint of section.checkpoints) {
+      if (!checkpoint.requiresEvidence) continue;
+      const { minEvidence: min, maxEvidence: max } = checkpoint;
+
+      if (min == null || !Number.isInteger(min) || min < 1) {
+        errors.push(
+          `Checkpoint "${checkpoint.label}" needs a minimum photo count of 1 or more`,
+        );
+        continue;
+      }
+      if (
+        max == null ||
+        !Number.isInteger(max) ||
+        max > FACTORY_EVIDENCE_MAX_LIMIT
+      ) {
+        errors.push(
+          `Checkpoint "${checkpoint.label}" needs a maximum photo count between 1 and ${FACTORY_EVIDENCE_MAX_LIMIT}`,
+        );
+        continue;
+      }
+      if (max < min) {
+        errors.push(
+          `Checkpoint "${checkpoint.label}"'s maximum photo count cannot be less than its minimum`,
+        );
+      }
+    }
+  }
+  if (errors.length) throw new ApiError(400, errors.join("; "));
+}
+
 // Nested-create shape shared by createFactoryAuditTemplate and
 // createFactoryAuditTemplateDraftVersion — the only difference between
 // "create fresh" and "clone from a source template" is where the section
@@ -115,6 +179,8 @@ function buildSectionsCreateInput(sections: SectionInput[]) {
         checkPoint: checkpoint.checkPoint,
         weight: checkpoint.weight,
         requiresEvidence: checkpoint.requiresEvidence ?? true,
+        minEvidence: checkpoint.minEvidence ?? null,
+        maxEvidence: checkpoint.maxEvidence ?? null,
         criteria: checkpoint.criteria as Prisma.InputJsonValue,
       })),
     },
@@ -238,6 +304,8 @@ export async function createFactoryAuditTemplateDraftVersion(id: string) {
       checkPoint: checkpoint.checkPoint,
       weight: checkpoint.weight,
       requiresEvidence: checkpoint.requiresEvidence,
+      minEvidence: checkpoint.minEvidence,
+      maxEvidence: checkpoint.maxEvidence,
       // checkpoint.criteria comes back from Prisma typed as Prisma.JsonValue
       // (the DB doesn't know it's shaped like CriteriaByLevel) — safe to
       // assert here since it was only ever written by buildSectionsCreateInput
@@ -262,11 +330,13 @@ export async function createFactoryAuditTemplateDraftVersion(id: string) {
 export async function publishFactoryAuditTemplate(id: string) {
   const template = await prisma.factoryAuditTemplate.findUnique({
     where: { id },
+    include: TEMPLATE_TREE_INCLUDE,
   });
   if (!template) throw new ApiError(404, "Template not found");
   if (template.status !== "DRAFT") {
     throw new ApiError(400, "Only a draft template can be published");
   }
+  assertEvidenceRulesForPublish(template.sections);
 
   return prisma.$transaction(async (tx) => {
     // processCategory is the versioning axis here (@@unique([processCategory,
@@ -468,7 +538,11 @@ async function resolveInstanceCheckpointScope(
 
 type CheckpointScoreInput = {
   checkpointId: string;
-  score?: number | null; // 0–4
+  // Bounded by that checkpoint's own criteria keys, not always 0–4 — see
+  // assertValidCriteria above and getCheckpointMaxScore in
+  // factoryAudit.helper.ts. Not range-checked here against the specific
+  // checkpoint's own max; pre-existing gap, not introduced by this change.
+  score?: number | null;
   isNotApplicable?: boolean;
   remark?: string;
 };

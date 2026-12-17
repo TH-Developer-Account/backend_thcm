@@ -7996,6 +7996,8 @@ export const FactoryAuditCheckpointScalarFieldEnum = {
   checkPoint: 'checkPoint',
   weight: 'weight',
   requiresEvidence: 'requiresEvidence',
+  minEvidence: 'minEvidence',
+  maxEvidence: 'maxEvidence',
   criteria: 'criteria'
 } as const
 
