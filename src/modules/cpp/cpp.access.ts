@@ -13,6 +13,7 @@ import { authorize } from "@kernel/auth/auth.middleware";
 import {
 	CPP_APP_KEY,
 	CPP_MATRIX_MODULE,
+	CPP_STAGE_OBSERVERS,
 	CPP_STATUS,
 	CPP_TCS_ROLE_KEY,
 	slotKey,
@@ -45,6 +46,53 @@ export const isCppAdmin = (req: Request): Promise<boolean> =>
 			.then(() => adminCheck(req, silent, next))
 			.catch(() => resolve(false));
 	});
+
+/**
+ * Requests a stage observer may read: every request whose workflow has an
+ * approval by the holder of the stage they observe (MD or Chairman).
+ * Read-only by design: an observer never gets an approval row, so the
+ * approve / clarify / comment checks (which need approverId === caller) refuse them.
+ */
+export const stageObserverSubjectIds = async (
+	workspaceId: string,
+	userId: string,
+): Promise<string[]> => {
+	const mine = await prisma.cppSlotAssignment.findMany({
+		where: {
+			workspaceId,
+			userId,
+			scope: "ALL",
+			roleKey: { in: CPP_STAGE_OBSERVERS.map((o) => o.observerKey) },
+		},
+		select: { roleKey: true },
+	});
+	const stageRoles = CPP_STAGE_OBSERVERS.filter((o) =>
+		mine.some((seat) => seat.roleKey === o.observerKey),
+	).map((o) => o.stageRoleKey);
+	if (stageRoles.length === 0) return [];
+
+	const subjectIds = new Set<string>();
+	for (const stageRoleKey of stageRoles) {
+		const holders = await prisma.cppSlotAssignment.findMany({
+			where: { workspaceId, roleKey: stageRoleKey, scope: "ALL" },
+			select: { userId: true },
+		});
+		const holderIds = holders.map((h) => h.userId);
+		if (holderIds.length === 0) continue;
+		const approvals = await prisma.approval.findMany({
+			where: {
+				approverId: { in: holderIds },
+				stage: { workflow: { subjectType: "CPP_REQUEST" } },
+			},
+			select: {
+				stage: { select: { workflow: { select: { subjectId: true } } } },
+			},
+		});
+		for (const approval of approvals)
+			subjectIds.add(approval.stage.workflow.subjectId);
+	}
+	return [...subjectIds];
+};
 
 const canViewRequest = async (req: Request): Promise<void> => {
 	const userId = req.user?.id;
@@ -83,8 +131,37 @@ const canViewRequest = async (req: Request): Promise<void> => {
 	});
 	if (assigned.some((a) => seats.includes(slotKey(a.roleKey, a.scope)))) return;
 
+	if ((await stageObserverSubjectIds(workspaceId, userId)).includes(id)) return;
+
 	if (await isCppAdmin(req)) return;
 	throw new ApiError(403, DENIED);
+};
+
+/** What the Reports tab may show this caller (same rules as canViewRequest). */
+export const reportAccessOf = async (
+	req: Request,
+	userId: string,
+	workspaceId: string,
+): Promise<{
+	admin: boolean;
+	observer: boolean;
+	priceFeeding: boolean;
+	stageObserverIds: string[];
+}> => {
+	const seats = await prisma.cppSlotAssignment.findMany({
+		where: { workspaceId, userId },
+		select: { roleKey: true, scope: true },
+	});
+	const holds = (roleKey: string) =>
+		seats.some(
+			(seat) => slotKey(seat.roleKey, seat.scope) === slotKey(roleKey, "ALL"),
+		);
+	return {
+		admin: await isCppAdmin(req),
+		observer: holds("OBSERVER"),
+		priceFeeding: holds("SCM_HEAD") || holds(CPP_TCS_ROLE_KEY),
+		stageObserverIds: await stageObserverSubjectIds(workspaceId, userId),
+	};
 };
 
 /** Route guard for everything that reads one request (/:id and its exports). */

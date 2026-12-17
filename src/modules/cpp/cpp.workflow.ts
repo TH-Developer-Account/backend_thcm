@@ -192,6 +192,22 @@ export function pickRule(
 				"The approval amount is missing or zero, so no approval band applies.",
 		};
 
+	// A part range picked in the form with a typed amount: match the part range it names.
+	if (def.partBasis && partBand) {
+		const index = grid.findIndex(
+			(cell) =>
+				cell.part !== undefined &&
+				bandKey(cell.part) === partBand &&
+				inBand(amount, cell.amount),
+		);
+		if (index < 0)
+			return {
+				problem:
+					"The part range picked does not match the typed amount on any approval band. Check the range on Purchasing details.",
+			};
+		return ruleOf(index);
+	}
+
 	let part: number | null = null;
 	if (def.partBasis === "PART_VALUE") part = toNumberOrNull(input.maxPartValue);
 	if (def.partBasis === "VARIATION_PCT") {

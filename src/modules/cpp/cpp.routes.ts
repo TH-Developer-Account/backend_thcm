@@ -16,6 +16,7 @@ import {
 	closeCppRequest,
 	createCppRequest,
 	deleteCppAttachment,
+	updateCppAttachmentLabel,
 	deleteCppDraft,
 	downloadCppExcel,
 	downloadCppText,
@@ -186,6 +187,12 @@ router.delete(
 	requireAuth,
 	authorize(CPP_APP_KEY, CPP_MODULE, "write"),
 	asyncHandler(deleteCppAttachment),
+);
+router.patch(
+	"/:id/attachments/:attachmentId",
+	requireAuth,
+	authorize(CPP_APP_KEY, CPP_MODULE, "write"),
+	asyncHandler(updateCppAttachmentLabel),
 );
 
 export default router;
