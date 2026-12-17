@@ -17,6 +17,7 @@ import {
   displayWorkflowApprovalStatus,
 } from "@pdf/pdfFieldFormatter";
 import { LOGO_DATA_URI } from "@vendor-onboarding/vendorOnboardingLogo";
+import { CLAIM_STATUS_LABELS } from "./mediclaim.constants";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MEDICAL CLAIM — DOC DEFINITION BUILDER
@@ -287,11 +288,13 @@ function buildBillsSection(data: MedicalClaimPdfData): Content[] {
       headCell("Remarks"),
     ]);
     data.bills.forEach((bill, index) => {
-      const approvedText = bill.approved
-        ? displayAmount(bill.approvedClaimAmount ?? bill.amount)
-        : decided
-          ? "Not approved"
-          : "Pending";
+      const approvedText = bill.rejected
+        ? "Rejected"
+        : bill.approved
+          ? displayAmount(bill.approvedClaimAmount ?? bill.amount)
+          : decided
+            ? "Not approved"
+            : "Pending";
       body.push([
         { text: String(index + 1) },
         { text: displayLabel(bill.claimHead) },
@@ -466,6 +469,11 @@ const ACTIVITY_ACTION_LABELS: Record<string, string> = {
   MEDICAL_CLAIM_CLOSED: "Closed",
   MEDICAL_CLAIM_APPROVAL_MAIL_SENT: "Approved PDF Emailed",
   MEDICAL_RETIREE_CONTACT_CHANGED: "Contact Details Changed",
+  MEDICAL_CLAIM_RECOMMENDED: "Recommended for Payment",
+  MEDICAL_CLAIM_REMINDER_SENT: "Reminder Sent",
+  MEDICAL_CLAIM_SLA_ESCALATED: "Escalated (SLA breached)",
+  MEDICAL_PROFILE_COMPLETED: "Profile Completed",
+  MEDICAL_PROFILE_MOBILE_CHANGED: "Mobile Number Changed",
   APPROVED: "Approved",
   REJECTED: "Rejected",
   CLARIFY: "Clarification Requested",
@@ -616,9 +624,11 @@ function buildStatusFooter(
 
 /** While the claim is in review the footer names who it is pending with. */
 const footerStatus = (data: MedicalClaimPdfData): string =>
-  data.status === "IN_PROGRESS" || data.status === "CLARIFICATION_REQUESTED"
+  data.status === "IN_PROGRESS" ||
+  data.status === "RECOMMENDED_FOR_PAYMENT" ||
+  data.status === "CLARIFICATION_REQUESTED"
     ? displayPendingOn(data.pendingOn)
-    : data.status;
+    : (CLAIM_STATUS_LABELS[data.status] ?? data.status);
 
 export function buildMedicalClaimDocDefinition(
   data: MedicalClaimPdfData,

@@ -29,6 +29,10 @@ import { exportMedicalClaimsToS3 } from "@medi-claim/mediclaimExport.service";
 import { MedicalClaimExportJobData } from "@medi-claim/mediclaimExport.queue";
 import { initiateAllEnrollments } from "@medi-claim/mediclaim.enrollment.service";
 import { MedicalClaimInitiateAllJobData } from "@medi-claim/mediclaimInitiateAll.queue";
+import { MEDICAL_YEAR_END_QUEUE_NAME } from "@medi-claim/mediclaimYearEnd.queue";
+import { runMedicalYearEndJob } from "@medi-claim/mediclaim.yearEnd.job";
+import { MEDICAL_SLA_QUEUE_NAME } from "@medi-claim/mediclaimSla.queue";
+import { runMedicalClaimSlaEscalation } from "@medi-claim/mediclaim.reminders";
 
 import { EventReportGenerationJobData } from "@modules/map/eventReportGeneration.queue";
 import { generateEventReport } from "@map/reports/eventReportGenerator.services";
@@ -769,4 +773,41 @@ export function startCrfShortfallAutoResolveWorker() {
   });
 
   return worker;
+}
+
+// ── Medical Claim year-end Worker ─────────────────────────────────────────────
+// Daily 09:00 IST: expires claims whose financial year ended unsubmitted and
+// sends the year-end reminders (see mediclaim.yearEnd.job.ts). The queue and
+// its schedule existed before, but no worker consumed it.
+
+export function startMedicalYearEndWorker() {
+	const worker = new Worker(
+		MEDICAL_YEAR_END_QUEUE_NAME,
+		async () => runMedicalYearEndJob(new Date()),
+		{ connection: redisConnectionQueue, concurrency: 1 },
+	);
+
+	worker.on("failed", (job, error) => {
+		logger.error(`[medical-claim-year-end] Job ${job?.id} failed: ${error.message}`);
+	});
+
+	return worker;
+}
+
+// ── Medical Claim approval-SLA Worker ─────────────────────────────────────────
+// Hourly in office hours: escalates approval stages pending beyond 3 working
+// days (see runMedicalClaimSlaEscalation in mediclaim.reminders.ts).
+
+export function startMedicalSlaWorker() {
+	const worker = new Worker(
+		MEDICAL_SLA_QUEUE_NAME,
+		async () => runMedicalClaimSlaEscalation(new Date()),
+		{ connection: redisConnectionQueue, concurrency: 1 },
+	);
+
+	worker.on("failed", (job, error) => {
+		logger.error(`[medical-claim-sla] Job ${job?.id} failed: ${error.message}`);
+	});
+
+	return worker;
 }

@@ -24,13 +24,23 @@ import logger from "@shared/utils/logger";
 import { sendWorkflowMail } from "@kernel/mail/workFlowEmail.services";
 import { issueAccessToken } from "@shared/services/accessToken.services";
 
-import { CPP_SUBJECT_TYPE, CPP_TCS_ROLE_KEY } from "./cpp.constants";
+import {
+	CPP_SUBJECT_TYPE,
+	CPP_TCS_ROLE_KEY,
+	PLANT_CODE_BY_NAME,
+	plantCodeOf,
+} from "./cpp.constants";
 import { buildCppTextAttachments, renderCppPdf } from "./cpp.export.service";
-import { recommendedSupplierOf, safeFileName } from "./cpp.helper";
+import {
+	masterPlantsOf,
+	recommendedSupplierOf,
+	safeFileName,
+} from "./cpp.helper";
 import { errorText, fullName, str } from "./cpp.utils";
 import { getConditionDef } from "./cpp.rules";
 
 const TEMPLATE_NAME = "cpp-approved";
+const PLANT_NOTICE_TEMPLATE = "cpp-plant-notice";
 
 /** Nodemailer attachment shape; base64 so it survives the mail queue as JSON. */
 export type CppMailAttachment = {
@@ -336,3 +346,140 @@ export const sendCppApprovedMail = async (requestId: string): Promise<void> => {
 
 /** Older name, kept for the final-approval hook that may still call it. */
 export const notifyCppApproved = sendCppApprovedMail;
+
+
+/* ============================ applicable-plant notice ============================ */
+// Sent once, on submit. When a request is raised for one plant and also applies to other
+// applicable plants, the Plant Head of each of those plants and the SCM Head are told about
+// the CPP. It is information only: the approval route still comes from the raised plant.
+//
+//   To   Plant Head of each other applicable PLANT-group plant (KGP / DWD), and the SCM Head
+//   CC   the proposer (sendWorkflowMail adds the initiator as CC)
+//   Att. none
+//
+// Like the TCS mail it never throws, and every send is written to the activity log.
+
+const PLANT_NAME_BY_CODE: Record<string, string> = Object.fromEntries(
+	Object.entries(PLANT_CODE_BY_NAME).map(([name, code]) => [code, name]),
+);
+
+/** Codes of the other applicable plants (PLANT group) to tell. Spares tells every applicable plant. */
+export const plantNoticeCodesOf = (
+	raisedPlant: string | null,
+	master: Array<{ code: string; group: string }>,
+): string[] => {
+	const raisedCode = raisedPlant ? plantCodeOf(raisedPlant) : null;
+	return master
+		.filter((row) => row.group === "PLANT" && row.code !== raisedCode)
+		.map((row) => row.code)
+		.filter((code) => PLANT_NAME_BY_CODE[code] !== undefined);
+};
+
+export const sendCppPlantNotice = async (requestId: string): Promise<void> => {
+	try {
+		const cpp = await prisma.cppRequest.findUnique({
+			where: { id: requestId },
+			select: {
+				id: true,
+				workspaceId: true,
+				referenceNumber: true,
+				category: true,
+				plant: true,
+				condition: true,
+				initiatedById: true,
+				sections: true,
+			},
+		});
+		if (!cpp) return;
+
+		const codes = plantNoticeCodesOf(cpp.plant, masterPlantsOf(cpp.sections));
+		if (codes.length === 0) return;
+
+		const plantNames = codes.map((code) => PLANT_NAME_BY_CODE[code]);
+		const seats = await prisma.cppSlotAssignment.findMany({
+			where: {
+				workspaceId: cpp.workspaceId,
+				OR: [
+					{ roleKey: "PLANT_HEAD", scope: { in: plantNames } },
+					{ roleKey: "SCM_HEAD", scope: "ALL" },
+				],
+			},
+			select: { userId: true },
+		});
+		const ids = [...new Set(seats.map((seat) => seat.userId))];
+		if (ids.length === 0) {
+			logger.warn(
+				`[CppMail] No Plant Head / SCM Head assigned; plant notice for ${cpp.referenceNumber} not sent`,
+			);
+			return;
+		}
+		const users = await prisma.user.findMany({
+			where: { id: { in: ids }, is_active: true },
+			select: { id: true, first_name: true, last_name: true, email: true },
+		});
+		const recipients = users.filter((u) => str(u.email));
+		if (recipients.length === 0) return;
+
+		const proposer = await prisma.user.findUnique({
+			where: { id: cpp.initiatedById },
+			select: { first_name: true, last_name: true },
+		});
+		const supplier = recommendedSupplierOf(cpp.sections);
+		const subject = `CPP ${cpp.referenceNumber} raised for information (${plantNames.join(", ")})`;
+		const to = recipients.map((u) => ({
+			userId: u.id,
+			name: fullName(u),
+			email: str(u.email),
+		}));
+
+		await prisma.activityLog.create({
+			data: {
+				subjectType: CPP_SUBJECT_TYPE,
+				subjectId: cpp.id,
+				actorId: null,
+				action: "CPP_PLANT_NOTICE_TRIGGERED",
+				metadata: {
+					triggeredAt: new Date().toISOString(),
+					plants: plantNames,
+					to,
+					subject,
+					remarks: `Plant notice | To: ${to.map((p) => p.email).join(", ")}`,
+				},
+			},
+		});
+
+		await sendWorkflowMail(
+			{
+				to: to.map((p) => p.email).join(","),
+				subject,
+				templateName: PLANT_NOTICE_TEMPLATE,
+				testMode: true,
+				templateData: {
+					recipientName:
+						recipients.length === 1 ? fullName(recipients[0]) || "there" : "there",
+					referenceNo: cpp.referenceNumber,
+					category: cpp.category ?? "",
+					plant: cpp.plant ?? "",
+					plantNames: plantNames.join(", "),
+					condition:
+						getConditionDef(cpp.condition ?? "")?.sheet.replace(
+							/^\d+\s*\.\s*/,
+							"",
+						) ??
+						cpp.condition ??
+						"",
+					supplierName: supplier.name,
+					supplierCode: supplier.code,
+					proposerName: proposer ? fullName(proposer) : "",
+					viewUrl: `${process.env.FRONTEND_URL ?? ""}/cpp/${cpp.id}/view`,
+				},
+			},
+			cpp.initiatedById,
+		);
+	} catch (error) {
+		// A mail problem must never undo a successful submit.
+		logger.error(
+			`[CppMail] Plant notice for ${requestId} failed: ${errorText(error)}`,
+		);
+	}
+};

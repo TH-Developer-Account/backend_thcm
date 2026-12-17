@@ -147,6 +147,19 @@ const DOCUMENT_EXT = [
 
 type FileRule = { mime: string[]; ext: string[]; label: string };
 
+export const DOCUMENT_RULE: FileRule = {
+	mime: DOCUMENT_MIME,
+	ext: DOCUMENT_EXT,
+	label: "PDF, image, Word or Excel",
+};
+
+/** Mail communications: the same documents plus Outlook .msg and .eml mail files. */
+export const MAIL_RULE: FileRule = {
+	mime: [...DOCUMENT_MIME, "application/vnd.ms-outlook", "message/rfc822"],
+	ext: [...DOCUMENT_EXT, "msg", "eml"],
+	label: "PDF, image, Word, Excel, Outlook .msg or .eml",
+};
+
 export const CPP_FILE_RULES: Record<CppAttachmentType, FileRule> = {
 	purchasingFile: {
 		mime: SPREADSHEET_MIME,
@@ -171,6 +184,64 @@ export const CPP_FILE_RULES: Record<CppAttachmentType, FileRule> = {
 		]),
 	),
 } as Record<CppAttachmentType, FileRule>;
+
+/* ===== multi-file document buckets =====
+ * The requester uploads any number of files into one of these buckets; each file has a label.
+ * Stored as CppAttachment.type = `${bucket}:${uuid}` (unique per file), the label in parsedData.
+ * Legacy single-slot rows (one per checklist / supporting item) are still read and shown: they
+ * are mapped into the bucket below and their label comes from CPP_LEGACY_LABELS.
+ */
+export const CPP_DOC_BUCKETS = [
+	"checklistDoc",
+	"otherDoc",
+	"mailCommunication",
+] as const;
+export type CppDocBucket = (typeof CPP_DOC_BUCKETS)[number];
+
+/** Types the upload endpoint accepts from now on. */
+export const CPP_UPLOAD_SLOTS = ["purchasingFile", "partSummary"] as const;
+
+export const CPP_DOC_LABEL_MAX = 120;
+/** Upper bound per bucket, so one request cannot hold an unbounded number of files. */
+export const CPP_MAX_DOCS_PER_BUCKET = 25;
+
+/** Legacy single-slot types -> the bucket they now belong to. */
+export const CPP_LEGACY_BUCKET: Record<string, CppDocBucket> = {
+	annualisedImpact: "checklistDoc",
+	modelImpact: "checklistDoc",
+	zbc: "checklistDoc",
+	commodityTrend: "checklistDoc",
+	ecn: "checklistDoc",
+	nesting: "checklistDoc",
+	comparativeQuote: "checklistDoc",
+	addDeleteList: "otherDoc",
+	oldCost: "otherDoc",
+	clpSpares: "otherDoc",
+	steelApproval: "otherDoc",
+};
+
+/** Label shown for a legacy single-slot file (same wording as the form used to show). */
+export const CPP_LEGACY_LABELS: Record<string, string> = {
+	annualisedImpact: "1) Annualized Impact Cal.",
+	modelImpact: "2) Model Impact",
+	zbc: "3) ZBC",
+	commodityTrend: "4) Commodity Trend",
+	ecn: "5) ECN",
+	nesting: "6) Nesting",
+	comparativeQuote: "7) Comparative Quote./Ana.",
+	addDeleteList: "Add / Delete list",
+	oldCost: "Old cost",
+	clpSpares: "CLP spares",
+	steelApproval: "Steel approval",
+};
+
+/** Which bucket a stored type belongs to (null for purchasingFile / partSummary). */
+export const docBucketOf = (storedType: string): CppDocBucket | null => {
+	const head = storedType.split(":")[0] ?? "";
+	if ((CPP_DOC_BUCKETS as readonly string[]).includes(head))
+		return head as CppDocBucket;
+	return CPP_LEGACY_BUCKET[storedType] ?? null;
+};
 
 /* ===== listing ===== */
 
@@ -398,6 +469,24 @@ export const CPP_ROLES: CppRoleDef[] = [
 		observer: true,
 		note: "Can open every CPP request, cannot approve or comment as an approver.",
 	},
+	{
+		key: "MD_OBSERVER",
+		label: "Observer - MD stage",
+		group: "Observers",
+		scope: "ALL",
+		assignable: true,
+		observer: true,
+		note: "Can open the CPP requests that reach the MD stage. View only: cannot approve, clarify or comment.",
+	},
+	{
+		key: "CHAIRMAN_OBSERVER",
+		label: "Observer - Chairman stage",
+		group: "Observers",
+		scope: "ALL",
+		assignable: true,
+		observer: true,
+		note: "Can open the CPP requests that reach the Chairman stage. View only: cannot approve, clarify or comment.",
+	},
 
 	{
 		key: CPP_TCS_ROLE_KEY,
@@ -408,6 +497,15 @@ export const CPP_ROLES: CppRoleDef[] = [
 		recipient: true,
 		note: "Everyone here gets the approved-request mail with the PDF and both SAP text files. The proposer is copied.",
 	},
+];
+
+/** Stage observers: the observer seat, and the stage seat whose requests it may read. */
+export const CPP_STAGE_OBSERVERS: Array<{
+	observerKey: string;
+	stageRoleKey: string;
+}> = [
+	{ observerKey: "MD_OBSERVER", stageRoleKey: "MD_THCM" },
+	{ observerKey: "CHAIRMAN_OBSERVER", stageRoleKey: "CHAIRMAN" },
 ];
 
 const ROLE_MAP = new Map(CPP_ROLES.map((role) => [role.key, role]));

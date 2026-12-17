@@ -27,6 +27,8 @@ import {
 const SUBJECT_TYPE = "MEDICAL_CLAIM";
 
 /** Statuses after which every line item has a final decision. */
+import { isBillRejected } from "./mediclaim.billRules";
+
 const DECIDED_STATUSES = new Set(["APPROVED", "CLOSED"]);
 
 /** Formats pdf-lib can append (see kernel/pdf/pdfAttachmentMerger.ts). */
@@ -98,6 +100,8 @@ export interface MedicalClaimPdfData {
 		amount: number;
 		approvedClaimAmount: number | null;
 		approved: boolean;
+		/** Rejected by a reviewer (line-item review); counts 0. */
+		rejected: boolean;
 		remarks: string | null;
 	}>;
 	declaration: {
@@ -198,12 +202,13 @@ export async function assembleMedicalClaimPdfData(
 		amount: toNumber(bill.amount) as number,
 		approvedClaimAmount: toNumber(bill.approvedClaimAmount),
 		approved: bill.approved,
+		rejected: isBillRejected(bill.meta),
 		remarks: bill.remarks,
 	}));
 
 	/** What counts for a bill once approved: the approver's amount, else the bill amount. */
 	const approvedValue = (bill: (typeof bills)[number]) =>
-		bill.approved ? (bill.approvedClaimAmount ?? bill.amount) : 0;
+		bill.approved && !bill.rejected ? (bill.approvedClaimAmount ?? bill.amount) : 0;
 
 	const sum = (
 		list: typeof bills,
@@ -263,16 +268,20 @@ export async function assembleMedicalClaimPdfData(
 	}
 
 	// ── Documents: one file per bill; PDF/PNG/JPG are appended at the end ──
+	// Once the claim is decided only the APPROVED bills are appended (the
+	// approved claim PDF goes to the retiree); rejected ones are listed but
+	// not attached.
 	const documents = claim.bills
 		.filter((bill) => Boolean(bill.s3Key))
 		.map((bill, index) => {
 			const s3Key = bill.s3Key as string;
 			const extension = path.extname(s3Key).toLowerCase();
+			const rejected = isBillRejected(bill.meta);
 			return {
-				label: `Bill ${index + 1}: ${formatStatusLabel(bill.claimHead)}${bill.billNo ? ` (${bill.billNo})` : ""}`,
+				label: `Bill ${index + 1}: ${formatStatusLabel(bill.claimHead)}${bill.billNo ? ` (${bill.billNo})` : ""}${rejected ? " — rejected, not attached" : ""}`,
 				fileName: path.basename(s3Key),
 				s3Key,
-				merged: MERGEABLE_EXTENSIONS.has(extension),
+				merged: MERGEABLE_EXTENSIONS.has(extension) && !(decided && rejected),
 			};
 		});
 
@@ -376,7 +385,7 @@ export function computeMedicalClaimCacheVersion(
 		...data.documents.map((doc) => doc.s3Key),
 		...data.bills.map(
 			(bill) =>
-				`${bill.amount}:${bill.approved}:${bill.approvedClaimAmount ?? ""}:${bill.remarks ?? ""}`,
+				`${bill.amount}:${bill.approved}:${bill.rejected}:${bill.approvedClaimAmount ?? ""}:${bill.remarks ?? ""}`,
 		),
 		...approvalParts,
 		String(data.auditTrail.length),

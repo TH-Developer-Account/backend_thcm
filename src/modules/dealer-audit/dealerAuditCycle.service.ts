@@ -135,10 +135,11 @@ function validateShape(input: LaunchCycleInput) {
 	}
 	const quarter = input.period_quarter;
 	if (input.period_type === "QUARTERLY") {
-		if (!Number.isInteger(quarter) || quarter! < 1 || quarter! > 4) {
+		// Quarters are Jan–Apr (1), May–Aug (2) and Sep–Dec (3). See dealerAuditSchedule.
+		if (!Number.isInteger(quarter) || quarter! < 1 || quarter! > 3) {
 			throw new ApiError(
 				400,
-				"period_quarter must be 1 to 4 for a quarterly cycle",
+				"period_quarter must be 1 to 3 for a quarterly cycle (Jan–Apr, May–Aug, Sep–Dec)",
 			);
 		}
 	} else if (quarter !== null && quarter !== undefined) {

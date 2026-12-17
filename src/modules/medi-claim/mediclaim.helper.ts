@@ -15,6 +15,18 @@ import {
 	OPHTHALMIC_CLAIM_HEAD,
 	type Patient,
 } from "./mediclaim.sublimits";
+import {
+	CLAIM_STATUS,
+	HOLD_CLAIM_STATUSES,
+	IN_REVIEW_STATUSES,
+	OVERDUE_STATUS_FILTER,
+	SETTLED_CLAIM_STATUSES,
+	STATUS_FILTER_GROUPS,
+	claimStatusLabel,
+	isUnlimitedGrade,
+} from "./mediclaim.constants";
+import { overdueStartedBefore } from "./mediclaim.sla";
+import { isBillRejected } from "./mediclaim.billRules";
 
 export * from "./mediclaim.sublimits";
 
@@ -47,15 +59,9 @@ export const HOSPITALISATION_CLAIM_HEAD = "EXCESS_HOSPITALISATION";
 /** Hospitalisation cover for EG grades — ₹1.25 lakh per eligibility window. */
 export const HOSPITALISATION_ANNUAL_CAP = 125_000;
 
-/** Claims whose approved amounts count as already used. CLOSED = APPROVED + closed. */
-const SETTLED_CLAIM_STATUSES = ["APPROVED", "CLOSED"] as const;
-
-/**
- * Submitted but not yet settled. Their amounts are held back so a second
- * claim can't spend the same money. Released if the claim is rejected,
- * and moves to "settled" once approved.
- */
-const HOLD_CLAIM_STATUSES = ["IN_PROGRESS", "CLARIFICATION_REQUESTED"] as const;
+// SETTLED_CLAIM_STATUSES / HOLD_CLAIM_STATUSES live in mediclaim.constants.ts
+// (HOLD now includes RECOMMENDED_FOR_PAYMENT: approved by the Approver, still
+// waiting on TCS, so its money stays on hold).
 
 /** EG, EG-1A, EG-2B … — the only grades with hospitalisation cover. */
 export const isHospitalisationGrade = (grade?: string | null): boolean =>
@@ -98,7 +104,17 @@ export type MedicalClaimListingTab =
 	| "initiation"
 	| "claims"
 	| "pendingOnMe"
-	| "approvedByMe";
+	| "approvedByMe"
+	/** App administrators only: every claim in the workspace. */
+	| "allClaims";
+
+export const MEDICAL_CLAIM_LISTING_TABS: readonly MedicalClaimListingTab[] = [
+	"initiation",
+	"claims",
+	"pendingOnMe",
+	"approvedByMe",
+	"allClaims",
+];
 
 export async function resolveMedicalClaimSubjectIdsForApprovalTab(
 	userId: string,
@@ -123,17 +139,68 @@ export async function resolveMedicalClaimSubjectIdsForApprovalTab(
 	return [...new Set(approvals.map((a) => a.stage.workflow.subjectId))];
 }
 
+/**
+ * Claim ids whose current approval stage started before the SLA cut-off, i.e.
+ * the approval is overdue right now. One query; used by the OVERDUE filter.
+ */
+export async function resolveOverdueMedicalClaimIds(
+	workspaceId: string,
+	now: Date = new Date(),
+): Promise<string[]> {
+	const stages = await prisma.stageInstance.findMany({
+		where: {
+			status: "IN_PROGRESS",
+			isCurrentIteration: true,
+			startedAt: { lt: overdueStartedBefore(now) },
+			workflow: {
+				subjectType: "MEDICAL_CLAIM",
+				isActive: true,
+				status: "IN_PROGRESS",
+				workspaceId,
+			},
+		},
+		select: { workflow: { select: { subjectId: true } } },
+	});
+	return [...new Set(stages.map((stage) => stage.workflow.subjectId))];
+}
+
+/**
+ * Status filter for the listing / export. Accepts a plain status
+ * ("APPROVED"), a group ("PENDING") or "OVERDUE" (needs `overdueClaimIds`).
+ * Unknown values are ignored rather than returning nothing.
+ */
+export function buildMedicalClaimStatusFilter(
+	status: string | undefined,
+	overdueClaimIds?: string[],
+): Prisma.MedicalClaimWhereInput {
+	const value = String(status ?? "").trim().toUpperCase();
+	if (!value || value === "ALL") return {};
+	if (value === OVERDUE_STATUS_FILTER) {
+		return {
+			status: { in: [...IN_REVIEW_STATUSES] },
+			id: { in: overdueClaimIds ?? [] },
+		};
+	}
+	const group = STATUS_FILTER_GROUPS[value as keyof typeof STATUS_FILTER_GROUPS];
+	if (group) return { status: { in: [...group] } };
+	if ((Object.values(CLAIM_STATUS) as string[]).includes(value)) {
+		return { status: value };
+	}
+	return {};
+}
+
 export const buildMedicalClaimWhereClause = (
 	workspaceId: string,
 	userId: string,
 	tab: MedicalClaimListingTab,
 	search: string,
 	approvalSubjectIds?: string[],
-) => {
+	options: { status?: string; overdueClaimIds?: string[] } = {},
+): Prisma.MedicalClaimWhereInput => {
 	const searchableFields =
 		tab === "initiation" ? INITIATION_SEARCH_FIELDS : CLAIM_SEARCH_FIELDS;
 
-	const searchFilter = search
+	const searchFilter: Prisma.MedicalClaimWhereInput = search
 		? {
 				OR: searchableFields.map((field) => ({
 					[field]: { contains: search, mode: "insensitive" as const },
@@ -141,24 +208,39 @@ export const buildMedicalClaimWhereClause = (
 			}
 		: {};
 
+	const statusFilter = buildMedicalClaimStatusFilter(
+		options.status,
+		options.overdueClaimIds,
+	);
+
 	if (tab === "pendingOnMe" || tab === "approvedByMe") {
 		return {
-			workspaceId,
-			id: { in: approvalSubjectIds ?? [] },
-			...searchFilter,
+			AND: [
+				{ workspaceId, id: { in: approvalSubjectIds ?? [] } },
+				searchFilter,
+				statusFilter,
+			],
 		};
 	}
 
-	const statusFilter =
+	// Administrators: every claim in the workspace, any initiator, any status.
+	// The controller checks the caller administers the app before using this.
+	if (tab === "allClaims") {
+		return { AND: [{ workspaceId }, searchFilter, statusFilter] };
+	}
+
+	const tabFilter: Prisma.MedicalClaimWhereInput =
 		tab === "initiation"
 			? { status: CLAIM_INITIATION_STATUS }
 			: { status: { not: CLAIM_INITIATION_STATUS } };
 
 	return {
-		workspaceId,
-		initiatedById: userId,
-		...statusFilter,
-		...searchFilter,
+		AND: [
+			{ workspaceId, initiatedById: userId },
+			tabFilter,
+			searchFilter,
+			statusFilter,
+		],
 	};
 };
 
@@ -217,25 +299,40 @@ export const resolveMedicalClaimListingOrderBy = (
 // Row shape for both the single-claim export (exportMedicalClaimById) and
 // the bulk listing export (enqueueMedicalClaimExport) — one mapper, two
 // callers, mirrors mapVendorOnboardingToXlsxRow.
-export const mapMedicalClaimToXlsxRow = (claim: {
-	referenceNumber: string;
-	employeeName: string | null;
-	ticketNumber: string | null;
-	mobile: string | null;
-	email: string | null;
-	grade: string | null;
-	location: string | null;
-	patientName: string | null;
-	claimCover: string | null;
-	spouseName: string | null;
-	medicalAdvanceTaken: unknown;
-	eligibleAmount: unknown;
-	alreadySettled: unknown;
-	totalClaimed: unknown;
-	status: string;
-	submittedAt: Date | null;
-	created_at: Date;
-}): XlsxRow => ({
+export type MedicalClaimExportExtras = {
+	/** Approved total (rejected lines count 0). */
+	totalApproved?: number | null;
+	approvedBillCount?: number;
+	rejectedBillCount?: number;
+	billCount?: number;
+	pendingOn?: string;
+	stageName?: string | null;
+	slaDueAt?: string | null;
+	slaOverdue?: boolean | null;
+};
+
+export const mapMedicalClaimToXlsxRow = (
+	claim: {
+		referenceNumber: string;
+		employeeName: string | null;
+		ticketNumber: string | null;
+		mobile: string | null;
+		email: string | null;
+		grade: string | null;
+		location: string | null;
+		patientName: string | null;
+		claimCover: string | null;
+		spouseName: string | null;
+		medicalAdvanceTaken: unknown;
+		eligibleAmount: unknown;
+		alreadySettled: unknown;
+		totalClaimed: unknown;
+		status: string;
+		submittedAt: Date | null;
+		created_at: Date;
+	},
+	extras: MedicalClaimExportExtras = {},
+): XlsxRow => ({
 	"Reference Number": claim.referenceNumber,
 	"Employee Name": claim.employeeName ?? "",
 	"Ticket Number": claim.ticketNumber ?? "",
@@ -249,10 +346,30 @@ export const mapMedicalClaimToXlsxRow = (claim: {
 	"Medical Advance Taken": claim.medicalAdvanceTaken
 		? Number(claim.medicalAdvanceTaken)
 		: "",
-	"Eligible Amount": claim.eligibleAmount ? Number(claim.eligibleAmount) : "",
+	"Eligible Amount": isUnlimitedGrade(claim.grade)
+		? "No limit"
+		: claim.eligibleAmount
+			? Number(claim.eligibleAmount)
+			: "",
 	"Already Settled": claim.alreadySettled ? Number(claim.alreadySettled) : "",
 	"Total Claimed": claim.totalClaimed ? Number(claim.totalClaimed) : "",
-	Status: claim.status,
+	"Total Approved":
+		extras.totalApproved === null || extras.totalApproved === undefined
+			? ""
+			: extras.totalApproved,
+	Bills: extras.billCount ?? "",
+	"Bills Approved": extras.approvedBillCount ?? "",
+	"Bills Rejected": extras.rejectedBillCount ?? "",
+	Status: claimStatusLabel(claim.status),
+	"Pending On": extras.pendingOn ?? "",
+	"Current Stage": extras.stageName ?? "",
+	"SLA Due": extras.slaDueAt ?? "",
+	"SLA Breached":
+		extras.slaOverdue === null || extras.slaOverdue === undefined
+			? ""
+			: extras.slaOverdue
+				? "Yes"
+				: "No",
 	"Submitted At": claim.submittedAt ?? "",
 	"Created At": claim.created_at,
 });
@@ -261,7 +378,41 @@ export const MEDICAL_CLAIM_EXPORT_COLUMN_WIDTHS: Record<string, number> = {
 	"Reference Number": 26,
 	"Employee Name": 24,
 	Email: 28,
+	Status: 22,
+	"Pending On": 28,
+	"Current Stage": 18,
 };
+
+/** Approved total and per-line counts for a claim's bills. */
+export function summariseBills(
+	bills: Array<{
+		amount: unknown;
+		approved: boolean;
+		approvedClaimAmount: unknown;
+		meta?: unknown;
+	}>,
+	decided: boolean,
+) {
+	let approvedBillCount = 0;
+	let rejectedBillCount = 0;
+	let totalApproved = 0;
+	for (const bill of bills) {
+		if (isBillRejected(bill.meta)) {
+			rejectedBillCount += 1;
+			continue;
+		}
+		if (bill.approved) {
+			approvedBillCount += 1;
+			totalApproved += toNumber(bill.approvedClaimAmount ?? bill.amount);
+		}
+	}
+	return {
+		billCount: bills.length,
+		approvedBillCount,
+		rejectedBillCount,
+		totalApproved: decided ? round2(totalApproved) : null,
+	};
+}
 
 // Format: MED-<4-letter employee code>-<timestamp>, e.g. MED-SYED-20260811143205
 // Mirrors generateVendorOnboardingReferenceNumber exactly.
@@ -377,6 +528,7 @@ async function sumGuestClaimHistory(
 			amount: true,
 			approved: true,
 			approvedClaimAmount: true,
+			meta: true,
 			claim: { select: { status: true } },
 		},
 	});
@@ -388,9 +540,7 @@ async function sumGuestClaimHistory(
 			String(bill.claimHead) === HOSPITALISATION_CLAIM_HEAD
 				? "hospitalisation"
 				: "standard";
-		const isSettled = (SETTLED_CLAIM_STATUSES as readonly string[]).includes(
-			String(bill.claim.status),
-		);
+		const isSettled = SETTLED_CLAIM_STATUSES.includes(String(bill.claim.status));
 
 		const counted = countedBillAmount(bill, isSettled);
 		if (isSettled) {
@@ -443,15 +593,14 @@ async function findBlockedSpectaclePatients(
 			approved: true,
 			approvedClaimAmount: true,
 			patient: true,
+			meta: true,
 			claim: { select: { status: true } },
 		},
 	});
 
 	const blocked = new Set<Patient>();
 	for (const bill of bills) {
-		const isSettled = (SETTLED_CLAIM_STATUSES as readonly string[]).includes(
-			String(bill.claim.status),
-		);
+		const isSettled = SETTLED_CLAIM_STATUSES.includes(String(bill.claim.status));
 		if (countedBillAmount(bill, isSettled) <= 0) continue;
 		blocked.add(normalizePatient(bill.patient) ?? "SELF");
 	}
@@ -495,6 +644,36 @@ export async function computeMedicalClaimEligibility(
 	const { guestId, ticketNumber, excludeClaimId } = options;
 	const enrollmentId = options.enrollmentId ?? undefined;
 	const referenceDate = options.referenceDate ?? new Date();
+
+	// MD (and any MEDICLAIM_UNLIMITED_GRADES): no limit, every bill is
+	// processed whatever the amount. Numbers are kept for the record only;
+	// `unlimited` tells every check and every screen to skip the limits.
+	if (isUnlimitedGrade(grade)) {
+		const history = await sumGuestClaimHistory(
+			tx,
+			{ guestId, enrollmentId, ref: referenceDate },
+			excludeClaimId,
+		);
+		return {
+			unlimited: true as boolean,
+			annualCap: 0,
+			eligibleAmount: 0,
+			alreadySettled: round2(
+				history.settled.standard + history.settled.hospitalisation,
+			),
+			inProgressAmount: round2(
+				history.held.standard + history.held.hospitalisation,
+			),
+			availableAmount: 0,
+			hospitalisation: null as null | {
+				annualCap: number;
+				alreadySettled: number;
+				inProgressAmount: number;
+				availableAmount: number;
+			},
+			subLimits: null as ReturnType<typeof buildSubLimits> | null,
+		};
+	}
 
 	const eligibility = await tx.gradeEligibility.findUnique({
 		where: { grade },
@@ -562,6 +741,7 @@ export async function computeMedicalClaimEligibility(
 		: null;
 
 	return {
+		unlimited: false as boolean,
 		annualCap,
 		eligibleAmount,
 		alreadySettled,
@@ -571,6 +751,16 @@ export async function computeMedicalClaimEligibility(
 		subLimits,
 	};
 }
+
+/**
+ * The eligibility snapshot stored on a claim. An unlimited grade (MD) has no
+ * cap, so eligibleAmount is stored as null (never 0, which would read as "no
+ * money left").
+ */
+export const eligibilityColumns = (eligibility: MedicalClaimEligibility) => ({
+	eligibleAmount: eligibility.unlimited ? null : eligibility.eligibleAmount,
+	alreadySettled: eligibility.alreadySettled,
+});
 
 export type MedicalClaimEligibility = NonNullable<
 	Awaited<ReturnType<typeof computeMedicalClaimEligibility>>
@@ -635,6 +825,9 @@ export function assertBillsWithinEligibility(
 	grade: string,
 	eligibility: MedicalClaimEligibility,
 ): void {
+	// No limit for this grade: any bill, any amount, any claim head.
+	if (eligibility.unlimited) return;
+
 	const totals = bills.reduce(
 		(sum, bill) => {
 			const bucket =
@@ -722,7 +915,9 @@ export async function notifyGuestOfClarification(
 	});
 	if (!claim?.guestId) return;
 
-	const latestClarification = await prisma.activityLog.findFirst({
+	// Read through `tx`: this hook runs inside the clarify transaction, and the
+	// CLARIFY log it needs is written in that same (not yet committed) transaction.
+	const latestClarification = await tx.activityLog.findFirst({
 		where: {
 			subjectType: APP_KEY,
 			subjectId: claimId,
@@ -732,6 +927,10 @@ export async function notifyGuestOfClarification(
 		select: { metadata: true, createdAt: true },
 	});
 
+	const reason =
+		(latestClarification?.metadata as { reason?: string } | null)?.reason ??
+		null;
+
 	await sendWorkflowMail(
 		{
 			to: claim.email as string,
@@ -740,9 +939,8 @@ export async function notifyGuestOfClarification(
 			templateData: {
 				employeeName: claim.employeeName,
 				claimReference: claim.referenceNumber,
-				clarificationReason:
-					(latestClarification?.metadata as { reason?: string } | null)
-						?.reason ?? null,
+				// The reviewer's reason already lists the flagged bills.
+				clarificationReason: reason,
 				formUrl: `${process.env.FRONTEND_URL}/guest/login`,
 			},
 		},

@@ -4,6 +4,7 @@ import { syncDailyVisitors } from "./syncVisitors";
 import { prisma } from "../config/prisma";
 import { generateQuarterlyDealerAuditInstances } from "@dealerAudit/dealerAudit.service";
 import logger from "@shared/utils/logger";
+import { runDealerAuditDeadlines } from "@dealerAudit/dealerAuditDeadline.job";
 
 export const startJobs = () => {
   // Run every day at 23:59
@@ -12,14 +13,22 @@ export const startJobs = () => {
     await syncDailyVisitors();
   });
 
-  // Quarterly Dealer Audit generation — 00:30 on the 1st of Jan/Apr/Jul/Oct.
+  // Quarterly Dealer Audit generation — 00:30 on 1 Jan, 1 May and 1 Sep, the
+  // starts of the Jan–Apr, May–Aug and Sep–Dec quarters (see dealerAuditSchedule).
   // Delegates entirely to generateQuarterlyDealerAuditInstances (dealer
   // population + creation both live there, alongside triggerDealerAuditInstance,
   // which this reuses rather than duplicating) — this job is wiring only.
-  cron.schedule("30 0 1 1,4,7,10 *", async () => {
+  cron.schedule("30 0 1 1,5,9 *", async () => {
     logger.info("Running quarterly Dealer Audit generation job...");
     await generateQuarterlyDealerAuditInstances();
-  });
+  }, { timezone: "Asia/Kolkata" });
+
+  // Dealer audit deadlines, every day at 10:00 IST: reminders on working days,
+  // and closing audits that were not submitted by their cut-off (score 0, grade Poor).
+  cron.schedule("0 10 * * *", async () => {
+    logger.info("Running dealer audit deadline job...");
+    await runDealerAuditDeadlines();
+  }, { timezone: "Asia/Kolkata" });
 };
 
 export const escalateOverdueStages = async () => {
