@@ -92,6 +92,23 @@ export function gradeFor(score: number, bands: unknown = null): AuditGrade | nul
 	return band ? band.grade : null;
 }
 
+/**
+ * Grade for a score out of any maximum. The grade bands are written for a total
+ * of MAX_AUDIT_SCORE, so a score out of a different total (a 10 point checklist,
+ * say) is scaled to that total first. Without this, 10/10 graded as Poor.
+ */
+export function gradeForTotal(
+	score: number,
+	maxScore: number,
+	bands: unknown = null,
+): AuditGrade | null {
+	const scaled =
+		maxScore > 0 && maxScore !== MAX_AUDIT_SCORE
+			? Math.round((score / maxScore) * MAX_AUDIT_SCORE)
+			: score;
+	return gradeFor(scaled, bands);
+}
+
 /** Final result of an audit. A dealer who did not submit scores 0 (grade Poor). */
 export function finalScoreFor(input: {
 	submitted: boolean;
@@ -258,6 +275,11 @@ export function quarterDueDate(quarter: AuditQuarter): string {
 	return quarter.endDate;
 }
 
+/** Default due date: the quarter's last day, minus the configured days. */
+export function defaultDueDate(quarter: AuditQuarter, daysBefore = 0): string {
+	return addDays(quarter.endDate, -Math.max(0, daysBefore));
+}
+
 export interface CutOffTimes {
 	/** Last moment a dealer can submit (IST). */
 	dueAt: Date;
@@ -265,11 +287,20 @@ export interface CutOffTimes {
 	zeroScoreAt: Date;
 }
 
-export function cutOffTimes(quarter: AuditQuarter): CutOffTimes {
+export function cutOffTimes(
+	quarter: AuditQuarter,
+	daysBefore = 0,
+): CutOffTimes {
+	const due = defaultDueDate(quarter, daysBefore);
 	return {
-		dueAt: new Date(`${quarter.endDate}T23:59:59${IST_OFFSET}`),
-		zeroScoreAt: new Date(`${addDays(quarter.endDate, 1)}T00:05:00${IST_OFFSET}`),
+		dueAt: new Date(`${due}T23:59:59${IST_OFFSET}`),
+		zeroScoreAt: new Date(`${addDays(due, 1)}T00:05:00${IST_OFFSET}`),
 	};
+}
+
+/** When the not-submitted rule runs for a due instant: 00:05 IST the next day. */
+export function zeroScoreAtFor(dueAt: Date): Date {
+	return new Date(`${addDays(indiaDateOf(dueAt), 1)}T00:05:00${IST_OFFSET}`);
 }
 
 // ── Reminders ─────────────────────────────────────────────────────────

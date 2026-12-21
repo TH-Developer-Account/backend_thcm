@@ -19,6 +19,7 @@ import { Prisma } from "../../prisma/generated/prisma/client";
 import { getCurrentStageApprovalOrThrow } from "@kernel/workflow/workflowSubject.helper";
 import { AUDIT_STATUS } from "./dealerAuditCycle.service";
 import { createReportPdf, reportUrl } from "./dealerAuditReport.service";
+import { gradeForTotal } from "./dealerAuditSchedule";
 
 const APP_KEY = "DEALER_AUDIT";
 const SUBJECT_TYPE = "DEALER_AUDIT_INSTANCE";
@@ -73,7 +74,9 @@ export async function resolveScope(req: Request): Promise<Scope> {
 		},
 		select: { subjectId: true },
 	});
-	if (isReviewer || workflows.length) {
+	// The approver module lets a new approver in before their first audit arrives.
+	const isApproverGrant = can("read", "DEALER_AUDIT_APPROVER");
+	if (isReviewer || isApproverGrant || workflows.length) {
 		return {
 			kind: "ASSIGNED",
 			userId: actor.id,
@@ -113,7 +116,15 @@ const AUDIT_INCLUDE = {
 	},
 	template: { include: { items: { orderBy: { order: "asc" as const } } } },
 	cycle: {
-		select: { periodType: true, periodYear: true, periodQuarter: true },
+		select: {
+			id: true,
+			name: true,
+			dueAt: true,
+			createdAt: true,
+			periodType: true,
+			periodYear: true,
+			periodQuarter: true,
+		},
 	},
 	reviewer: { select: { id: true, first_name: true, last_name: true } },
 	responses: true,
@@ -247,6 +258,11 @@ export function toListItem(audit: Audit, scope: Scope) {
 				? { id: audit.reviewer.id, name: fullName(audit.reviewer) }
 				: null,
 		due_at: audit.dueAt?.toISOString() ?? null,
+		// The cycle this audit was launched in. Null on audits that pre-date cycles.
+		cycle_id: audit.cycle?.id ?? null,
+		cycle_name: audit.cycle?.name ?? null,
+		cycle_due_at: audit.cycle?.dueAt?.toISOString() ?? null,
+		cycle_launched_at: audit.cycle?.createdAt.toISOString() ?? null,
 		completed_items: completed,
 		total_items: audit.template.items.length,
 		self_score: self,
@@ -786,6 +802,14 @@ export async function getReport(req: Request, res: Response) {
 			final_score: summary.final_score,
 			max_score: summary.max_score,
 			final_score_source: summary.final_score_source,
+			grade:
+				summary.final_score !== null && summary.max_score
+					? gradeForTotal(
+							summary.final_score,
+							summary.max_score,
+							audit.template.gradeBands,
+						)
+					: null,
 			sections: [...sections.values()],
 			generated_at: new Date().toISOString(),
 			download_url: downloadUrl,
@@ -992,4 +1016,23 @@ export async function listDealerUsers(req: Request, res: Response) {
 				(a.office_type ?? "").localeCompare(b.office_type ?? ""),
 		),
 	});
+}
+
+// Whether this user sits on any dealer-audit approval chain. The frontend
+// uses it to show the Approvals screen only to approvers. Read-only: nothing
+// is stored and no schema is touched.
+export async function getMyAccess(req: Request, res: Response) {
+	const actor = getAuthenticatedUser(req);
+	if (hasModulePermission(actor, "read", APP_KEY, "DEALER_AUDIT_APPROVER")) {
+		res.status(200).json({ success: true, data: { isApprover: true } });
+		return;
+	}
+	const approval = await prisma.workflowInstance.findFirst({
+		where: {
+			subjectType: SUBJECT_TYPE,
+			stages: { some: { approvals: { some: { approverId: actor.id } } } },
+		},
+		select: { id: true },
+	});
+	res.status(200).json({ success: true, data: { isApprover: !!approval } });
 }
