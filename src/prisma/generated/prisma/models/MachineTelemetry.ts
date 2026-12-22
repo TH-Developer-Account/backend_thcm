@@ -31,6 +31,7 @@ export type MachineTelemetryAvgAggregateOutputType = {
   longitude: runtime.Decimal | null
   hmr: runtime.Decimal | null
   dailyOperationHrs: runtime.Decimal | null
+  readingGapDays: number | null
 }
 
 export type MachineTelemetrySumAggregateOutputType = {
@@ -38,6 +39,7 @@ export type MachineTelemetrySumAggregateOutputType = {
   longitude: runtime.Decimal | null
   hmr: runtime.Decimal | null
   dailyOperationHrs: runtime.Decimal | null
+  readingGapDays: number | null
 }
 
 export type MachineTelemetryMinAggregateOutputType = {
@@ -47,6 +49,8 @@ export type MachineTelemetryMinAggregateOutputType = {
   longitude: runtime.Decimal | null
   hmr: runtime.Decimal | null
   dailyOperationHrs: runtime.Decimal | null
+  lastReportedAt: Date | null
+  readingGapDays: number | null
   pincode: string | null
   syncedAt: Date | null
   operationDate: string | null
@@ -59,6 +63,8 @@ export type MachineTelemetryMaxAggregateOutputType = {
   longitude: runtime.Decimal | null
   hmr: runtime.Decimal | null
   dailyOperationHrs: runtime.Decimal | null
+  lastReportedAt: Date | null
+  readingGapDays: number | null
   pincode: string | null
   syncedAt: Date | null
   operationDate: string | null
@@ -71,6 +77,8 @@ export type MachineTelemetryCountAggregateOutputType = {
   longitude: number
   hmr: number
   dailyOperationHrs: number
+  lastReportedAt: number
+  readingGapDays: number
   pincode: number
   syncedAt: number
   operationDate: number
@@ -83,6 +91,7 @@ export type MachineTelemetryAvgAggregateInputType = {
   longitude?: true
   hmr?: true
   dailyOperationHrs?: true
+  readingGapDays?: true
 }
 
 export type MachineTelemetrySumAggregateInputType = {
@@ -90,6 +99,7 @@ export type MachineTelemetrySumAggregateInputType = {
   longitude?: true
   hmr?: true
   dailyOperationHrs?: true
+  readingGapDays?: true
 }
 
 export type MachineTelemetryMinAggregateInputType = {
@@ -99,6 +109,8 @@ export type MachineTelemetryMinAggregateInputType = {
   longitude?: true
   hmr?: true
   dailyOperationHrs?: true
+  lastReportedAt?: true
+  readingGapDays?: true
   pincode?: true
   syncedAt?: true
   operationDate?: true
@@ -111,6 +123,8 @@ export type MachineTelemetryMaxAggregateInputType = {
   longitude?: true
   hmr?: true
   dailyOperationHrs?: true
+  lastReportedAt?: true
+  readingGapDays?: true
   pincode?: true
   syncedAt?: true
   operationDate?: true
@@ -123,6 +137,8 @@ export type MachineTelemetryCountAggregateInputType = {
   longitude?: true
   hmr?: true
   dailyOperationHrs?: true
+  lastReportedAt?: true
+  readingGapDays?: true
   pincode?: true
   syncedAt?: true
   operationDate?: true
@@ -222,6 +238,8 @@ export type MachineTelemetryGroupByOutputType = {
   longitude: runtime.Decimal
   hmr: runtime.Decimal
   dailyOperationHrs: runtime.Decimal | null
+  lastReportedAt: Date | null
+  readingGapDays: number | null
   pincode: string | null
   syncedAt: Date
   operationDate: string | null
@@ -257,6 +275,8 @@ export type MachineTelemetryWhereInput = {
   longitude?: Prisma.DecimalFilter<"MachineTelemetry"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: Prisma.DecimalFilter<"MachineTelemetry"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: Prisma.DecimalNullableFilter<"MachineTelemetry"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Prisma.DateTimeNullableFilter<"MachineTelemetry"> | Date | string | null
+  readingGapDays?: Prisma.IntNullableFilter<"MachineTelemetry"> | number | null
   pincode?: Prisma.StringNullableFilter<"MachineTelemetry"> | string | null
   syncedAt?: Prisma.DateTimeFilter<"MachineTelemetry"> | Date | string
   operationDate?: Prisma.StringNullableFilter<"MachineTelemetry"> | string | null
@@ -270,6 +290,8 @@ export type MachineTelemetryOrderByWithRelationInput = {
   longitude?: Prisma.SortOrder
   hmr?: Prisma.SortOrder
   dailyOperationHrs?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastReportedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  readingGapDays?: Prisma.SortOrderInput | Prisma.SortOrder
   pincode?: Prisma.SortOrderInput | Prisma.SortOrder
   syncedAt?: Prisma.SortOrder
   operationDate?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -286,6 +308,8 @@ export type MachineTelemetryWhereUniqueInput = Prisma.AtLeast<{
   longitude?: Prisma.DecimalFilter<"MachineTelemetry"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: Prisma.DecimalFilter<"MachineTelemetry"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: Prisma.DecimalNullableFilter<"MachineTelemetry"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Prisma.DateTimeNullableFilter<"MachineTelemetry"> | Date | string | null
+  readingGapDays?: Prisma.IntNullableFilter<"MachineTelemetry"> | number | null
   pincode?: Prisma.StringNullableFilter<"MachineTelemetry"> | string | null
   syncedAt?: Prisma.DateTimeFilter<"MachineTelemetry"> | Date | string
   operationDate?: Prisma.StringNullableFilter<"MachineTelemetry"> | string | null
@@ -299,6 +323,8 @@ export type MachineTelemetryOrderByWithAggregationInput = {
   longitude?: Prisma.SortOrder
   hmr?: Prisma.SortOrder
   dailyOperationHrs?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastReportedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  readingGapDays?: Prisma.SortOrderInput | Prisma.SortOrder
   pincode?: Prisma.SortOrderInput | Prisma.SortOrder
   syncedAt?: Prisma.SortOrder
   operationDate?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -319,6 +345,8 @@ export type MachineTelemetryScalarWhereWithAggregatesInput = {
   longitude?: Prisma.DecimalWithAggregatesFilter<"MachineTelemetry"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: Prisma.DecimalWithAggregatesFilter<"MachineTelemetry"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: Prisma.DecimalNullableWithAggregatesFilter<"MachineTelemetry"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"MachineTelemetry"> | Date | string | null
+  readingGapDays?: Prisma.IntNullableWithAggregatesFilter<"MachineTelemetry"> | number | null
   pincode?: Prisma.StringNullableWithAggregatesFilter<"MachineTelemetry"> | string | null
   syncedAt?: Prisma.DateTimeWithAggregatesFilter<"MachineTelemetry"> | Date | string
   operationDate?: Prisma.StringNullableWithAggregatesFilter<"MachineTelemetry"> | string | null
@@ -330,6 +358,8 @@ export type MachineTelemetryCreateInput = {
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Date | string | null
+  readingGapDays?: number | null
   pincode?: string | null
   syncedAt: Date | string
   operationDate?: string | null
@@ -343,6 +373,8 @@ export type MachineTelemetryUncheckedCreateInput = {
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Date | string | null
+  readingGapDays?: number | null
   pincode?: string | null
   syncedAt: Date | string
   operationDate?: string | null
@@ -354,6 +386,8 @@ export type MachineTelemetryUpdateInput = {
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readingGapDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   operationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -367,6 +401,8 @@ export type MachineTelemetryUncheckedUpdateInput = {
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readingGapDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   operationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -379,6 +415,8 @@ export type MachineTelemetryCreateManyInput = {
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Date | string | null
+  readingGapDays?: number | null
   pincode?: string | null
   syncedAt: Date | string
   operationDate?: string | null
@@ -390,6 +428,8 @@ export type MachineTelemetryUpdateManyMutationInput = {
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readingGapDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   operationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -402,6 +442,8 @@ export type MachineTelemetryUncheckedUpdateManyInput = {
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readingGapDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   operationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -424,6 +466,8 @@ export type MachineTelemetryCountOrderByAggregateInput = {
   longitude?: Prisma.SortOrder
   hmr?: Prisma.SortOrder
   dailyOperationHrs?: Prisma.SortOrder
+  lastReportedAt?: Prisma.SortOrder
+  readingGapDays?: Prisma.SortOrder
   pincode?: Prisma.SortOrder
   syncedAt?: Prisma.SortOrder
   operationDate?: Prisma.SortOrder
@@ -434,6 +478,7 @@ export type MachineTelemetryAvgOrderByAggregateInput = {
   longitude?: Prisma.SortOrder
   hmr?: Prisma.SortOrder
   dailyOperationHrs?: Prisma.SortOrder
+  readingGapDays?: Prisma.SortOrder
 }
 
 export type MachineTelemetryMaxOrderByAggregateInput = {
@@ -443,6 +488,8 @@ export type MachineTelemetryMaxOrderByAggregateInput = {
   longitude?: Prisma.SortOrder
   hmr?: Prisma.SortOrder
   dailyOperationHrs?: Prisma.SortOrder
+  lastReportedAt?: Prisma.SortOrder
+  readingGapDays?: Prisma.SortOrder
   pincode?: Prisma.SortOrder
   syncedAt?: Prisma.SortOrder
   operationDate?: Prisma.SortOrder
@@ -455,6 +502,8 @@ export type MachineTelemetryMinOrderByAggregateInput = {
   longitude?: Prisma.SortOrder
   hmr?: Prisma.SortOrder
   dailyOperationHrs?: Prisma.SortOrder
+  lastReportedAt?: Prisma.SortOrder
+  readingGapDays?: Prisma.SortOrder
   pincode?: Prisma.SortOrder
   syncedAt?: Prisma.SortOrder
   operationDate?: Prisma.SortOrder
@@ -465,6 +514,7 @@ export type MachineTelemetrySumOrderByAggregateInput = {
   longitude?: Prisma.SortOrder
   hmr?: Prisma.SortOrder
   dailyOperationHrs?: Prisma.SortOrder
+  readingGapDays?: Prisma.SortOrder
 }
 
 export type MachineTelemetryCreateNestedManyWithoutMachineInput = {
@@ -515,6 +565,8 @@ export type MachineTelemetryCreateWithoutMachineInput = {
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Date | string | null
+  readingGapDays?: number | null
   pincode?: string | null
   syncedAt: Date | string
   operationDate?: string | null
@@ -526,6 +578,8 @@ export type MachineTelemetryUncheckedCreateWithoutMachineInput = {
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Date | string | null
+  readingGapDays?: number | null
   pincode?: string | null
   syncedAt: Date | string
   operationDate?: string | null
@@ -567,6 +621,8 @@ export type MachineTelemetryScalarWhereInput = {
   longitude?: Prisma.DecimalFilter<"MachineTelemetry"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: Prisma.DecimalFilter<"MachineTelemetry"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: Prisma.DecimalNullableFilter<"MachineTelemetry"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Prisma.DateTimeNullableFilter<"MachineTelemetry"> | Date | string | null
+  readingGapDays?: Prisma.IntNullableFilter<"MachineTelemetry"> | number | null
   pincode?: Prisma.StringNullableFilter<"MachineTelemetry"> | string | null
   syncedAt?: Prisma.DateTimeFilter<"MachineTelemetry"> | Date | string
   operationDate?: Prisma.StringNullableFilter<"MachineTelemetry"> | string | null
@@ -578,6 +634,8 @@ export type MachineTelemetryCreateManyMachineInput = {
   longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Date | string | null
+  readingGapDays?: number | null
   pincode?: string | null
   syncedAt: Date | string
   operationDate?: string | null
@@ -589,6 +647,8 @@ export type MachineTelemetryUpdateWithoutMachineInput = {
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readingGapDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   operationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -600,6 +660,8 @@ export type MachineTelemetryUncheckedUpdateWithoutMachineInput = {
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readingGapDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   operationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -611,6 +673,8 @@ export type MachineTelemetryUncheckedUpdateManyWithoutMachineInput = {
   longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hmr?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dailyOperationHrs?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lastReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readingGapDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   syncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   operationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -625,6 +689,8 @@ export type MachineTelemetrySelect<ExtArgs extends runtime.Types.Extensions.Inte
   longitude?: boolean
   hmr?: boolean
   dailyOperationHrs?: boolean
+  lastReportedAt?: boolean
+  readingGapDays?: boolean
   pincode?: boolean
   syncedAt?: boolean
   operationDate?: boolean
@@ -638,6 +704,8 @@ export type MachineTelemetrySelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   longitude?: boolean
   hmr?: boolean
   dailyOperationHrs?: boolean
+  lastReportedAt?: boolean
+  readingGapDays?: boolean
   pincode?: boolean
   syncedAt?: boolean
   operationDate?: boolean
@@ -651,6 +719,8 @@ export type MachineTelemetrySelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   longitude?: boolean
   hmr?: boolean
   dailyOperationHrs?: boolean
+  lastReportedAt?: boolean
+  readingGapDays?: boolean
   pincode?: boolean
   syncedAt?: boolean
   operationDate?: boolean
@@ -664,12 +734,14 @@ export type MachineTelemetrySelectScalar = {
   longitude?: boolean
   hmr?: boolean
   dailyOperationHrs?: boolean
+  lastReportedAt?: boolean
+  readingGapDays?: boolean
   pincode?: boolean
   syncedAt?: boolean
   operationDate?: boolean
 }
 
-export type MachineTelemetryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "machineSerialNumber" | "latitude" | "longitude" | "hmr" | "dailyOperationHrs" | "pincode" | "syncedAt" | "operationDate", ExtArgs["result"]["machineTelemetry"]>
+export type MachineTelemetryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "machineSerialNumber" | "latitude" | "longitude" | "hmr" | "dailyOperationHrs" | "lastReportedAt" | "readingGapDays" | "pincode" | "syncedAt" | "operationDate", ExtArgs["result"]["machineTelemetry"]>
 export type MachineTelemetryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   machine?: boolean | Prisma.MachineDefaultArgs<ExtArgs>
 }
@@ -692,6 +764,8 @@ export type $MachineTelemetryPayload<ExtArgs extends runtime.Types.Extensions.In
     longitude: runtime.Decimal
     hmr: runtime.Decimal
     dailyOperationHrs: runtime.Decimal | null
+    lastReportedAt: Date | null
+    readingGapDays: number | null
     pincode: string | null
     syncedAt: Date
     operationDate: string | null
@@ -1125,6 +1199,8 @@ export interface MachineTelemetryFieldRefs {
   readonly longitude: Prisma.FieldRef<"MachineTelemetry", 'Decimal'>
   readonly hmr: Prisma.FieldRef<"MachineTelemetry", 'Decimal'>
   readonly dailyOperationHrs: Prisma.FieldRef<"MachineTelemetry", 'Decimal'>
+  readonly lastReportedAt: Prisma.FieldRef<"MachineTelemetry", 'DateTime'>
+  readonly readingGapDays: Prisma.FieldRef<"MachineTelemetry", 'Int'>
   readonly pincode: Prisma.FieldRef<"MachineTelemetry", 'String'>
   readonly syncedAt: Prisma.FieldRef<"MachineTelemetry", 'DateTime'>
   readonly operationDate: Prisma.FieldRef<"MachineTelemetry", 'String'>

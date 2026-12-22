@@ -27,10 +27,11 @@ import {
 } from "./consiteMachineInfo.service";
 import {
   computeDailyOperationHrs,
-  getPreviousHmrMap,
+  getPreviousReadingMap,
 } from "./utils/dailyOperation";
 import { resolvePincodeFromBoundary } from "./utils/pincodeResolver";
 import { hasValidCoordinates } from "./utils/coordinates";
+import { parseConSiteOperationDate } from "./utils/reportedDate";
 
 const DB_WRITE_BATCH_SIZE = 500;
 
@@ -40,8 +41,10 @@ type TelemetryRow = {
   longitude: number;
   hmr: number;
   dailyOperationHrs: number | null;
+  readingGapDays: number | null;
   pincode: string | null;
   operationDate: string | null;
+  lastReportedAt: Date;
   syncedAt: Date;
 };
 
@@ -63,12 +66,15 @@ export type SyncSummary = {
 
 // ── Mapping (pure) ───────────────────────────────────────────────────────────
 //
-// dailyOperationHrs and pincode aren't known yet at this stage —
-// dailyOperationHrs depends on each machine's previous reading (one
+// dailyOperationHrs, readingGapDays, and pincode aren't known yet at this
+// stage — the first two depend on each machine's previous reading (one
 // batched query after every record has been mapped), and pincode is
 // resolved via point-in-polygon just after. See enrichRows below.
 
-type RawTelemetryRow = Omit<TelemetryRow, "dailyOperationHrs" | "pincode">;
+type RawTelemetryRow = Omit<
+  TelemetryRow,
+  "dailyOperationHrs" | "readingGapDays" | "pincode"
+>;
 
 function mapConSiteRecordToTelemetryRow(
   record: ConSiteMachineRecord,
@@ -76,16 +82,26 @@ function mapConSiteRecordToTelemetryRow(
 ): RawTelemetryRow | null {
   if (!record.pin) return null;
 
+  // operationDate: stored as-is, not parsed — see the operationDate
+  // comment on the MachineTelemetry model for why. ConSite doesn't
+  // guarantee every record has one, so an empty value is stored as null
+  // rather than an empty string.
+  const operationDate = record.operationTmDate || null;
+
+  // lastReportedAt: ALWAYS resolved (never left null) — falls back to
+  // this run's syncedAt only when operationDate is missing or in an
+  // unrecognized format. Feeds dailyOperationHrs' gap/plausibility check
+  // in enrichRows below; see utils/dailyOperation.ts and
+  // utils/reportedDate.ts.
+  const lastReportedAt = parseConSiteOperationDate(operationDate) ?? syncedAt;
+
   return {
     machineSerialNumber: record.pin,
     latitude: Number(record.lat),
     longitude: Number(record.lon),
     hmr: Number(record.operationTm) || 0,
-    // Stored as-is, not parsed — see the operationDate comment on the
-    // MachineTelemetry model for why. ConSite doesn't guarantee every
-    // record has one, so an empty value is stored as null rather than
-    // an empty string.
-    operationDate: record.operationTmDate || null,
+    operationDate,
+    lastReportedAt,
     syncedAt,
   };
 }
@@ -101,18 +117,24 @@ function mapConSiteRecordToTelemetryRow(
 // same per-row map as the dailyOperationHrs diff.
 
 async function enrichRows(rows: RawTelemetryRow[]): Promise<TelemetryRow[]> {
-  const previousHmrBySerial = await getPreviousHmrMap(
+  const previousReadingBySerial = await getPreviousReadingMap(
     rows.map((row) => row.machineSerialNumber),
   );
 
-  return rows.map((row) => ({
-    ...row,
-    dailyOperationHrs: computeDailyOperationHrs(
+  return rows.map((row) => {
+    const { dailyOperationHrs, readingGapDays } = computeDailyOperationHrs(
       row.hmr,
-      previousHmrBySerial.get(row.machineSerialNumber) ?? null,
-    ),
-    pincode: resolvePincodeFromBoundary(row.latitude, row.longitude),
-  }));
+      row.lastReportedAt,
+      previousReadingBySerial.get(row.machineSerialNumber) ?? null,
+    );
+
+    return {
+      ...row,
+      dailyOperationHrs,
+      readingGapDays,
+      pincode: resolvePincodeFromBoundary(row.latitude, row.longitude),
+    };
+  });
 }
 
 // ── Machine existence + classification ──────────────────────────────────────

@@ -2671,6 +2671,8 @@ model MachineTelemetry {
   longitude            Decimal
   hmr                 Decimal  @default(0)
   dailyOperationHrs   Decimal?
+  lastReportedAt      DateTime?
+  readingGapDays      Int?
 
   // Resolved via point-in-polygon against the "All India Pincode Boundary
   // GeoJSON" dataset (AIKosh / data.gov.in, Open Government License,
