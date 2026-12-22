@@ -13,6 +13,11 @@ import {
 	HOLD_CLAIM_STATUSES,
 	MEDICAL_ACTIONS,
 } from "./mediclaim.constants";
+import {
+	assertTmAgeWithin,
+	isTmGrade,
+	parseDateOfBirth,
+} from "./mediclaim.ageLimit";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // mediclaim.profile.ts
@@ -56,6 +61,11 @@ export interface StoredProfile {
 	alternateEmail?: string | null;
 	spouseMobile?: string | null;
 	spouseEmail?: string | null;
+	/** YYYY-MM-DD. Required for TM grades, optional for others. */
+	dateOfBirth?: string | null;
+	/** Set by the retiree in the profile (replaces the HR list's spouse flag). */
+	spouseCovered?: boolean;
+	spouseName?: string | null;
 	/** Set when the retiree saves a complete profile (ISO). */
 	completedAt?: string | null;
 	updatedAt?: string | null;
@@ -71,6 +81,8 @@ export interface RetireeProfileView {
 	spouseCovered: boolean;
 	spouseName: string | null;
 	financialYear: number | null;
+	grade: string | null;
+	dateOfBirth: string;
 	alternateMobile: string;
 	residentialAddress: string;
 	alternateEmail: string;
@@ -90,6 +102,9 @@ export type ProfileInput = {
 	alternateEmail?: unknown;
 	spouseMobile?: unknown;
 	spouseEmail?: unknown;
+	dateOfBirth?: unknown;
+	spouseCovered?: unknown;
+	spouseName?: unknown;
 };
 
 type ProfileHolder = {
@@ -104,6 +119,9 @@ type ProfileHolder = {
 	spouseCovered: boolean;
 	spouseName: string | null;
 	financialYear: number | null;
+	grade: string | null;
+	/** Date the retiree was initiated (age is measured on it); null when unknown. */
+	initiatedAt: Date | null;
 };
 
 // ── meta helpers ─────────────────────────────────────────────────────────────
@@ -123,6 +141,9 @@ export function readStoredProfile(meta: unknown): StoredProfile {
 		alternateEmail: text("alternateEmail"),
 		spouseMobile: text("spouseMobile"),
 		spouseEmail: text("spouseEmail"),
+		dateOfBirth: text("dateOfBirth"),
+		spouseCovered: profile.spouseCovered === true,
+		spouseName: text("spouseName"),
 		completedAt: text("completedAt"),
 		updatedAt: text("updatedAt"),
 	};
@@ -140,7 +161,9 @@ function missingFields(profile: StoredProfile, holder: ProfileHolder): string[] 
 	if (!profile.alternateMobile) missing.push("Alternate mobile number");
 	if (!profile.residentialAddress) missing.push("Residential address");
 	if (!profile.alternateEmail) missing.push("Alternate email address");
-	if (holder.spouseCovered) {
+	if (isTmGrade(holder.grade) && !profile.dateOfBirth) missing.push("Date of birth");
+	if (profile.spouseCovered) {
+		if (!profile.spouseName) missing.push("Spouse name");
 		if (!profile.spouseMobile) missing.push("Spouse mobile number");
 		if (!profile.spouseEmail) missing.push("Spouse email address");
 	}
@@ -153,7 +176,7 @@ function missingFields(profile: StoredProfile, holder: ProfileHolder): string[] 
  */
 export function validateProfileInput(
 	input: ProfileInput,
-	holder: { mobile: string | null; email: string | null; spouseCovered: boolean },
+	holder: { mobile: string | null; email: string | null; grade: string | null },
 ): StoredProfile {
 	const errors: Record<string, string> = {};
 
@@ -186,11 +209,17 @@ export function validateProfileInput(
 		errors.alternateEmail = "The alternate email must be different from your email.";
 	}
 
+	const spouseCovered =
+		input.spouseCovered === true || input.spouseCovered === "true" || input.spouseCovered === "YES";
+	const spouseName = String(input.spouseName ?? "").replace(/\s+/g, " ").trim() || null;
+	if (spouseCovered && !spouseName) {
+		errors.spouseName = "Spouse name is required (your spouse is covered).";
+	}
 	let spouseMobile: string | null = null;
 	let spouseEmail: string | null = null;
 	const spouseMobileText = String(input.spouseMobile ?? "").trim();
 	const spouseEmailText = normalizeEmail(input.spouseEmail);
-	if (holder.spouseCovered || spouseMobileText) {
+	if (spouseCovered || spouseMobileText) {
 		spouseMobile = normalizeMobile(spouseMobileText);
 		if (!spouseMobileText) {
 			errors.spouseMobile = "Spouse mobile number is required (your spouse is covered).";
@@ -198,7 +227,7 @@ export function validateProfileInput(
 			errors.spouseMobile = "Enter a valid 10-digit mobile number starting with 6-9.";
 		}
 	}
-	if (holder.spouseCovered || spouseEmailText) {
+	if (spouseCovered || spouseEmailText) {
 		if (!spouseEmailText) {
 			errors.spouseEmail = "Spouse email address is required (your spouse is covered).";
 		} else if (!EMAIL_PATTERN.test(spouseEmailText) || spouseEmailText.length > 254) {
@@ -206,6 +235,21 @@ export function validateProfileInput(
 		} else {
 			spouseEmail = spouseEmailText;
 		}
+	}
+
+	const dateOfBirthText = String(input.dateOfBirth ?? "").trim();
+	const parsedDob = parseDateOfBirth(dateOfBirthText);
+	let dateOfBirth: string | null = null;
+	if (!dateOfBirthText) {
+		if (isTmGrade(holder.grade)) {
+			errors.dateOfBirth = "Date of birth is required for TM grade retirees.";
+		}
+	} else if (!parsedDob) {
+		errors.dateOfBirth = "Enter a valid date of birth.";
+	} else if (parsedDob.getTime() > Date.now()) {
+		errors.dateOfBirth = "Date of birth can't be in the future.";
+	} else {
+		dateOfBirth = dateOfBirthText;
 	}
 
 	if (Object.keys(errors).length) {
@@ -226,8 +270,11 @@ export function validateProfileInput(
 		alternateMobile,
 		residentialAddress,
 		alternateEmail,
+		spouseCovered,
+		spouseName: spouseCovered ? spouseName : null,
 		spouseMobile,
 		spouseEmail,
+		dateOfBirth,
 		completedAt: now,
 		updatedAt: now,
 	};
@@ -246,6 +293,8 @@ async function holderForClaim(tx: Tx, claimId: string): Promise<ProfileHolder> {
 			ticketNumber: true,
 			email: true,
 			mobile: true,
+			grade: true,
+			created_at: true,
 			spouseName: true,
 			enrollment: {
 				select: {
@@ -259,6 +308,7 @@ async function holderForClaim(tx: Tx, claimId: string): Promise<ProfileHolder> {
 					spouseCovered: true,
 					spouseName: true,
 					financialYear: true,
+					grade: true,
 				},
 			},
 		},
@@ -276,9 +326,11 @@ async function holderForClaim(tx: Tx, claimId: string): Promise<ProfileHolder> {
 			ticketNumber: e.ticketNumber,
 			email: e.email ?? claim.email,
 			mobile: e.mobile ?? claim.mobile,
-			spouseCovered: e.spouseCovered,
-			spouseName: e.spouseName,
+			spouseCovered: readStoredProfile(e.meta).spouseCovered === true,
+			spouseName: readStoredProfile(e.meta).spouseName ?? null,
 			financialYear: e.financialYear,
+			grade: e.grade,
+			initiatedAt: await initiationDate(tx, e.id),
 		};
 	}
 	return {
@@ -290,11 +342,23 @@ async function holderForClaim(tx: Tx, claimId: string): Promise<ProfileHolder> {
 		ticketNumber: claim.ticketNumber,
 		email: claim.email,
 		mobile: claim.mobile,
-		// No list entry: the spouse premium isn't known, so spouse details are optional.
-		spouseCovered: false,
-		spouseName: claim.spouseName,
+		// No enrolment: the retiree's own profile holds the spouse details.
+		spouseCovered: readStoredProfile(claim.meta).spouseCovered === true,
+		spouseName: readStoredProfile(claim.meta).spouseName ?? claim.spouseName,
 		financialYear: null,
+		grade: claim.grade,
+		initiatedAt: claim.created_at ?? null,
 	};
+}
+
+/** Initiation date of a retiree: the first claim made from their enrolment. */
+async function initiationDate(tx: Tx, enrollmentId: string): Promise<Date | null> {
+	const first = await tx.medicalClaim.findFirst({
+		where: { enrollmentId },
+		orderBy: { created_at: "asc" },
+		select: { created_at: true },
+	});
+	return first?.created_at ?? null;
 }
 
 type GuestIdentity = { id: string; mobile: string | null; email: string | null };
@@ -335,9 +399,11 @@ async function holderForGuest(guest: GuestIdentity): Promise<ProfileHolder> {
 			ticketNumber: enrollment.ticketNumber,
 			email: enrollment.email ?? guest.email,
 			mobile: guest.mobile ?? enrollment.mobile,
-			spouseCovered: enrollment.spouseCovered,
-			spouseName: enrollment.spouseName,
+			spouseCovered: readStoredProfile(enrollment.meta).spouseCovered === true,
+			spouseName: readStoredProfile(enrollment.meta).spouseName ?? null,
 			financialYear: enrollment.financialYear,
+			grade: enrollment.grade,
+			initiatedAt: await initiationDate(prisma, enrollment.id),
 		};
 	}
 	const latest = await latestGuestClaim(guest);
@@ -379,9 +445,11 @@ async function toView(holder: ProfileHolder): Promise<RetireeProfileView> {
 		ticketNumber: holder.ticketNumber,
 		email: holder.email,
 		mobile: holder.mobile,
-		spouseCovered: holder.spouseCovered,
-		spouseName: holder.spouseName,
+		spouseCovered: shown.spouseCovered === true,
+		spouseName: shown.spouseName ?? null,
 		financialYear: holder.financialYear,
+		grade: holder.grade,
+		dateOfBirth: shown.dateOfBirth ?? "",
 		alternateMobile: shown.alternateMobile ?? "",
 		residentialAddress: shown.residentialAddress ?? "",
 		alternateEmail: shown.alternateEmail ?? "",
@@ -392,6 +460,49 @@ async function toView(holder: ProfileHolder): Promise<RetireeProfileView> {
 		missing: isComplete ? [] : missingFields(stored, holder),
 		prefilledFromEarlierYear: Boolean(prefill),
 	};
+}
+
+/** TM grades: age on the initiation date must be within the limit. Runs when the date of birth is saved. */
+function assertHolderAge(holder: ProfileHolder, profile: StoredProfile): void {
+	const dob = profile.dateOfBirth ? parseDateOfBirth(profile.dateOfBirth) : null;
+	if (!dob) return;
+	assertTmAgeWithin(holder.grade, dob, holder.initiatedAt ?? new Date());
+}
+
+/**
+ * Initiation gate for TM grades. A date of birth already on record (this year's
+ * profile, or an earlier year's for the same ticket number) is checked on the
+ * initiation date. Without one, the check runs when the retiree saves their DOB.
+ */
+export async function assertInitiationAgeAllowed(enrollment: {
+	id: string;
+	workspaceId: string;
+	ticketNumber: string;
+	grade: string | null;
+	meta: unknown;
+}): Promise<void> {
+	if (!isTmGrade(enrollment.grade)) return;
+	let dobText = readStoredProfile(enrollment.meta).dateOfBirth ?? null;
+	if (!dobText) {
+		const earlier = await earlierProfile({
+			kind: "enrollment",
+			id: enrollment.id,
+			meta: enrollment.meta,
+			workspaceId: enrollment.workspaceId,
+			employeeName: null,
+			ticketNumber: enrollment.ticketNumber,
+			email: null,
+			mobile: null,
+			spouseCovered: false,
+			spouseName: null,
+			financialYear: null,
+			grade: enrollment.grade,
+			initiatedAt: null,
+		});
+		dobText = earlier?.dateOfBirth ?? null;
+	}
+	const dob = dobText ? parseDateOfBirth(dobText) : null;
+	if (dob) assertTmAgeWithin(enrollment.grade, dob, new Date());
 }
 
 async function writeProfile(
@@ -433,6 +544,7 @@ export async function saveProfileForClaim(
 		);
 	}
 	const profile = validateProfileInput(input, holder);
+	assertHolderAge(holder, profile);
 	await prisma.$transaction(async (tx) => {
 		await writeProfile(tx, holder, profile);
 		await tx.activityLog.create({
@@ -486,6 +598,7 @@ export async function saveProfileForGuest(
 ): Promise<RetireeProfileView> {
 	const holder = await holderForGuest(guest);
 	const profile = validateProfileInput(input, holder);
+	assertHolderAge(holder, profile);
 	const latest = await latestGuestClaim(guest);
 	await prisma.$transaction(async (tx) => {
 		await writeProfile(tx, holder, profile);

@@ -1,4 +1,5 @@
 import { Prisma } from "../../prisma/generated/prisma/client";
+import { assertInitiationAgeAllowed } from "./mediclaim.profile";
 import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
 import { sendWorkflowMail } from "@mail/workFlowEmail.services";
@@ -175,16 +176,13 @@ export async function saveEnrollmentRow(params: {
 				...(values.location !== null && { location: values.location }),
 				...(values.email !== null && { email: values.email }),
 				...(values.mobile !== null && { mobile: values.mobile }),
-				...(values.spouseCovered !== null && {
-					spouseCovered: values.spouseCovered,
-				}),
-				...(values.spouseName !== null && { spouseName: values.spouseName }),
+				// Spouse cover and name now come from the retiree's profile (paused here):
+				// ...(values.spouseCovered !== null && { spouseCovered: values.spouseCovered }),
+				// ...(values.spouseName !== null && { spouseName: values.spouseName }),
 				...(values.premiumAmount !== null && {
 					premiumAmount: values.premiumAmount,
 				}),
-				...(values.spousePremiumAmount !== null && {
-					spousePremiumAmount: values.spousePremiumAmount,
-				}),
+				// ...(values.spousePremiumAmount !== null && { spousePremiumAmount: values.spousePremiumAmount }),
 				...(importLogId ? { importLogId } : {}),
 			};
 
@@ -393,11 +391,11 @@ export async function updateEnrollment(
 		}
 		if (patch.grade !== undefined) data.grade = patch.grade?.trim().toUpperCase() || null;
 		if (patch.location !== undefined) data.location = patch.location?.trim() || null;
-		if (patch.spouseCovered !== undefined) data.spouseCovered = patch.spouseCovered;
-		if (patch.spouseName !== undefined) data.spouseName = patch.spouseName?.trim() || null;
+		// Spouse cover, name and premium moved to the retiree profile (paused here):
+		// if (patch.spouseCovered !== undefined) data.spouseCovered = patch.spouseCovered;
+		// if (patch.spouseName !== undefined) data.spouseName = patch.spouseName?.trim() || null;
 		if (patch.premiumAmount !== undefined) data.premiumAmount = patch.premiumAmount;
-		if (patch.spousePremiumAmount !== undefined)
-			data.spousePremiumAmount = patch.spousePremiumAmount;
+		// if (patch.spousePremiumAmount !== undefined) data.spousePremiumAmount = patch.spousePremiumAmount;
 
 		if (patch.grade !== undefined && !data.grade)
 			throw new ApiError(400, "Grade is required");
@@ -825,9 +823,8 @@ async function createClaimForEnrollment(
 			mobile: enrollment.mobile,
 			email: enrollment.email,
 			location: enrollment.location,
-			...(enrollment.spouseCovered && enrollment.spouseName
-				? { spouseName: enrollment.spouseName }
-				: {}),
+			// Spouse name is taken from the retiree's profile now (paused here):
+			// ...(enrollment.spouseCovered && enrollment.spouseName ? { spouseName: enrollment.spouseName } : {}),
 		},
 	});
 
@@ -948,6 +945,9 @@ export async function initiateEnrollment(params: {
 				`Add ${missing.join(" and ")} for this retiree before initiating.`,
 			);
 		}
+
+		// TM age limit: checked on the initiation date when a date of birth is on record.
+		await assertInitiationAgeAllowed(enrollment);
 
 		if (!allowAdditional) {
 			const open = await tx.medicalClaim.findFirst({
