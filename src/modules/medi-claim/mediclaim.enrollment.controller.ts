@@ -29,7 +29,7 @@ import {
 	getCurrentFinancialYear,
 	missingRequiredColumns,
 	parseAmount,
-	parseYesNo,
+	// parseYesNo, (spouse cover paused, see the patch handler)
 	validateEnrollmentRow,
 } from "./mediclaim.enrollment.helper";
 
@@ -212,16 +212,15 @@ export const updateEnrollmentHandler = async (
 		const body = req.body ?? {};
 		const patch: EnrollmentPatch = {};
 
-		for (const key of ["employeeName", "grade", "location", "email", "mobile", "spouseName"] as const) {
+		for (const key of ["employeeName", "grade", "location", "email", "mobile"] as const) {
 			if (body[key] !== undefined) patch[key] = body[key] === null ? (null as never) : String(body[key]);
 		}
-		if (body.spouseCovered !== undefined) {
-			const covered = parseYesNo(body.spouseCovered);
-			if (covered === undefined || covered === null)
-				throw new ApiError(400, "spouseCovered must be true or false");
-			patch.spouseCovered = covered;
-		}
-		for (const key of ["premiumAmount", "spousePremiumAmount"] as const) {
+		// Spouse cover is set in the retiree's profile now (paused here):
+		// if (body.spouseCovered !== undefined) {
+		// 	const covered = parseYesNo(body.spouseCovered);
+		// 	patch.spouseCovered = covered;
+		// }
+		for (const key of ["premiumAmount"] as const) {
 			if (body[key] !== undefined) {
 				const amount = parseAmount(body[key]);
 				if (amount === undefined) throw new ApiError(400, `${key} must be a number`);

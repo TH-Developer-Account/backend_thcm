@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { randomUUID } from "crypto";
 import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
+import { readStoredProfile } from "./mediclaim.profile";
 
 import { resolveWorkspaceId } from "@import-export/export.controller";
 import { notify } from "@notifications/notification.services";
@@ -226,10 +227,18 @@ const resolveListingTab = async (
 /** What the claim form needs from the retiree's enrollment: is the spouse covered, and which year. */
 const loadEnrollmentSummary = async (enrollmentId: string | null) => {
 	if (!enrollmentId) return null;
-	return prisma.medicalInsuranceEnrollment.findUnique({
+	const row = await prisma.medicalInsuranceEnrollment.findUnique({
 		where: { id: enrollmentId },
-		select: { financialYear: true, spouseCovered: true, spouseName: true },
+		select: { financialYear: true, meta: true },
 	});
+	if (!row) return null;
+	// Spouse cover comes from the retiree's profile (the HR list no longer holds it).
+	const profile = readStoredProfile(row.meta);
+	return {
+		financialYear: row.financialYear,
+		spouseCovered: profile.spouseCovered === true,
+		spouseName: profile.spouseName ?? null,
+	};
 };
 
 // POST /medical-claims — staff initiates
@@ -335,7 +344,7 @@ export const initiateMedicalClaim = async (
 				templateData: {
 					employeeName,
 					claimReference: result.created.referenceNumber,
-					spouseCovered: Boolean(enrollment?.spouseCovered),
+					spouseCovered: false,
 					formUrl: `${process.env.FRONTEND_URL}/medical-claim-form/${result.tokenRecord.token}`,
 				},
 			},
@@ -477,9 +486,14 @@ const assertClaimMatchesEnrollment = async (
 	if (enrollmentId) {
 		const enrollment = await tx.medicalInsuranceEnrollment.findUnique({
 			where: { id: enrollmentId },
-			select: { spouseCovered: true },
+			select: { meta: true },
 		});
-		if (enrollment) assertCoverAllowedByEnrollment(claimCover, enrollment.spouseCovered);
+		if (enrollment) {
+			assertCoverAllowedByEnrollment(
+				claimCover,
+				readStoredProfile(enrollment.meta).spouseCovered === true,
+			);
+		}
 	}
 	assertSpectaclePatientsMatchCover(bills, claimCover);
 };
@@ -1680,6 +1694,7 @@ export const getGuestClaimProfile = async (
 			return;
 		}
 		const { enrollment, latest, grade, eligibility } = result;
+		const guestProfile = readStoredProfile(enrollment.meta);
 		res.status(200).json({
 			success: true,
 			data: {
@@ -1690,8 +1705,8 @@ export const getGuestClaimProfile = async (
 				grade,
 				location: latest.location ?? enrollment.location,
 				claimCover:
-					latest.claimCover ?? (enrollment.spouseCovered ? "BOTH" : "SELF"),
-				spouseName: enrollment.spouseName ?? latest.spouseName,
+					latest.claimCover ?? (guestProfile.spouseCovered ? "BOTH" : "SELF"),
+				spouseName: guestProfile.spouseName ?? latest.spouseName,
 				mobile: guest.mobile,
 				email: guest.email ?? latest.email,
 				alreadySettled: eligibility.alreadySettled,
@@ -1785,7 +1800,7 @@ export const createGuestMedicalClaim = async (
 					location: location ?? latest.location ?? enrollment.location,
 					patientName,
 					claimCover,
-					spouseName: spouseName ?? enrollment.spouseName,
+					spouseName: spouseName ?? readStoredProfile(enrollment.meta).spouseName ?? null,
 					medicalAdvanceTaken,
 					...eligibilityColumns(eligibility),
 					declarationAcceptedAt: new Date(),

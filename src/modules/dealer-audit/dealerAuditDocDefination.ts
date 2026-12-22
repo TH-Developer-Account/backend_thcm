@@ -7,6 +7,7 @@ import { LOGO_DATA_URI } from "@vendor-onboarding/vendorOnboardingLogo";
 import {
 	DealerAuditPdfData,
 	DealerAuditPdfItem,
+	DealerAuditPdfSignatory,
 	LOW_SCORE_RATIO,
 } from "./dealerAuditAssembler";
 
@@ -53,6 +54,96 @@ const formatDate = (date: Date | null) =>
 				timeZone: "Asia/Kolkata",
 			})
 		: "-";
+
+const formatDateTime = (date: Date | null) =>
+	date
+		? date.toLocaleString("en-GB", {
+				day: "2-digit",
+				month: "short",
+				year: "numeric",
+				hour: "2-digit",
+				minute: "2-digit",
+				hour12: true,
+				timeZone: "Asia/Kolkata",
+			})
+		: "-";
+
+const STATUS_TEXT: Record<string, string> = {
+	CLOSED: "Closed",
+	APPROVED: "Approved",
+	PENDING_APPROVAL: "Awaiting approval",
+	UNDER_REVIEW: "Under review",
+	IMPROVEMENT_REQUIRED: "Improvement required",
+};
+
+/**
+ * One signature slot. The person's name replaces the line only once they have
+ * finished their part; until then it stays a blank line to sign.
+ */
+const signatureSlot = (
+	label: string,
+	who: DealerAuditPdfSignatory | null,
+): Content => ({
+	stack: [
+		who
+			? {
+					text: who.name,
+					bold: true,
+					italics: true,
+					fontSize: 11,
+					margin: [0, 0, 0, 0],
+				}
+			: { text: "______________________" },
+		who
+			? { text: `Signed on ${formatDateTime(who.at)}`, fontSize: 7 }
+			: { text: " ", fontSize: 7 },
+		{ text: label, margin: [0, 2, 0, 0] },
+	],
+	alignment: "center" as const,
+});
+
+const signatureBlock = (data: DealerAuditPdfData): Content => {
+	const approvers = data.signatories.approvers;
+	const slots: Content[] = [
+		signatureSlot("Dealership (submitted by)", data.signatories.dealer),
+		signatureSlot("Tata Hitachi Reviewer", data.signatories.reviewer),
+		...(approvers.length
+			? approvers.map((a) => signatureSlot("Tata Hitachi Approver", a))
+			: [signatureSlot("Tata Hitachi Approver", null)]),
+	];
+	return {
+		stack: [
+			banner("SIGNATURES"),
+			{ columns: slots, columnGap: 10, margin: [0, 18, 0, 0] },
+		],
+		unbreakable: true,
+		margin: [0, 16, 0, 0],
+	};
+};
+
+const trailTable = (data: DealerAuditPdfData): Content => ({
+	stack: [
+		banner("AUDIT TRAIL"),
+		data.trail.length === 0
+			? { text: "No activity recorded.", margin: [0, 0, 0, 8] }
+			: {
+					table: {
+						headerRows: 1,
+						widths: [100, 110, "*"],
+						body: [
+							[head("Date and time"), head("By"), head("Event")],
+							...data.trail.map((entry) => [
+								{ text: formatDateTime(entry.at) },
+								{ text: entry.actor },
+								{ text: entry.action },
+							]),
+						],
+					},
+					layout: BOXED,
+				},
+	],
+	margin: [0, 16, 0, 0],
+});
 
 const percentOf = (score: number, max: number) =>
 	max > 0 ? `${Math.round((score / max) * 1000) / 10}%` : "-";
@@ -171,7 +262,21 @@ const itemRow = (item: DealerAuditPdfItem): TableCell[] => {
 			alignment: "center",
 			...style,
 		},
-		{ text: item.reviewerRemark ?? "-", ...style },
+		{
+			text: [
+				...(item.dealerRemark
+					? [{ text: `Dealer: ${item.dealerRemark}\n`, italics: true }]
+					: []),
+				{
+					text: item.reviewerRemark
+						? `Reviewer: ${item.reviewerRemark}`
+						: item.dealerRemark
+							? ""
+							: "-",
+				},
+			],
+			...style,
+		},
 	];
 };
 
@@ -234,17 +339,18 @@ export function buildDealerAuditDocDefinition(
 	data: DealerAuditPdfData,
 ): TDocumentDefinitions {
 	const info: [string, string][] = [
+		["Audit number", data.auditNumber ?? "-"],
+		["Status", STATUS_TEXT[data.status] ?? data.status],
 		["Dealership", data.dealerName],
 		["Location", data.location || "-"],
 		["Category", OFFICE_LABELS[data.officeType] ?? data.officeType],
 		["Facility", data.facility || "-"],
 		["Address", data.address || "-"],
-	];
-
-	const signatures = [
-		"Dealership Manager",
-		"Tata Hitachi Branch Official",
-		"Tata Hitachi Assessor",
+		["Period", data.periodLabel],
+		["Due date", formatDate(data.dueAt)],
+		["Submitted on", formatDateTime(data.submittedAt)],
+		["Reviewer", data.reviewerName ?? "-"],
+		["Closed on", formatDate(data.closedAt)],
 	];
 
 	const totals = totalsFor(data);
@@ -352,8 +458,20 @@ export function buildDealerAuditDocDefinition(
 				margin: [0, 0, 0, 12],
 			},
 			{
-				text: `Grade: ${data.grade ?? "-"}`,
-				bold: true,
+				columns: [
+					{
+						text: `Grade: ${data.grade ?? "-"}`,
+						bold: true,
+						fontSize: 12,
+					},
+					{
+						text:
+							data.dealerScoreTotal === null
+								? "Dealer's self-score: not submitted"
+								: `Dealer's self-score: ${data.dealerScoreTotal} / ${data.maxScore}`,
+						alignment: "right" as const,
+					},
+				],
 				margin: [0, 0, 0, 8],
 			},
 			banner(
@@ -378,14 +496,7 @@ export function buildDealerAuditDocDefinition(
 					],
 				},
 				layout: BOXED,
-				margin: [0, 0, 0, 48],
-			},
-			{
-				columns: signatures.map((label) => ({
-					text: `______________________\n${label}`,
-					alignment: "center" as const,
-				})),
-				unbreakable: true,
+				margin: [0, 0, 0, 12],
 			},
 			{
 				stack: [banner("CATEGORY-WISE DETAILS")],
@@ -413,6 +524,8 @@ export function buildDealerAuditDocDefinition(
 				},
 				layout: BOXED,
 			},
+			trailTable(data),
+			signatureBlock(data),
 		],
 		footer: (page: number, pages: number): Content => ({
 			margin: [30, 14, 30, 0],

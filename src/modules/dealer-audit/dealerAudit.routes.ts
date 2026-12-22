@@ -35,6 +35,7 @@ import {
 	getTrackerSummary,
 	getReviewQueueCounts,
 	listZones,
+	getMyAccess,
 	listDealerUsers,
 } from "./dealerAuditRead.service";
 import {
@@ -57,6 +58,7 @@ import {
 	resendReport,
 	reassignReviewer,
 	createReAudit,
+	changeDueDate,
 } from "./dealerAuditWrite.service";
 
 const router = Router();
@@ -74,6 +76,8 @@ const upload = multer({ storage: multer.memoryStorage() });
 router.get("/tracker/summary", requireAuth, asyncHandler(getTrackerSummary));
 // Zone names for the zone filter, and the read-only dealer users listing.
 router.get("/zones", requireAuth, asyncHandler(listZones));
+// Whether the signed-in user is on an approval chain (shows the Approvals screen).
+router.get("/me/access", requireAuth, asyncHandler(getMyAccess));
 router.get("/dealer-users", requireAuth, asyncHandler(listDealerUsers));
 router.get(
 	"/review-queue/counts",
@@ -98,6 +102,12 @@ router.post(
 	requireAuth,
 	authorize(APP_KEY, MODULE_ADMIN, "write"),
 	asyncHandler(createReAudit),
+);
+router.post(
+	"/audits/:id/due-date",
+	requireAuth,
+	authorize(APP_KEY, MODULE_ADMIN, "write"),
+	asyncHandler(changeDueDate),
 );
 router.get("/audits", requireAuth, asyncHandler(listAudits));
 router.get("/audits/:id", requireAuth, asyncHandler(getAudit));

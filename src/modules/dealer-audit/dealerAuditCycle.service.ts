@@ -8,6 +8,8 @@ import {
 	Prisma,
 } from "../../prisma/generated/prisma/client";
 import { readScoreLevels } from "./dealerAuditTemplate.service";
+import { DEALER_AUDIT_CONFIG } from "./dealerAuditConfig";
+import { defaultDueDate, quarterFromCycle } from "./dealerAuditSchedule";
 
 // Dealer Audit instance statuses. The DB column is a plain String (no Prisma
 // enum), so adding a status never needs a migration: add it here only.
@@ -69,7 +71,8 @@ export type LaunchCycleInput = {
 	period_year: number;
 	period_quarter: number | null;
 	period_label: string;
-	due_date: string;
+	/** Optional for a quarterly cycle: defaults to the quarter's last day minus the configured days. */
+	due_date?: string;
 	assignments: { dealer_id: string; reviewer_id: string }[];
 };
 
@@ -176,7 +179,13 @@ export async function launchDealerAuditCycle(
 	input: LaunchCycleInput,
 ) {
 	const { name, periodLabel } = validateShape(input);
-	const dueAt = parseDueDate(input.due_date);
+	const quarter = quarterFromCycle(input.period_year, input.period_quarter);
+	const dueAt = parseDueDate(
+		input.due_date ||
+			(quarter
+				? defaultDueDate(quarter, DEALER_AUDIT_CONFIG.dueDaysBeforeQuarterEnd)
+				: undefined),
+	);
 
 	const template = await prisma.checklistTemplate.findUnique({
 		where: { id: input.template_id },
