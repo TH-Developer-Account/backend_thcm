@@ -40,11 +40,13 @@ import {
 } from "./cpp.constants";
 import {
 	type SlotMap,
+	checklistProblems,
 	completenessProblems,
 	rowsToSlotMap,
 	summaryPlantProblems,
 	assertFound,
 } from "./cpp.helper";
+import { sendCppPlantNotice } from "./cpp.mail";
 import { readStoredPartSummary } from "./cpp.sheet";
 import {
 	CPP_TEMPLATE_TAG,
@@ -491,17 +493,15 @@ type RequestRow = Awaited<ReturnType<typeof loadOwnRequest>>;
 const allProblems = async (request: RequestRow): Promise<string[]> => {
 	const found = await prisma.cppRequest.findUnique({
 		where: { id: request.id },
-		select: {
-			attachments: {
-				where: { type: "partSummary" },
-				select: { parsedData: true },
-			},
-		},
+		select: { attachments: { select: { type: true, parsedData: true } } },
 	});
+	const attachments = found?.attachments ?? [];
+	const summary = attachments.find((item) => item.type === "partSummary");
 	return [
 		...completenessProblems(request),
+		...checklistProblems(request.sections, attachments),
 		...summaryPlantProblems(
-			readStoredPartSummary(found?.attachments[0]?.parsedData),
+			readStoredPartSummary(summary?.parsedData),
 			request.sections,
 		),
 	];
@@ -772,6 +772,8 @@ export const submitCppRequest = async (caller: Caller) => {
 		});
 
 		await notifyFirstStage(started, request.id, appId);
+		// Information only: other applicable plants' heads and the SCM head are told.
+		await sendCppPlantNotice(request.id);
 		return {
 			workflowId: started.workflowId,
 			ruleId: plan.ruleId,

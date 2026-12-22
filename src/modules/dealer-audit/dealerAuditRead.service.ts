@@ -107,7 +107,7 @@ const AUDIT_INCLUDE = {
 			addresses: {
 				orderBy: { isDefault: "desc" as const },
 				take: 1,
-				select: { city: true },
+				select: { city: true, zone: true },
 			},
 		},
 	},
@@ -233,6 +233,9 @@ export function toListItem(audit: Audit, scope: Scope) {
 		dealer_code: audit.businessPartner.vendorCode,
 		dealer_name: audit.businessPartner.bpName,
 		location: audit.businessPartner.addresses[0]?.city ?? null,
+		// Zone of the dealership's default address. Drives reviewer routing and
+		// the zone filter; null until the address has a zone.
+		zone: audit.businessPartner.addresses[0]?.zone ?? null,
 		facility_type: audit.officeType,
 		template_name: audit.template.name,
 		template_version: audit.template.version,
@@ -316,6 +319,13 @@ export async function listAudits(req: Request, res: Response) {
 		periodFilter(req.query),
 	];
 	if (statuses.length) filters.push({ status: { in: statuses } });
+	// Zone of the dealership's default address (exact match, e.g. "West-2").
+	const zone = queryText(req.query.zone);
+	if (zone) {
+		filters.push({
+			businessPartner: { addresses: { some: { zone, isDefault: true } } },
+		});
+	}
 	if (search) {
 		const contains = { contains: search, mode: "insensitive" as const };
 		filters.push({
@@ -871,5 +881,115 @@ export async function getReviewQueueCounts(req: Request, res: Response) {
 				...CLOSED_STATUSES,
 			),
 		},
+	});
+}
+
+/** Zones of each dealership's default address, A to Z. Feeds the zone filter. */
+export async function listZones(_req: Request, res: Response) {
+	const rows = await prisma.businessPartnerAddress.findMany({
+		where: { isDefault: true, zone: { not: null } },
+		distinct: ["zone"],
+		select: { zone: true },
+		orderBy: { zone: "asc" },
+	});
+	res.status(200).json({
+		success: true,
+		data: rows
+			.map((row) => row.zone)
+			.filter((zone): zone is string => !!zone),
+	});
+}
+
+/**
+ * Dealer users by dealership and office type. Read-only. Visible to every internal
+ * role; dealers get 403. One group per dealership and office type, with its zone.
+ */
+export async function listDealerUsers(req: Request, res: Response) {
+	const scope = await resolveScope(req);
+	if (scope.kind === "DEALER") {
+		throw new ApiError(403, "Dealer users are not available to dealers");
+	}
+
+	const users = await prisma.user.findMany({
+		where: {
+			userType: "DEALER",
+			businessPartnerId: { not: null },
+			is_active: true,
+		},
+		select: {
+			id: true,
+			first_name: true,
+			last_name: true,
+			email: true,
+			phone_number: true,
+			businessPartnerId: true,
+			businessPartner: {
+				select: {
+					bpName: true,
+					vendorCode: true,
+					officeType: true,
+					addresses: {
+						orderBy: { isDefault: "desc" as const },
+						take: 1,
+						select: { zone: true },
+					},
+				},
+			},
+		},
+		orderBy: [{ first_name: "asc" }],
+	});
+
+	type DealerUserRow = {
+		id: string;
+		name: string;
+		email: string | null;
+		phone: string | null;
+	};
+	type DealerGroup = {
+		business_partner_id: string;
+		dealer_name: string;
+		dealer_code: string | null;
+		zone: string | null;
+		office_type: string | null;
+		users: DealerUserRow[];
+	};
+
+	const groups = new Map<string, DealerGroup>();
+	for (const user of users) {
+		const bp = user.businessPartner;
+		const bpId = user.businessPartnerId;
+		if (!bp || !bpId) continue;
+		const officeType = bp.officeType ?? null;
+		const key = `${bpId}|${officeType ?? ""}`;
+		let group = groups.get(key);
+		if (!group) {
+			group = {
+				business_partner_id: bpId,
+				dealer_name: bp.bpName ?? "",
+				dealer_code: bp.vendorCode ?? null,
+				zone: bp.addresses[0]?.zone ?? null,
+				office_type: officeType,
+				users: [],
+			};
+			groups.set(key, group);
+		}
+		group.users.push({
+			id: user.id,
+			name:
+				[user.first_name, user.last_name].filter(Boolean).join(" ") ||
+				user.email ||
+				"—",
+			email: user.email,
+			phone: user.phone_number,
+		});
+	}
+
+	res.status(200).json({
+		success: true,
+		data: [...groups.values()].sort(
+			(a, b) =>
+				a.dealer_name.localeCompare(b.dealer_name) ||
+				(a.office_type ?? "").localeCompare(b.office_type ?? ""),
+		),
 	});
 }

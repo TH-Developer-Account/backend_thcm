@@ -25,7 +25,14 @@ import {
 } from "@kernel/workflow/workflowSubject.helper";
 
 import {
-	CPP_ATTACHMENT_TYPES,
+	CPP_DOC_BUCKETS,
+	CPP_DOC_LABEL_MAX,
+	docBucketOf,
+	CPP_MAX_DOCS_PER_BUCKET,
+	CPP_UPLOAD_SLOTS,
+	DOCUMENT_RULE,
+	MAIL_RULE,
+	type CppDocBucket,
 	CPP_EDITABLE_STATUSES,
 	CPP_FILE_RULES,
 	CPP_LOG_SUBJECT,
@@ -71,6 +78,7 @@ import {
 	toCppDetail,
 	toCppListItem,
 } from "./cpp.helper";
+import { reportAccessOf, stageObserversByStage } from "./cpp.access";
 import { CPP_CHAINS, chainProblems, roleUsage } from "./cpp.rules";
 import { buildPartSummaryBuffer, parsePartSummary } from "./cpp.sheet";
 import {
@@ -259,13 +267,33 @@ export const getCppRequestById = async (req: Request, res: Response) => {
 		CPP_SUBJECT_TYPE,
 		id,
 	);
-	res.status(200).json({ success: true, data: { ...detail, activeWorkflow } });
+	const stageObservers = activeWorkflow
+		? await stageObserversByStage(workspaceId, activeWorkflow.stages)
+		: {};
+	res.status(200).json({
+		success: true,
+		data: { ...detail, activeWorkflow, stageObservers },
+	});
 };
 
 /**
  * Requests where I am an approver: "pendingOnMe" = my approval is waiting on a stage that is
  * running now; "approvedByMe" = I have approved. Same rule as the medical claim listing.
  */
+/** Every request I am (or was) an approver on, whatever its state; for the Reports tab. */
+const everApprovalSubjectIds = async (userId: string): Promise<string[]> => {
+	const approvals = await prisma.approval.findMany({
+		where: {
+			approverId: userId,
+			stage: { workflow: { subjectType: CPP_SUBJECT_TYPE } },
+		},
+		select: {
+			stage: { select: { workflow: { select: { subjectId: true } } } },
+		},
+	});
+	return [...new Set(approvals.map((a) => a.stage.workflow.subjectId))];
+};
+
 const approvalSubjectIds = async (
 	userId: string,
 	tab: "pendingOnMe" | "approvedByMe",
@@ -295,8 +323,24 @@ export const listCppRequests = async (req: Request, res: Response) => {
 	const params = parseCppListingParams(req.query);
 	const approvalIds = isCppApprovalTab(params.tab)
 		? await approvalSubjectIds(userId, params.tab)
-		: [];
-	const where = buildCppWhere(workspaceId, userId, params, approvalIds);
+		: params.tab === "reports"
+			? await everApprovalSubjectIds(userId)
+			: [];
+	const access = await reportAccessOf(req, userId, workspaceId);
+	// Wider than "my requests": only these users get the Reports tab.
+	const canSeeReports =
+		access.admin ||
+		access.observer ||
+		access.priceFeeding ||
+		access.stageObserverIds.length > 0;
+	const reportAccess = params.tab === "reports" ? access : undefined;
+	const where = buildCppWhere(
+		workspaceId,
+		userId,
+		params,
+		approvalIds,
+		reportAccess,
+	);
 
 	const [rows, total] = await Promise.all([
 		prisma.cppRequest.findMany({
@@ -326,6 +370,7 @@ export const listCppRequests = async (req: Request, res: Response) => {
 		total,
 		page_index: params.pageIndex,
 		page_size: params.pageSize,
+		canSeeReports,
 	});
 };
 
@@ -436,19 +481,39 @@ export const uploadCppAttachment = async (req: Request, res: Response) => {
 	const id = idOf(req);
 
 	const type = String(req.body?.type ?? "");
-	if (!(CPP_ATTACHMENT_TYPES as readonly string[]).includes(type))
+	const bucket = (CPP_DOC_BUCKETS as readonly string[]).includes(type)
+		? (type as CppDocBucket)
+		: null;
+	if (!bucket && !(CPP_UPLOAD_SLOTS as readonly string[]).includes(type))
 		throw new ApiError(
 			400,
-			`type must be one of: ${CPP_ATTACHMENT_TYPES.join(", ")}`,
+			`type must be one of: ${[...CPP_UPLOAD_SLOTS, ...CPP_DOC_BUCKETS].join(", ")}`,
 		);
-	const attachmentType = type as CppAttachmentType;
+
+	// Every file in a multi-file bucket carries a label; single slots have none.
+	const label = bucket
+		? String(req.body?.label ?? "")
+				.replace(/\s+/g, " ")
+				.trim()
+		: "";
+	if (bucket && !label) throw new ApiError(400, "Give this file a label");
+	if (label.length > CPP_DOC_LABEL_MAX)
+		throw new ApiError(
+			400,
+			`The label must be ${CPP_DOC_LABEL_MAX} characters or fewer`,
+		);
 
 	const file = req.file;
 	if (!file) throw new ApiError(400, "A file is required");
 	if (file.size > CPP_MAX_FILE_SIZE)
 		throw new ApiError(400, "File is larger than 10 MB");
 
-	const rule = CPP_FILE_RULES[attachmentType];
+	const rule =
+		bucket === "mailCommunication"
+			? MAIL_RULE
+			: bucket
+				? DOCUMENT_RULE
+				: CPP_FILE_RULES[type as CppAttachmentType];
 	const mimeOk = rule.mime.includes(file.mimetype.toLowerCase());
 	const extOk = rule.ext.includes(fileExtension(file.originalname));
 	// Browsers sometimes send application/octet-stream for .xlsx/.csv: accept on extension then.
@@ -461,42 +526,68 @@ export const uploadCppAttachment = async (req: Request, res: Response) => {
 	const existing = await loadOwnedRequest(id, userId, workspaceId);
 	assertEditable(existing.status);
 
+	if (bucket) {
+		const stored = await prisma.cppAttachment.count({
+			where: { requestId: id, type: { startsWith: `${bucket}:` } },
+		});
+		if (stored >= CPP_MAX_DOCS_PER_BUCKET)
+			throw new ApiError(
+				400,
+				`At most ${CPP_MAX_DOCS_PER_BUCKET} files can be added here`,
+			);
+	}
+
 	// The summary sheet is read from the uploaded bytes BEFORE anything is stored, so a
 	// sheet that does not fit is refused with its reason and leaves no file behind.
 	const partSummary =
-		attachmentType === "partSummary" ? parsePartSummary(file.buffer) : null;
-	const parsedData =
-		partSummary === null
+		type === "partSummary" ? parsePartSummary(file.buffer) : null;
+	const parsedData = bucket
+		? ({ label } as Prisma.InputJsonValue)
+		: partSummary === null
 			? Prisma.DbNull
 			: (partSummary as unknown as Prisma.InputJsonValue);
 
-	const s3Key = `cpp/${id}/${attachmentType}/${randomUUID()}-${safeFileName(file.originalname)}`;
+	// Multi-file buckets: each upload is its own row, so the stored type is unique per file.
+	const storedType = bucket ? `${bucket}:${randomUUID()}` : type;
+	const s3Key = `cpp/${id}/${bucket ?? type}/${randomUUID()}-${safeFileName(file.originalname)}`;
 	await uploadToS3(s3Key, file.buffer, file.mimetype);
 
-	const where = { requestId_type: { requestId: id, type: attachmentType } };
-	const previous = await prisma.cppAttachment.findUnique({
-		where,
-		select: { s3Key: true },
-	});
+	const where = { requestId_type: { requestId: id, type: storedType } };
+	const previous = bucket
+		? null
+		: await prisma.cppAttachment.findUnique({
+				where,
+				select: { s3Key: true },
+			});
 
 	const saved = await prisma
 		.$transaction(async (tx) => {
-			const row = await tx.cppAttachment.upsert({
-				where,
-				create: {
-					requestId: id,
-					type: attachmentType,
-					fileName: file.originalname,
-					s3Key,
-					parsedData,
-				},
-				update: {
-					fileName: file.originalname,
-					s3Key,
-					uploadedAt: new Date(),
-					parsedData,
-				},
-			});
+			const row = bucket
+				? await tx.cppAttachment.create({
+						data: {
+							requestId: id,
+							type: storedType,
+							fileName: file.originalname,
+							s3Key,
+							parsedData,
+						},
+					})
+				: await tx.cppAttachment.upsert({
+						where,
+						create: {
+							requestId: id,
+							type: storedType,
+							fileName: file.originalname,
+							s3Key,
+							parsedData,
+						},
+						update: {
+							fileName: file.originalname,
+							s3Key,
+							uploadedAt: new Date(),
+							parsedData,
+						},
+					});
 			await tx.cppRequest.update({
 				where: { id },
 				data: { updated_at: new Date() },
@@ -542,6 +633,46 @@ export const deleteCppAttachment = async (req: Request, res: Response) => {
 	await deleteReportImage(attachment.s3Key).catch(() => undefined);
 
 	res.status(200).json({ success: true, message: "Attachment removed" });
+};
+
+// PATCH /cpp/:id/attachments/:attachmentId — the label of a checklist / other document.
+export const updateCppAttachmentLabel = async (req: Request, res: Response) => {
+	const { userId, workspaceId } = callerOf(req);
+	const id = idOf(req);
+	const attachmentId = req.params.attachmentId as string;
+
+	const label = String(req.body?.label ?? "")
+		.replace(/\s+/g, " ")
+		.trim();
+	if (!label) throw new ApiError(400, "Give this file a label");
+	if (label.length > CPP_DOC_LABEL_MAX)
+		throw new ApiError(
+			400,
+			`The label must be ${CPP_DOC_LABEL_MAX} characters or fewer`,
+		);
+
+	const existing = await loadOwnedRequest(id, userId, workspaceId);
+	assertEditable(existing.status);
+
+	const attachment = await prisma.cppAttachment.findFirst({
+		where: { id: attachmentId, requestId: id },
+		select: { id: true, type: true },
+	});
+	if (!attachment || !docBucketOf(attachment.type))
+		throw new ApiError(404, "Attachment not found");
+
+	await prisma.$transaction(async (tx) => {
+		await tx.cppAttachment.update({
+			where: { id: attachmentId },
+			data: { parsedData: { label } as Prisma.InputJsonValue },
+		});
+		await tx.cppRequest.update({
+			where: { id },
+			data: { updated_at: new Date() },
+		});
+	});
+
+	res.status(200).json({ success: true, data: { id: attachmentId, label } });
 };
 
 /* ================================= approval ================================ */

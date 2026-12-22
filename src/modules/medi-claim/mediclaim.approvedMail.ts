@@ -2,6 +2,7 @@ import { prisma } from "@shared/config/prisma";
 import logger from "@shared/utils/logger";
 import { addMailJob } from "@mail/mail.service";
 import { getOrGeneratePdfUrl } from "@pdf/pdf.services";
+import { isBillRejected } from "./mediclaim.billRules";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // mediclaim.approvedMail.ts
@@ -98,7 +99,15 @@ export async function sendMedicalClaimApprovedMails(
       ticketNumber: true,
       email: true,
       bills: {
-        select: { amount: true, approved: true, approvedClaimAmount: true },
+        select: {
+          amount: true,
+          approved: true,
+          approvedClaimAmount: true,
+          billNo: true,
+          claimHead: true,
+          remarks: true,
+          meta: true,
+        },
       },
     },
   });
@@ -119,12 +128,24 @@ export async function sendMedicalClaimApprovedMails(
   const fileName = `Medical-Claim-${safeFileName(claim.referenceNumber)}.pdf`;
   const attachments = [{ filename: fileName, path: pdfUrl }];
 
+  const rejectedBills = claim.bills.filter((bill) => isBillRejected(bill.meta));
   const approvedTotal = claim.bills.reduce(
     (total, bill) =>
       total +
-      (bill.approved ? Number(bill.approvedClaimAmount ?? bill.amount) : 0),
+      (bill.approved && !isBillRejected(bill.meta)
+        ? Number(bill.approvedClaimAmount ?? bill.amount)
+        : 0),
     0,
   );
+  // Partial rejection: the retiree raises the rejected bills in a fresh claim.
+  const rejectedNote = rejectedBills.length
+    ? ` ${rejectedBills.length} bill${rejectedBills.length === 1 ? " was" : "s were"} rejected (${rejectedBills
+        .map(
+          (bill) =>
+            `${bill.billNo ? `Bill ${bill.billNo}` : String(bill.claimHead)}${bill.remarks ? `: ${bill.remarks}` : ""}`,
+        )
+        .join("; ")}). To claim ${rejectedBills.length === 1 ? "it" : "them"} again, please create a fresh claim from the guest portal.`
+    : "";
 
   const common = {
     claimReference: claim.referenceNumber,
@@ -141,13 +162,12 @@ export async function sendMedicalClaimApprovedMails(
     try {
       await addMailJob({
         to: employeeEmail,
-        subject: `Medical claim ${claim.referenceNumber} approved`,
+        subject: `Medical claim ${claim.referenceNumber} approved for payment`,
         templateName: "medi-claim-approved-pdf",
         templateData: {
           ...common,
           recipientName: claim.employeeName ?? "Sir/Madam",
-          intro:
-            "Your medical reimbursement claim has been approved. The claim record, with your bills, is attached as a PDF.",
+          intro: `Your medical reimbursement claim has been approved for payment. The approved claim, with your bills appended, is attached as a PDF.${rejectedNote}`,
           linkUrl: `${frontend}/guest/login`,
           linkLabel: "View your claims",
         },
@@ -165,7 +185,7 @@ export async function sendMedicalClaimApprovedMails(
     try {
       await addMailJob({
         to: person.email,
-        subject: `Medical claim ${claim.referenceNumber} approved`,
+        subject: `Medical claim ${claim.referenceNumber} approved for payment`,
         templateName: "medi-claim-approved-pdf",
         templateData: {
           ...common,

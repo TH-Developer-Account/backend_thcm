@@ -75,7 +75,8 @@ const notificationMetaResolvers: Record<
 				: claim.employeeName
 					? `Medical claim - ${claim.employeeName}`
 					: "Medical claim",
-			link: `/medical-claims/${subjectId}`,
+			// Matches the frontend route (MedicalRoutes: /medi-claim/:id/view).
+			link: `/medi-claim/${subjectId}/view`,
 		};
 	},
 	DEALER_AUDIT_INSTANCE: async (subjectId) => {

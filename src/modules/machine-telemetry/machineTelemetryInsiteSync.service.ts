@@ -11,16 +11,21 @@
 // accepting it (see utils/coordinates.ts — a missing/non-numeric
 // RuntimeHours must never silently become hmr: 0, since that would both
 // misreport today's reading and poison tomorrow's dailyOperationHrs diff)
-// → attach dailyOperationHrs via one batched previous-reading lookup
-// (RuntimeHours is InSite's real cumulative hour-meter reading, so this is
-// a genuine diff now — not the forced-null placeholder the old C4C path
-// used while hmr was still a hardcoded 0) → resolve pincode → ensure any
-// unknown VIN gets a bare Machine row first (FK safety, same as ConSite) →
-// batch-write into MachineTelemetry → log + return a summary.
+// → attach dailyOperationHrs/readingGapDays via one batched
+// previous-reading lookup (RuntimeHours is InSite's real cumulative
+// hour-meter reading, so this is a genuine diff now — not the
+// forced-null placeholder the old C4C path used while hmr was still a
+// hardcoded 0) → resolve pincode → ensure any unknown VIN gets a bare
+// Machine row first (FK safety, same as ConSite) → batch-write into
+// MachineTelemetry → log + return a summary.
 //
-// operationDate is forced to null for every InSite row — InSite has no
-// field equivalent to ConSite's operationTmDate (a date tied specifically
-// to the hour-meter reading), so there's nothing honest to put there.
+// operationDate is populated from InSite's LastReportedDate (confirmed
+// ISO 8601, e.g. "2026-12-21T09:31:09.000Z") — raw passthrough, same as
+// ConSite's operationTmDate, just a different format/field name.
+// lastReportedAt is derived from that same value (parsed), falling back
+// to this run's syncedAt when it's missing or unparseable — see
+// utils/reportedDate.ts and utils/dailyOperation.ts for why gap math
+// needs a real Date rather than operationDate's raw string.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { prisma } from "@shared/config/prisma";
@@ -31,7 +36,7 @@ import {
 } from "./insiteMachineInfo.service";
 import {
   computeDailyOperationHrs,
-  getPreviousHmrMap,
+  getPreviousReadingMap,
 } from "./utils/dailyOperation";
 import { resolvePincodeFromBoundary } from "./utils/pincodeResolver";
 import {
@@ -39,6 +44,7 @@ import {
   isFiniteNumber,
   toSafeNumber,
 } from "./utils/coordinates";
+import { parseInsiteLastReportedDate } from "./utils/reportedDate";
 
 const DB_WRITE_BATCH_SIZE = 500;
 
@@ -48,8 +54,10 @@ type TelemetryRow = {
   longitude: number;
   hmr: number;
   dailyOperationHrs: number | null;
+  readingGapDays: number | null;
   pincode: string | null;
   operationDate: string | null;
+  lastReportedAt: Date;
   syncedAt: Date;
 };
 
@@ -78,7 +86,10 @@ export type SyncSummary = {
 // 0 or a fake (0, 0) coordinate instead of the rejection it should
 // trigger. See toSafeNumber's comment in utils/coordinates.ts.
 
-type RawTelemetryRow = Omit<TelemetryRow, "dailyOperationHrs" | "pincode">;
+type RawTelemetryRow = Omit<
+  TelemetryRow,
+  "dailyOperationHrs" | "readingGapDays" | "pincode"
+>;
 
 function mapInsiteRecordToTelemetryRow(
   record: InsiteAssetRecord,
@@ -86,31 +97,49 @@ function mapInsiteRecordToTelemetryRow(
 ): RawTelemetryRow | null {
   if (!record.VIN) return null;
 
+  // operationDate: raw passthrough of InSite's own reported date, exactly
+  // as-is — see the MachineTelemetry model comment and header note above.
+  const operationDate = record.LastReportedDate || null;
+
+  // lastReportedAt: ALWAYS resolved (never left null) — falls back to
+  // this run's syncedAt only when operationDate is missing or
+  // unparseable. Feeds dailyOperationHrs' gap/plausibility check in
+  // enrichRows below; see utils/dailyOperation.ts and
+  // utils/reportedDate.ts.
+  const lastReportedAt = parseInsiteLastReportedDate(operationDate) ?? syncedAt;
+
   return {
     machineSerialNumber: record.VIN,
     latitude: toSafeNumber(record.Latitude),
     longitude: toSafeNumber(record.Longitude),
     hmr: toSafeNumber(record.RuntimeHours),
-    operationDate: null, // InSite has no equivalent field — see header note
+    operationDate,
+    lastReportedAt,
     syncedAt,
   };
 }
 
-// ── Row enrichment (dailyOperationHrs + pincode) ────────────────────────────
+// ── Row enrichment (dailyOperationHrs + readingGapDays + pincode) ──────────
 
 async function enrichRows(rows: RawTelemetryRow[]): Promise<TelemetryRow[]> {
-  const previousHmrBySerial = await getPreviousHmrMap(
+  const previousReadingBySerial = await getPreviousReadingMap(
     rows.map((row) => row.machineSerialNumber),
   );
 
-  return rows.map((row) => ({
-    ...row,
-    dailyOperationHrs: computeDailyOperationHrs(
+  return rows.map((row) => {
+    const { dailyOperationHrs, readingGapDays } = computeDailyOperationHrs(
       row.hmr,
-      previousHmrBySerial.get(row.machineSerialNumber) ?? null,
-    ),
-    pincode: resolvePincodeFromBoundary(row.latitude, row.longitude),
-  }));
+      row.lastReportedAt,
+      previousReadingBySerial.get(row.machineSerialNumber) ?? null,
+    );
+
+    return {
+      ...row,
+      dailyOperationHrs,
+      readingGapDays,
+      pincode: resolvePincodeFromBoundary(row.latitude, row.longitude),
+    };
+  });
 }
 
 // ── Machine existence (FK safety) ───────────────────────────────────────────

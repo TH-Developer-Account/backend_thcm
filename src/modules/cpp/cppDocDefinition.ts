@@ -2047,6 +2047,54 @@ export function buildCppDocDefinition(data: CppPdfData): TDocumentDefinitions {
 			buildForm(data),
 			...summarySheet(data),
 			...workflowAndAudit(data),
+			...documentsAnnexure(data),
 		],
 	};
+}
+
+/**
+ * Annexure: every checklist and other document with the label the requester gave it.
+ * Mergeable files (PDF / image) follow this page in the PDF; Word and Excel files are listed
+ * here but not merged, so the reader knows to open them from the request.
+ */
+function documentsAnnexure(d: CppPdfData): Content[] {
+	if (d.documents.length === 0) return [];
+	const hdr = (text: string) =>
+		c(text, {
+			bold: true,
+			fs: 6.6,
+			fill: "#E5E7EB",
+			border: [false, false, false, true],
+		});
+	const body = d.documents.map((doc) => [
+		c(doc.group, { fs: 6.2, border: [false, false, false, true] }),
+		c(doc.label, { fs: 6.2, border: [false, false, false, true] }),
+		c(doc.fileName, { fs: 6.2, border: [false, false, false, true] }),
+		c(
+			doc.merged
+				? "Included after this page"
+				: "Not merged (Word / Excel / mail file): open it from the request",
+			{ fs: 6.2, border: [false, false, false, true] },
+		),
+	]);
+	return [
+		{ text: "", pageBreak: "before" },
+		{
+			text: `Annexure: supporting documents (${d.referenceNumber})`,
+			bold: true,
+			fontSize: 9,
+			margin: [0, 0, 0, 6],
+		},
+		{
+			table: {
+				headerRows: 1,
+				widths: [110, "*", 200, 190],
+				body: [
+					[hdr("Group"), hdr("Label"), hdr("File name"), hdr("In this PDF")],
+					...body,
+				],
+			},
+			layout: "lightHorizontalLines",
+		},
+	];
 }

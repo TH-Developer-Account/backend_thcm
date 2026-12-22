@@ -51,7 +51,7 @@ export function pickLatestGRItemPerMachine(
   return pickLatestPerMachine(
     rows,
     (row) => row.MSNNo,
-    (row) => parseSapDate(row.MaterialDocumentDate),
+    (row) => parseSapDate(row.OrderDate),
   );
 }
 

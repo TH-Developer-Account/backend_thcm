@@ -6,6 +6,7 @@ import ApiError from "@shared/utils/apiError";
 import { downloadFromS3 } from "@shared/utils/aws-s3.services";
 import logger from "@shared/utils/logger";
 
+import { docInfoOf } from "./cpp.helper";
 import {
 	CPP_MAX_PARSE_BYTES,
 	CPP_SUBJECT_TYPE,
@@ -51,7 +52,17 @@ export type { ImpactRow };
 // saved section here, so the view and the export print the same numbers.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const MERGEABLE_EXTENSIONS = new Set([".pdf", ".png", ".jpg", ".jpeg"]);
+// Excel and CSV are rendered as table pages by the attachment merger; mail
+// (.msg / .eml) and Word files are listed in the document annexure only.
+const MERGEABLE_EXTENSIONS = new Set([
+	".pdf",
+	".png",
+	".jpg",
+	".jpeg",
+	".xlsx",
+	".xls",
+	".csv",
+]);
 /** "For more than 5 parts, please use summary sheet" (CPP format), same as the view. */
 export const MAX_FORM_PARTS = 5;
 
@@ -206,6 +217,16 @@ export interface CppPdfData {
 		fileName: string;
 		s3Key: string;
 		uploadedAt: Date;
+		/** The label the requester gave the file (or the old name for legacy files). */
+		label: string;
+		bucket: string | null;
+	}>;
+	/** Every checklist / other document, for the annexure page (merged or not). */
+	documents: Array<{
+		group: string;
+		label: string;
+		fileName: string;
+		merged: boolean;
 	}>;
 	updatedAt: Date;
 	/** Fingerprint of every upload (incl. the purchasing Excel) for the cache key. */
@@ -368,21 +389,13 @@ function perPlantText(
 	return values.map((v) => `${v.name}: ${v.value}`).join("  ");
 }
 
-// Order in which uploaded PDFs/images are appended (purchasingFile is Excel, so
-// it is never merged).
-const ATTACHMENT_ORDER = [
-	"annualisedImpact",
-	"modelImpact",
-	"zbc",
-	"commodityTrend",
-	"ecn",
-	"nesting",
-	"comparativeQuote",
-	"addDeleteList",
-	"oldCost",
-	"clpSpares",
-	"steelApproval",
-];
+// Checklist documents are appended first, then the other documents, each in upload order.
+// Mail communications are appended last, after the checklist and other documents.
+const BUCKET_RANK: Record<string, number> = {
+	checklistDoc: 0,
+	otherDoc: 1,
+	mailCommunication: 2,
+};
 
 /* ---------------------------- workflow → signers --------------------------- */
 
@@ -830,17 +843,52 @@ export async function assembleCppPdfData(id: string): Promise<CppPdfData> {
 					? "CPP"
 					: "");
 
-	const mergeable = request.attachments
+	/* Every uploaded file goes into the annexure and the merged PDF: the
+	   part-pricing files first, then checklist / other / mail uploads. */
+	const slotFiles = request.attachments
+		.filter((a) => slotLabelOf(a.type) !== null)
+		.map((a) => ({
+			...a,
+			info: { bucket: null as string | null, label: slotLabelOf(a.type) },
+		}));
+	const bucketFiles = request.attachments
+		.map((a) => ({ ...a, info: docInfoOf(a.type, a.parsedData) }))
 		.filter(
 			(a) =>
-				a.type !== "purchasingFile" &&
-				a.type !== "partSummary" &&
-				MERGEABLE_EXTENSIONS.has(path.extname(a.s3Key).toLowerCase()),
+				a.info.bucket === "checklistDoc" ||
+				a.info.bucket === "otherDoc" ||
+				a.info.bucket === "mailCommunication",
 		)
 		.sort(
 			(a, b) =>
-				ATTACHMENT_ORDER.indexOf(a.type) - ATTACHMENT_ORDER.indexOf(b.type),
+				(BUCKET_RANK[a.info.bucket ?? ""] ?? 9) -
+				(BUCKET_RANK[b.info.bucket ?? ""] ?? 9),
 		);
+	const documentFiles = [...slotFiles, ...bucketFiles];
+	const isMergeable = (s3Key: string) =>
+		MERGEABLE_EXTENSIONS.has(path.extname(s3Key).toLowerCase());
+	const documents = documentFiles.map((a) => ({
+		group: slotLabelOf(a.type)
+			? "Part pricing"
+			: a.info.bucket === "checklistDoc"
+				? "Mandatory Check List"
+				: a.info.bucket === "mailCommunication"
+					? "Mail communications"
+					: "Other documents",
+		label: a.info.label ?? a.fileName,
+		fileName: a.fileName,
+		merged: isMergeable(a.s3Key),
+	}));
+	const mergeable = documentFiles
+		.filter((a) => isMergeable(a.s3Key))
+		.map((a) => ({
+			type: a.type,
+			fileName: a.fileName,
+			s3Key: a.s3Key,
+			uploadedAt: a.uploadedAt,
+			label: a.info.label ?? a.fileName,
+			bucket: a.info.bucket,
+		}));
 
 	return {
 		referenceNumber: request.referenceNumber,
@@ -955,10 +1003,10 @@ export async function assembleCppPdfData(id: string): Promise<CppPdfData> {
 		cppDate: latest([...buckets.committee, ...altChairman, ...chairman]),
 		mdDate: latest(buckets.managingDirector),
 
-		checklist: CHECKLIST.map((c) => ({
-			label: c.label,
-			value: str(checklistAnswers[c.key]),
-		})),
+		checklist: CHECKLIST.map((c) => {
+			const answer = str(checklistAnswers[c.key]);
+			return { label: c.label, value: answer === "NA" ? "N/A" : answer };
+		}),
 
 		workflowRows,
 		auditTrail,
@@ -966,19 +1014,36 @@ export async function assembleCppPdfData(id: string): Promise<CppPdfData> {
 		parts,
 		partsFileName,
 		attachments: mergeable,
+		documents,
 		updatedAt: request.updated_at,
 		uploadsFingerprint: request.attachments
-			.map((a) => `${a.type}:${a.s3Key}:${a.uploadedAt.toISOString()}`)
+			.map(
+				(a) =>
+					`${a.type}:${a.s3Key}:${a.uploadedAt.toISOString()}:${docInfoOf(a.type, a.parsedData).label ?? ""}`,
+			)
 			.sort()
 			.join("|"),
 		generatedAt: new Date(),
 	};
 }
 
+/** Single-slot part-pricing uploads, with the label they carry in the annexure. */
+function slotLabelOf(type: string): string | null {
+	if (type === "partSummary") return "Part pricing details (summary sheet)";
+	if (type === "purchasingFile") return "Purchasing file (parts)";
+	return null;
+}
+
 /** S3 keys of the uploaded PDFs / images to append after the generated pages. */
 export function getCppAttachmentS3Keys(data: CppPdfData): string[] {
 	return data.attachments.map((a) => a.s3Key);
 }
+
+/**
+ * Bump when the printed layout or the set of merged files changes, so PDFs
+ * rendered earlier under the same fingerprint are regenerated.
+ */
+const PDF_LAYOUT_VERSION = "2";
 
 /**
  * Fingerprint of everything the printed form shows. The registry uses it as a
@@ -992,6 +1057,7 @@ export function computeCppCacheVersion(data: CppPdfData): string {
 			.join(",");
 	const lastAudit = data.auditTrail[data.auditTrail.length - 1];
 	const fingerprint = [
+		PDF_LAYOUT_VERSION,
 		data.updatedAt.toISOString(),
 		data.status,
 		people(data.checkedBy),

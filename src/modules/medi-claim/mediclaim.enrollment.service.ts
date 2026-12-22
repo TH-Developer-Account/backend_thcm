@@ -6,6 +6,7 @@ import { issueAccessToken } from "@shared/services/accessToken.services";
 import type { RawRow } from "@import-export/utils/fileParser";
 import {
 	computeMedicalClaimEligibility,
+	eligibilityColumns,
 	generateMedicalClaimReferenceNumber,
 	getLegacyMediclaimRecord,
 	HOSPITALISATION_ANNUAL_CAP,
@@ -27,6 +28,11 @@ import {
 	type EnrollmentRowValues,
 } from "./mediclaim.enrollment.helper";
 import { APP_KEY } from "./mediclaim.routes";
+import {
+	HOLD_CLAIM_STATUSES,
+	SETTLED_CLAIM_STATUSES,
+	isUnlimitedGrade,
+} from "./mediclaim.constants";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // mediclaim.enrollment.service.ts
@@ -48,8 +54,9 @@ import { APP_KEY } from "./mediclaim.routes";
 
 type Tx = Prisma.TransactionClient;
 
-const SETTLED = ["APPROVED", "CLOSED"];
-const HELD = ["IN_PROGRESS", "CLARIFICATION_REQUESTED"];
+const SETTLED = [...SETTLED_CLAIM_STATUSES];
+// Includes RECOMMENDED_FOR_PAYMENT (approved by the Approver, waiting on TCS).
+const HELD = [...HOLD_CLAIM_STATUSES];
 const OPEN_FOR_LINK = "AWAITING_EX_EMPLOYEE";
 
 const LOCKED_CONTACT_MESSAGE =
@@ -582,6 +589,8 @@ function tabWhere(tab: EnrollmentListTab): Prisma.MedicalInsuranceEnrollmentWher
 
 export type RemainingAmounts = {
 	grade: string;
+	/** MD (and other unlimited grades): no limit; the numbers are not shown. */
+	unlimited?: boolean;
 	annualCap: number;
 	used: number;
 	held: number;
@@ -633,6 +642,7 @@ async function remainingForEnrollments(
 			amount: true,
 			approved: true,
 			approvedClaimAmount: true,
+			meta: true,
 			claim: { select: { enrollmentId: true, status: true } },
 		},
 	});
@@ -655,6 +665,19 @@ async function remainingForEnrollments(
 
 	for (const row of rows) {
 		const grade = gradeOf(row);
+		if (grade && isUnlimitedGrade(grade)) {
+			const t = totals.get(row.id) ?? { sStd: 0, hStd: 0, sHosp: 0, hHosp: 0 };
+			out.set(row.id, {
+				grade,
+				unlimited: true,
+				annualCap: 0,
+				used: round2(t.sStd + t.sHosp),
+				held: round2(t.hStd + t.hHosp),
+				remaining: 0,
+				hospitalisation: null,
+			});
+			continue;
+		}
 		const cap = grade ? capByGrade.get(grade) : null;
 		if (!grade || cap === null || cap === undefined) {
 			out.set(row.id, null);
@@ -829,11 +852,7 @@ async function createClaimForEnrollment(
 		if (eligibility) {
 			await tx.medicalClaim.update({
 				where: { id: created.id },
-				data: {
-					grade,
-					eligibleAmount: eligibility.eligibleAmount,
-					alreadySettled: eligibility.alreadySettled,
-				},
+				data: { grade, ...eligibilityColumns(eligibility) },
 			});
 		}
 	}
@@ -852,18 +871,29 @@ async function createClaimForEnrollment(
 	return { created, tokenRecord };
 }
 
+/**
+ * The "Action Required" email sent on every enrolment initiation: the retiree
+ * completes their profile (mandatory) and then the claim form, from one link.
+ */
 async function sendInitiationEmail(
-	row: { email: string; employeeName: string },
+	row: {
+		email: string;
+		employeeName: string;
+		referenceNumber?: string | null;
+		spouseCovered?: boolean;
+	},
 	token: string,
 	userId: string,
 ) {
 	await sendWorkflowMail(
 		{
 			to: row.email,
-			subject: "Medical Claim — Action Required",
+			subject: "Medical Claim — Action Required: complete your profile and claim",
 			templateName: "medi-claim-initiation",
 			templateData: {
 				employeeName: row.employeeName,
+				claimReference: row.referenceNumber ?? null,
+				spouseCovered: Boolean(row.spouseCovered),
 				formUrl: `${process.env.FRONTEND_URL}/medical-claim-form/${token}`,
 			},
 		},
@@ -927,7 +957,8 @@ export async function initiateEnrollment(params: {
 			if (open) throw new OpenClaimExistsError();
 		}
 
-		return createClaimForEnrollment(tx, enrollment, userId);
+		const created = await createClaimForEnrollment(tx, enrollment, userId);
+		return { ...created, spouseCovered: enrollment.spouseCovered };
 	});
 
 	// Email after commit, like the existing single initiation.
@@ -935,6 +966,8 @@ export async function initiateEnrollment(params: {
 		{
 			email: result.created.email as string,
 			employeeName: result.created.employeeName as string,
+			referenceNumber: result.created.referenceNumber,
+			spouseCovered: result.spouseCovered,
 		},
 		result.tokenRecord.token,
 		userId,

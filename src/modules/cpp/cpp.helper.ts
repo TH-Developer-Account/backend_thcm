@@ -18,6 +18,9 @@ import type { PendingOn } from "@kernel/workflow/workflowSubject.helper";
 import {
 	ASSIGNABLE_ROLES,
 	CPP_APPLICABLE_PLANTS,
+	CPP_LEGACY_LABELS,
+	docBucketOf,
+	type CppDocBucket,
 	CPP_DEFAULT_PAGE_SIZE,
 	CPP_EFFECTS,
 	CPP_IMPACT_PLANTS,
@@ -820,6 +823,30 @@ export function completenessProblems(request: CppRoutingRow): string[] {
  * purchasing group and a tax code, or the TCS text files cannot be exported.
  * Checked at submit so the proposer finds out now, not after approval.
  */
+/**
+ * Mandatory Check List: every item answered, and at least one checklist file when any item
+ * is answered Yes (the per-item file slots are gone; the files now sit in one bucket).
+ */
+export function checklistProblems(
+	sections: unknown,
+	attachments: Array<{ type: string }>,
+): string[] {
+	const checklist = asObject(
+		asObject(sectionDataOf(sections, "other")).checklist,
+	);
+	const answers = MANDATORY_CHECKLIST.map((key) => str(checklist[key]));
+	const problems: string[] = [];
+	if (answers.some((answer) => answer === ""))
+		problems.push("Answer every Mandatory Check List item.");
+	const anyYes = answers.includes("Yes");
+	const hasChecklistDoc = attachments.some(
+		(item) => docBucketOf(item.type) === "checklistDoc",
+	);
+	if (anyYes && !hasChecklistDoc)
+		problems.push("Upload at least one Mandatory Check List document.");
+	return problems;
+}
+
 export function summaryPlantProblems(
 	rows: PartSummaryRow[],
 	sections: unknown,
@@ -895,9 +922,26 @@ export type CppAttachmentWithUrl = RequestRow["attachments"][number] & {
 	url: string | null;
 };
 
+/** Bucket and label of a stored file. Single slots have no bucket; legacy rows get their old name. */
+export const docInfoOf = (
+	storedType: string,
+	parsedData: unknown,
+): { bucket: CppDocBucket | null; label: string | null } => {
+	const bucket = docBucketOf(storedType);
+	if (!bucket) return { bucket: null, label: null };
+	const stored = asObject(parsedData).label;
+	const label =
+		typeof stored === "string" && stored.trim()
+			? stored.trim()
+			: (CPP_LEGACY_LABELS[storedType] ?? null);
+	return { bucket, label };
+};
+
 export const toCppAttachment = (a: CppAttachmentWithUrl) => ({
 	id: a.id,
-	type: a.type,
+	// Legacy single-slot rows keep their old type name; bucket files are "bucket:uuid".
+	type: docBucketOf(a.type) ? (docBucketOf(a.type) as string) : a.type,
+	...docInfoOf(a.type, (a as { parsedData?: unknown }).parsedData),
 	fileName: a.fileName,
 	uploadedAt: a.uploadedAt,
 	url: a.url ?? undefined,
@@ -971,7 +1015,8 @@ export type CppListingTab =
 	| "drafts"
 	| "pendingOnMe"
 	| "approvedByMe"
-	| "all";
+	| "all"
+	| "reports";
 
 const CPP_LISTING_TABS: readonly CppListingTab[] = [
 	"myRequests",
@@ -979,7 +1024,43 @@ const CPP_LISTING_TABS: readonly CppListingTab[] = [
 	"pendingOnMe",
 	"approvedByMe",
 	"all",
+	"reports",
 ];
+
+/**
+ * What the caller may read on the Reports page. Mirrors canViewRequest (cpp.access.ts):
+ * admin and observer see every submitted request; SCM Head and TCS see submitted requests
+ * from price feeding onwards; everyone sees their own requests and the ones they approve.
+ */
+export type CppReportAccess = {
+	admin: boolean;
+	observer: boolean;
+	priceFeeding: boolean;
+	/** Requests a stage observer (MD / Chairman) may read. */
+	stageObserverIds: string[];
+};
+
+const reportVisibility = (
+	userId: string,
+	approvalSubjectIds: string[],
+	access: CppReportAccess,
+): Prisma.CppRequestWhereInput[] => {
+	const clauses: Prisma.CppRequestWhereInput[] = [{ initiatedById: userId }];
+	if (approvalSubjectIds.length)
+		clauses.push({ id: { in: approvalSubjectIds } });
+	if (access.stageObserverIds.length)
+		clauses.push({
+			id: { in: access.stageObserverIds },
+			status: { not: CPP_STATUS.DRAFT },
+		});
+	if (access.admin || access.observer)
+		clauses.push({ status: { not: CPP_STATUS.DRAFT } });
+	else if (access.priceFeeding)
+		clauses.push({
+			status: { in: [CPP_STATUS.PRICE_FEEDING, CPP_STATUS.COMPLETED] },
+		});
+	return clauses;
+};
 
 /** The two tabs that list other people's requests because I am an approver on them. */
 export const isCppApprovalTab = (
@@ -1050,23 +1131,41 @@ export function buildCppWhere(
 	workspaceId: string,
 	userId: string,
 	params: ReturnType<typeof parseCppListingParams>,
-	/** For the approver tabs: ids of the requests I am an approver on. */
+	/** For the approver tabs and Reports: ids of the requests I am an approver on. */
 	approvalSubjectIds: string[] = [],
+	/** For the Reports tab only: what the caller may read (see CppReportAccess). */
+	reportAccess: CppReportAccess = {
+		admin: false,
+		observer: false,
+		priceFeeding: false,
+		stageObserverIds: [],
+	},
 ): Prisma.CppRequestWhereInput {
 	const approvalTab = isCppApprovalTab(params.tab);
+	const reportsTab = params.tab === "reports";
 	// Approver tabs show other people's requests; my own tabs show only mine.
 	// Approver tabs show other people's requests; "all" (admin, checked in
-	// cpp.access.ts) shows the whole workspace; my own tabs show only mine.
+	// cpp.access.ts) shows the whole workspace; Reports is limited by reportVisibility.
 	const where: Prisma.CppRequestWhereInput = approvalTab
 		? { workspaceId, id: { in: approvalSubjectIds } }
-		: params.tab === "all"
+		: params.tab === "all" || reportsTab
 			? { workspaceId }
 			: { workspaceId, initiatedById: userId };
 
 	if (approvalTab) {
 		// A draft has no workflow, so it can never appear here; nothing else to filter.
 	} else if (params.tab === "drafts") where.status = CPP_STATUS.DRAFT;
-	else {
+	else if (reportsTab) {
+		// Access clauses go under AND so the search below can still use OR.
+		where.AND = [
+			{ OR: reportVisibility(userId, approvalSubjectIds, reportAccess) },
+		];
+		const picked = (params.status ?? "")
+			.split(",")
+			.filter((s) => isCppStatus(s));
+		if (picked.length)
+			where.status = picked.length > 1 ? { in: picked } : picked[0];
+	} else {
 		// "My requests" = everything I have actually submitted.
 		const picked = (params.status ?? "")
 			.split(",")

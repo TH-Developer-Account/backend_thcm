@@ -1,13 +1,23 @@
 // Dealer Audit: notifications and the daily deadline job.
 //
-// Rules:
-//   1. Dealer has not submitted by the due date      -> audit closes with 0.
-//   2. Reviewer has not finished by the review date  -> dealer's score is final.
-//      The reviewer is reminded 7, 3 and 1 days before; an audit is never
-//      auto-finalised unless a reminder went out on an earlier day.
-//   3. Dealer has not answered a clarification       -> reviewer's score is final.
-// Review date = end of the audit's fiscal quarter (April start), but never less
-// than 7 days after the dealer submitted.
+// Rules (agreed 2026-12-14):
+//   1. Dealer has not submitted by the quarter's cut-off (23:59:59 IST on the
+//      last day) -> audit closes with score 0, grade Poor. The job runs at
+//      00:05 IST the next day.
+//   2. Reviewer has not finished by the review date -> dealer's score is final.
+//      The review date is the quarter's cut-off, but never less than 7 days
+//      after the dealer submitted.
+//   3. Dealer has not answered a clarification -> reviewer's score is final.
+//
+// Reminders:
+//   - Dealer self-assessment and reviewer review: on the dates from
+//     dealerAuditSchedule (monthly on the 1st, Mondays in the last month,
+//     daily in the last 7 days). At most one reminder per audit per day.
+//   - Clarification: 7, 3 and 1 days before its deadline (unchanged).
+//   - Audits with no recognisable quarter fall back to the 7/3/1 countdown.
+//
+// Scores are whole numbers only. A non-integer total fails that audit's job
+// run and is reported, rather than being saved.
 
 import { prisma } from "@shared/config/prisma";
 import logger from "@shared/utils/logger";
@@ -16,8 +26,23 @@ import { notify } from "@notifications/notification.services";
 import { runBatchJob } from "@shared/jobs/batchRunner";
 import { Prisma } from "../../prisma/generated/prisma/client";
 import { AUDIT_STATUS, AuditStatus } from "./dealerAuditCycle.service";
+import {
+	type AuditQuarter,
+	assertWholeScore,
+	cutOffTimes,
+	indiaDateOf,
+	quarterFromCycle,
+	quarterFromLabel,
+	reminderSchedule,
+	addWorkingDays,
+	workingDaysUntil,
+	gradeFor,
+	resolveGradeBands,
+} from "./dealerAuditSchedule";
 
 const DAY = 86_400_000;
+// Clarifications and quarters without a known window use this countdown.
+// Reminder days are working days before the deadline (weekdays, no holidays).
 const REMIND_DAYS = [7, 3, 1];
 const MIN_REVIEW_DAYS = 7;
 
@@ -27,6 +52,25 @@ const MIN_REVIEW_DAYS = 7;
 
 // Must match the frontend route (DEALER_AUDIT_ROUTES.audits.detail).
 export const auditLink = (auditId: string) => `/audit/dealer/audits/${auditId}`;
+
+// Audit status as shown to people in emails. EXPIRED is the state an audit reaches
+// when it is not submitted by the cut-off (score 0, grade Poor).
+const STATUS_LABELS: Record<string, string> = {
+	DRAFT: "Not started",
+	IN_PROGRESS: "In progress",
+	SUBMITTED: "Submitted",
+	UNDER_REVIEW: "Under review",
+	CLARIFICATION_REQUIRED: "Clarification required",
+	RECTIFICATION_IN_PROGRESS: "Rectification in progress",
+	RESUBMITTED: "Resubmitted",
+	PENDING_APPROVAL: "Awaiting approval",
+	APPROVED: "Approved",
+	IMPROVEMENT_REQUIRED: "Improvement required",
+	CLOSED: "Closed",
+	REJECTED: "Rejected",
+	EXPIRED: "Expired",
+	CANCELLED: "Cancelled",
+};
 
 async function send(
 	auditId: string,
@@ -40,6 +84,8 @@ async function send(
 			select: {
 				workspaceId: true,
 				periodLabel: true,
+				status: true,
+				template: { select: { name: true } },
 				reviewer: { select: { id: true, email: true } },
 				businessPartner: {
 					select: {
@@ -59,7 +105,9 @@ async function send(
 				: audit?.reviewer;
 		if (!audit || !recipient) return;
 
-		const label = `Dealer Audit — ${audit.businessPartner.bpName} (${audit.periodLabel})`;
+		const auditName = audit.template?.name ?? "Dealer Audit";
+		const statusLabel = STATUS_LABELS[audit.status] ?? audit.status;
+		const label = `${auditName} — ${audit.businessPartner.bpName} (${audit.periodLabel})`;
 		const link = auditLink(auditId);
 		await notify({
 			workspaceId: audit.workspaceId,
@@ -79,6 +127,8 @@ async function send(
 					title,
 					message,
 					subjectLabel: label,
+					auditName,
+					statusLabel,
 					dashboardUrl: `${process.env.FRONTEND_URL ?? ""}${link}`,
 				},
 			});
@@ -103,26 +153,16 @@ export const notifyReviewer = (
 // Dates (India time)
 // ─────────────────────────────────────────────
 
-const endOfDayIndia = (year: number, month: number, day: number) =>
-	new Date(Date.UTC(year, month, day, 18, 29, 59));
+const indiaDate = (date: Date) => indiaDateOf(date);
 
-// periodYear is the year the fiscal year starts. Q1 = Apr-Jun.
-function periodEnd(
-	cycle: { periodYear: number; periodQuarter: number | null } | null,
-) {
-	if (!cycle) return null;
-	const quarter = cycle.periodQuarter ?? 4;
-	// Day 0 of the month after the quarter = last day of the quarter.
-	return endOfDayIndia(cycle.periodYear, 3 + quarter * 3, 0);
-}
-
-const indiaDate = (date: Date) =>
-	new Date(date.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
-
-const daysUntil = (date: Date, now: Date) =>
-	Math.round(
-		(Date.parse(indiaDate(date)) - Date.parse(indiaDate(now))) / DAY,
+// Quarter for an audit: from its cycle when it has one, else from its
+// "YYYY-Qn" period label. Null when neither fits the current windows.
+function quarterForAudit(audit: JobAudit): AuditQuarter | null {
+	return (
+		quarterFromCycle(audit.cycle?.periodYear ?? null, audit.cycle?.periodQuarter ?? null) ??
+		quarterFromLabel(audit.periodLabel)
 	);
+}
 
 // ─────────────────────────────────────────────
 // Closing
@@ -160,6 +200,11 @@ async function close(
 				: (response.reviewerScore ?? response.dealerScore ?? 0);
 	}
 
+	// Whole numbers only. Throws, so the batch run reports this audit as failed.
+	assertWholeScore(finalScore);
+
+	const grade = gradeFor(finalScore, audit.template.gradeBands);
+	const gradeBands = resolveGradeBands(audit.template.gradeBands);
 	const action =
 		source === "ZERO" ? "DEALER_AUDIT_EXPIRED" : "DEALER_AUDIT_AUTO_FINALIZED";
 	const now = new Date();
@@ -171,6 +216,7 @@ async function close(
 				status: AUDIT_STATUS.CLOSED,
 				finalScore,
 				maxScore,
+				grade,
 				closedAt: now,
 				clarificationDueAt: null,
 				// escalatedAt marks "dealer's score was taken automatically".
@@ -183,32 +229,31 @@ async function close(
 				action,
 				subjectType: "DEALER_AUDIT_INSTANCE",
 				subjectId: audit.id,
-				metadata: { source, finalScore, maxScore },
+				metadata: { source, finalScore, maxScore, grade, gradeBands },
 			},
 		});
 		return true;
 	});
 }
 
-// Sends at most one reminder per audit per day.
+// Sends at most one reminder per audit per day, and only when `isDue`.
 async function remind(
 	audit: JobAudit,
 	audience: "DEALER" | "REVIEWER",
-	deadline: Date,
 	now: Date,
+	isDue: boolean,
 	message: string,
+	due: Date | string,
 ) {
-	const left = daysUntil(deadline, now);
-	// A passed deadline with no earlier reminder still gets one warning first.
-	const due = REMIND_DAYS.includes(left) || (left <= 0 && !audit.lastReminderAt);
-	if (!due) return false;
+	if (!isDue) return false;
 	if (audit.lastReminderAt && indiaDate(audit.lastReminderAt) === indiaDate(now))
 		return false;
+	const dueText = typeof due === "string" ? due : indiaDate(due);
 	await send(
 		audit.id,
 		audience,
 		"Dealer Audit reminder",
-		`${message} Due: ${indiaDate(deadline)}.`,
+		`${message} Due: ${dueText}.`,
 	);
 	await prisma.dealerAuditInstance.update({
 		where: { id: audit.id },
@@ -216,6 +261,13 @@ async function remind(
 	});
 	return true;
 }
+
+// 7, 3 and 1 days before a deadline, or once if the deadline has passed with
+// no earlier reminder. Used for clarifications and for quarters without a window.
+const countdownDue = (audit: JobAudit, deadline: Date, now: Date) => {
+	const left = workingDaysUntil(deadline, now);
+	return REMIND_DAYS.includes(left) || (left <= 0 && !audit.lastReminderAt);
+};
 
 const WITH_DEALER: AuditStatus[] = [
 	AUDIT_STATUS.DRAFT,
@@ -229,24 +281,38 @@ const WITH_REVIEWER: AuditStatus[] = [
 
 async function processAudit(audit: JobAudit, now: Date) {
 	const status = audit.status as AuditStatus;
+	const quarter = quarterForAudit(audit);
+	const cutOff = quarter ? cutOffTimes(quarter) : null;
+	// Reminder days for this audit, from the day it was assigned.
+	const reminderDays = quarter
+		? new Set(
+				reminderSchedule(indiaDate(audit.createdAt ?? now), quarter).map(
+					(r) => r.date,
+				),
+			)
+		: null;
+	const todayIsReminderDay = !!reminderDays?.has(indiaDate(now));
 
 	if (WITH_DEALER.includes(status)) {
-		if (!audit.dueAt) return "skipped" as const;
-		if (audit.dueAt < now) {
+		// Not submitted by the cut-off: the audit closes with score 0 (grade Poor).
+		const zeroAt = cutOff?.zeroScoreAt ?? audit.dueAt;
+		if (!zeroAt) return "skipped" as const;
+		if (zeroAt <= now) {
 			if (!(await close(audit, "ZERO"))) return "skipped" as const;
 			await notifyDealer(
 				audit.id,
 				"Audit closed",
-				"It was not submitted by the due date, so the score is 0.",
+				"It was not submitted by the due date, so the score is 0 and the grade is Poor.",
 			);
 			return "created" as const;
 		}
 		await remind(
 			audit,
 			"DEALER",
-			audit.dueAt,
 			now,
+			reminderDays ? todayIsReminderDay : countdownDue(audit, zeroAt, now),
 			"Submit your self-assessment, or the audit will score 0.",
+			quarter ? quarter.endDate : zeroAt,
 		);
 		return "skipped" as const;
 	}
@@ -265,17 +331,21 @@ async function processAudit(audit: JobAudit, now: Date) {
 		await remind(
 			audit,
 			"DEALER",
-			audit.clarificationDueAt,
 			now,
+			countdownDue(audit, audit.clarificationDueAt, now),
 			"Answer the clarification, or the reviewer's score becomes final.",
+			audit.clarificationDueAt,
 		);
 		return "skipped" as const;
 	}
 
-	const minimum = new Date(
-		(audit.submittedAt ?? audit.updatedAt).getTime() + MIN_REVIEW_DAYS * DAY,
+	// Review deadline: the quarter's cut-off, but never less than 7 days after
+	// the dealer submitted.
+	const minimum = addWorkingDays(
+		audit.submittedAt ?? audit.updatedAt,
+		MIN_REVIEW_DAYS,
 	);
-	const end = periodEnd(audit.cycle) ?? audit.dueAt;
+	const end = cutOff?.dueAt ?? audit.dueAt;
 	const deadline = end && end > minimum ? end : minimum;
 	// The reviewer has submitted at least once (waiting to be sent for approval,
 	// or returned by an approver): the review was done, so it is only chased.
@@ -290,9 +360,10 @@ async function processAudit(audit: JobAudit, now: Date) {
 		await remind(
 			audit,
 			"REVIEWER",
-			deadline,
 			now,
+			countdownDue(audit, deadline, now),
 			"Finish your review and send the audit for approval.",
+			quarter ? quarter.endDate : deadline,
 		);
 		return "skipped" as const;
 	}
@@ -311,9 +382,10 @@ async function processAudit(audit: JobAudit, now: Date) {
 	await remind(
 		audit,
 		"REVIEWER",
-		deadline,
 		now,
+		countdownDue(audit, deadline, now),
 		"Complete your review, or the dealer's score becomes final.",
+		quarter ? quarter.endDate : deadline,
 	);
 	return "skipped" as const;
 }

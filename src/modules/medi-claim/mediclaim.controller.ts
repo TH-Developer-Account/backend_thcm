@@ -57,9 +57,12 @@ import {
 	parseMedicalClaimListingPaginationParams,
 	resolveMedicalClaimListingOrderBy,
 	MedicalClaimListingTab,
+	MEDICAL_CLAIM_LISTING_TABS,
 	resolveMedicalClaimSubjectIdsForApprovalTab,
+	resolveOverdueMedicalClaimIds,
 	generateMedicalClaimReferenceNumber,
 	computeMedicalClaimEligibility,
+	eligibilityColumns,
 	type MedicalClaimEligibility,
 	getLiveEligibilityForClaim,
 	assertBillsWithinEligibility,
@@ -67,7 +70,48 @@ import {
 	mapMedicalClaimToXlsxRow,
 	MEDICAL_CLAIM_EXPORT_COLUMN_WIDTHS,
 	resolveGradeForTicketNumber,
+	summariseBills,
 } from "./mediclaim.helper";
+import { isAppAdministrator } from "@rbac/profile/accessPolicy";
+import type { AccessActor } from "@rbac/profile/access.types";
+import {
+	CLAIM_STATUS,
+	PENDING_CLAIM_STATUSES,
+	IN_REVIEW_STATUSES,
+	OVERDUE_STATUS_FILTER,
+	SETTLED_CLAIM_STATUSES,
+	claimStatusLabel,
+	isUnlimitedGrade,
+} from "./mediclaim.constants";
+import { assertBillDatesAllowed, getBillDateWindow } from "./mediclaim.billRules";
+import {
+	isEscalationMember,
+	listEscalationCandidates,
+	loadEscalationHistory,
+	loadEscalationTeam,
+	saveEscalationTeam,
+} from "./mediclaim.escalationTeam";
+import { computeStageSla, type StageSla } from "./mediclaim.sla";
+import {
+	decideMedicalClaim,
+	describeBillReview,
+	getReviewContext,
+	type DecisionAction,
+	type DecisionLineInput,
+} from "./mediclaim.review";
+import { sendExpediteReminder } from "./mediclaim.reminders";
+import { loadPastClaims } from "./mediclaim.history";
+import {
+	assertProfileCompleteForClaim,
+	assertProfileCompleteForGuest,
+	changeGuestMobile,
+	getProfileForClaim,
+	getProfileForGuest,
+	isProfileRequired,
+	saveProfileForClaim,
+	saveProfileForGuest,
+	sendMobileChangeOtp,
+} from "./mediclaim.profile";
 
 const attachSignedUrlsToBills = async <T extends { s3Key: string | null }>(
 	bills: T[],
@@ -79,6 +123,105 @@ const attachSignedUrlsToBills = async <T extends { s3Key: string | null }>(
 			fileUrl: bill.s3Key ? await getSignedImageUrl(bill.s3Key) : null,
 		})),
 	);
+
+/** True when the logged-in staff user administers the Medical Claim app. */
+const isMedicalAdmin = (req: Request): boolean => {
+	const user = req.user as unknown as AccessActor | undefined;
+	return Boolean(user && isAppAdministrator(user, APP_KEY));
+};
+
+/** True when the logged-in staff user is on the medical escalation team. */
+const isEscalation = async (req: Request): Promise<boolean> => {
+	const userId = req.user?.id;
+	if (!userId) return false;
+	return isEscalationMember(userId, await resolveWorkspaceId(userId));
+};
+
+/** Administrators and the escalation team: all claims, reminders. */
+const canOverseeClaims = async (req: Request): Promise<boolean> =>
+	isMedicalAdmin(req) || (await isEscalation(req));
+
+/** Bills as the claim pages read them: signed URL + review decision fields. */
+const describeBills = async <T extends { s3Key: string | null; meta: unknown }>(
+	bills: T[],
+) => {
+	const signed = await attachSignedUrlsToBills(bills);
+	return signed.map((bill) => ({ ...bill, ...describeBillReview(bill.meta) }));
+};
+
+/** Rejected lines of a decided claim: the retiree raises them in a fresh claim. */
+const rejectedLinesOf = (
+	bills: Array<{
+		id: string;
+		billNo: string | null;
+		claimHead: unknown;
+		amount: unknown;
+		remarks: string | null;
+		meta: unknown;
+	}>,
+) =>
+	bills
+		.filter((bill) => describeBillReview(bill.meta).decision === "REJECTED")
+		.map((bill) => ({
+			id: bill.id,
+			billNo: bill.billNo,
+			claimHead: String(bill.claimHead),
+			amount: Number(bill.amount ?? 0),
+			remarks: bill.remarks,
+		}));
+
+/** Current-stage SLA per claim for a page of the listing (one query). */
+async function slaForClaims(
+	claimIds: string[],
+	now: Date = new Date(),
+): Promise<Record<string, { stageName: string | null; sla: StageSla } | undefined>> {
+	if (!claimIds.length) return {};
+	const workflows = await prisma.workflowInstance.findMany({
+		where: {
+			subjectType: APP_KEY,
+			subjectId: { in: claimIds },
+			isActive: true,
+			status: "IN_PROGRESS",
+		},
+		select: {
+			subjectId: true,
+			currentStage: true,
+			stages: {
+				where: { isCurrentIteration: true, status: "IN_PROGRESS" },
+				select: { stageOrder: true, stageName: true, startedAt: true },
+			},
+		},
+	});
+	const out: Record<string, { stageName: string | null; sla: StageSla } | undefined> = {};
+	for (const workflow of workflows) {
+		const stage = workflow.stages.find((item) => item.stageOrder === workflow.currentStage);
+		if (stage?.startedAt) {
+			out[workflow.subjectId] = {
+				stageName: stage.stageName,
+				sla: computeStageSla(stage.startedAt, now),
+			};
+		}
+	}
+	return out;
+}
+
+/** Validates ?tab= (only administrators and the escalation team open "allClaims"). */
+const resolveListingTab = async (
+	req: Request,
+	raw: unknown,
+): Promise<MedicalClaimListingTab> => {
+	const tab = ((raw as string) || "claims") as MedicalClaimListingTab;
+	if (!MEDICAL_CLAIM_LISTING_TABS.includes(tab)) {
+		throw new ApiError(400, `Unknown tab "${String(raw)}"`);
+	}
+	if (tab === "allClaims" && !(await canOverseeClaims(req))) {
+		throw new ApiError(
+			403,
+			"Only Medical Claim administrators and the escalation team can see all claims",
+		);
+	}
+	return tab;
+};
 
 /** What the claim form needs from the retiree's enrollment: is the spouse covered, and which year. */
 const loadEnrollmentSummary = async (enrollmentId: string | null) => {
@@ -164,11 +307,7 @@ export const initiateMedicalClaim = async (
 					if (eligibility) {
 						await tx.medicalClaim.update({
 							where: { id: created.id },
-							data: {
-								grade,
-								eligibleAmount: eligibility.eligibleAmount,
-								alreadySettled: eligibility.alreadySettled,
-							},
+							data: { grade, ...eligibilityColumns(eligibility) },
 						});
 					}
 				}
@@ -195,6 +334,8 @@ export const initiateMedicalClaim = async (
 				templateName: "medi-claim-initiation",
 				templateData: {
 					employeeName,
+					claimReference: result.created.referenceNumber,
+					spouseCovered: Boolean(enrollment?.spouseCovered),
 					formUrl: `${process.env.FRONTEND_URL}/medical-claim-form/${result.tokenRecord.token}`,
 				},
 			},
@@ -242,11 +383,21 @@ export const resendMedicalClaimLink = async (
 				templateName: "medi-claim-initiation",
 				templateData: {
 					employeeName: claim.employeeName,
+					claimReference: claim.referenceNumber,
 					formUrl: `${process.env.FRONTEND_URL}/medical-claim-form/${tokenRecord.token}`,
 				},
 			},
 			claim.initiatedById,
 		);
+
+		await prisma.activityLog.create({
+			data: {
+				subjectType: APP_KEY,
+				subjectId: claim.id,
+				actorId: userId,
+				action: "MEDICAL_CLAIM_LINK_RESENT",
+			},
+		});
 
 		res
 			.status(200)
@@ -270,13 +421,17 @@ export const getMedicalClaimFormByToken = async (
 		});
 		if (!claim) throw new ApiError(404, "Medical claim not found");
 
-		const billsWithSignedUrls = await attachSignedUrlsToBills(claim.bills);
+		const billsWithSignedUrls = await describeBills(claim.bills);
 
 		// The stored eligibleAmount / alreadySettled are a snapshot from
 		// initiation and go stale (e.g. another claim was submitted since), so
 		// the form gets live numbers, including what is currently on hold.
 		const liveEligibility = await getLiveEligibilityForClaim(prisma, claim);
 		const enrollment = await loadEnrollmentSummary(claim.enrollmentId);
+		const [profile, pastClaims] = await Promise.all([
+			getProfileForClaim(claim.id),
+			loadPastClaims(claim),
+		]);
 
 		// Year-end reminder banner + whether this claim can still be submitted.
 		const decision = decideFirstSubmission({
@@ -290,6 +445,11 @@ export const getMedicalClaimFormByToken = async (
 				bills: billsWithSignedUrls,
 				liveEligibility,
 				enrollment,
+				profile,
+				profileRequired: isProfileRequired(),
+				pastClaims,
+				unlimited: isUnlimitedGrade(claim.grade),
+				billDateWindow: getBillDateWindow(),
 				yearEnd: {
 					...getYearEndState(),
 					canSubmit: decision.allowed,
@@ -358,6 +518,11 @@ export const submitMedicalClaimForm = async (
 		if (!grade)
 			throw new ApiError(400, "Grade is required to compute eligibility");
 		if (!mobile) throw new ApiError(400, "A mobile number is required");
+
+		// Only bills dated within the last 3 months, never in the future.
+		assertBillDatesAllowed(bills, new Date());
+		// The retiree must have completed their profile first.
+		await assertProfileCompleteForClaim(claim.id);
 
 		// Applies to the FIRST submission only (this endpoint is only reachable
 		// while the claim is AWAITING_EX_EMPLOYEE). The claim is counted in the
@@ -430,8 +595,7 @@ export const submitMedicalClaimForm = async (
 					claimCover,
 					spouseName,
 					medicalAdvanceTaken,
-					eligibleAmount: eligibility.eligibleAmount,
-					alreadySettled: eligibility.alreadySettled,
+					...eligibilityColumns(eligibility),
 					declarationAcceptedAt: new Date(),
 					signatureName,
 					signatureDate,
@@ -593,8 +757,9 @@ export const listMedicalClaims = async (
 
 		await expireStaleInitiatedClaims();
 
-		const tab = (req.query.tab as MedicalClaimListingTab) || "claims";
+		const tab = await resolveListingTab(req, req.query.tab);
 		const search = (req.query.search as string) || "";
+		const status = ((req.query.status as string) || "").trim().toUpperCase();
 		const { reqPageIndex, reqPageSize } =
 			parseMedicalClaimListingPaginationParams(
 				req.query.page_index as string,
@@ -605,6 +770,10 @@ export const listMedicalClaims = async (
 			tab === "pendingOnMe" || tab === "approvedByMe"
 				? await resolveMedicalClaimSubjectIdsForApprovalTab(userId, tab)
 				: undefined;
+		const overdueClaimIds =
+			status === OVERDUE_STATUS_FILTER
+				? await resolveOverdueMedicalClaimIds(workspaceId)
+				: undefined;
 
 		const where = buildMedicalClaimWhereClause(
 			workspaceId,
@@ -612,6 +781,7 @@ export const listMedicalClaims = async (
 			tab,
 			search,
 			approvalSubjectIds,
+			{ status, overdueClaimIds },
 		);
 
 		const orderBy = resolveMedicalClaimListingOrderBy(
@@ -625,22 +795,41 @@ export const listMedicalClaims = async (
 				skip: reqPageIndex * reqPageSize,
 				take: reqPageSize,
 				orderBy,
+				include: {
+					bills: {
+						select: { amount: true, approved: true, approvedClaimAmount: true, meta: true },
+					},
+				},
 			}),
 			prisma.medicalClaim.count({ where }),
 		]);
 
-		const pendingOnBySubjectId = await getPendingOnForMany(
-			APP_KEY,
-			items.map((item) => item.id),
-		);
+		const ids = items.map((item) => item.id);
+		const [pendingOnBySubjectId, slaBySubjectId] = await Promise.all([
+			getPendingOnForMany(APP_KEY, ids),
+			slaForClaims(ids),
+		]);
+		const canRemind = await canOverseeClaims(req);
 
-		const itemsWithPendingOn = items.map((item) => ({
-			...item,
-			pendingOn: resolveMedicalClaimPendingOn(
-				item.status,
-				pendingOnBySubjectId[item.id],
-			),
-		}));
+		const itemsWithPendingOn = items.map(({ bills, ...item }) => {
+			const meta = (item.meta ?? {}) as { lastReminderAt?: string };
+			return {
+				...item,
+				...summariseBills(bills, SETTLED_CLAIM_STATUSES.includes(item.status)),
+				statusLabel: claimStatusLabel(item.status),
+				unlimited: isUnlimitedGrade(item.grade),
+				pendingOn: resolveMedicalClaimPendingOn(
+					item.status,
+					pendingOnBySubjectId[item.id],
+				),
+				currentStage: slaBySubjectId[item.id]?.stageName ?? null,
+				sla: IN_REVIEW_STATUSES.includes(item.status)
+					? (slaBySubjectId[item.id]?.sla ?? null)
+					: null,
+				lastReminderAt: meta.lastReminderAt ?? null,
+				canRemind,
+			};
+		});
 
 		res.status(200).json({
 			success: true,
@@ -669,12 +858,21 @@ export const getMedicalClaimById = async (
 		if (!claim) throw new ApiError(404, "Medical claim not found");
 
 		const activeWorkflow = await getActiveWorkflowForSubject(APP_KEY, claim.id);
-		const billsWithSignedUrls = await attachSignedUrlsToBills(claim.bills);
+		const billsWithSignedUrls = await describeBills(claim.bills);
 		const pendingOn = resolveMedicalClaimPendingOn(
 			claim.status,
 			computePendingOn(activeWorkflow),
 		);
-		const liveEligibility = await getLiveEligibilityForClaim(prisma, claim);
+		const [liveEligibility, review, pastClaims, retireeProfile, enrollment] =
+			await Promise.all([
+				getLiveEligibilityForClaim(prisma, claim),
+				getReviewContext(claim, req.user?.id ?? null),
+				loadPastClaims(claim),
+				getProfileForClaim(claim.id).catch(() => null),
+				loadEnrollmentSummary(claim.enrollmentId),
+			]);
+		const isAdmin = isMedicalAdmin(req);
+		const escalation = await isEscalation(req);
 
 		res.status(200).json({
 			success: true,
@@ -684,6 +882,25 @@ export const getMedicalClaimById = async (
 				activeWorkflow,
 				pendingOn,
 				liveEligibility,
+				enrollment,
+				statusLabel: claimStatusLabel(claim.status),
+				unlimited: isUnlimitedGrade(claim.grade),
+				review,
+				pastClaims,
+				retireeProfile,
+				rejectedLines: SETTLED_CLAIM_STATUSES.includes(claim.status)
+					? rejectedLinesOf(claim.bills)
+					: [],
+				// Administrators and the escalation team: "Send reminder" (expedite).
+				canRemind:
+					(isAdmin || escalation) &&
+					[
+						CLAIM_STATUS.AWAITING_EX_EMPLOYEE,
+						CLAIM_STATUS.CLARIFICATION_REQUESTED,
+						...IN_REVIEW_STATUSES,
+					].includes(claim.status),
+				isAdmin,
+				isEscalation: escalation,
 			},
 		});
 	} catch (error) {
@@ -708,6 +925,11 @@ export const exportMedicalClaimById = async (
 
 		const claim = await prisma.medicalClaim.findUnique({
 			where: { id: id as string },
+			include: {
+				bills: {
+					select: { amount: true, approved: true, approvedClaimAmount: true, meta: true },
+				},
+			},
 		});
 		if (!claim) throw new ApiError(404, "Medical claim not found");
 		if (claim.workspaceId !== workspaceId) {
@@ -717,7 +939,13 @@ export const exportMedicalClaimById = async (
 			);
 		}
 
-		const row = mapMedicalClaimToXlsxRow(claim);
+		const sla = (await slaForClaims([claim.id]))[claim.id];
+		const row = mapMedicalClaimToXlsxRow(claim, {
+			...summariseBills(claim.bills, SETTLED_CLAIM_STATUSES.includes(claim.status)),
+			stageName: sla?.stageName ?? null,
+			slaDueAt: sla ? sla.sla.dueAt : null,
+			slaOverdue: sla ? sla.sla.overdue : null,
+		});
 
 		const buffer = buildXlsxBuffer([
 			{
@@ -754,14 +982,16 @@ export const enqueueMedicalClaimExport = async (
 		if (!userId) throw new ApiError(401, "Unauthorized");
 
 		const {
-			tab = "claims",
 			search = "",
 			format = "xlsx",
+			status: rawStatus = "",
 		}: {
-			tab?: MedicalClaimListingTab;
 			search?: string;
 			format?: "csv" | "xlsx";
+			status?: string;
 		} = req.body;
+		const tab = await resolveListingTab(req, req.body?.tab);
+		const status = String(rawStatus ?? "").trim().toUpperCase();
 
 		if (!["csv", "xlsx"].includes(format)) {
 			throw new ApiError(400, "format must be 'csv' or 'xlsx'");
@@ -772,6 +1002,10 @@ export const enqueueMedicalClaimExport = async (
 		const approvalSubjectIds =
 			tab === "pendingOnMe" || tab === "approvedByMe"
 				? await resolveMedicalClaimSubjectIdsForApprovalTab(userId, tab)
+				: undefined;
+		const overdueClaimIds =
+			status === OVERDUE_STATUS_FILTER
+				? await resolveOverdueMedicalClaimIds(workspaceId)
 				: undefined;
 
 		// jobId generated up front, log row created before enqueue — same fix
@@ -793,7 +1027,9 @@ export const enqueueMedicalClaimExport = async (
 				userId,
 				tab,
 				search,
+				status,
 				approvalSubjectIds,
+				overdueClaimIds,
 				format,
 				requestedBy: userId,
 				logId,
@@ -858,7 +1094,8 @@ export const closeMedicalClaim = async (
 			where: { id: id as string },
 		});
 		if (!claim) throw new ApiError(404, "Medical claim not found");
-		if (claim.initiatedById !== userId)
+		// The HR initiator closes the claim; a Medical Claim administrator can too.
+		if (claim.initiatedById !== userId && !isMedicalAdmin(req))
 			throw new ApiError(403, "You do not have access to this request");
 		if (claim.status !== "APPROVED") {
 			throw new ApiError(400, "Only an approved claim can be closed");
@@ -893,11 +1130,39 @@ export const listGuestMedicalClaims = async (
 ) => {
 	try {
 		const guestId = req.guest!.id;
+		// ?view=pending | past (guest sidebar pages); anything else = all.
+		const view = String(req.query.view ?? "").toLowerCase();
+		const statusFilter =
+			view === "pending"
+				? { status: { in: [...PENDING_CLAIM_STATUSES] } }
+				: view === "past"
+					? { status: { in: [CLAIM_STATUS.APPROVED, CLAIM_STATUS.REJECTED, CLAIM_STATUS.CLOSED] } }
+					: {};
 		const claims = await prisma.medicalClaim.findMany({
-			where: { guestId },
+			where: { guestId, ...statusFilter },
 			orderBy: { created_at: "desc" },
+			include: {
+				bills: {
+					select: { amount: true, approved: true, approvedClaimAmount: true, meta: true },
+				},
+			},
 		});
-		res.status(200).json({ success: true, data: claims });
+		res.status(200).json({
+			success: true,
+			data: claims.map(({ bills, ...claim }) => {
+				const decided = SETTLED_CLAIM_STATUSES.includes(claim.status);
+				const summary = summariseBills(bills, decided);
+				return {
+					...claim,
+					statusLabel: claimStatusLabel(claim.status),
+					billCount: summary.billCount,
+					approvedBillCount: summary.approvedBillCount,
+					rejectedBillCount: summary.rejectedBillCount,
+					totalApprovedAmount: summary.totalApproved,
+					isApproved: decided,
+				};
+			}),
+		});
 	} catch (error) {
 		next(error);
 	}
@@ -930,20 +1195,32 @@ export const getGuestMedicalClaimById = async (
 			select: { metadata: true, createdAt: true },
 		});
 
-		const billsWithSignedUrls = await attachSignedUrlsToBills(claim.bills);
+		const billsWithSignedUrls = await describeBills(claim.bills);
 		const liveEligibility = await getLiveEligibilityForClaim(prisma, claim);
 		const enrollment = await loadEnrollmentSummary(claim.enrollmentId);
+		const pastClaims = await loadPastClaims(claim);
 
 		res.status(200).json({
 			success: true,
 			data: {
 				...claim,
+				statusLabel: claimStatusLabel(claim.status),
+				unlimited: isUnlimitedGrade(claim.grade),
 				correctionReason:
 					(latestClarification?.metadata as { reason?: string } | null)
 						?.reason ?? null,
 				bills: billsWithSignedUrls,
 				liveEligibility,
 				enrollment,
+				pastClaims,
+				// Approved with some lines rejected: the retiree raises those in a fresh claim.
+				rejectedLines: SETTLED_CLAIM_STATUSES.includes(claim.status)
+					? rejectedLinesOf(claim.bills)
+					: [],
+				billDateWindow:
+					claim.status === CLAIM_STATUS.CLARIFICATION_REQUESTED
+						? getBillDateWindow(claim.submittedAt ?? new Date())
+						: null,
 			},
 		});
 	} catch (error) {
@@ -983,6 +1260,9 @@ export const resubmitGuestMedicalClaim = async (
 		if (!Array.isArray(bills) || bills.length === 0) {
 			throw new ApiError(400, "At least one claim head entry is required");
 		}
+		// The 3-month window counts from the claim's first submission, so a
+		// clarification never makes the original bills too old.
+		assertBillDatesAllowed(bills, claim.submittedAt ?? new Date());
 
 		await prisma.$transaction(async (tx) => {
 			// excludeClaimId keeps this claim's own bills out of the hold, so
@@ -1023,8 +1303,7 @@ export const resubmitGuestMedicalClaim = async (
 					claimCover,
 					spouseName,
 					medicalAdvanceTaken,
-					eligibleAmount: eligibility.eligibleAmount,
-					alreadySettled: eligibility.alreadySettled,
+					...eligibilityColumns(eligibility),
 					totalClaimed,
 				},
 			});
@@ -1357,7 +1636,11 @@ const assessGuestNewClaim = async (
 	}
 
 	const hospitalisationLeft = eligibility.hospitalisation?.availableAmount ?? 0;
-	if (eligibility.availableAmount <= 0 && hospitalisationLeft <= 0) {
+	if (
+		!eligibility.unlimited &&
+		eligibility.availableAmount <= 0 &&
+		hospitalisationLeft <= 0
+	) {
 		return blocked(
 			`Your ${financialYearLabel(year)} limit is fully used, or held by claims that are still being processed.`,
 		);
@@ -1375,10 +1658,24 @@ export const getGuestClaimProfile = async (
 	try {
 		const guest = req.guest!;
 		const result = await assessGuestNewClaim(guest);
+		const account = await getProfileForGuest(guest).catch(() => null);
+		const profileComplete = !isProfileRequired() || Boolean(account?.isComplete);
 		if (!result.canCreate) {
 			res.status(200).json({
 				success: true,
-				data: { canCreate: false, reason: result.reason },
+				data: { canCreate: false, reason: result.reason, profileComplete },
+			});
+			return;
+		}
+		if (!profileComplete) {
+			res.status(200).json({
+				success: true,
+				data: {
+					canCreate: false,
+					profileComplete: false,
+					reason:
+						"Action required: please complete your profile under My Profile before starting a new claim.",
+				},
 			});
 			return;
 		}
@@ -1398,8 +1695,16 @@ export const getGuestClaimProfile = async (
 				mobile: guest.mobile,
 				email: guest.email ?? latest.email,
 				alreadySettled: eligibility.alreadySettled,
-				eligibleAmount: eligibility.eligibleAmount,
+				eligibleAmount: eligibility.unlimited ? null : eligibility.eligibleAmount,
 				liveEligibility: eligibility,
+				unlimited: eligibility.unlimited,
+				profileComplete: true,
+				billDateWindow: getBillDateWindow(),
+				pastClaims: await loadPastClaims({
+					guestId: guest.id,
+					ticketNumber: enrollment.ticketNumber,
+					enrollmentId: enrollment.id,
+				}),
 			},
 		});
 	} catch (error) {
@@ -1435,6 +1740,9 @@ export const createGuestMedicalClaim = async (
 		if (!Array.isArray(bills) || bills.length === 0) {
 			throw new ApiError(400, "At least one claim head entry is required");
 		}
+
+		assertBillDatesAllowed(bills, new Date());
+		await assertProfileCompleteForGuest(guest);
 
 		const assessment = await assessGuestNewClaim(guest);
 		if (!assessment.canCreate) {
@@ -1479,8 +1787,7 @@ export const createGuestMedicalClaim = async (
 					claimCover,
 					spouseName: spouseName ?? enrollment.spouseName,
 					medicalAdvanceTaken,
-					eligibleAmount: eligibility.eligibleAmount,
-					alreadySettled: eligibility.alreadySettled,
+					...eligibilityColumns(eligibility),
 					declarationAcceptedAt: new Date(),
 					signatureName,
 					signatureDate,
@@ -1554,6 +1861,276 @@ export const createGuestMedicalClaim = async (
 			message: "Claim submitted successfully",
 			data: result.updated,
 		});
+	} catch (error) {
+		next(error);
+	}
+};
+
+// ── Claim-level decision (Approver / TCS) ────────────────────────────────────
+
+// POST /medi-claim/:id/decision
+// Body: { action: "APPROVE" | "REJECT" | "CLARIFY", reason, lines: [{ billId,
+//   decision: "APPROVED" | "REJECTED", approvedClaimAmount?, remarkCode?, remarks? }] }
+// The reviewer's per-line approve / reject is kept on screen and sent ONCE,
+// here, with the claim-level action. See mediclaim.review.ts.
+export const decideMedicalClaimHandler = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const userId = req.user?.id;
+		if (!userId) throw new ApiError(401, "Unauthorized");
+		const workspaceId = await resolveWorkspaceId(userId);
+		const claim = await prisma.medicalClaim.findUnique({
+			where: { id: req.params.id as string },
+			select: { workspaceId: true },
+		});
+		if (!claim) throw new ApiError(404, "Medical claim not found");
+		if (claim.workspaceId !== workspaceId) {
+			throw new ApiError(403, "Medical claim does not belong to your workspace");
+		}
+
+		const action = String(req.body?.action ?? "").toUpperCase() as DecisionAction;
+		const result = await decideMedicalClaim({
+			claimId: req.params.id as string,
+			userId,
+			action,
+			reason: String(req.body?.reason ?? ""),
+			lines: (req.body?.lines ?? []) as DecisionLineInput[],
+		});
+		res.status(200).json({ success: true, message: result.message, data: result });
+	} catch (error) {
+		next(error);
+	}
+};
+
+// ── Expedite (administrators) ────────────────────────────────────────────────
+
+// POST /medi-claim/:id/remind — emails whoever the claim is waiting on.
+export const remindMedicalClaimHandler = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const userId = req.user?.id;
+		if (!userId) throw new ApiError(401, "Unauthorized");
+		const workspaceId = await resolveWorkspaceId(userId);
+		const result = await sendExpediteReminder({
+			claimId: req.params.id as string,
+			userId,
+			workspaceId,
+		});
+		res.status(200).json({ success: true, message: result.message, data: result });
+	} catch (error) {
+		next(error);
+	}
+};
+
+// ── Retiree profile ──────────────────────────────────────────────────────────
+
+// GET /medi-claim/public/:token/profile
+export const getPublicClaimProfile = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const { id } = req.medicalClaimAccessToken!.claim;
+		res.status(200).json({ success: true, data: await getProfileForClaim(id) });
+	} catch (error) {
+		next(error);
+	}
+};
+
+// PUT /medi-claim/public/:token/profile
+export const savePublicClaimProfile = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const { id } = req.medicalClaimAccessToken!.claim;
+		const profile = await saveProfileForClaim(id, req.body ?? {});
+		res.status(200).json({ success: true, message: "Profile saved", data: profile });
+	} catch (error) {
+		next(error);
+	}
+};
+
+// GET /medi-claim/guest/account
+export const getGuestAccount = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		res.status(200).json({
+			success: true,
+			data: {
+				...(await getProfileForGuest(req.guest!)),
+				profileRequired: isProfileRequired(),
+			},
+		});
+	} catch (error) {
+		next(error);
+	}
+};
+
+// PUT /medi-claim/guest/account
+export const saveGuestAccount = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const profile = await saveProfileForGuest(req.guest!, req.body ?? {});
+		res.status(200).json({ success: true, message: "Profile saved", data: profile });
+	} catch (error) {
+		next(error);
+	}
+};
+
+// POST /medi-claim/guest/account/mobile/otp — OTP to the NEW mobile number
+export const sendGuestMobileOtp = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		await sendMobileChangeOtp(req.guest!, req.body?.mobile);
+		res
+			.status(200)
+			.json({ success: true, message: "OTP sent to the new mobile number" });
+	} catch (error) {
+		next(error);
+	}
+};
+
+// PUT /medi-claim/guest/account/mobile — { mobile, otp }
+export const changeGuestMobileHandler = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const profile = await changeGuestMobile(
+			req.guest!,
+			req.body?.mobile,
+			req.body?.otp,
+		);
+		res.status(200).json({
+			success: true,
+			message: "Mobile number updated. Use the new number to log in with OTP.",
+			data: profile,
+		});
+	} catch (error) {
+		next(error);
+	}
+};
+
+// ── Access + escalation team ─────────────────────────────────────────────────
+
+// Express middleware: Medical Claim administrators or escalation team members.
+export const requireMedicalAdminOrEscalation = async (
+	req: Request,
+	_res: Response,
+	next: NextFunction,
+) => {
+	try {
+		if (!(await canOverseeClaims(req))) {
+			throw new ApiError(
+				403,
+				"Only Medical Claim administrators and the escalation team can do this",
+			);
+		}
+		next();
+	} catch (error) {
+		next(error);
+	}
+};
+
+// GET /medi-claim/me/access — what the logged-in user can oversee.
+export const getMyMedicalClaimAccess = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const isAdmin = isMedicalAdmin(req);
+		const escalation = await isEscalation(req);
+		res.status(200).json({
+			success: true,
+			data: {
+				isAdmin,
+				isEscalation: escalation,
+				canViewAllClaims: isAdmin || escalation,
+				canRemind: isAdmin || escalation,
+				canManageEscalationTeam: isAdmin,
+			},
+		});
+	} catch (error) {
+		next(error);
+	}
+};
+
+// GET /medi-claim/settings/escalation-team (administrators)
+export const getEscalationTeamHandler = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const workspaceId = await resolveWorkspaceId(req.user!.id);
+		const [team, history] = await Promise.all([
+			loadEscalationTeam(workspaceId),
+			loadEscalationHistory(workspaceId),
+		]);
+		res.status(200).json({ success: true, data: { ...team, history } });
+	} catch (error) {
+		next(error);
+	}
+};
+
+// PUT /medi-claim/settings/escalation-team (administrators)
+// Body: { userIds: string[], extraEmails: string[] } — replaces the team.
+export const saveEscalationTeamHandler = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const userId = req.user!.id;
+		const workspaceId = await resolveWorkspaceId(userId);
+		const team = await saveEscalationTeam({
+			workspaceId,
+			actorId: userId,
+			userIds: req.body?.userIds,
+			extraEmails: req.body?.extraEmails,
+		});
+		const history = await loadEscalationHistory(workspaceId);
+		res.status(200).json({
+			success: true,
+			message: "Escalation team saved.",
+			data: { ...team, history },
+		});
+	} catch (error) {
+		next(error);
+	}
+};
+
+// GET /medi-claim/settings/escalation-team/candidates?search= (administrators)
+export const escalationCandidatesHandler = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		const workspaceId = await resolveWorkspaceId(req.user!.id);
+		const search = String(req.query.search ?? "").slice(0, 100);
+		const users = await listEscalationCandidates(workspaceId, search);
+		res.status(200).json({ success: true, data: users });
 	} catch (error) {
 		next(error);
 	}

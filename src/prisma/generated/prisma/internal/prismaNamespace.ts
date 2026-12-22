@@ -8173,6 +8173,8 @@ export const MachineTelemetryScalarFieldEnum = {
   longitude: 'longitude',
   hmr: 'hmr',
   dailyOperationHrs: 'dailyOperationHrs',
+  lastReportedAt: 'lastReportedAt',
+  readingGapDays: 'readingGapDays',
   pincode: 'pincode',
   syncedAt: 'syncedAt',
   operationDate: 'operationDate'

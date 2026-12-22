@@ -35,15 +35,22 @@ const INSITE_OEM_CODE = "VEhD";
 const ASSET_DETAIL_PATH = "/assetDetail";
 
 // Trimmed to the fields this codebase actually reads (VIN/lat/lon/
-// RuntimeHours) plus an index signature for the rest — assetDetail returns
-// many more display-only fields (Model, CustomerName, DealerName, etc.)
-// that nothing here stores, same "don't type what we don't use" convention
-// as ConSite's ConSiteMachineRecord.
+// RuntimeHours/LastReportedDate) plus an index signature for the rest —
+// assetDetail returns many more display-only fields (Model, CustomerName,
+// DealerName, etc.) that nothing here stores, same "don't type what we
+// don't use" convention as ConSite's ConSiteMachineRecord.
+//
+// LastReportedDate: confirmed ISO 8601 format (e.g.
+// "2026-12-21T09:31:09.000Z") — the date this specific reading was taken,
+// used for MachineTelemetry.operationDate (raw passthrough) and
+// lastReportedAt (parsed, for dailyOperationHrs' gap check) — see
+// machineTelemetryInsiteSync.service.ts and utils/reportedDate.ts.
 export type InsiteAssetRecord = {
   VIN: string;
   Latitude: number;
   Longitude: number;
   RuntimeHours: number;
+  LastReportedDate: string;
   [key: string]: unknown;
 };
 

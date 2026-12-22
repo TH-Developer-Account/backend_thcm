@@ -29,6 +29,10 @@ import { exportMedicalClaimsToS3 } from "@medi-claim/mediclaimExport.service";
 import { MedicalClaimExportJobData } from "@medi-claim/mediclaimExport.queue";
 import { initiateAllEnrollments } from "@medi-claim/mediclaim.enrollment.service";
 import { MedicalClaimInitiateAllJobData } from "@medi-claim/mediclaimInitiateAll.queue";
+import { MEDICAL_YEAR_END_QUEUE_NAME } from "@medi-claim/mediclaimYearEnd.queue";
+import { runMedicalYearEndJob } from "@medi-claim/mediclaim.yearEnd.job";
+import { MEDICAL_SLA_QUEUE_NAME } from "@medi-claim/mediclaimSla.queue";
+import { runMedicalClaimSlaEscalation } from "@medi-claim/mediclaim.reminders";
 
 import { EventReportGenerationJobData } from "@modules/map/eventReportGeneration.queue";
 import { generateEventReport } from "@map/reports/eventReportGenerator.services";
@@ -39,6 +43,7 @@ import {
   MachineTelemetrySyncJobData,
 } from "@modules/machine-telemetry/machineTelemetry.queue";
 import { runMachineTelemetrySync } from "@modules/machine-telemetry/machineTelemetrySync.service";
+import { hasSyncedToday } from "@modules/machine-telemetry/utils/dailySyncGuard";
 
 // ── machine-billing (GR + Invoice sync) ───────────────────────────────────────
 import {
@@ -631,18 +636,48 @@ export function startEventReportGenerationWorker() {
 
 // ── Machine Telemetry Sync Worker ─────────────────────────────────────────────
 // Concurrency 1 — runMachineTelemetrySync internally fans out into two
-// sub-syncs (ConSite's bulk paginated fetch for ConSite-classified
-// key-account machines, the per-machine C4C loop for InSite-classified
-// ones — see machineTelemetrySync.service.ts), so only one combined run
-// should ever be active at once; a second concurrent run would just
-// duplicate both of those for no benefit. Same factory-function shape as
-// every other worker above, so worker.ts can start it and close it on
-// shutdown like the rest.
+// sub-syncs (ConSite's bulk paginated fetch, InSite's bulk paginated fetch —
+// see machineTelemetrySync.service.ts), so only one combined run should
+// ever be active at once; a second concurrent run would just duplicate
+// both of those for no benefit. Same factory-function shape as every other
+// worker above, so worker.ts can start it and close it on shutdown like
+// the rest.
+//
+// isUnfilteredDailyRun / hasSyncedToday guard:
+//   registerMachineTelemetrySyncSchedule() is called un-awaited on every
+//   worker-process start (worker.ts), with no guard against being
+//   re-registered in quick succession (a crash-loop, or a deploy bouncing
+//   the process near the 1am-IST scheduled hour). BullMQ de-duplicates the
+//   repeatable *schedule* by its options, but that doesn't rule out an
+//   extra enqueued run close to the real one if re-registration races with
+//   the schedule's own bookkeeping — observed in production as more than
+//   one MachineTelemetry row-set with the same calendar date but
+//   different syncedAt timestamps.
+//   Rather than depend on getting BullMQ's internal timing airtight, this
+//   guards the actual outcome such a race would produce: a second full
+//   sync for a day that's already synced. Scoped to ONLY the unfiltered
+//   daily trigger (no machineSerialNumbers on the job) — a targeted run
+//   with explicit serials is a deliberate same-day action (e.g. an
+//   admin-triggered re-sync for specific machines), not a duplicate of the
+//   daily job, so it's never skipped here. See dailySyncGuard.ts for why
+//   "any row synced today" is the right signal and its one tradeoff.
 
 export function startMachineTelemetrySyncWorker() {
   const worker = new Worker<MachineTelemetrySyncJobData>(
     MACHINE_TELEMETRY_SYNC_QUEUE_NAME,
     async (job: Job<MachineTelemetrySyncJobData>) => {
+      const isUnfilteredDailyRun =
+        !job.data.machineSerialNumbers ||
+        job.data.machineSerialNumbers.length === 0;
+
+      if (isUnfilteredDailyRun && (await hasSyncedToday())) {
+        logger.warn(
+          `[machine-telemetry-sync] Job ${job.id} skipped — a full sync has already run today. ` +
+            `Likely a duplicate trigger (e.g. a worker restart near the scheduled time); see dailySyncGuard.ts.`,
+        );
+        return { skipped: true, reason: "already-synced-today" as const };
+      }
+
       return runMachineTelemetrySync({
         machineSerialNumber: job.data.machineSerialNumbers,
       });
@@ -766,6 +801,45 @@ export function startCrfShortfallAutoResolveWorker() {
     logger.error(
       `[crf-shortfall-auto-resolve] Job ${job?.id} failed: ${error.message}`,
     );
+  });
+
+  return worker;
+}
+
+// ── Medical Claim year-end Worker ─────────────────────────────────────────────
+// Daily 09:00 IST: expires claims whose financial year ended unsubmitted and
+// sends the year-end reminders (see mediclaim.yearEnd.job.ts). The queue and
+// its schedule existed before, but no worker consumed it.
+
+export function startMedicalYearEndWorker() {
+  const worker = new Worker(
+    MEDICAL_YEAR_END_QUEUE_NAME,
+    async () => runMedicalYearEndJob(new Date()),
+    { connection: redisConnectionQueue, concurrency: 1 },
+  );
+
+  worker.on("failed", (job, error) => {
+    logger.error(
+      `[medical-claim-year-end] Job ${job?.id} failed: ${error.message}`,
+    );
+  });
+
+  return worker;
+}
+
+// ── Medical Claim approval-SLA Worker ─────────────────────────────────────────
+// Hourly in office hours: escalates approval stages pending beyond 3 working
+// days (see runMedicalClaimSlaEscalation in mediclaim.reminders.ts).
+
+export function startMedicalSlaWorker() {
+  const worker = new Worker(
+    MEDICAL_SLA_QUEUE_NAME,
+    async () => runMedicalClaimSlaEscalation(new Date()),
+    { connection: redisConnectionQueue, concurrency: 1 },
+  );
+
+  worker.on("failed", (job, error) => {
+    logger.error(`[medical-claim-sla] Job ${job?.id} failed: ${error.message}`);
   });
 
   return worker;
