@@ -110,6 +110,12 @@ export function buildFactoryAuditDocDefinition(
       sectionHeaderPass: { bold: true, fillColor: "#e6f4ea" },
       sectionHeaderFail: { bold: true, fillColor: "#fbe9e7" },
     },
-    defaultStyle: { fontSize: 9 },
+    // Only the built-in Helvetica family is registered with the renderer
+    // (kernel/pdf/pdfRenderEngine.ts) — same convention as
+    // dealerAuditDocDefination.ts/vendorOnboardingDocDofination.ts. Without
+    // this, pdfmake falls back to its own default font name ("Roboto"),
+    // which isn't registered, and rendering fails the moment any style
+    // here (header, subheader, tableHeader, …) asks for bold.
+    defaultStyle: { font: "Helvetica", fontSize: 9 },
   };
 }

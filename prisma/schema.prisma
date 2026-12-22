@@ -2029,6 +2029,17 @@ model BusinessPartner {
   isActive   Boolean   @default(true)
   joinedOn   DateTime?
 
+  // Factory Audit vendor tagging — a pure capability flag, independent of
+  // bpType (which is Dealer/CRM-facing partner classification, not "does
+  // Factory Audit use this partner as a vendor"). Tagging a BusinessPartner
+  // here provisions (or links) exactly one Supplier row — see
+  // businessPartner.services.ts's provisionSupplierForVendor — so Factory
+  // Audit's vendor master (Supplier, decisions-and-architecture.md) stays
+  // the single source of truth for process category and classification,
+  // reached from here via supplierProfile rather than merged into this model.
+  isFactoryVendor Boolean   @default(false)
+  supplierProfile Supplier?
+
   // Self-referencing HO → Branch hierarchy
   parentId             String?
   parent               BusinessPartner?      @relation("BusinessPartnerHierarchy", fields: [parentId], references: [id])
@@ -2149,6 +2160,15 @@ model Supplier {
   currentClassificationBandLabel      String?
   currentClassificationQualifiesFor   PartCategory[]
   currentClassificationDecidedAt      DateTime?
+
+  // Links this Supplier row back to the Business Partner it was tagged
+  // and provisioned from (businessPartner.services.ts's
+  // provisionSupplierForVendor) — @unique enforces the 1:1 this model was
+  // designed for (decisions-and-architecture.md): one vendor, one Supplier,
+  // one linked BusinessPartner. Nullable because a Supplier created before
+  // this link existed (or any other way) may have none.
+  businessPartnerId String?          @unique
+  businessPartner   BusinessPartner? @relation(fields: [businessPartnerId], references: [id])
 
   auditInstances FactoryAuditInstance[]
 }

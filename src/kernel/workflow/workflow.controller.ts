@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { prisma } from "@shared/config/prisma";
 import {
   approveStage,
+  rejectStage,
   notifyStageApprovers,
   notifyProposerOfClarify,
   activateFirstStageForResubmit,
@@ -295,6 +296,40 @@ export const previewWorkflowController = async (
 //     });
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ─────────────────────────────────────────────────────────────────────────────
+// assertStageIsActionable
+//
+// Shared guard for approve AND reject: both need "does this stage exist, is
+// it still part of the live iteration, and is its workflow still active"
+// before handing off to their respective services. Extracted once reject
+// needed the exact same check approve already had inline — keeping two
+// hand-written copies of this in sync was the DRY violation this replaces.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const assertStageIsActionable = async (stageId: string): Promise<void> => {
+  const stage = await prisma.stageInstance.findUnique({
+    where: { id: stageId },
+    select: {
+      isCurrentIteration: true,
+      workflow: { select: { isActive: true } },
+    },
+  });
+
+  if (!stage) throw new ApiError(404, "Stage not found");
+  if (!stage.isCurrentIteration) {
+    throw new ApiError(
+      400,
+      "This stage belongs to a past iteration and cannot be acted on",
+    );
+  }
+  if (!stage.workflow.isActive) {
+    throw new ApiError(
+      400,
+      "This workflow has been superseded and is no longer active",
+    );
+  }
+};
+
 export const approveStageController = async (
   req: Request,
   res: Response,
@@ -315,27 +350,7 @@ export const approveStageController = async (
     }
 
     // Validate the stage is current before handing off to the service
-    const stage = await prisma.stageInstance.findUnique({
-      where: { id: stageId as string },
-      select: {
-        isCurrentIteration: true,
-        workflow: { select: { isActive: true } },
-      },
-    });
-
-    if (!stage) throw new ApiError(404, "Stage not found");
-    if (!stage.isCurrentIteration) {
-      throw new ApiError(
-        400,
-        "This stage belongs to a past iteration and cannot be acted on",
-      );
-    }
-    if (!stage.workflow.isActive) {
-      throw new ApiError(
-        400,
-        "This workflow has been superseded and is no longer active",
-      );
-    }
+    await assertStageIsActionable(stageId as string);
 
     // approveStage now returns whatever its post-final-approval hook
     // reported (e.g. EPC's { stockCheckFailed }) — included in `data` so
@@ -354,6 +369,62 @@ export const approveStageController = async (
       success: true,
       message: "Stage approval processed successfully",
       data: hookResult,
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2025") {
+        return next(new ApiError(404, "Approval record or stage not found"));
+      }
+    }
+    next(error);
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// POST /workflows/stages/:stageId/reject
+//
+// An approver rejects their stage. Delegates to the subject-agnostic
+// rejectStage service (kernel/workflow/workflow.service.ts) — the same
+// function Dealer Audit's bespoke decide() controller and Handouts already
+// call directly. This controller only adds the generic REST route that was
+// missing: every subject type routed through assignWorkflowController
+// (Factory Audit included) had approve/clarify but no reject endpoint.
+//
+// Mirrors approveStageController's validation and error handling exactly,
+// including the stage-not-found/past-iteration/superseded-workflow guards,
+// so reject behaves identically to approve from the caller's point of view.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const rejectStageController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { stageId } = req.params;
+    const userId = req.user?.id;
+    const { reason } = req.body;
+
+    if (!stageId) throw new ApiError(400, "stageId is required");
+    if (!userId) throw new ApiError(401, "Unauthorized");
+    if (!reason || String(reason).trim().length < 3) {
+      throw new ApiError(
+        400,
+        "A reason of at least 3 characters is required to reject",
+      );
+    }
+
+    await assertStageIsActionable(stageId as string);
+
+    await rejectStage({
+      stageId: stageId as string,
+      userId,
+      reason,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Stage rejected — the workflow has been closed as rejected",
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {

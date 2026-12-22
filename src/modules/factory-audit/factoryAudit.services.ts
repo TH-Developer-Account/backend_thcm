@@ -1,5 +1,7 @@
+import { randomUUID } from "crypto";
 import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
+import { uploadToS3 } from "@shared/utils/aws-s3.services";
 import {
   AuditorRole,
   PartCategory,
@@ -13,6 +15,7 @@ import {
   assignWorkflow,
   notifyStageApprovers,
 } from "@workflow/workflow.service";
+import { getActiveWorkflowForSubject } from "@workflow/workflowSubject.helper";
 import { computeFactoryAuditClassification } from "./factoryAudit.helper";
 
 // ─────────────────────────────────────────────
@@ -492,7 +495,17 @@ export async function getFactoryAuditInstanceById(id: string) {
     },
   });
   if (!instance) throw new ApiError(404, "Audit instance not found");
-  return instance;
+
+  // Mirrors getDealerAuditInstanceById's own convention
+  // (dealerAudit.service.ts): the Reviewer detail page needs to show
+  // submit-for-approval status without a second round-trip, via the same
+  // generic helper every other subject type's detail read already uses
+  // for this — not a new lookup invented for Factory.
+  const activeWorkflow = await getActiveWorkflowForSubject(
+    "FACTORY_AUDIT_INSTANCE",
+    id,
+  );
+  return { ...instance, activeWorkflow };
 }
 
 // Every checkpoint id in play for this instance's round — the specific
@@ -681,6 +694,268 @@ export async function submitFactoryAuditAssignment(
     auditInstanceId: assignment.auditInstanceId,
     allSubmitted: remainingUnsubmitted === 0,
   };
+}
+
+// ─────────────────────────────────────────────
+// Auditor "My Assignments" + checklist + evidence (own assignment only)
+//
+// Everything here is scoped to the acting auditor's own AuditAssignment —
+// same ownership check (getOwnAssignmentOrThrow) the scoring endpoints
+// above already use. This is the data the frontend's audit-taking screen
+// is built from: a worklist, then one assignment's checklist, then photo
+// evidence against one checkpoint.
+// ─────────────────────────────────────────────
+
+// This auditor's own worklist, across every instance they're assigned to.
+// REASSIGNED rows are excluded — once an assignment is handed off, the
+// outgoing auditor has nothing left to do on it (see
+// reassignFactoryAuditAuditor above); it stays only as that function's own
+// audit trail.
+//
+// Per-assignment scope/response lookups run one at a time rather than as a
+// single batched query — same N+1-but-bounded trade-off the rest of this
+// module accepts elsewhere (e.g. resolveInstanceCheckpointScope is already
+// called per-instance in several places above); a single auditor's
+// worklist is small, so this isn't worth a more complex batched query.
+export async function listMyFactoryAuditAssignments(auditorUserId: string) {
+  const assignments = await prisma.auditAssignment.findMany({
+    where: { auditorId: auditorUserId, status: { not: "REASSIGNED" } },
+    include: {
+      auditInstance: {
+        include: {
+          vendor: { select: { name: true, code: true, processCategory: true } },
+        },
+      },
+    },
+    orderBy: { auditInstance: { createdAt: "desc" } },
+  });
+
+  return Promise.all(
+    assignments.map(async (assignment) => {
+      const scope = await resolveInstanceCheckpointScope(
+        assignment.auditInstanceId,
+      );
+      const responses = await prisma.factoryAuditResponse.findMany({
+        where: {
+          assignmentId: assignment.id,
+          iteration: 1,
+          checkpointId: { in: scope },
+        },
+      });
+      return {
+        assignmentId: assignment.id,
+        auditInstanceId: assignment.auditInstanceId,
+        vendor: assignment.auditInstance.vendor,
+        role: assignment.role,
+        status: assignment.status,
+        scoredCount: responses.filter(isCheckpointScored).length,
+        totalCheckpoints: scope.length,
+        createdAt: assignment.auditInstance.createdAt,
+      };
+    }),
+  );
+}
+
+// The auditor's own checklist, assembled as one section/checkpoint tree —
+// each checkpoint carrying its own current (iteration 1) response and
+// evidence, if any — so the frontend's factory-execution mapper has a
+// single shape to walk rather than three separate lookups to recombine.
+// Self-assessment only: this auditor's own answers, nothing from any other
+// auditor on the same instance (that cross-auditor view is
+// getFactoryAuditRoundScoreComparison above, a Reviewer-only surface).
+export async function getFactoryAuditAssignmentChecklist(
+  auditorUserId: string,
+  assignmentId: string,
+) {
+  const assignment = await getOwnAssignmentOrThrow(assignmentId, auditorUserId);
+
+  const instance = await prisma.factoryAuditInstance.findUnique({
+    where: { id: assignment.auditInstanceId },
+    include: {
+      vendor: { select: { name: true, code: true } },
+      template: { include: TEMPLATE_TREE_INCLUDE },
+    },
+  });
+  if (!instance) throw new ApiError(404, "Audit instance not found");
+
+  const scope = await resolveInstanceCheckpointScope(
+    assignment.auditInstanceId,
+  );
+  const scopeSet = new Set(scope);
+
+  const responses = await prisma.factoryAuditResponse.findMany({
+    where: { assignmentId, iteration: 1, checkpointId: { in: scope } },
+  });
+  const responseByCheckpoint = new Map(
+    responses.map((r) => [r.checkpointId, r]),
+  );
+
+  // Evidence is keyed loosely here (subjectType/subjectId), not a typed
+  // Prisma relation — see Evidence's own schema comment ("factory audit"
+  // vs Dealer's typed auditItemResponseId FK) — so it's fetched separately
+  // and grouped by response id rather than via a Prisma `include`.
+  const responseIds = responses.map((r) => r.id);
+  const evidenceRows = responseIds.length
+    ? await prisma.evidence.findMany({
+        where: {
+          subjectType: "FACTORY_AUDIT_RESPONSE",
+          subjectId: { in: responseIds },
+        },
+        orderBy: { capturedAt: "asc" },
+      })
+    : [];
+  const evidenceByResponseId = new Map<string, typeof evidenceRows>();
+  for (const row of evidenceRows) {
+    const list = evidenceByResponseId.get(row.subjectId as string) ?? [];
+    list.push(row);
+    evidenceByResponseId.set(row.subjectId as string, list);
+  }
+
+  const sections = instance.template.sections
+    .map((section) => ({
+      id: section.id,
+      name: section.name,
+      order: section.order,
+      checkpoints: section.checkpoints
+        .filter((checkpoint) => scopeSet.has(checkpoint.id))
+        .map((checkpoint) => {
+          const response = responseByCheckpoint.get(checkpoint.id) ?? null;
+          const evidence = response
+            ? (evidenceByResponseId.get(response.id) ?? [])
+            : [];
+          return { ...checkpoint, response, evidence };
+        }),
+    }))
+    .filter((section) => section.checkpoints.length > 0);
+
+  return {
+    assignmentId,
+    assignmentStatus: assignment.status,
+    vendor: instance.vendor,
+    sections,
+  };
+}
+
+// Evidence limit mirrors Dealer's own fallback (MAX_PHOTOS = 4 there) when
+// a checkpoint's own maxEvidence hasn't been set — reuses
+// FACTORY_EVIDENCE_MAX_LIMIT (the template-publish ceiling) rather than a
+// second hardcoded number.
+const FACTORY_IMAGE_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+const FACTORY_MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
+type UploadedEvidenceFile = { buffer: Buffer; mimetype: string; size: number };
+type EvidenceGeoInput = {
+  latitude: number;
+  longitude: number;
+  accuracyMeters: number | null;
+  capturedAt: Date;
+};
+
+// Always targets iteration 1 — matches this pass's score+submit-only scope
+// (see reviseFactoryAuditCheckpointScore above for the iteration-2 case a
+// later pass would extend this to). Resolves/creates the response row the
+// same way saveFactoryAuditCheckpointScores does, so a photo can be
+// captured before any score is saved for that checkpoint.
+export async function uploadFactoryAuditEvidence(
+  auditorUserId: string,
+  assignmentId: string,
+  checkpointId: string,
+  file: UploadedEvidenceFile | undefined,
+  geo: EvidenceGeoInput,
+) {
+  const assignment = await getOwnAssignmentOrThrow(assignmentId, auditorUserId);
+  if (assignment.status !== "ASSIGNED") {
+    throw new ApiError(
+      400,
+      "Evidence can only be added before this assignment is submitted",
+    );
+  }
+
+  const scope = await resolveInstanceCheckpointScope(
+    assignment.auditInstanceId,
+  );
+  assertCheckpointsInScope([checkpointId], scope);
+
+  if (!file) throw new ApiError(400, "A photo is required");
+  const ext = FACTORY_IMAGE_TYPES[file.mimetype];
+  if (!ext) throw new ApiError(400, "Only JPG, PNG or WebP photos are allowed");
+  if (file.size > FACTORY_MAX_PHOTO_BYTES) {
+    throw new ApiError(400, "Photo must be 5 MB or smaller");
+  }
+  if (!(Math.abs(geo.latitude) <= 90) || !(Math.abs(geo.longitude) <= 180)) {
+    throw new ApiError(400, "Location is required. Turn on GPS and retake it.");
+  }
+
+  const checkpoint = await prisma.factoryAuditCheckpoint.findUnique({
+    where: { id: checkpointId },
+    select: { maxEvidence: true },
+  });
+  if (!checkpoint) throw new ApiError(404, "Checkpoint not found");
+  const limit = checkpoint.maxEvidence ?? FACTORY_EVIDENCE_MAX_LIMIT;
+
+  const countExisting = async (tx: Prisma.TransactionClient) => {
+    const response = await tx.factoryAuditResponse.findUnique({
+      where: {
+        assignmentId_checkpointId_iteration: {
+          assignmentId,
+          checkpointId,
+          iteration: 1,
+        },
+      },
+      select: { id: true },
+    });
+    if (!response) return 0;
+    return tx.evidence.count({
+      where: {
+        subjectType: "FACTORY_AUDIT_RESPONSE",
+        subjectId: response.id,
+      },
+    });
+  };
+  // Checked once before the (slow) S3 upload to fail fast, then again
+  // inside the transaction to close the race between the two checks —
+  // same two-step shape Dealer's uploadEvidence uses for its own limit.
+  if ((await countExisting(prisma)) >= limit) {
+    throw new ApiError(409, `Only ${limit} photo(s) are allowed here`);
+  }
+
+  const s3Key = `factory-audit-evidence/${assignment.auditInstanceId}/${checkpointId}/${randomUUID()}-photo.${ext}`;
+  await uploadToS3(s3Key, file.buffer, file.mimetype);
+  const fileUrl = `https://${process.env.AWS_S3_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/${s3Key}`;
+
+  return prisma.$transaction(async (tx) => {
+    if ((await countExisting(tx)) >= limit) {
+      throw new ApiError(409, `Only ${limit} photo(s) are allowed here`);
+    }
+    const response = await tx.factoryAuditResponse.upsert({
+      where: {
+        assignmentId_checkpointId_iteration: {
+          assignmentId,
+          checkpointId,
+          iteration: 1,
+        },
+      },
+      update: {},
+      create: { assignmentId, checkpointId, iteration: 1 },
+    });
+    return tx.evidence.create({
+      data: {
+        subjectType: "FACTORY_AUDIT_RESPONSE",
+        subjectId: response.id,
+        s3Key,
+        fileUrl,
+        uploadedBy: auditorUserId,
+        capturedAt: geo.capturedAt,
+        geoLat: geo.latitude,
+        geoLng: geo.longitude,
+        accuracyMeters: geo.accuracyMeters,
+      },
+    });
+  });
 }
 
 // Fired once, right after submitFactoryAuditAssignment reports

@@ -1,6 +1,14 @@
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
+import multer from "multer";
 import asyncHandler from "@shared/middleware/async.middleware";
-import { requireAuth, authorize } from "@kernel/auth/auth.middleware";
+import ApiError from "@shared/utils/apiError";
+import {
+  requireAuth,
+  authorize,
+  getAuthenticatedUser,
+} from "@kernel/auth/auth.middleware";
+import { hasModulePermission } from "@rbac/profile/accessPolicy";
+import type { PermissionActionValue } from "@rbac/profile/access.types";
 import {
   // ── Templates (Admin) ──
   createFactoryAuditTemplate,
@@ -19,6 +27,9 @@ import {
   saveFactoryAuditCheckpointScores,
   submitFactoryAuditAssignment,
   reviseFactoryAuditCheckpointScore,
+  listMyFactoryAuditAssignments,
+  getFactoryAuditAssignmentChecklist,
+  uploadFactoryAuditEvidence,
 
   // ── Reassignment (Admin) ──
   reassignFactoryAuditAuditor,
@@ -39,6 +50,40 @@ export const APP_KEY = "FACTORY_AUDIT";
 const MODULE_ADMIN = "FACTORY_AUDIT_ADMIN";
 const MODULE_AUDITOR = "FACTORY_AUDIT_AUDITOR";
 const MODULE_REVIEW = "FACTORY_AUDIT_REVIEW";
+
+/**
+ * OR-across-modules gate, scoped to Factory Audit only — not a change to
+ * the shared authorize() middleware, which only checks a single module
+ * key (see auth.middleware.ts: authorize(appKey, moduleKey, action)).
+ * Admits a user who holds either the Admin or the Review module grant for
+ * the given action.
+ *
+ * Closes the gap documented in factory-audit.permissions.ts's canReview
+ * comment: the progress/comparison reads below used to authorize against
+ * MODULE_ADMIN alone, so a Reviewer-only user (Review grant, no Admin
+ * grant) could see the instance detail page's action buttons but 403 on
+ * the very data those actions need.
+ */
+function authorizeAdminOrReview(action: PermissionActionValue): RequestHandler {
+  return (request, _response, next) => {
+    try {
+      const actor = getAuthenticatedUser(request);
+      const allowed =
+        hasModulePermission(actor, action, APP_KEY, MODULE_ADMIN) ||
+        hasModulePermission(actor, action, APP_KEY, MODULE_REVIEW);
+      if (!allowed) {
+        throw new ApiError(403, "You do not have access to this module");
+      }
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+
+// memoryStorage, same as Dealer Audit's evidence upload (dealerAudit.routes.ts)
+// — files are small photos streamed straight to S3, never written to disk.
+const upload = multer({ storage: multer.memoryStorage() });
 
 // ── Templates (Admin) ──
 
@@ -124,6 +169,25 @@ router.patch(
   authorize(APP_KEY, MODULE_AUDITOR, "write"),
   asyncHandler(reviseFactoryAuditCheckpointScore),
 );
+router.get(
+  "/assignments/mine",
+  requireAuth,
+  authorize(APP_KEY, MODULE_AUDITOR, "read"),
+  asyncHandler(listMyFactoryAuditAssignments),
+);
+router.get(
+  "/assignments/:assignmentId/checklist",
+  requireAuth,
+  authorize(APP_KEY, MODULE_AUDITOR, "read"),
+  asyncHandler(getFactoryAuditAssignmentChecklist),
+);
+router.post(
+  "/assignments/:assignmentId/checkpoints/:checkpointId/evidence",
+  requireAuth,
+  authorize(APP_KEY, MODULE_AUDITOR, "write"),
+  upload.single("photo"),
+  asyncHandler(uploadFactoryAuditEvidence),
+);
 
 // ── Reassignment (Admin) ──
 //
@@ -142,13 +206,13 @@ router.post(
 router.get(
   "/instances/:id/progress",
   requireAuth,
-  authorize(APP_KEY, MODULE_ADMIN, "read"),
+  authorizeAdminOrReview("read"),
   asyncHandler(getFactoryAuditRoundProgress),
 );
 router.get(
   "/instances/:id/comparison",
   requireAuth,
-  authorize(APP_KEY, MODULE_ADMIN, "read"),
+  authorizeAdminOrReview("read"),
   asyncHandler(getFactoryAuditRoundScoreComparison),
 );
 router.post(

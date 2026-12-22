@@ -291,15 +291,13 @@ export async function updateSubjectStatus(
 // the per-item lock/unlock behavior. Don't assume this one value is the
 // whole story for Dealer Audit's clarify flow.
 //
-// FACTORY_AUDIT_INSTANCE: UNVERIFIED PLACEHOLDER. The classification
-// approval chain (sequential, admin-configured, named approvers) is
-// approve-only for now by explicit product decision — Reject/Clarify
-// semantics for this chain haven't been defined with the client yet, and
-// Reject/Clarify should be hidden in the UI for this specific chain's
-// stages until that lands. This value exists only so the Record type
-// compiles; it is not a confirmed business decision. If this code path is
-// ever actually reached for FACTORY_AUDIT_INSTANCE, treat that as a bug —
-// the UI gate should have prevented it.
+// FACTORY_AUDIT_INSTANCE: confirmed. Clarify sends the classification
+// approval chain back to iteration 1 — the Reviewer who submitted it
+// reviews the generated report PDF, adds a comment, and resubmits via the
+// plain (no stageEdits/newTemplateId) activate-first-stage path. There is
+// no stored status to reset to (see statusUpdaters above), so "PENDING"
+// below is inert for this subject type — kept only so the Record type
+// compiles, same as every other no-op entry in that map.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const clarifyResetStatus: Record<WorkflowSubjectType, string> = {
@@ -556,15 +554,17 @@ export async function runPostFinalApprovalHook(
 // action name/status literal, which is wrong the moment a second subject
 // type uses the endpoint (as MEDICAL_CLAIM now does).
 //
-// FACTORY_AUDIT_INSTANCE's action is a genuine UNVERIFIED PLACEHOLDER value —
-// approve-only chain, resubmit path unused until Reject/Clarify semantics
-// are defined. DEALER_AUDIT_INSTANCE's is real and correct.
+// FACTORY_AUDIT_INSTANCE: confirmed, resubmit path now live (see
+// clarifyResetStatus's comment above). Like DEALER_AUDIT_INSTANCE's, this
+// value is never read — updateSubjectStatus's FACTORY_AUDIT_INSTANCE entry
+// is a no-op (no stored status column) — kept only so the Record type
+// compiles.
 const resubmitActionBySubjectType: Record<WorkflowSubjectType, string> = {
   EVENT_PROPOSAL: "EPC_RESUBMITTED",
   VENDOR_ONBOARDING: "VENDOR_FORM_SUBMITTED",
   MEDICAL_CLAIM: "MEDICAL_CLAIM_RESUBMITTED",
   DEALER_AUDIT_INSTANCE: "DEALER_AUDIT_RESUBMITTED",
-  FACTORY_AUDIT_INSTANCE: "FACTORY_AUDIT_RESUBMITTED", // UNVERIFIED PLACEHOLDER — see note above
+  FACTORY_AUDIT_INSTANCE: "FACTORY_AUDIT_RESUBMITTED",
   CPP_REQUEST: "CPP_RESUBMITTED",
   HANDOUT_REQUEST: "HANDOUT_RESUBMITTED",
 };
@@ -574,7 +574,7 @@ const resubmitStatusBySubjectType: Record<WorkflowSubjectType, string> = {
   VENDOR_ONBOARDING: "IN_PROGRESS",
   MEDICAL_CLAIM: "IN_PROGRESS",
   DEALER_AUDIT_INSTANCE: "IN_PROGRESS",
-  FACTORY_AUDIT_INSTANCE: "IN_PROGRESS", // UNVERIFIED — see note above
+  FACTORY_AUDIT_INSTANCE: "IN_PROGRESS", // inert no-op — see note above
   CPP_REQUEST: "IN_PROGRESS",
   HANDOUT_REQUEST: "PENDING_APPROVAL",
 };

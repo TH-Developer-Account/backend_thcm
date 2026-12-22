@@ -63,7 +63,8 @@ export const getBusinessPartnerById = async (
 // -----------------------------------------------------------------------------
 // GET /business-partners
 //
-// Query params: search, officeType, bpType, isActive, parentId, page, limit
+// Query params: search, officeType, bpType, isActive, isFactoryVendor,
+// parentId, page, limit
 // -----------------------------------------------------------------------------
 
 export const listBusinessPartners = async (
@@ -72,14 +73,24 @@ export const listBusinessPartners = async (
   next: NextFunction,
 ) => {
   try {
-    const { search, officeType, bpType, isActive, parentId, page, limit } =
-      req.query;
+    const {
+      search,
+      officeType,
+      bpType,
+      isActive,
+      isFactoryVendor,
+      parentId,
+      page,
+      limit,
+    } = req.query;
 
     const result = await businessPartnerService.listBusinessPartners({
       search: search as string | undefined,
       officeType: officeType as BusinessPartnerOfficeType | undefined,
       bpType: bpType as string | undefined,
       isActive: isActive === undefined ? undefined : isActive === "true",
+      isFactoryVendor:
+        isFactoryVendor === undefined ? undefined : isFactoryVendor === "true",
       parentId:
         parentId === undefined ? undefined : (parentId as string) || null,
       page: page ? Number(page) : undefined,

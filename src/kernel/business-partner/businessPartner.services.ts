@@ -11,6 +11,15 @@ import {
 // Types
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Fields only needed when isFactoryVendor is true — used to provision the
+// linked Supplier row (see provisionSupplierForVendor below). Not persisted
+// on BusinessPartner itself; Supplier is still the single source of truth
+// for these (decisions-and-architecture.md).
+export interface FactoryVendorProvisionInput {
+  processCategory: string;
+  code: string;
+}
+
 export interface CreateBusinessPartnerInput {
   vendorId?: string;
   bpId?: string;
@@ -29,6 +38,8 @@ export interface CreateBusinessPartnerInput {
   vendorCode?: string;
   joinedOn?: Date;
   parentId?: string;
+  isFactoryVendor?: boolean;
+  factoryVendor?: FactoryVendorProvisionInput;
 }
 
 export type UpdateBusinessPartnerInput = Partial<CreateBusinessPartnerInput>;
@@ -38,6 +49,7 @@ export interface ListBusinessPartnersFilters {
   officeType?: BusinessPartnerOfficeType;
   bpType?: string;
   isActive?: boolean;
+  isFactoryVendor?: boolean;
   parentId?: string | null;
   page?: number;
   limit?: number;
@@ -69,6 +81,44 @@ async function assertParentIsHeadOffice(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// provisionSupplierForVendor
+//
+// Shared by createBusinessPartner and updateBusinessPartner — the one place
+// a BusinessPartner gets tagged isFactoryVendor=true creates its linked
+// Supplier row. Requires processCategory + code (Supplier's own required,
+// unique fields — BusinessPartner has no equivalent of either, so they're
+// asked for right here rather than deferred). code uniqueness is checked
+// up front instead of relying on the DB's P2002 so the caller gets a clean
+// 400 instead of a raw constraint-violation error.
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function provisionSupplierForVendor(
+  tx: Prisma.TransactionClient,
+  businessPartnerId: string,
+  bpName: string,
+  factoryVendor: FactoryVendorProvisionInput | undefined,
+): Promise<void> {
+  const processCategory = factoryVendor?.processCategory?.trim();
+  const code = factoryVendor?.code?.trim();
+
+  if (!processCategory || !code) {
+    throw new ApiError(
+      400,
+      "factoryVendor.processCategory and factoryVendor.code are required to tag a business partner as a Factory Vendor",
+    );
+  }
+
+  const existingCode = await tx.supplier.findUnique({ where: { code } });
+  if (existingCode) {
+    throw new ApiError(400, `Vendor code "${code}" is already in use`);
+  }
+
+  await tx.supplier.create({
+    data: { businessPartnerId, name: bpName, code, processCategory },
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // createBusinessPartner
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -92,7 +142,22 @@ export async function createBusinessPartner(
     );
   }
 
-  return prisma.businessPartner.create({ data: input });
+  const { factoryVendor, ...rest } = input;
+
+  if (!input.isFactoryVendor) {
+    return prisma.businessPartner.create({ data: rest });
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const businessPartner = await tx.businessPartner.create({ data: rest });
+    await provisionSupplierForVendor(
+      tx,
+      businessPartner.id,
+      businessPartner.bpName,
+      factoryVendor,
+    );
+    return businessPartner;
+  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -109,6 +174,7 @@ export async function getBusinessPartnerById(
       branches: { select: { id: true, bpName: true, isActive: true } },
       addresses: true,
       contacts: true,
+      supplierProfile: true,
     },
   });
 
@@ -130,6 +196,9 @@ export async function listBusinessPartners(
     ...(filters.officeType && { officeType: filters.officeType }),
     ...(filters.bpType && { bpType: filters.bpType }),
     ...(filters.isActive !== undefined && { isActive: filters.isActive }),
+    ...(filters.isFactoryVendor !== undefined && {
+      isFactoryVendor: filters.isFactoryVendor,
+    }),
     ...(filters.parentId !== undefined && { parentId: filters.parentId }),
     ...(filters.search && {
       OR: [
@@ -156,6 +225,10 @@ export async function listBusinessPartners(
         gst: true,
         isActive: true,
         parentId: true,
+        isFactoryVendor: true,
+        // The vendor dropdown needs the linked Supplier's id, not this
+        // BusinessPartner's — see factory-vendor.mappers.ts.
+        supplierProfile: { select: { id: true } },
       },
     }),
     prisma.businessPartner.count({ where }),
@@ -177,10 +250,13 @@ export async function updateBusinessPartner(
   id: string,
   input: UpdateBusinessPartnerInput,
 ): Promise<BusinessPartner> {
-  const existing = await prisma.businessPartner.findUnique({ where: { id } });
+  const existing = await prisma.businessPartner.findUnique({
+    where: { id },
+    include: { supplierProfile: { select: { id: true } } },
+  });
   if (!existing) throw new ApiError(404, "Business partner not found");
 
-  const { parentId, officeType, ...rest } = input;
+  const { parentId, officeType, factoryVendor, ...rest } = input;
   if (parentId !== undefined || officeType !== undefined) {
     throw new ApiError(
       400,
@@ -188,7 +264,30 @@ export async function updateBusinessPartner(
     );
   }
 
-  return prisma.businessPartner.update({ where: { id }, data: rest });
+  // Turning the flag on for the first time provisions the linked Supplier
+  // row in the same transaction. Turning it off, or leaving it unchanged,
+  // is a plain field update — an existing Supplier link is never deleted
+  // here (it may already carry audit history); see provisionSupplierForVendor.
+  const isProvisioning =
+    rest.isFactoryVendor === true && !existing.supplierProfile;
+
+  if (!isProvisioning) {
+    return prisma.businessPartner.update({ where: { id }, data: rest });
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const businessPartner = await tx.businessPartner.update({
+      where: { id },
+      data: rest,
+    });
+    await provisionSupplierForVendor(
+      tx,
+      businessPartner.id,
+      businessPartner.bpName,
+      factoryVendor,
+    );
+    return businessPartner;
+  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

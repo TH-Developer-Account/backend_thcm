@@ -3,6 +3,7 @@ import asyncHandler from "@shared/middleware/async.middleware";
 import { firstAuthRequestPerDay } from "@shared/middleware/dailyActiveUsers.middleware";
 import {
   approveStageController,
+  rejectStageController,
   assignWorkflowController,
   clarifyStageController,
   triggerDeviationController,
@@ -19,6 +20,7 @@ router.use(requireAuth); // sets req.user
 router.use(firstAuthRequestPerDay); // tracks DAU
 
 router.post("/stages/:stageId/approve", asyncHandler(approveStageController));
+router.post("/stages/:stageId/reject", asyncHandler(rejectStageController));
 router.post("/assign-workflow", asyncHandler(assignWorkflowController));
 router.post("/preview-workflow", asyncHandler(previewWorkflowController));
 router.post("/stages/:stageId/clarify", asyncHandler(clarifyStageController));

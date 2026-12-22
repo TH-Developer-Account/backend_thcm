@@ -232,6 +232,78 @@ export const reviseFactoryAuditCheckpointScore = async (
 };
 
 // ─────────────────────────────────────────────
+// Auditor "My Assignments" + checklist + evidence (own assignment only)
+// ─────────────────────────────────────────────
+
+export const listMyFactoryAuditAssignments = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) throw new ApiError(401, "Unauthorized");
+    const assignments = await service.listMyFactoryAuditAssignments(userId);
+    res.status(200).json({ success: true, data: assignments });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getFactoryAuditAssignmentChecklist = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) throw new ApiError(401, "Unauthorized");
+    const checklist = await service.getFactoryAuditAssignmentChecklist(
+      userId,
+      req.params.assignmentId as string,
+    );
+    res.status(200).json({ success: true, data: checklist });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const uploadFactoryAuditEvidence = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) throw new ApiError(401, "Unauthorized");
+
+    const lat = Number.parseFloat(req.body?.latitude);
+    const lng = Number.parseFloat(req.body?.longitude);
+    const accuracy = Number.parseFloat(req.body?.accuracy_m);
+    const capturedAt = new Date(req.body?.captured_at ?? Date.now());
+    if (Number.isNaN(capturedAt.getTime())) {
+      throw new ApiError(400, "captured_at is not a valid date");
+    }
+
+    const evidence = await service.uploadFactoryAuditEvidence(
+      userId,
+      req.params.assignmentId as string,
+      req.params.checkpointId as string,
+      req.file,
+      {
+        latitude: lat,
+        longitude: lng,
+        accuracyMeters: Number.isFinite(accuracy) ? accuracy : null,
+        capturedAt,
+      },
+    );
+    res.status(201).json({ success: true, data: evidence });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ─────────────────────────────────────────────
 // Reassignment (Admin)
 //
 // Admin-only — reassigns the auditor on an existing assignment, carrying

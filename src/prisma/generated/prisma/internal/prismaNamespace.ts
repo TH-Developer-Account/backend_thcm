@@ -7766,6 +7766,7 @@ export const BusinessPartnerScalarFieldEnum = {
   vendorCode: 'vendorCode',
   isActive: 'isActive',
   joinedOn: 'joinedOn',
+  isFactoryVendor: 'isFactoryVendor',
   parentId: 'parentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -7842,7 +7843,8 @@ export const SupplierScalarFieldEnum = {
   isActive: 'isActive',
   currentClassificationBandLabel: 'currentClassificationBandLabel',
   currentClassificationQualifiesFor: 'currentClassificationQualifiesFor',
-  currentClassificationDecidedAt: 'currentClassificationDecidedAt'
+  currentClassificationDecidedAt: 'currentClassificationDecidedAt',
+  businessPartnerId: 'businessPartnerId'
 } as const
 
 export type SupplierScalarFieldEnum = (typeof SupplierScalarFieldEnum)[keyof typeof SupplierScalarFieldEnum]
