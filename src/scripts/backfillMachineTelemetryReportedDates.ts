@@ -31,12 +31,19 @@
 // Defaults to a dry run: logs what WOULD change, writes nothing. Pass
 // --execute to actually perform the updates.
 //
-// Usage:
-//   npx ts-node -r tsconfig-paths/register src/scripts/backfillMachineTelemetryReportedDates.ts            (dry run)
-//   npx ts-node -r tsconfig-paths/register src/scripts/backfillMachineTelemetryReportedDates.ts --execute  (writes)
+// Writes are one batched `UPDATE ... FROM (VALUES ...)` per chunk rather
+// than one round-trip per row — deliberately, after an earlier per-row
+// version (WRITE_BATCH_SIZE individual update() calls inside one
+// $transaction) ran out of heap partway through pass 1 on a real dataset.
+//
+// Usage (--transpile-only skips full project type-checking, which this
+// project's size makes worth avoiding for a one-off script):
+//   ts-node --transpile-only scripts/backfillMachineTelemetryReportedDates.ts            (dry run)
+//   ts-node --transpile-only scripts/backfillMachineTelemetryReportedDates.ts --execute  (writes)
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { prisma } from "@shared/config/prisma";
+import { Prisma } from "../prisma/generated/prisma/client";
 import logger from "@shared/utils/logger";
 import { computeDailyOperationHrs } from "@modules/machine-telemetry/utils/dailyOperation";
 import {
@@ -45,9 +52,42 @@ import {
 } from "@modules/machine-telemetry/utils/reportedDate";
 
 const READ_BATCH_SIZE = 1000;
-const WRITE_BATCH_SIZE = 500;
+const WRITE_BATCH_SIZE = 1000;
 
 const isDryRun = !process.argv.includes("--execute");
+
+// ── Shared batched writer ───────────────────────────────────────────────────
+//
+// Replaces what was originally WRITE_BATCH_SIZE individual
+// prisma.machineTelemetry.update() calls bundled into one $transaction per
+// chunk — that's one network round-trip per ROW (up to 196,000 of them
+// across a full run), which is what actually exhausted the Node heap on a
+// real run, not the row volume itself. This does the whole chunk as ONE
+// UPDATE ... FROM (VALUES ...) statement — one round-trip per chunk instead
+// of per row. columnName/sqlType are only ever passed as the two literal
+// strings below (never user input), so building the column/type fragment
+// with Prisma.raw is safe here.
+async function batchedRawUpdate(
+  columnName: "lastReportedAt" | "readingGapDays",
+  sqlType: "timestamp" | "int",
+  updates: { id: string; value: Date | number }[],
+): Promise<void> {
+  for (let offset = 0; offset < updates.length; offset += WRITE_BATCH_SIZE) {
+    const chunk = updates.slice(offset, offset + WRITE_BATCH_SIZE);
+
+    await prisma.$executeRaw(Prisma.sql`
+      UPDATE "MachineTelemetry" AS t
+      SET ${Prisma.raw(`"${columnName}"`)} = v.value
+      FROM (VALUES ${Prisma.join(
+        chunk.map(
+          (update) =>
+            Prisma.sql`(${update.id}::text, ${update.value}::${Prisma.raw(sqlType)})`,
+        ),
+      )}) AS v(id, value)
+      WHERE t.id = v.id
+    `);
+  }
+}
 
 // ── Pass 1: lastReportedAt ──────────────────────────────────────────────────
 
@@ -93,21 +133,14 @@ async function backfillLastReportedAt(): Promise<number> {
         `[BackfillReportedDates] (dry run) would set lastReportedAt on ${updates.length} row(s), e.g. ${updates[0].id} -> ${updates[0].lastReportedAt.toISOString()}`,
       );
     } else {
-      for (
-        let offset = 0;
-        offset < updates.length;
-        offset += WRITE_BATCH_SIZE
-      ) {
-        const chunk = updates.slice(offset, offset + WRITE_BATCH_SIZE);
-        await prisma.$transaction(
-          chunk.map((update) =>
-            prisma.machineTelemetry.update({
-              where: { id: update.id },
-              data: { lastReportedAt: update.lastReportedAt },
-            }),
-          ),
-        );
-      }
+      await batchedRawUpdate(
+        "lastReportedAt",
+        "timestamp",
+        updates.map((update) => ({
+          id: update.id,
+          value: update.lastReportedAt,
+        })),
+      );
     }
 
     updated += updates.length;
@@ -179,21 +212,14 @@ async function backfillReadingGapDays(): Promise<number> {
         `[BackfillReportedDates] (dry run) would set readingGapDays on ${updates.length} row(s) for ${machineSerialNumber}, e.g. ${updates[0].id} -> ${updates[0].readingGapDays}`,
       );
     } else {
-      for (
-        let offset = 0;
-        offset < updates.length;
-        offset += WRITE_BATCH_SIZE
-      ) {
-        const chunk = updates.slice(offset, offset + WRITE_BATCH_SIZE);
-        await prisma.$transaction(
-          chunk.map((update) =>
-            prisma.machineTelemetry.update({
-              where: { id: update.id },
-              data: { readingGapDays: update.readingGapDays },
-            }),
-          ),
-        );
-      }
+      await batchedRawUpdate(
+        "readingGapDays",
+        "int",
+        updates.map((update) => ({
+          id: update.id,
+          value: update.readingGapDays,
+        })),
+      );
     }
 
     updated += updates.length;
