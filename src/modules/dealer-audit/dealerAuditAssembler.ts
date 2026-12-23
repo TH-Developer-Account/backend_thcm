@@ -2,7 +2,7 @@ import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
 import logger from "@shared/utils/logger";
 import { downloadFromS3 } from "@shared/utils/aws-s3.services";
-import { gradeFor } from "./dealerAuditSchedule";
+import { gradeForTotal } from "./dealerAuditSchedule";
 
 /** One photo from an item's evidence, embedded in the report. */
 export interface DealerAuditPdfPhoto {
@@ -37,10 +37,53 @@ export interface DealerAuditPdfItem {
   /** Submitted, scored, and below LOW_SCORE_RATIO of its maximum. */
   lowScore: boolean;
   dealerScore: number | null;
+  dealerRemark: string | null;
   reviewerScore: number | null;
   reviewerRemark: string | null;
   photos: DealerAuditPdfPhoto[];
 }
+
+/** One person who has completed their part, shown under a signature line. */
+export interface DealerAuditPdfSignatory {
+  name: string;
+  at: Date | null;
+}
+
+/** One line of the audit trail. */
+export interface DealerAuditPdfTrailEntry {
+  at: Date;
+  actor: string;
+  action: string;
+}
+
+// Plain-language names for the trail. Unknown actions fall back to a readable
+// version of the code.
+const TRAIL_LABELS: Record<string, string> = {
+  DEALER_AUDIT_CREATED: "Audit assigned",
+  DEALER_AUDIT_SUBMITTED: "Self-assessment submitted by dealer",
+  DEALER_AUDIT_EXPIRED: "Not submitted by the due date: scored 0 and sent to the reviewer",
+  DEALER_AUDIT_DUE_DATE_CHANGED: "Due date changed by admin",
+  DEALER_AUDIT_DUE_DATE_REOPENED: "Reopened for the dealer after a due date change",
+  DEALER_AUDIT_REVIEW_STARTED: "Review started",
+  DEALER_AUDIT_CLARIFICATION_REQUESTED: "Clarification requested from the dealer",
+  DEALER_AUDIT_CLARIFICATION_RESPONDED: "Dealer answered the clarification",
+  DEALER_AUDIT_REVIEW_SUBMITTED: "Review submitted by reviewer",
+  DEALER_AUDIT_REVIEW_ESCALATED: "Review overdue: escalation mail sent to the reviewer and manager",
+  DEALER_AUDIT_REPORT_GENERATED: "Report generated",
+  DEALER_AUDIT_SENT_FOR_APPROVAL: "Sent for approval",
+  DEALER_AUDIT_APPROVED: "Approved",
+  DEALER_AUDIT_REJECTED: "Rejected by approver",
+  DEALER_AUDIT_AUTO_FINALIZED: "Closed automatically: dealer's score taken as final",
+  DEALER_AUDIT_REASSIGNED: "Reviewer changed",
+  DEALER_AUDIT_REPORT_SENT: "Report emailed",
+};
+const trailLabel = (action: string) =>
+  TRAIL_LABELS[action] ??
+  action
+    .replace(/^DEALER_AUDIT_/, "")
+    .toLowerCase()
+    .replace(/_/g, " ")
+    .replace(/^./, (c) => c.toUpperCase());
 
 export interface DealerAuditPdfData {
   instanceId: string;
@@ -65,6 +108,20 @@ export interface DealerAuditPdfData {
   items: DealerAuditPdfItem[];
   totalScore: number;
   maxScore: number;
+  /** Audit reference, status and dates for the report header. */
+  auditNumber: string | null;
+  status: string;
+  dueAt: Date | null;
+  submittedAt: Date | null;
+  dealerScoreTotal: number | null;
+  reviewerName: string | null;
+  /** A name appears only once that person has finished their part. */
+  signatories: {
+    dealer: DealerAuditPdfSignatory | null;
+    reviewer: DealerAuditPdfSignatory | null;
+    approvers: DealerAuditPdfSignatory[];
+  };
+  trail: DealerAuditPdfTrailEntry[];
 }
 
 // Deliberately reads reviewerScore, not dealerScore, as the score of record
@@ -211,6 +268,7 @@ export async function assembleDealerAuditPdfData(
       score,
       lowScore,
       dealerScore: response?.dealerScore ?? null,
+      dealerRemark: response?.dealerRemark ?? null,
       reviewerScore: response?.reviewerScore ?? null,
       reviewerRemark: response?.reviewerRemark ?? null,
       photos: photosByItem.get(item.id) ?? [],
@@ -222,8 +280,69 @@ export async function assembleDealerAuditPdfData(
     instance.maxScore ?? rows.reduce((sum, row) => sum + row.maxScore, 0);
   const totalScore =
     instance.finalScore ?? rows.reduce((sum, row) => sum + row.score, 0);
-  const grade =
-    instance.grade ?? gradeFor(totalScore, instance.template.gradeBands);
+  // Always worked out from the score and total, so old audits that were stored
+  // with a grade for the wrong total show the right one.
+  const grade = gradeForTotal(totalScore, maxScore, instance.template.gradeBands);
+
+  // Audit trail and who has completed which part. A name is shown only when
+  // that person has actually acted; system steps have no actor.
+  const logs = await prisma.activityLog.findMany({
+    where: { subjectType: "DEALER_AUDIT_INSTANCE", subjectId: instanceId },
+    orderBy: { createdAt: "asc" },
+    select: {
+      action: true,
+      createdAt: true,
+      actor: { select: { first_name: true, last_name: true } },
+    },
+  });
+  const personName = (
+    actor: { first_name: string | null; last_name: string | null } | null,
+  ) => [actor?.first_name, actor?.last_name].filter(Boolean).join(" ");
+  const signedBy = (action: string): DealerAuditPdfSignatory | null => {
+    const entry = [...logs].reverse().find((l) => l.action === action);
+    const name = personName(entry?.actor ?? null);
+    return entry && name ? { name, at: entry.createdAt } : null;
+  };
+  const workflows = await prisma.workflowInstance.findMany({
+    where: { subjectType: "DEALER_AUDIT_INSTANCE", subjectId: instanceId },
+    select: {
+      stages: {
+        select: {
+          approvals: {
+            where: { status: "APPROVED" },
+            select: { approverId: true, actedAt: true },
+          },
+        },
+      },
+    },
+  });
+  const approved = workflows.flatMap((w) =>
+    w.stages.flatMap((stage) => stage.approvals),
+  );
+  const approverUsers = approved.length
+    ? await prisma.user.findMany({
+        where: { id: { in: approved.map((a) => a.approverId) } },
+        select: { id: true, first_name: true, last_name: true },
+      })
+    : [];
+  const approvers: DealerAuditPdfSignatory[] = approved
+    .map((a) => ({
+      name: personName(approverUsers.find((u) => u.id === a.approverId) ?? null),
+      at: a.actedAt ?? null,
+    }))
+    .filter((a) => !!a.name);
+  const reviewerUser = instance.reviewerId
+    ? await prisma.user.findUnique({
+        where: { id: instance.reviewerId },
+        select: { first_name: true, last_name: true },
+      })
+    : null;
+  const dealerScoreTotal = instance.submittedAt
+    ? instance.template.items.reduce((sum, item) => {
+        if (!item.requiresScore) return sum;
+        return sum + (latestByItem.get(item.id)?.dealerScore ?? 0);
+      }, 0)
+    : null;
 
   const address = instance.businessPartner.addresses[0];
   const text = instance.template.items
@@ -254,5 +373,21 @@ export async function assembleDealerAuditPdfData(
     items,
     totalScore,
     maxScore,
+    auditNumber: `DA-${instance.periodLabel.slice(0, 4)}-${instance.id.slice(0, 8).toUpperCase()}`,
+    status: instance.status,
+    dueAt: instance.dueAt,
+    submittedAt: instance.submittedAt,
+    dealerScoreTotal,
+    reviewerName: personName(reviewerUser) || null,
+    signatories: {
+      dealer: signedBy("DEALER_AUDIT_SUBMITTED"),
+      reviewer: signedBy("DEALER_AUDIT_REVIEW_SUBMITTED"),
+      approvers,
+    },
+    trail: logs.map((l) => ({
+      at: l.createdAt,
+      actor: personName(l.actor) || "System",
+      action: trailLabel(String(l.action)),
+    })),
   };
 }

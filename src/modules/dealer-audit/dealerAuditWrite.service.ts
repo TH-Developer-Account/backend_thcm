@@ -52,14 +52,16 @@ import {
 	requiredPhotos,
 } from "./dealerAuditRead.service";
 import { notifyDealer, notifyReviewer } from "./dealerAuditDeadline.job";
-import { addWorkingDays, gradeFor } from "./dealerAuditSchedule";
+import { addWorkingDays, gradeForTotal } from "./dealerAuditSchedule";
 
 const SUBJECT_TYPE = "DEALER_AUDIT_INSTANCE" as const;
 const CLARIFICATION_DAYS = 7;
 const MAX_PHOTOS = 4;
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const MAX_TEXT = 2000;
-// Reviewer may lower a score by more than this only after one clarification.
+// Reviewer may lower a score by more than this many steps (on the item's own
+// scale) only after one clarification. A step is the next lower listed score,
+// so 5 -> 3 and 3 -> 0 are one step on a 0/3/5 item.
 const DROP_WITHOUT_CLARIFICATION = 1;
 
 const DEALER_EDITABLE: string[] = [
@@ -96,6 +98,21 @@ function itemOrThrow(audit: Audit, itemId: string) {
 	const item = audit.template.items.find((i) => i.id === itemId);
 	if (!item) throw new ApiError(404, "This parameter is not part of the audit");
 	return item;
+}
+
+// How many listed scores the reviewer's score sits below the dealer's score.
+// Falls back to plain subtraction when the item has no listed levels (0..max)
+// or a score is not on the scale.
+function stepsDown(item: Item, dealer: number, reviewer: number): number {
+	const levels = Array.isArray(item.scoreLevels)
+		? (item.scoreLevels as unknown as { score: number }[])
+				.map((l) => l.score)
+				.sort((a, b) => b - a)
+		: [];
+	const from = levels.indexOf(dealer);
+	const to = levels.indexOf(reviewer);
+	if (from === -1 || to === -1) return dealer - reviewer;
+	return to - from;
 }
 
 function assertScore(item: Item, score: unknown): number | null {
@@ -695,7 +712,7 @@ export async function submitReview(req: Request, res: Response) {
 		finalScore += response.reviewerScore!;
 		if (
 			!clarified &&
-			(response.dealerScore ?? 0) - response.reviewerScore! >
+			stepsDown(item, response.dealerScore ?? 0, response.reviewerScore!) >
 				DROP_WITHOUT_CLARIFICATION
 		) {
 			needsClarification.push(item.label);
@@ -710,7 +727,7 @@ export async function submitReview(req: Request, res: Response) {
 	if (needsClarification.length) {
 		throw new ApiError(
 			422,
-			`Ask for clarification before lowering by more than ${DROP_WITHOUT_CLARIFICATION} point: ${needsClarification.slice(0, 5).join(", ")}`,
+			`Ask for clarification before lowering by more than ${DROP_WITHOUT_CLARIFICATION} step: ${needsClarification.slice(0, 5).join(", ")}`,
 		);
 	}
 
@@ -725,7 +742,7 @@ export async function submitReview(req: Request, res: Response) {
 			status: AUDIT_STATUS.UNDER_REVIEW,
 			finalScore,
 			maxScore,
-			grade: gradeFor(finalScore, audit.template.gradeBands),
+			grade: gradeForTotal(finalScore, maxScore, audit.template.gradeBands),
 		});
 		await log(tx, userId, "DEALER_AUDIT_REVIEW_SUBMITTED", audit.id);
 	});
@@ -1021,6 +1038,97 @@ export async function createReAudit(req: Request, res: Response) {
 		"A new audit has been assigned to your dealership.",
 	);
 	ok(res, await buildAudit(scope, id));
+}
+
+// Admin only (enforced on the route). Moves the due date of an audit that is
+// still with the dealer. An audit that was zero-scored for missing its due date
+// and has not been reviewed yet is reopened for the dealer.
+export async function changeDueDate(req: Request, res: Response) {
+	const userId = getAuthenticatedUser(req).id;
+	const scope: Scope = { kind: "ALL" };
+	const audit = await loadAuditOrThrow(scope, param(req, "id"));
+	const reason = text(req.body?.reason, "Reason");
+	if (!reason) throw new ApiError(400, "A reason is required");
+	const day = String(req.body?.due_date ?? "");
+	const dueAt = new Date(`${day}T23:59:59+05:30`);
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !(dueAt.getTime() > Date.now())) {
+		throw new ApiError(400, "Choose a due date that is not in the past");
+	}
+
+	const withDealer = DEALER_EDITABLE.includes(audit.status);
+	let reopen = false;
+	if (!withDealer) {
+		const [expired, reopened] = await Promise.all([
+			prisma.activityLog.count({
+				where: {
+					subjectType: SUBJECT_TYPE,
+					subjectId: audit.id,
+					action: "DEALER_AUDIT_EXPIRED",
+				},
+			}),
+			prisma.activityLog.count({
+				where: {
+					subjectType: SUBJECT_TYPE,
+					subjectId: audit.id,
+					action: "DEALER_AUDIT_DUE_DATE_REOPENED",
+				},
+			}),
+		]);
+		const reviewStarted = audit.responses.some(
+			(r) => r.reviewerScore !== null || !!r.reviewerRemark,
+		);
+		reopen =
+			audit.status === AUDIT_STATUS.SUBMITTED &&
+			expired > reopened &&
+			!reviewStarted;
+		if (!reopen) {
+			throw new ApiError(
+				409,
+				"The due date can only be changed while the audit is with the dealer, or after it was scored 0 for being late and before the review starts",
+			);
+		}
+	}
+
+	await prisma.$transaction(async (tx) => {
+		if (reopen) {
+			// Remove only the empty rows the late rule added; the dealer's own
+			// answers stay.
+			await tx.auditItemResponse.deleteMany({
+				where: {
+					auditInstanceId: audit.id,
+					respondedByUserId: null,
+					dealerRemark: null,
+					iteration: 1,
+				},
+			});
+			await move(tx, audit.id, [AUDIT_STATUS.SUBMITTED], {
+				status: AUDIT_STATUS.IN_PROGRESS,
+				submittedAt: null,
+				dueAt,
+				lastReminderAt: null,
+			});
+			await log(tx, userId, "DEALER_AUDIT_DUE_DATE_REOPENED", audit.id, {
+				dueAt: dueAt.toISOString(),
+				reason,
+			});
+		} else {
+			await tx.dealerAuditInstance.update({
+				where: { id: audit.id },
+				data: { dueAt },
+			});
+		}
+		await log(tx, userId, "DEALER_AUDIT_DUE_DATE_CHANGED", audit.id, {
+			from: audit.dueAt?.toISOString() ?? null,
+			to: dueAt.toISOString(),
+			reason,
+		});
+	});
+	await notifyDealer(
+		audit.id,
+		"Due date changed",
+		`The new due date is ${day}.`,
+	);
+	ok(res, await buildAudit(scope, audit.id));
 }
 
 // ─────────────────────────────────────────────

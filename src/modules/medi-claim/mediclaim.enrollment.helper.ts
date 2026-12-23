@@ -238,39 +238,21 @@ export function validateEnrollmentRow(raw: Record<string, string>): {
 		}
 	}
 
-	const spouseCovered = parseYesNo(pick(raw, "spouseCovered"));
-	if (spouseCovered === undefined) {
-		errors.push({
-			field: "spouseCovered",
-			message: "Spouse covered must be YES or NO",
-		});
-	}
-
-	const spouseNameText = pick(raw, "spouseName").replace(/\s+/g, " ");
-	let spouseName: string | null = null;
-	if (spouseNameText) {
-		if (NAME_PATTERN.test(spouseNameText)) spouseName = spouseNameText;
-		else
-			errors.push({
-				field: "spouseName",
-				message: "Spouse name may only contain letters, spaces and . ' -",
-			});
-	}
+	// Spouse cover and spouse name moved to the retiree's profile (paused here).
+	// Any spouse columns in the upload are ignored.
+	// const spouseCovered = parseYesNo(pick(raw, "spouseCovered"));
+	// if (spouseCovered === undefined) errors.push({ field: "spouseCovered", message: "Spouse covered must be YES or NO" });
+	// const spouseNameText = pick(raw, "spouseName").replace(/\s+/g, " ");
+	// if (spouseNameText && !NAME_PATTERN.test(spouseNameText)) errors.push({ field: "spouseName", message: "Spouse name may only contain letters, spaces and . ' -" });
+	const spouseCovered: boolean | null = null;
+	const spouseName: string | null = null;
 
 	const premiumAmount = parseAmount(pick(raw, "premiumAmount"));
 	if (premiumAmount === undefined)
 		errors.push({ field: "premiumAmount", message: "Premium must be a number" });
-	const spousePremiumAmount = parseAmount(pick(raw, "spousePremiumAmount"));
-	if (spousePremiumAmount === undefined)
-		errors.push({
-			field: "spousePremiumAmount",
-			message: "Spouse premium must be a number",
-		});
-
-	if (spouseCovered === true && !spouseName)
-		warnings.push("Spouse is covered but no spouse name was given");
-	if (spouseCovered === false && (spousePremiumAmount ?? 0) > 0)
-		warnings.push("A spouse premium is listed but spouse covered is NO");
+	// Spouse premium moved to the retiree's profile (paused here).
+	// const spousePremiumAmount = parseAmount(pick(raw, "spousePremiumAmount"));
+	const spousePremiumAmount: number | null = null;
 
 	if (errors.length) return { values: null, errors, warnings };
 

@@ -1,9 +1,11 @@
 // Dealer Audit: notifications and the daily deadline job.
 //
-// Rules (agreed 2026-12-14):
-//   1. Dealer has not submitted by the quarter's cut-off (23:59:59 IST on the
-//      last day) -> audit closes with score 0, grade Poor. The job runs at
-//      00:05 IST the next day.
+// Rules (agreed 2026-12-14, updated 2026-12-18):
+//   1. Dealer has not submitted by the audit's due date (23:59:59 IST) -> the
+//      dealer's score is set to 0 and the audit goes to the reviewer, who still
+//      has to review it. The job runs at 00:05 IST the next day.
+//   1b. Reviewer has not finished DEALER_AUDIT_CONFIG.reviewerSlaDays after the
+//      dealer submitted -> one escalation mail to the reviewer, manager in CC.
 //   2. Reviewer has not finished by the review date -> dealer's score is final.
 //      The review date is the quarter's cut-off, but never less than 7 days
 //      after the dealer submitted.
@@ -36,9 +38,11 @@ import {
 	reminderSchedule,
 	addWorkingDays,
 	workingDaysUntil,
-	gradeFor,
+	gradeForTotal,
 	resolveGradeBands,
+	zeroScoreAtFor,
 } from "./dealerAuditSchedule";
+import { DEALER_AUDIT_CONFIG } from "./dealerAuditConfig";
 
 const DAY = 86_400_000;
 // Clarifications and quarters without a known window use this countdown.
@@ -203,7 +207,7 @@ async function close(
 	// Whole numbers only. Throws, so the batch run reports this audit as failed.
 	assertWholeScore(finalScore);
 
-	const grade = gradeFor(finalScore, audit.template.gradeBands);
+	const grade = gradeForTotal(finalScore, maxScore, audit.template.gradeBands);
 	const gradeBands = resolveGradeBands(audit.template.gradeBands);
 	const action =
 		source === "ZERO" ? "DEALER_AUDIT_EXPIRED" : "DEALER_AUDIT_AUTO_FINALIZED";
@@ -234,6 +238,155 @@ async function close(
 		});
 		return true;
 	});
+}
+
+// Dealer missed the due date: every score is set to 0 and the audit goes to the
+// reviewer. Items the dealer never opened get a placeholder row with no author,
+// so an admin extending the due date can tell them apart and remove them.
+async function expireForReview(audit: JobAudit) {
+	const have = new Set(audit.responses.map((r) => r.itemId));
+	const missing = audit.template.items.filter((item) => !have.has(item.id));
+	const now = new Date();
+	return prisma.$transaction(async (tx) => {
+		const moved = await tx.dealerAuditInstance.updateMany({
+			where: { id: audit.id, status: audit.status },
+			data: {
+				status: AUDIT_STATUS.SUBMITTED,
+				submittedAt: now,
+				lastReminderAt: null,
+			},
+		});
+		if (moved.count !== 1) return false;
+		await tx.auditItemResponse.updateMany({
+			where: { auditInstanceId: audit.id, dealerScore: { not: null } },
+			data: { dealerScore: 0 },
+		});
+		if (missing.length) {
+			await tx.auditItemResponse.createMany({
+				data: missing.map((item) => ({
+					auditInstanceId: audit.id,
+					itemId: item.id,
+					iteration: 1,
+					dealerScore: item.requiresScore ? 0 : null,
+				})),
+			});
+		}
+		await tx.activityLog.create({
+			data: {
+				action: "DEALER_AUDIT_EXPIRED",
+				subjectType: "DEALER_AUDIT_INSTANCE",
+				subjectId: audit.id,
+				metadata: { source: "ZERO", finalScore: 0 },
+			},
+		});
+		return true;
+	});
+}
+
+// Managers to copy on a reviewer escalation: the stage 1 approvers of the
+// workflow template the reviewer is on. No schema is involved.
+async function reviewerManagerEmails(audit: JobAudit): Promise<string[]> {
+	// The configured manager comes first; the workflow approver is the fallback.
+	if (DEALER_AUDIT_CONFIG.reviewerManagerEmails.length) {
+		return [...DEALER_AUDIT_CONFIG.reviewerManagerEmails];
+	}
+	if (!audit.reviewerId) return [];
+	const app = await prisma.app.findUnique({ where: { key: "DEALER_AUDIT" } });
+	if (!app) return [];
+	const template = await prisma.workflowTemplate.findFirst({
+		where: {
+			workspaceId: audit.workspaceId,
+			appId: app.id,
+			isActive: true,
+			isReusable: true,
+			workFlowUsers: { some: { userId: audit.reviewerId } },
+		},
+		orderBy: { created_at: "desc" },
+		select: {
+			stages: {
+				where: { stageOrder: 1 },
+				select: { approvers: { select: { userId: true } } },
+			},
+		},
+	});
+	const ids = (template?.stages ?? []).flatMap((stage) =>
+		stage.approvers.map((a) => a.userId),
+	);
+	if (!ids.length) return [];
+	const users = await prisma.user.findMany({
+		where: { id: { in: ids } },
+		select: { email: true },
+	});
+	return users.map((u) => u.email).filter((e): e is string => !!e);
+}
+
+// One escalation per audit, once the reviewer SLA has passed with no review.
+async function escalateReview(audit: JobAudit, now: Date) {
+	if (!audit.submittedAt) return false;
+	const slaEnd =
+		audit.submittedAt.getTime() +
+		DEALER_AUDIT_CONFIG.reviewerSlaDays * DAY;
+	if (now.getTime() <= slaEnd) return false;
+	const already = await prisma.activityLog.count({
+		where: {
+			subjectType: "DEALER_AUDIT_INSTANCE",
+			subjectId: audit.id,
+			action: "DEALER_AUDIT_REVIEW_ESCALATED",
+		},
+	});
+	if (already) return false;
+
+	const full = await prisma.dealerAuditInstance.findUnique({
+		where: { id: audit.id },
+		select: {
+			periodLabel: true,
+			status: true,
+			template: { select: { name: true } },
+			reviewer: { select: { id: true, email: true } },
+			businessPartner: { select: { bpName: true } },
+		},
+	});
+	if (!full?.reviewer) return false;
+	const cc = await reviewerManagerEmails(audit);
+	const auditName = full.template?.name ?? "Dealer Audit";
+	const label = `${auditName} — ${full.businessPartner.bpName} (${full.periodLabel})`;
+	const link = auditLink(audit.id);
+	const title = "Review overdue: escalation";
+	const message = `This audit was submitted on ${indiaDate(audit.submittedAt)} and has not been reviewed within ${DEALER_AUDIT_CONFIG.reviewerSlaDays} days. Please complete the review.`;
+	await notify({
+		workspaceId: audit.workspaceId,
+		recipientId: full.reviewer.id,
+		type: "GENERIC",
+		title,
+		body: `${label}: ${message}`,
+		link,
+		metadata: { appKey: "DEALER_AUDIT", subjectId: audit.id },
+	});
+	if (full.reviewer.email) {
+		await addMailJob({
+			to: full.reviewer.email,
+			...(cc.length ? { cc } : {}),
+			subject: `${title} - ${label}`,
+			templateName: "dealer-audit-notice",
+			templateData: {
+				title,
+				message,
+				subjectLabel: label,
+				auditName,
+				statusLabel: STATUS_LABELS[full.status] ?? full.status,
+				dashboardUrl: `${process.env.FRONTEND_URL ?? ""}${link}`,
+			},
+		});
+	}
+	await prisma.activityLog.create({
+		data: {
+			action: "DEALER_AUDIT_REVIEW_ESCALATED",
+			subjectType: "DEALER_AUDIT_INSTANCE",
+			subjectId: audit.id,
+			metadata: { cc, slaDays: DEALER_AUDIT_CONFIG.reviewerSlaDays },
+		},
+	});
+	return true;
 }
 
 // Sends at most one reminder per audit per day, and only when `isDue`.
@@ -282,7 +435,9 @@ const WITH_REVIEWER: AuditStatus[] = [
 async function processAudit(audit: JobAudit, now: Date) {
 	const status = audit.status as AuditStatus;
 	const quarter = quarterForAudit(audit);
-	const cutOff = quarter ? cutOffTimes(quarter) : null;
+	const cutOff = quarter
+		? cutOffTimes(quarter, DEALER_AUDIT_CONFIG.dueDaysBeforeQuarterEnd)
+		: null;
 	// Reminder days for this audit, from the day it was assigned.
 	const reminderDays = quarter
 		? new Set(
@@ -294,15 +449,24 @@ async function processAudit(audit: JobAudit, now: Date) {
 	const todayIsReminderDay = !!reminderDays?.has(indiaDate(now));
 
 	if (WITH_DEALER.includes(status)) {
-		// Not submitted by the cut-off: the audit closes with score 0 (grade Poor).
-		const zeroAt = cutOff?.zeroScoreAt ?? audit.dueAt;
+		// Not submitted by the due date: score 0, and the reviewer takes it from here.
+		// The audit's own due date wins (an admin may have moved it); the quarter's
+		// cut-off is only the fallback.
+		const zeroAt = audit.dueAt
+			? zeroScoreAtFor(audit.dueAt)
+			: (cutOff?.zeroScoreAt ?? null);
 		if (!zeroAt) return "skipped" as const;
 		if (zeroAt <= now) {
-			if (!(await close(audit, "ZERO"))) return "skipped" as const;
+			if (!(await expireForReview(audit))) return "skipped" as const;
+			await notifyReviewer(
+				audit.id,
+				"Audit overdue: score 0",
+				"The dealer did not submit by the due date, so the score is 0. Please review it.",
+			);
 			await notifyDealer(
 				audit.id,
-				"Audit closed",
-				"It was not submitted by the due date, so the score is 0 and the grade is Poor.",
+				"Audit not submitted",
+				"It was not submitted by the due date, so the score is 0. A reviewer will review it.",
 			);
 			return "created" as const;
 		}
@@ -367,6 +531,7 @@ async function processAudit(audit: JobAudit, now: Date) {
 		);
 		return "skipped" as const;
 	}
+	await escalateReview(audit, now);
 	const warned =
 		!!audit.lastReminderAt &&
 		indiaDate(audit.lastReminderAt) < indiaDate(now);
