@@ -2616,8 +2616,21 @@ model Machine {
   masterWarranty    Int? // assumed: years
   serviceDealerCode String? // assumed name for the truncated "Service_Dealer_"
 
+  // Dealer named on the ByD billing document (new) -- distinct from
+  // serviceDealerCode above, which is a different concept (the servicing
+  // dealer, not necessarily who's invoiced on this purchase).
+  dealerCode String?
+  dealerName String?
+
   purchaseOrderNo   String?
   purchaseOrderDate DateTime?
+  // ByD-only -- all three describe the same ByD document as
+  // purchaseOrderNo/purchaseOrderDate (CDOC_UUID/CDOC_INV_DATE).
+  // Deliberately separate from invoiceValue below, which is owned by the
+  // Z-service Invoice feed and describes a different document.
+  purchaseOrderValue    Int?
+  purchaseOrderCurrency String?
+  purchaseOrderQty      Int?
   goodsReceiptDate  DateTime?
   goodsReceiptValue Int?
   plant             String?

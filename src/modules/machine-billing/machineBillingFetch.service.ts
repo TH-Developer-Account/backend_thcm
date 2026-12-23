@@ -9,16 +9,19 @@ const GR_ENTITY_SET = "GRItemSet";
 const INVOICE_ENTITY_SET = "InvoiceItemSet";
 const PAGE_SIZE = 1000;
 
-// GR/Invoice run on a custom Z-service whose filter parser rejects the OData
-// "datetime" type-literal keyword. The date fields come back as plain
-// "MM-DD-YYYY" strings (see GRItemRaw/InvoiceItemRaw), and the service
-// requires the filter literal to match that same shape, quoted, with no
-// "datetime" wrapper. Confirmed against both GRItemSet.OrderDate and
-// InvoiceItemSet.InvoiceDate.
+// GR/Invoice run on a custom Z-service whose filter parser rejects the
+// OData "datetime" type-literal keyword outright -- a live SAP error
+// pointed at the exact character position of that word. The field itself
+// comes back as a plain "MM-DD-YYYY" string (see GRItemRaw/InvoiceItemRaw),
+// so comparing it as a quoted string literal in that same format is the
+// next hypothesis: no "datetime" wrapper, just quotes around the value in
+// the field's own stored shape.
 //
-// Kept as a separate filter builder from ByD's below -- they're unrelated
-// SAP systems, and ByD's confirmed working filter uses datetime'...', which
-// this service rejects outright.
+// This is deliberately a *different* filter builder from ByD's below --
+// they're unrelated SAP systems, and nothing says they share a filter
+// grammar (ByD's confirmed working example uses datetime'...'; GR/Invoice
+// has now told us twice that it doesn't accept that). Sharing one function
+// between them was the actual bug, not the date format.
 function toSapDateLiteral(isoDate: string): string {
   const [year, month, day] = isoDate.split("-");
   return `${month}-${day}-${year}`;
@@ -34,24 +37,26 @@ function buildDateRangeFilter(
   return `${fieldName} ge '${from}' and ${fieldName} le '${to}'`;
 }
 
-function buildODataPagedUrl(
+function buildPagedUrl(
   baseUrl: string,
   entitySet: string,
   filter: string,
   skip: number,
   top: number,
-  selectFields?: string[],
 ): string {
-  const selectParam = selectFields?.length
-    ? `$select=${selectFields.join(",")}&`
-    : "";
-
-  return (
+  const url =
     `${baseUrl}/${entitySet}` +
-    `?${selectParam}$filter=${encodeURIComponent(filter)}` +
+    `?$filter=${encodeURIComponent(filter)}` +
     `&$skip=${skip}&$top=${top}` +
-    `&$format=json`
-  );
+    `&$format=json`;
+
+  // TEMPORARY debug aid — remove once the filter syntax above is confirmed
+  // working end to end. Lets you copy the exact outgoing URL and paste it
+  // straight into a logged-in browser tab to check it independently of
+  // axios/auth, the same way you tested the original URLs by hand.
+  console.log(`[machine-billing] requesting: ${url}`);
+
+  return url;
 }
 
 async function fetchODataDateRange<T>(
@@ -68,7 +73,7 @@ async function fetchODataDateRange<T>(
   const filter = buildDateRangeFilter(dateFieldName, dateFrom, dateTo);
 
   return fetchAllODataPages<T>(
-    (skip, top) => buildODataPagedUrl(baseUrl, entitySet, filter, skip, top),
+    (skip, top) => buildPagedUrl(baseUrl, entitySet, filter, skip, top),
     environmentPrefix,
     PAGE_SIZE,
   );
@@ -82,7 +87,7 @@ export function fetchGRItems(
   return fetchODataDateRange<GRItemRaw>(
     "SAP_TH_GR_BASE_URL",
     GR_ENTITY_SET,
-    "OrderDate",
+    "MaterialDocumentDate",
     "SAP_TH_GR",
     dateFrom,
     dateTo,
@@ -121,10 +126,26 @@ const BYD_DIVISION_FIELD = "C1GULUTW2TC5UU3ZM5CHWO5ZPKM";
 // Hardcoded, same as the sample -- flag if this ever needs to be
 // configurable instead.
 const BYD_MACHINE_DIVISION_CODES = ["11", "12", "13"];
+// Buyer account, dealer, qty and billing-value/currency -- added once the
+// full response shape was confirmed against a live sample. Division/
+// Machines-Description fields are still deliberately excluded: they only
+// ever restate the division filter above, nothing the mapper needs.
+const BYD_BUYER_ACCOUNT_ID_FIELD = "CDPY_BUYER_UUID";
+const BYD_DEALER_CODE_FIELD = "CIP_SALES_UNIT";
+const BYD_DEALER_NAME_FIELD = "TIP_SALES_UNIT";
+const BYD_QTY_FIELD = "KCITM_BA_QTY";
+const BYD_BILLING_VALUE_FIELD = "KCITM_NET_AM_RC";
+const BYD_BILLING_CURRENCY_FIELD = "RCITM_NET_AM_RC";
 const BYD_SELECT_FIELDS = [
   BYD_SERIAL_FIELD,
   BYD_INVOICE_DATE_FIELD,
   BYD_INVOICE_NO_FIELD,
+  BYD_BUYER_ACCOUNT_ID_FIELD,
+  BYD_DEALER_CODE_FIELD,
+  BYD_DEALER_NAME_FIELD,
+  BYD_QTY_FIELD,
+  BYD_BILLING_VALUE_FIELD,
+  BYD_BILLING_CURRENCY_FIELD,
 ];
 
 function buildByDDivisionFilter(): string {
@@ -145,6 +166,24 @@ function buildByDFilter(dateFrom: string, dateTo: string): string {
   return `(${buildByDDivisionFilter()}) and (${dateFilter})`;
 }
 
+function buildByDPagedUrl(
+  baseUrl: string,
+  filter: string,
+  skip: number,
+  top: number,
+): string {
+  const url =
+    `${baseUrl}/${BYD_ENTITY_SET}` +
+    `?$select=${BYD_SELECT_FIELDS.join(",")}` +
+    `&$filter=${encodeURIComponent(filter)}` +
+    `&$skip=${skip}&$top=${top}` +
+    `&$format=json`;
+
+  console.log(`[machine-billing] requesting: ${url}`);
+
+  return url;
+}
+
 export function fetchByDBillingItems(
   dateFrom: string,
   dateTo: string,
@@ -155,15 +194,7 @@ export function fetchByDBillingItems(
   const filter = buildByDFilter(dateFrom, dateTo);
 
   return fetchAllODataPages<ByDBillingItemRaw>(
-    (skip, top) =>
-      buildODataPagedUrl(
-        baseUrl,
-        BYD_ENTITY_SET,
-        filter,
-        skip,
-        top,
-        BYD_SELECT_FIELDS,
-      ),
+    (skip, top) => buildByDPagedUrl(baseUrl, filter, skip, top),
     "SAP_BYD",
     PAGE_SIZE,
   );

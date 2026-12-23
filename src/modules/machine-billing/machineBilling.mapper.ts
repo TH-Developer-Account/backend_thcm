@@ -51,6 +51,10 @@ export function pickLatestGRItemPerMachine(
   return pickLatestPerMachine(
     rows,
     (row) => row.MSNNo,
+    // OrderDate, not MaterialDocumentDate -- matches buildPurchaseOrderUpdate
+    // below, which already compares GR against ByD on OrderDate. Both
+    // decisions about "which GR row is latest" need to agree on the same
+    // field, or a row that wins here could still lose there.
     (row) => parseSapDate(row.OrderDate),
   );
 }
@@ -98,6 +102,14 @@ function mapByDBillingItemToUpdate(
   return {
     purchaseOrderNo: row.CDOC_UUID,
     purchaseOrderDate: parseByDEpochDate(row.CDOC_INV_DATE),
+    // KCITM_NET_AM_RC arrives as a decimal string, same rounding convention
+    // as goodsReceiptValue/invoiceValue above.
+    purchaseOrderValue: Math.round(parseFloat(row.KCITM_NET_AM_RC)),
+    purchaseOrderCurrency: row.RCITM_NET_AM_RC,
+    purchaseOrderQty: Math.round(parseFloat(row.KCITM_BA_QTY)),
+    dealerCode: row.CIP_SALES_UNIT,
+    dealerName: row.TIP_SALES_UNIT,
+    bydBuyerAccountId: row.CDPY_BUYER_UUID,
   };
 }
 
@@ -113,8 +125,11 @@ function mapInvoiceItemToUpdate(row: InvoiceItemRaw): MachineBillingUpdate {
 
 // GR and ByD both supply purchaseOrderNo/purchaseOrderDate for the same
 // machine. Per the agreed rule, whichever source's date is more recent
-// wins those two fields; goodsReceiptDate/goodsReceiptValue/plant stay
-// GR-only regardless, since ByD has no equivalent for them.
+// wins those two fields (and, when ByD wins, its purchaseOrderValue/
+// purchaseOrderCurrency/purchaseOrderQty/dealerCode/dealerName/
+// bydBuyerAccountId come along with it); goodsReceiptDate/goodsReceiptValue/
+// plant/modelName stay GR-only regardless, since ByD has no equivalent for
+// them.
 function buildPurchaseOrderUpdate(
   grRow: GRItemRaw | undefined,
   bydRow: ByDBillingItemRaw | undefined,

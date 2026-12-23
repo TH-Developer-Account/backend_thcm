@@ -63,8 +63,7 @@ export function computeDailyOperationHrs(
     return { dailyOperationHrs: null, readingGapDays: null };
   }
 
-  const gapMs =
-    currentEffectiveDate.getTime() - previous.effectiveDate.getTime();
+  const gapMs = currentEffectiveDate.getTime() - previous.effectiveDate.getTime();
   // Floored at 1, not 0: a same-day re-run (e.g. a manual one-off sync
   // shortly after the scheduled job already ran) has a gapMs under a day,
   // but treating that as "0 days elapsed" would make the plausibility

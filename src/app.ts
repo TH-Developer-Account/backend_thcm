@@ -35,6 +35,7 @@ import dealerAuditRoutes from "@dealerAudit/dealerAudit.routes";
 import machineStudyRoutes from "@map/reports/machineStudy.routes";
 import crfShopRoutes from "@modules/map/crf/crf-shop.routes";
 import cppRoutes from "@modules/cpp/cpp.routes";
+import machineTelemetryDashboardRoutes from "@modules/machine-telemetry/machineTelemetryDashboard.routes";
 // Was never mounted — handouts.routes.ts existed but nothing in app.ts
 // registered it, so every /api/v1/handouts call 404'd at the catch-all
 // below regardless of auth or RBAC.
@@ -113,6 +114,7 @@ app.use("/api/v1/crf-shop", crfShopRoutes);
 app.use("/api/v1/dealer-audit", dealerAuditRoutes);
 app.use("/api/v1/handouts", handoutsRoutes);
 app.use("/api/v1/factory-audit", factoryAuditRoutes);
+app.use("/api/v1/machine-telemetry", machineTelemetryDashboardRoutes);
 
 app.use("/api/v1/cpp", cppRoutes);
 // Scheduler

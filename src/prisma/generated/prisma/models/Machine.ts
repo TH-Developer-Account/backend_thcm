@@ -28,12 +28,16 @@ export type AggregateMachine = {
 
 export type MachineAvgAggregateOutputType = {
   masterWarranty: number | null
+  purchaseOrderValue: number | null
+  purchaseOrderQty: number | null
   goodsReceiptValue: number | null
   invoiceValue: number | null
 }
 
 export type MachineSumAggregateOutputType = {
   masterWarranty: number | null
+  purchaseOrderValue: number | null
+  purchaseOrderQty: number | null
   goodsReceiptValue: number | null
   invoiceValue: number | null
 }
@@ -54,8 +58,13 @@ export type MachineMinAggregateOutputType = {
   warrantyEnd: Date | null
   masterWarranty: number | null
   serviceDealerCode: string | null
+  dealerCode: string | null
+  dealerName: string | null
   purchaseOrderNo: string | null
   purchaseOrderDate: Date | null
+  purchaseOrderValue: number | null
+  purchaseOrderCurrency: string | null
+  purchaseOrderQty: number | null
   goodsReceiptDate: Date | null
   goodsReceiptValue: number | null
   plant: string | null
@@ -82,8 +91,13 @@ export type MachineMaxAggregateOutputType = {
   warrantyEnd: Date | null
   masterWarranty: number | null
   serviceDealerCode: string | null
+  dealerCode: string | null
+  dealerName: string | null
   purchaseOrderNo: string | null
   purchaseOrderDate: Date | null
+  purchaseOrderValue: number | null
+  purchaseOrderCurrency: string | null
+  purchaseOrderQty: number | null
   goodsReceiptDate: Date | null
   goodsReceiptValue: number | null
   plant: string | null
@@ -110,8 +124,13 @@ export type MachineCountAggregateOutputType = {
   warrantyEnd: number
   masterWarranty: number
   serviceDealerCode: number
+  dealerCode: number
+  dealerName: number
   purchaseOrderNo: number
   purchaseOrderDate: number
+  purchaseOrderValue: number
+  purchaseOrderCurrency: number
+  purchaseOrderQty: number
   goodsReceiptDate: number
   goodsReceiptValue: number
   plant: number
@@ -126,12 +145,16 @@ export type MachineCountAggregateOutputType = {
 
 export type MachineAvgAggregateInputType = {
   masterWarranty?: true
+  purchaseOrderValue?: true
+  purchaseOrderQty?: true
   goodsReceiptValue?: true
   invoiceValue?: true
 }
 
 export type MachineSumAggregateInputType = {
   masterWarranty?: true
+  purchaseOrderValue?: true
+  purchaseOrderQty?: true
   goodsReceiptValue?: true
   invoiceValue?: true
 }
@@ -152,8 +175,13 @@ export type MachineMinAggregateInputType = {
   warrantyEnd?: true
   masterWarranty?: true
   serviceDealerCode?: true
+  dealerCode?: true
+  dealerName?: true
   purchaseOrderNo?: true
   purchaseOrderDate?: true
+  purchaseOrderValue?: true
+  purchaseOrderCurrency?: true
+  purchaseOrderQty?: true
   goodsReceiptDate?: true
   goodsReceiptValue?: true
   plant?: true
@@ -180,8 +208,13 @@ export type MachineMaxAggregateInputType = {
   warrantyEnd?: true
   masterWarranty?: true
   serviceDealerCode?: true
+  dealerCode?: true
+  dealerName?: true
   purchaseOrderNo?: true
   purchaseOrderDate?: true
+  purchaseOrderValue?: true
+  purchaseOrderCurrency?: true
+  purchaseOrderQty?: true
   goodsReceiptDate?: true
   goodsReceiptValue?: true
   plant?: true
@@ -208,8 +241,13 @@ export type MachineCountAggregateInputType = {
   warrantyEnd?: true
   masterWarranty?: true
   serviceDealerCode?: true
+  dealerCode?: true
+  dealerName?: true
   purchaseOrderNo?: true
   purchaseOrderDate?: true
+  purchaseOrderValue?: true
+  purchaseOrderCurrency?: true
+  purchaseOrderQty?: true
   goodsReceiptDate?: true
   goodsReceiptValue?: true
   plant?: true
@@ -323,8 +361,13 @@ export type MachineGroupByOutputType = {
   warrantyEnd: Date | null
   masterWarranty: number | null
   serviceDealerCode: string | null
+  dealerCode: string | null
+  dealerName: string | null
   purchaseOrderNo: string | null
   purchaseOrderDate: Date | null
+  purchaseOrderValue: number | null
+  purchaseOrderCurrency: string | null
+  purchaseOrderQty: number | null
   goodsReceiptDate: Date | null
   goodsReceiptValue: number | null
   plant: string | null
@@ -374,8 +417,13 @@ export type MachineWhereInput = {
   warrantyEnd?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
   masterWarranty?: Prisma.IntNullableFilter<"Machine"> | number | null
   serviceDealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
+  dealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
+  dealerName?: Prisma.StringNullableFilter<"Machine"> | string | null
   purchaseOrderNo?: Prisma.StringNullableFilter<"Machine"> | string | null
   purchaseOrderDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  purchaseOrderValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  purchaseOrderCurrency?: Prisma.StringNullableFilter<"Machine"> | string | null
+  purchaseOrderQty?: Prisma.IntNullableFilter<"Machine"> | number | null
   goodsReceiptDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
   goodsReceiptValue?: Prisma.IntNullableFilter<"Machine"> | number | null
   plant?: Prisma.StringNullableFilter<"Machine"> | string | null
@@ -404,8 +452,13 @@ export type MachineOrderByWithRelationInput = {
   warrantyEnd?: Prisma.SortOrderInput | Prisma.SortOrder
   masterWarranty?: Prisma.SortOrderInput | Prisma.SortOrder
   serviceDealerCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  dealerCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  dealerName?: Prisma.SortOrderInput | Prisma.SortOrder
   purchaseOrderNo?: Prisma.SortOrderInput | Prisma.SortOrder
   purchaseOrderDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  purchaseOrderValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  purchaseOrderCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
+  purchaseOrderQty?: Prisma.SortOrderInput | Prisma.SortOrder
   goodsReceiptDate?: Prisma.SortOrderInput | Prisma.SortOrder
   goodsReceiptValue?: Prisma.SortOrderInput | Prisma.SortOrder
   plant?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -437,8 +490,13 @@ export type MachineWhereUniqueInput = Prisma.AtLeast<{
   warrantyEnd?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
   masterWarranty?: Prisma.IntNullableFilter<"Machine"> | number | null
   serviceDealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
+  dealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
+  dealerName?: Prisma.StringNullableFilter<"Machine"> | string | null
   purchaseOrderNo?: Prisma.StringNullableFilter<"Machine"> | string | null
   purchaseOrderDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  purchaseOrderValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  purchaseOrderCurrency?: Prisma.StringNullableFilter<"Machine"> | string | null
+  purchaseOrderQty?: Prisma.IntNullableFilter<"Machine"> | number | null
   goodsReceiptDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
   goodsReceiptValue?: Prisma.IntNullableFilter<"Machine"> | number | null
   plant?: Prisma.StringNullableFilter<"Machine"> | string | null
@@ -467,8 +525,13 @@ export type MachineOrderByWithAggregationInput = {
   warrantyEnd?: Prisma.SortOrderInput | Prisma.SortOrder
   masterWarranty?: Prisma.SortOrderInput | Prisma.SortOrder
   serviceDealerCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  dealerCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  dealerName?: Prisma.SortOrderInput | Prisma.SortOrder
   purchaseOrderNo?: Prisma.SortOrderInput | Prisma.SortOrder
   purchaseOrderDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  purchaseOrderValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  purchaseOrderCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
+  purchaseOrderQty?: Prisma.SortOrderInput | Prisma.SortOrder
   goodsReceiptDate?: Prisma.SortOrderInput | Prisma.SortOrder
   goodsReceiptValue?: Prisma.SortOrderInput | Prisma.SortOrder
   plant?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -503,8 +566,13 @@ export type MachineScalarWhereWithAggregatesInput = {
   warrantyEnd?: Prisma.DateTimeNullableWithAggregatesFilter<"Machine"> | Date | string | null
   masterWarranty?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
   serviceDealerCode?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  dealerCode?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  dealerName?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
   purchaseOrderNo?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
   purchaseOrderDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Machine"> | Date | string | null
+  purchaseOrderValue?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
+  purchaseOrderCurrency?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  purchaseOrderQty?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
   goodsReceiptDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Machine"> | Date | string | null
   goodsReceiptValue?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
   plant?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
@@ -530,8 +598,13 @@ export type MachineCreateInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
+  dealerCode?: string | null
+  dealerName?: string | null
   purchaseOrderNo?: string | null
   purchaseOrderDate?: Date | string | null
+  purchaseOrderValue?: number | null
+  purchaseOrderCurrency?: string | null
+  purchaseOrderQty?: number | null
   goodsReceiptDate?: Date | string | null
   goodsReceiptValue?: number | null
   plant?: string | null
@@ -560,8 +633,13 @@ export type MachineUncheckedCreateInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
+  dealerCode?: string | null
+  dealerName?: string | null
   purchaseOrderNo?: string | null
   purchaseOrderDate?: Date | string | null
+  purchaseOrderValue?: number | null
+  purchaseOrderCurrency?: string | null
+  purchaseOrderQty?: number | null
   goodsReceiptDate?: Date | string | null
   goodsReceiptValue?: number | null
   plant?: string | null
@@ -588,8 +666,13 @@ export type MachineUpdateInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -618,8 +701,13 @@ export type MachineUncheckedUpdateInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -647,8 +735,13 @@ export type MachineCreateManyInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
+  dealerCode?: string | null
+  dealerName?: string | null
   purchaseOrderNo?: string | null
   purchaseOrderDate?: Date | string | null
+  purchaseOrderValue?: number | null
+  purchaseOrderCurrency?: string | null
+  purchaseOrderQty?: number | null
   goodsReceiptDate?: Date | string | null
   goodsReceiptValue?: number | null
   plant?: string | null
@@ -674,8 +767,13 @@ export type MachineUpdateManyMutationInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -702,8 +800,13 @@ export type MachineUncheckedUpdateManyInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -740,8 +843,13 @@ export type MachineCountOrderByAggregateInput = {
   warrantyEnd?: Prisma.SortOrder
   masterWarranty?: Prisma.SortOrder
   serviceDealerCode?: Prisma.SortOrder
+  dealerCode?: Prisma.SortOrder
+  dealerName?: Prisma.SortOrder
   purchaseOrderNo?: Prisma.SortOrder
   purchaseOrderDate?: Prisma.SortOrder
+  purchaseOrderValue?: Prisma.SortOrder
+  purchaseOrderCurrency?: Prisma.SortOrder
+  purchaseOrderQty?: Prisma.SortOrder
   goodsReceiptDate?: Prisma.SortOrder
   goodsReceiptValue?: Prisma.SortOrder
   plant?: Prisma.SortOrder
@@ -754,6 +862,8 @@ export type MachineCountOrderByAggregateInput = {
 
 export type MachineAvgOrderByAggregateInput = {
   masterWarranty?: Prisma.SortOrder
+  purchaseOrderValue?: Prisma.SortOrder
+  purchaseOrderQty?: Prisma.SortOrder
   goodsReceiptValue?: Prisma.SortOrder
   invoiceValue?: Prisma.SortOrder
 }
@@ -774,8 +884,13 @@ export type MachineMaxOrderByAggregateInput = {
   warrantyEnd?: Prisma.SortOrder
   masterWarranty?: Prisma.SortOrder
   serviceDealerCode?: Prisma.SortOrder
+  dealerCode?: Prisma.SortOrder
+  dealerName?: Prisma.SortOrder
   purchaseOrderNo?: Prisma.SortOrder
   purchaseOrderDate?: Prisma.SortOrder
+  purchaseOrderValue?: Prisma.SortOrder
+  purchaseOrderCurrency?: Prisma.SortOrder
+  purchaseOrderQty?: Prisma.SortOrder
   goodsReceiptDate?: Prisma.SortOrder
   goodsReceiptValue?: Prisma.SortOrder
   plant?: Prisma.SortOrder
@@ -802,8 +917,13 @@ export type MachineMinOrderByAggregateInput = {
   warrantyEnd?: Prisma.SortOrder
   masterWarranty?: Prisma.SortOrder
   serviceDealerCode?: Prisma.SortOrder
+  dealerCode?: Prisma.SortOrder
+  dealerName?: Prisma.SortOrder
   purchaseOrderNo?: Prisma.SortOrder
   purchaseOrderDate?: Prisma.SortOrder
+  purchaseOrderValue?: Prisma.SortOrder
+  purchaseOrderCurrency?: Prisma.SortOrder
+  purchaseOrderQty?: Prisma.SortOrder
   goodsReceiptDate?: Prisma.SortOrder
   goodsReceiptValue?: Prisma.SortOrder
   plant?: Prisma.SortOrder
@@ -816,6 +936,8 @@ export type MachineMinOrderByAggregateInput = {
 
 export type MachineSumOrderByAggregateInput = {
   masterWarranty?: Prisma.SortOrder
+  purchaseOrderValue?: Prisma.SortOrder
+  purchaseOrderQty?: Prisma.SortOrder
   goodsReceiptValue?: Prisma.SortOrder
   invoiceValue?: Prisma.SortOrder
 }
@@ -896,8 +1018,13 @@ export type MachineCreateWithoutModelInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
+  dealerCode?: string | null
+  dealerName?: string | null
   purchaseOrderNo?: string | null
   purchaseOrderDate?: Date | string | null
+  purchaseOrderValue?: number | null
+  purchaseOrderCurrency?: string | null
+  purchaseOrderQty?: number | null
   goodsReceiptDate?: Date | string | null
   goodsReceiptValue?: number | null
   plant?: string | null
@@ -924,8 +1051,13 @@ export type MachineUncheckedCreateWithoutModelInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
+  dealerCode?: string | null
+  dealerName?: string | null
   purchaseOrderNo?: string | null
   purchaseOrderDate?: Date | string | null
+  purchaseOrderValue?: number | null
+  purchaseOrderCurrency?: string | null
+  purchaseOrderQty?: number | null
   goodsReceiptDate?: Date | string | null
   goodsReceiptValue?: number | null
   plant?: string | null
@@ -982,8 +1114,13 @@ export type MachineScalarWhereInput = {
   warrantyEnd?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
   masterWarranty?: Prisma.IntNullableFilter<"Machine"> | number | null
   serviceDealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
+  dealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
+  dealerName?: Prisma.StringNullableFilter<"Machine"> | string | null
   purchaseOrderNo?: Prisma.StringNullableFilter<"Machine"> | string | null
   purchaseOrderDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  purchaseOrderValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  purchaseOrderCurrency?: Prisma.StringNullableFilter<"Machine"> | string | null
+  purchaseOrderQty?: Prisma.IntNullableFilter<"Machine"> | number | null
   goodsReceiptDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
   goodsReceiptValue?: Prisma.IntNullableFilter<"Machine"> | number | null
   plant?: Prisma.StringNullableFilter<"Machine"> | string | null
@@ -1009,8 +1146,13 @@ export type MachineCreateWithoutTelemetryInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
+  dealerCode?: string | null
+  dealerName?: string | null
   purchaseOrderNo?: string | null
   purchaseOrderDate?: Date | string | null
+  purchaseOrderValue?: number | null
+  purchaseOrderCurrency?: string | null
+  purchaseOrderQty?: number | null
   goodsReceiptDate?: Date | string | null
   goodsReceiptValue?: number | null
   plant?: string | null
@@ -1038,8 +1180,13 @@ export type MachineUncheckedCreateWithoutTelemetryInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
+  dealerCode?: string | null
+  dealerName?: string | null
   purchaseOrderNo?: string | null
   purchaseOrderDate?: Date | string | null
+  purchaseOrderValue?: number | null
+  purchaseOrderCurrency?: string | null
+  purchaseOrderQty?: number | null
   goodsReceiptDate?: Date | string | null
   goodsReceiptValue?: number | null
   plant?: string | null
@@ -1081,8 +1228,13 @@ export type MachineUpdateWithoutTelemetryInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1110,8 +1262,13 @@ export type MachineUncheckedUpdateWithoutTelemetryInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1137,8 +1294,13 @@ export type MachineCreateManyModelInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
+  dealerCode?: string | null
+  dealerName?: string | null
   purchaseOrderNo?: string | null
   purchaseOrderDate?: Date | string | null
+  purchaseOrderValue?: number | null
+  purchaseOrderCurrency?: string | null
+  purchaseOrderQty?: number | null
   goodsReceiptDate?: Date | string | null
   goodsReceiptValue?: number | null
   plant?: string | null
@@ -1164,8 +1326,13 @@ export type MachineUpdateWithoutModelInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1192,8 +1359,13 @@ export type MachineUncheckedUpdateWithoutModelInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1220,8 +1392,13 @@ export type MachineUncheckedUpdateManyWithoutModelInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1279,8 +1456,13 @@ export type MachineSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   warrantyEnd?: boolean
   masterWarranty?: boolean
   serviceDealerCode?: boolean
+  dealerCode?: boolean
+  dealerName?: boolean
   purchaseOrderNo?: boolean
   purchaseOrderDate?: boolean
+  purchaseOrderValue?: boolean
+  purchaseOrderCurrency?: boolean
+  purchaseOrderQty?: boolean
   goodsReceiptDate?: boolean
   goodsReceiptValue?: boolean
   plant?: boolean
@@ -1310,8 +1492,13 @@ export type MachineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   warrantyEnd?: boolean
   masterWarranty?: boolean
   serviceDealerCode?: boolean
+  dealerCode?: boolean
+  dealerName?: boolean
   purchaseOrderNo?: boolean
   purchaseOrderDate?: boolean
+  purchaseOrderValue?: boolean
+  purchaseOrderCurrency?: boolean
+  purchaseOrderQty?: boolean
   goodsReceiptDate?: boolean
   goodsReceiptValue?: boolean
   plant?: boolean
@@ -1339,8 +1526,13 @@ export type MachineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   warrantyEnd?: boolean
   masterWarranty?: boolean
   serviceDealerCode?: boolean
+  dealerCode?: boolean
+  dealerName?: boolean
   purchaseOrderNo?: boolean
   purchaseOrderDate?: boolean
+  purchaseOrderValue?: boolean
+  purchaseOrderCurrency?: boolean
+  purchaseOrderQty?: boolean
   goodsReceiptDate?: boolean
   goodsReceiptValue?: boolean
   plant?: boolean
@@ -1368,8 +1560,13 @@ export type MachineSelectScalar = {
   warrantyEnd?: boolean
   masterWarranty?: boolean
   serviceDealerCode?: boolean
+  dealerCode?: boolean
+  dealerName?: boolean
   purchaseOrderNo?: boolean
   purchaseOrderDate?: boolean
+  purchaseOrderValue?: boolean
+  purchaseOrderCurrency?: boolean
+  purchaseOrderQty?: boolean
   goodsReceiptDate?: boolean
   goodsReceiptValue?: boolean
   plant?: boolean
@@ -1380,7 +1577,7 @@ export type MachineSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MachineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "machineSerialNumber" | "customerId" | "custCode" | "modelName" | "siteLocation" | "modelId" | "isConsiteMachine" | "isKeyAccount" | "mcDescription" | "mcStatus" | "warrantyStart" | "warrantyEnd" | "masterWarranty" | "serviceDealerCode" | "purchaseOrderNo" | "purchaseOrderDate" | "goodsReceiptDate" | "goodsReceiptValue" | "plant" | "invoiceNo" | "invoiceDate" | "invoiceValue" | "createdAt" | "updatedAt", ExtArgs["result"]["machine"]>
+export type MachineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "machineSerialNumber" | "customerId" | "custCode" | "modelName" | "siteLocation" | "modelId" | "isConsiteMachine" | "isKeyAccount" | "mcDescription" | "mcStatus" | "warrantyStart" | "warrantyEnd" | "masterWarranty" | "serviceDealerCode" | "dealerCode" | "dealerName" | "purchaseOrderNo" | "purchaseOrderDate" | "purchaseOrderValue" | "purchaseOrderCurrency" | "purchaseOrderQty" | "goodsReceiptDate" | "goodsReceiptValue" | "plant" | "invoiceNo" | "invoiceDate" | "invoiceValue" | "createdAt" | "updatedAt", ExtArgs["result"]["machine"]>
 export type MachineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   model?: boolean | Prisma.Machine$modelArgs<ExtArgs>
   telemetry?: boolean | Prisma.Machine$telemetryArgs<ExtArgs>
@@ -1415,8 +1612,13 @@ export type $MachinePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     warrantyEnd: Date | null
     masterWarranty: number | null
     serviceDealerCode: string | null
+    dealerCode: string | null
+    dealerName: string | null
     purchaseOrderNo: string | null
     purchaseOrderDate: Date | null
+    purchaseOrderValue: number | null
+    purchaseOrderCurrency: string | null
+    purchaseOrderQty: number | null
     goodsReceiptDate: Date | null
     goodsReceiptValue: number | null
     plant: string | null
@@ -1865,8 +2067,13 @@ export interface MachineFieldRefs {
   readonly warrantyEnd: Prisma.FieldRef<"Machine", 'DateTime'>
   readonly masterWarranty: Prisma.FieldRef<"Machine", 'Int'>
   readonly serviceDealerCode: Prisma.FieldRef<"Machine", 'String'>
+  readonly dealerCode: Prisma.FieldRef<"Machine", 'String'>
+  readonly dealerName: Prisma.FieldRef<"Machine", 'String'>
   readonly purchaseOrderNo: Prisma.FieldRef<"Machine", 'String'>
   readonly purchaseOrderDate: Prisma.FieldRef<"Machine", 'DateTime'>
+  readonly purchaseOrderValue: Prisma.FieldRef<"Machine", 'Int'>
+  readonly purchaseOrderCurrency: Prisma.FieldRef<"Machine", 'String'>
+  readonly purchaseOrderQty: Prisma.FieldRef<"Machine", 'Int'>
   readonly goodsReceiptDate: Prisma.FieldRef<"Machine", 'DateTime'>
   readonly goodsReceiptValue: Prisma.FieldRef<"Machine", 'Int'>
   readonly plant: Prisma.FieldRef<"Machine", 'String'>

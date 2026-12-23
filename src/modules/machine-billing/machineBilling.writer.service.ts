@@ -20,13 +20,26 @@ export async function writeMachineBillingUpdates(
   // name instead of one per machine.
   const modelIdByName = new Map<string, string>();
 
+  // Same reasoning, for resolving ByD's buyer Account ID to an existing
+  // BusinessPartner via its bydId. Unlike modelIdByName this is a lookup
+  // only -- there's no "create a BusinessPartner on the fly" equivalent, so
+  // an unmatched account ID just leaves Machine.customerId untouched rather
+  // than being treated as missing data. null is cached too, so a buyer ID
+  // with no matching BusinessPartner isn't re-queried on every later row.
+  const customerIdByBydBuyerId = new Map<string, string | null>();
+
   for (let offset = 0; offset < entries.length; offset += DB_WRITE_BATCH_SIZE) {
     const batch = entries.slice(offset, offset + DB_WRITE_BATCH_SIZE);
 
     await prisma.$transaction(
       async (tx) => {
         for (const [machineSerialNumber, update] of batch) {
-          const { modelName, modelDescription, ...machineFields } = update;
+          const {
+            modelName,
+            modelDescription,
+            bydBuyerAccountId,
+            ...machineFields
+          } = update;
 
           let modelId: string | undefined;
           if (modelName) {
@@ -51,6 +64,23 @@ export async function writeMachineBillingUpdates(
             }
           }
 
+          // Resolve ByD's buyer Account ID to a BusinessPartner, if one
+          // exists. No match -> customerId simply isn't included in this
+          // write, leaving whatever the machine already had untouched.
+          let customerId: string | undefined;
+          if (bydBuyerAccountId) {
+            let resolved = customerIdByBydBuyerId.get(bydBuyerAccountId);
+            if (resolved === undefined) {
+              const businessPartner = await tx.businessPartner.findFirst({
+                where: { bydId: bydBuyerAccountId },
+                select: { id: true },
+              });
+              resolved = businessPartner?.id ?? null;
+              customerIdByBydBuyerId.set(bydBuyerAccountId, resolved);
+            }
+            customerId = resolved ?? undefined;
+          }
+
           await tx.machine.upsert({
             where: { machineSerialNumber },
             create: {
@@ -58,8 +88,14 @@ export async function writeMachineBillingUpdates(
               ...machineFields,
               modelName,
               modelId,
+              ...(customerId ? { customerId } : {}),
             },
-            update: { ...machineFields, modelName, modelId },
+            update: {
+              ...machineFields,
+              modelName,
+              modelId,
+              ...(customerId ? { customerId } : {}),
+            },
           });
         }
       },
