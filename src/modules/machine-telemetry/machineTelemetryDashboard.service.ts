@@ -507,21 +507,23 @@ export async function getDataHealth(
 }
 
 async function getNeverReportedMachines(): Promise<NeverReportedMachine[]> {
-  const syncedSerialNumbers = await prisma.machineTelemetry.findMany({
-    distinct: ["machineSerialNumber"],
-    select: { machineSerialNumber: true },
-  });
-
   // Only isKeyAccount machines are ever candidates for a sync run (see
   // machineTelemetrySync.service.ts) — a non-key-account machine having
   // zero telemetry rows is expected, not a data-health problem, so it's
   // excluded here rather than flagged.
+  //
+  // telemetry: { none: {} } compiles to a NOT EXISTS subquery — same
+  // reasoning as getFleetModelOptions' `some: {...}` above. This used to
+  // collect every distinct machineSerialNumber with telemetry into an array
+  // and pass it as a notIn filter instead: one bind parameter per machine,
+  // which blew past Postgres's 65,535-parameter-per-query limit once the
+  // telemetry table's distinct-machine count grew large enough
+  // ("the query parameter limit supported by your database is exceeded").
+  // NOT EXISTS has no such ceiling, so there's nothing left to outgrow.
   return prisma.machine.findMany({
     where: {
       isKeyAccount: true,
-      machineSerialNumber: {
-        notIn: syncedSerialNumbers.map((row) => row.machineSerialNumber),
-      },
+      telemetry: { none: {} },
     },
     select: { machineSerialNumber: true, modelName: true, plant: true },
   });
