@@ -87,7 +87,7 @@ export function fetchGRItems(
   return fetchODataDateRange<GRItemRaw>(
     "SAP_TH_GR_BASE_URL",
     GR_ENTITY_SET,
-    "MaterialDocumentDate",
+    "OrderDate",
     "SAP_TH_GR",
     dateFrom,
     dateTo,
