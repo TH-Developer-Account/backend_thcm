@@ -365,7 +365,8 @@ export type BudgetTransactionType = (typeof BudgetTransactionType)[keyof typeof 
 
 export const BusinessPartnerOfficeType = {
   HEAD_OFFICE: 'HEAD_OFFICE',
-  BRANCH_OFFICE: 'BRANCH_OFFICE'
+  BRANCH_OFFICE: 'BRANCH_OFFICE',
+  PLANT: 'PLANT'
 } as const
 
 export type BusinessPartnerOfficeType = (typeof BusinessPartnerOfficeType)[keyof typeof BusinessPartnerOfficeType]

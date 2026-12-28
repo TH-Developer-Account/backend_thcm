@@ -28,6 +28,10 @@ import {
 } from "./inventoryFetch.service";
 import { mapDealerRow, mapPlantRow } from "./inventoryMapper";
 import { InventoryUpsertRow } from "./inventory.types";
+import {
+  ensurePlantBusinessPartnersExist,
+  PlantIdentity,
+} from "./inventoryBusinessPartner.service";
 
 export type InventorySyncSummary = {
   plantRowsFetched: number;
@@ -95,9 +99,29 @@ export async function runInventorySync(): Promise<InventorySyncSummary> {
   ]);
 
   const syncedAt = new Date();
+  const mappedPlantRows = plantRows.map(mapPlantRow);
+  const mappedDealerRows = dealerRows.map(mapDealerRow);
+
+  // Best-effort, separate from the Inventory write below: Inventory.bpCode
+  // is a plain string with no FK to BusinessPartner, so a BusinessPartner-
+  // side failure (bad plant name, etc.) must never block the Inventory
+  // sync itself — ensurePlantBusinessPartnersExist logs and skips the
+  // offending plant rather than throwing.
+  await ensurePlantBusinessPartnersExist(
+    mappedPlantRows.reduce<PlantIdentity[]>((identities, row) => {
+      if (row.bpCode) {
+        identities.push({
+          plantCode: row.bpCode,
+          plantName: row.bpName ?? null,
+        });
+      }
+      return identities;
+    }, []),
+  );
+
   const mappedRows: InventoryUpsertRow[] = [
-    ...plantRows.map(mapPlantRow),
-    ...dealerRows.map(mapDealerRow),
+    ...mappedPlantRows,
+    ...mappedDealerRows,
   ];
 
   const { rows: rowsToWrite, duplicatesDropped } =

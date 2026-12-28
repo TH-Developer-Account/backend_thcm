@@ -26,8 +26,12 @@ export function mapPlantRow(row: PlantInventoryRaw): InventoryUpsertRow {
     serialNumber: row.Msn,
     locationType: "PLANT",
 
-    bpCode: null,
-    bpName: null,
+    // bpCode/bpName mirror plant/plantName (no longer left null) so every
+    // Inventory row — plant or dealer — carries its holder's code in the
+    // same field. bpCode is also what ensurePlantBusinessPartnersExist
+    // (inventoryBusinessPartner.service.ts) matches against BusinessPartner.s4Id.
+    bpCode: row.Plant ?? null,
+    bpName: row.PlantName ?? null,
     productId: null,
     productDescription: null,
 

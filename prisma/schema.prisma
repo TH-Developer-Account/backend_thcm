@@ -2081,6 +2081,7 @@ model Guest {
 enum BusinessPartnerOfficeType {
   HEAD_OFFICE
   BRANCH_OFFICE
+  PLANT
 }
 
 model BusinessPartner {
