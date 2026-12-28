@@ -95,6 +95,8 @@ export const ModelName = {
   Operator: 'Operator',
   Lead: 'Lead',
   Pincode: 'Pincode',
+  DealerPincodeMapping: 'DealerPincodeMapping',
+  DealerPincodeMappingImportLog: 'DealerPincodeMappingImportLog',
   EventReport: 'EventReport',
   EventReportImage: 'EventReportImage',
   ImportExportLog: 'ImportExportLog',
@@ -895,6 +897,41 @@ export const PincodeScalarFieldEnum = {
 export type PincodeScalarFieldEnum = (typeof PincodeScalarFieldEnum)[keyof typeof PincodeScalarFieldEnum]
 
 
+export const DealerPincodeMappingScalarFieldEnum = {
+  id: 'id',
+  pincode: 'pincode',
+  district: 'district',
+  stateName: 'stateName',
+  salesDealerId: 'salesDealerId',
+  serviceDealerId: 'serviceDealerId',
+  partsDealerId: 'partsDealerId',
+  sourceRaw: 'sourceRaw',
+  lastImportLogId: 'lastImportLogId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DealerPincodeMappingScalarFieldEnum = (typeof DealerPincodeMappingScalarFieldEnum)[keyof typeof DealerPincodeMappingScalarFieldEnum]
+
+
+export const DealerPincodeMappingImportLogScalarFieldEnum = {
+  id: 'id',
+  triggeredById: 'triggeredById',
+  fileS3Key: 'fileS3Key',
+  status: 'status',
+  totalRows: 'totalRows',
+  rowsUpserted: 'rowsUpserted',
+  stubsCreated: 'stubsCreated',
+  failedRows: 'failedRows',
+  errorFileS3Key: 'errorFileS3Key',
+  failureReason: 'failureReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DealerPincodeMappingImportLogScalarFieldEnum = (typeof DealerPincodeMappingImportLogScalarFieldEnum)[keyof typeof DealerPincodeMappingImportLogScalarFieldEnum]
+
+
 export const EventReportScalarFieldEnum = {
   id: 'id',
   epcId: 'epcId',
@@ -1175,6 +1212,7 @@ export const BusinessPartnerScalarFieldEnum = {
   bpType: 'bpType',
   entityType: 'entityType',
   vendorCode: 'vendorCode',
+  isStub: 'isStub',
   isActive: 'isActive',
   joinedOn: 'joinedOn',
   parentId: 'parentId',

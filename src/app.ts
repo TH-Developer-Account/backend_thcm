@@ -36,14 +36,9 @@ import machineStudyRoutes from "@map/reports/machineStudy.routes";
 import crfShopRoutes from "@modules/map/crf/crf-shop.routes";
 import cppRoutes from "@modules/cpp/cpp.routes";
 import machineTelemetryDashboardRoutes from "@modules/machine-telemetry/machineTelemetryDashboard.routes";
-// Was never mounted — handouts.routes.ts existed but nothing in app.ts
-// registered it, so every /api/v1/handouts call 404'd at the catch-all
-// below regardless of auth or RBAC.
 import handoutsRoutes from "@modules/handouts/handouts.routes";
-// Same situation as handouts above: the module, its service/controller and
-// its routes all exist, but nothing mounted them, so every
-// /api/v1/factory-audit call 404'd at the catch-all below.
 import factoryAuditRoutes from "@modules/factory-audit/factoryAudit.routes";
+import dealerPincodeMappingRoutes from "@modules/dealer-pincode-mapping/dealerPincodeMapping.routes";
 import errorHandler from "@shared/middleware/error.middleware";
 import ApiError from "@shared/utils/apiError";
 import { startJobs } from "@shared/jobs/scheduler";
@@ -117,6 +112,7 @@ app.use("/api/v1/factory-audit", factoryAuditRoutes);
 app.use("/api/v1/machine-telemetry", machineTelemetryDashboardRoutes);
 
 app.use("/api/v1/cpp", cppRoutes);
+app.use("/api/v1/dealer-pincode-mapping", dealerPincodeMappingRoutes);
 // Scheduler
 startJobs();
 

@@ -260,6 +260,16 @@ export type Lead = Prisma.LeadModel
  */
 export type Pincode = Prisma.PincodeModel
 /**
+ * Model DealerPincodeMapping
+ * 
+ */
+export type DealerPincodeMapping = Prisma.DealerPincodeMappingModel
+/**
+ * Model DealerPincodeMappingImportLog
+ * 
+ */
+export type DealerPincodeMappingImportLog = Prisma.DealerPincodeMappingImportLogModel
+/**
  * Model EventReport
  * 
  */

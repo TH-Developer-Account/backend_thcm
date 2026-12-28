@@ -42,6 +42,7 @@ export type BusinessPartnerMinAggregateOutputType = {
   bpType: string | null
   entityType: string | null
   vendorCode: string | null
+  isStub: boolean | null
   isActive: boolean | null
   joinedOn: Date | null
   parentId: string | null
@@ -67,6 +68,7 @@ export type BusinessPartnerMaxAggregateOutputType = {
   bpType: string | null
   entityType: string | null
   vendorCode: string | null
+  isStub: boolean | null
   isActive: boolean | null
   joinedOn: Date | null
   parentId: string | null
@@ -92,6 +94,7 @@ export type BusinessPartnerCountAggregateOutputType = {
   bpType: number
   entityType: number
   vendorCode: number
+  isStub: number
   isActive: number
   joinedOn: number
   parentId: number
@@ -119,6 +122,7 @@ export type BusinessPartnerMinAggregateInputType = {
   bpType?: true
   entityType?: true
   vendorCode?: true
+  isStub?: true
   isActive?: true
   joinedOn?: true
   parentId?: true
@@ -144,6 +148,7 @@ export type BusinessPartnerMaxAggregateInputType = {
   bpType?: true
   entityType?: true
   vendorCode?: true
+  isStub?: true
   isActive?: true
   joinedOn?: true
   parentId?: true
@@ -169,6 +174,7 @@ export type BusinessPartnerCountAggregateInputType = {
   bpType?: true
   entityType?: true
   vendorCode?: true
+  isStub?: true
   isActive?: true
   joinedOn?: true
   parentId?: true
@@ -267,6 +273,7 @@ export type BusinessPartnerGroupByOutputType = {
   bpType: string | null
   entityType: string | null
   vendorCode: string | null
+  isStub: boolean
   isActive: boolean
   joinedOn: Date | null
   parentId: string | null
@@ -313,6 +320,7 @@ export type BusinessPartnerWhereInput = {
   bpType?: Prisma.StringNullableFilter<"BusinessPartner"> | string | null
   entityType?: Prisma.StringNullableFilter<"BusinessPartner"> | string | null
   vendorCode?: Prisma.StringNullableFilter<"BusinessPartner"> | string | null
+  isStub?: Prisma.BoolFilter<"BusinessPartner"> | boolean
   isActive?: Prisma.BoolFilter<"BusinessPartner"> | boolean
   joinedOn?: Prisma.DateTimeNullableFilter<"BusinessPartner"> | Date | string | null
   parentId?: Prisma.StringNullableFilter<"BusinessPartner"> | string | null
@@ -324,6 +332,9 @@ export type BusinessPartnerWhereInput = {
   addresses?: Prisma.BusinessPartnerAddressListRelationFilter
   contacts?: Prisma.BusinessPartnerContactListRelationFilter
   users?: Prisma.UserListRelationFilter
+  salesDealerFor?: Prisma.DealerPincodeMappingListRelationFilter
+  serviceDealerFor?: Prisma.DealerPincodeMappingListRelationFilter
+  partsDealerFor?: Prisma.DealerPincodeMappingListRelationFilter
 }
 
 export type BusinessPartnerOrderByWithRelationInput = {
@@ -344,6 +355,7 @@ export type BusinessPartnerOrderByWithRelationInput = {
   bpType?: Prisma.SortOrderInput | Prisma.SortOrder
   entityType?: Prisma.SortOrderInput | Prisma.SortOrder
   vendorCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  isStub?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   joinedOn?: Prisma.SortOrderInput | Prisma.SortOrder
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -355,6 +367,9 @@ export type BusinessPartnerOrderByWithRelationInput = {
   addresses?: Prisma.BusinessPartnerAddressOrderByRelationAggregateInput
   contacts?: Prisma.BusinessPartnerContactOrderByRelationAggregateInput
   users?: Prisma.UserOrderByRelationAggregateInput
+  salesDealerFor?: Prisma.DealerPincodeMappingOrderByRelationAggregateInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingOrderByRelationAggregateInput
+  partsDealerFor?: Prisma.DealerPincodeMappingOrderByRelationAggregateInput
 }
 
 export type BusinessPartnerWhereUniqueInput = Prisma.AtLeast<{
@@ -378,6 +393,7 @@ export type BusinessPartnerWhereUniqueInput = Prisma.AtLeast<{
   bpType?: Prisma.StringNullableFilter<"BusinessPartner"> | string | null
   entityType?: Prisma.StringNullableFilter<"BusinessPartner"> | string | null
   vendorCode?: Prisma.StringNullableFilter<"BusinessPartner"> | string | null
+  isStub?: Prisma.BoolFilter<"BusinessPartner"> | boolean
   isActive?: Prisma.BoolFilter<"BusinessPartner"> | boolean
   joinedOn?: Prisma.DateTimeNullableFilter<"BusinessPartner"> | Date | string | null
   parentId?: Prisma.StringNullableFilter<"BusinessPartner"> | string | null
@@ -389,6 +405,9 @@ export type BusinessPartnerWhereUniqueInput = Prisma.AtLeast<{
   addresses?: Prisma.BusinessPartnerAddressListRelationFilter
   contacts?: Prisma.BusinessPartnerContactListRelationFilter
   users?: Prisma.UserListRelationFilter
+  salesDealerFor?: Prisma.DealerPincodeMappingListRelationFilter
+  serviceDealerFor?: Prisma.DealerPincodeMappingListRelationFilter
+  partsDealerFor?: Prisma.DealerPincodeMappingListRelationFilter
 }, "id" | "internalId">
 
 export type BusinessPartnerOrderByWithAggregationInput = {
@@ -409,6 +428,7 @@ export type BusinessPartnerOrderByWithAggregationInput = {
   bpType?: Prisma.SortOrderInput | Prisma.SortOrder
   entityType?: Prisma.SortOrderInput | Prisma.SortOrder
   vendorCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  isStub?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   joinedOn?: Prisma.SortOrderInput | Prisma.SortOrder
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -440,6 +460,7 @@ export type BusinessPartnerScalarWhereWithAggregatesInput = {
   bpType?: Prisma.StringNullableWithAggregatesFilter<"BusinessPartner"> | string | null
   entityType?: Prisma.StringNullableWithAggregatesFilter<"BusinessPartner"> | string | null
   vendorCode?: Prisma.StringNullableWithAggregatesFilter<"BusinessPartner"> | string | null
+  isStub?: Prisma.BoolWithAggregatesFilter<"BusinessPartner"> | boolean
   isActive?: Prisma.BoolWithAggregatesFilter<"BusinessPartner"> | boolean
   joinedOn?: Prisma.DateTimeNullableWithAggregatesFilter<"BusinessPartner"> | Date | string | null
   parentId?: Prisma.StringNullableWithAggregatesFilter<"BusinessPartner"> | string | null
@@ -465,6 +486,7 @@ export type BusinessPartnerCreateInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   createdAt?: Date | string
@@ -475,6 +497,9 @@ export type BusinessPartnerCreateInput = {
   addresses?: Prisma.BusinessPartnerAddressCreateNestedManyWithoutBusinessPartnerInput
   contacts?: Prisma.BusinessPartnerContactCreateNestedManyWithoutBusinessPartnerInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerUncheckedCreateInput = {
@@ -495,6 +520,7 @@ export type BusinessPartnerUncheckedCreateInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   parentId?: string | null
@@ -505,6 +531,9 @@ export type BusinessPartnerUncheckedCreateInput = {
   addresses?: Prisma.BusinessPartnerAddressUncheckedCreateNestedManyWithoutBusinessPartnerInput
   contacts?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutBusinessPartnerInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerUpdateInput = {
@@ -525,6 +554,7 @@ export type BusinessPartnerUpdateInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -535,6 +565,9 @@ export type BusinessPartnerUpdateInput = {
   addresses?: Prisma.BusinessPartnerAddressUpdateManyWithoutBusinessPartnerNestedInput
   contacts?: Prisma.BusinessPartnerContactUpdateManyWithoutBusinessPartnerNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutPartsDealerNestedInput
 }
 
 export type BusinessPartnerUncheckedUpdateInput = {
@@ -555,6 +588,7 @@ export type BusinessPartnerUncheckedUpdateInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -565,6 +599,9 @@ export type BusinessPartnerUncheckedUpdateInput = {
   addresses?: Prisma.BusinessPartnerAddressUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   contacts?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutPartsDealerNestedInput
 }
 
 export type BusinessPartnerCreateManyInput = {
@@ -585,6 +622,7 @@ export type BusinessPartnerCreateManyInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   parentId?: string | null
@@ -610,6 +648,7 @@ export type BusinessPartnerUpdateManyMutationInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -634,6 +673,7 @@ export type BusinessPartnerUncheckedUpdateManyInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -674,6 +714,7 @@ export type BusinessPartnerCountOrderByAggregateInput = {
   bpType?: Prisma.SortOrder
   entityType?: Prisma.SortOrder
   vendorCode?: Prisma.SortOrder
+  isStub?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   joinedOn?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
@@ -699,6 +740,7 @@ export type BusinessPartnerMaxOrderByAggregateInput = {
   bpType?: Prisma.SortOrder
   entityType?: Prisma.SortOrder
   vendorCode?: Prisma.SortOrder
+  isStub?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   joinedOn?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
@@ -724,6 +766,7 @@ export type BusinessPartnerMinOrderByAggregateInput = {
   bpType?: Prisma.SortOrder
   entityType?: Prisma.SortOrder
   vendorCode?: Prisma.SortOrder
+  isStub?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   joinedOn?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
@@ -750,6 +793,54 @@ export type BusinessPartnerUpdateOneWithoutUsersNestedInput = {
   delete?: Prisma.BusinessPartnerWhereInput | boolean
   connect?: Prisma.BusinessPartnerWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessPartnerUpdateToOneWithWhereWithoutUsersInput, Prisma.BusinessPartnerUpdateWithoutUsersInput>, Prisma.BusinessPartnerUncheckedUpdateWithoutUsersInput>
+}
+
+export type BusinessPartnerCreateNestedOneWithoutSalesDealerForInput = {
+  create?: Prisma.XOR<Prisma.BusinessPartnerCreateWithoutSalesDealerForInput, Prisma.BusinessPartnerUncheckedCreateWithoutSalesDealerForInput>
+  connectOrCreate?: Prisma.BusinessPartnerCreateOrConnectWithoutSalesDealerForInput
+  connect?: Prisma.BusinessPartnerWhereUniqueInput
+}
+
+export type BusinessPartnerCreateNestedOneWithoutServiceDealerForInput = {
+  create?: Prisma.XOR<Prisma.BusinessPartnerCreateWithoutServiceDealerForInput, Prisma.BusinessPartnerUncheckedCreateWithoutServiceDealerForInput>
+  connectOrCreate?: Prisma.BusinessPartnerCreateOrConnectWithoutServiceDealerForInput
+  connect?: Prisma.BusinessPartnerWhereUniqueInput
+}
+
+export type BusinessPartnerCreateNestedOneWithoutPartsDealerForInput = {
+  create?: Prisma.XOR<Prisma.BusinessPartnerCreateWithoutPartsDealerForInput, Prisma.BusinessPartnerUncheckedCreateWithoutPartsDealerForInput>
+  connectOrCreate?: Prisma.BusinessPartnerCreateOrConnectWithoutPartsDealerForInput
+  connect?: Prisma.BusinessPartnerWhereUniqueInput
+}
+
+export type BusinessPartnerUpdateOneWithoutSalesDealerForNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessPartnerCreateWithoutSalesDealerForInput, Prisma.BusinessPartnerUncheckedCreateWithoutSalesDealerForInput>
+  connectOrCreate?: Prisma.BusinessPartnerCreateOrConnectWithoutSalesDealerForInput
+  upsert?: Prisma.BusinessPartnerUpsertWithoutSalesDealerForInput
+  disconnect?: Prisma.BusinessPartnerWhereInput | boolean
+  delete?: Prisma.BusinessPartnerWhereInput | boolean
+  connect?: Prisma.BusinessPartnerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessPartnerUpdateToOneWithWhereWithoutSalesDealerForInput, Prisma.BusinessPartnerUpdateWithoutSalesDealerForInput>, Prisma.BusinessPartnerUncheckedUpdateWithoutSalesDealerForInput>
+}
+
+export type BusinessPartnerUpdateOneWithoutServiceDealerForNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessPartnerCreateWithoutServiceDealerForInput, Prisma.BusinessPartnerUncheckedCreateWithoutServiceDealerForInput>
+  connectOrCreate?: Prisma.BusinessPartnerCreateOrConnectWithoutServiceDealerForInput
+  upsert?: Prisma.BusinessPartnerUpsertWithoutServiceDealerForInput
+  disconnect?: Prisma.BusinessPartnerWhereInput | boolean
+  delete?: Prisma.BusinessPartnerWhereInput | boolean
+  connect?: Prisma.BusinessPartnerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessPartnerUpdateToOneWithWhereWithoutServiceDealerForInput, Prisma.BusinessPartnerUpdateWithoutServiceDealerForInput>, Prisma.BusinessPartnerUncheckedUpdateWithoutServiceDealerForInput>
+}
+
+export type BusinessPartnerUpdateOneWithoutPartsDealerForNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessPartnerCreateWithoutPartsDealerForInput, Prisma.BusinessPartnerUncheckedCreateWithoutPartsDealerForInput>
+  connectOrCreate?: Prisma.BusinessPartnerCreateOrConnectWithoutPartsDealerForInput
+  upsert?: Prisma.BusinessPartnerUpsertWithoutPartsDealerForInput
+  disconnect?: Prisma.BusinessPartnerWhereInput | boolean
+  delete?: Prisma.BusinessPartnerWhereInput | boolean
+  connect?: Prisma.BusinessPartnerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessPartnerUpdateToOneWithWhereWithoutPartsDealerForInput, Prisma.BusinessPartnerUpdateWithoutPartsDealerForInput>, Prisma.BusinessPartnerUncheckedUpdateWithoutPartsDealerForInput>
 }
 
 export type BusinessPartnerCreateNestedOneWithoutBranchesInput = {
@@ -874,6 +965,7 @@ export type BusinessPartnerCreateWithoutUsersInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   createdAt?: Date | string
@@ -883,6 +975,9 @@ export type BusinessPartnerCreateWithoutUsersInput = {
   dealerAuditInstances?: Prisma.DealerAuditInstanceCreateNestedManyWithoutBusinessPartnerInput
   addresses?: Prisma.BusinessPartnerAddressCreateNestedManyWithoutBusinessPartnerInput
   contacts?: Prisma.BusinessPartnerContactCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerUncheckedCreateWithoutUsersInput = {
@@ -903,6 +998,7 @@ export type BusinessPartnerUncheckedCreateWithoutUsersInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   parentId?: string | null
@@ -912,6 +1008,9 @@ export type BusinessPartnerUncheckedCreateWithoutUsersInput = {
   dealerAuditInstances?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutBusinessPartnerInput
   addresses?: Prisma.BusinessPartnerAddressUncheckedCreateNestedManyWithoutBusinessPartnerInput
   contacts?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerCreateOrConnectWithoutUsersInput = {
@@ -948,6 +1047,7 @@ export type BusinessPartnerUpdateWithoutUsersInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -957,6 +1057,9 @@ export type BusinessPartnerUpdateWithoutUsersInput = {
   dealerAuditInstances?: Prisma.DealerAuditInstanceUpdateManyWithoutBusinessPartnerNestedInput
   addresses?: Prisma.BusinessPartnerAddressUpdateManyWithoutBusinessPartnerNestedInput
   contacts?: Prisma.BusinessPartnerContactUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutPartsDealerNestedInput
 }
 
 export type BusinessPartnerUncheckedUpdateWithoutUsersInput = {
@@ -977,6 +1080,7 @@ export type BusinessPartnerUncheckedUpdateWithoutUsersInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -986,6 +1090,453 @@ export type BusinessPartnerUncheckedUpdateWithoutUsersInput = {
   dealerAuditInstances?: Prisma.DealerAuditInstanceUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   addresses?: Prisma.BusinessPartnerAddressUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   contacts?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutPartsDealerNestedInput
+}
+
+export type BusinessPartnerCreateWithoutSalesDealerForInput = {
+  id?: string
+  internalId?: string | null
+  vendorId?: string | null
+  bpId?: string | null
+  s4Id?: string | null
+  bydId?: string | null
+  c4cId?: string | null
+  bpName: string
+  bpShortName?: string | null
+  isKeyAccount?: boolean
+  gst?: string | null
+  panNumber?: string | null
+  legalTradeName?: string | null
+  officeType: $Enums.BusinessPartnerOfficeType
+  bpType?: string | null
+  entityType?: string | null
+  vendorCode?: string | null
+  isStub?: boolean
+  isActive?: boolean
+  joinedOn?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parent?: Prisma.BusinessPartnerCreateNestedOneWithoutBranchesInput
+  branches?: Prisma.BusinessPartnerCreateNestedManyWithoutParentInput
+  dealerAuditInstances?: Prisma.DealerAuditInstanceCreateNestedManyWithoutBusinessPartnerInput
+  addresses?: Prisma.BusinessPartnerAddressCreateNestedManyWithoutBusinessPartnerInput
+  contacts?: Prisma.BusinessPartnerContactCreateNestedManyWithoutBusinessPartnerInput
+  users?: Prisma.UserCreateNestedManyWithoutBusinessPartnerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutPartsDealerInput
+}
+
+export type BusinessPartnerUncheckedCreateWithoutSalesDealerForInput = {
+  id?: string
+  internalId?: string | null
+  vendorId?: string | null
+  bpId?: string | null
+  s4Id?: string | null
+  bydId?: string | null
+  c4cId?: string | null
+  bpName: string
+  bpShortName?: string | null
+  isKeyAccount?: boolean
+  gst?: string | null
+  panNumber?: string | null
+  legalTradeName?: string | null
+  officeType: $Enums.BusinessPartnerOfficeType
+  bpType?: string | null
+  entityType?: string | null
+  vendorCode?: string | null
+  isStub?: boolean
+  isActive?: boolean
+  joinedOn?: Date | string | null
+  parentId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  branches?: Prisma.BusinessPartnerUncheckedCreateNestedManyWithoutParentInput
+  dealerAuditInstances?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  addresses?: Prisma.BusinessPartnerAddressUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  contacts?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutPartsDealerInput
+}
+
+export type BusinessPartnerCreateOrConnectWithoutSalesDealerForInput = {
+  where: Prisma.BusinessPartnerWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusinessPartnerCreateWithoutSalesDealerForInput, Prisma.BusinessPartnerUncheckedCreateWithoutSalesDealerForInput>
+}
+
+export type BusinessPartnerCreateWithoutServiceDealerForInput = {
+  id?: string
+  internalId?: string | null
+  vendorId?: string | null
+  bpId?: string | null
+  s4Id?: string | null
+  bydId?: string | null
+  c4cId?: string | null
+  bpName: string
+  bpShortName?: string | null
+  isKeyAccount?: boolean
+  gst?: string | null
+  panNumber?: string | null
+  legalTradeName?: string | null
+  officeType: $Enums.BusinessPartnerOfficeType
+  bpType?: string | null
+  entityType?: string | null
+  vendorCode?: string | null
+  isStub?: boolean
+  isActive?: boolean
+  joinedOn?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parent?: Prisma.BusinessPartnerCreateNestedOneWithoutBranchesInput
+  branches?: Prisma.BusinessPartnerCreateNestedManyWithoutParentInput
+  dealerAuditInstances?: Prisma.DealerAuditInstanceCreateNestedManyWithoutBusinessPartnerInput
+  addresses?: Prisma.BusinessPartnerAddressCreateNestedManyWithoutBusinessPartnerInput
+  contacts?: Prisma.BusinessPartnerContactCreateNestedManyWithoutBusinessPartnerInput
+  users?: Prisma.UserCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutSalesDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutPartsDealerInput
+}
+
+export type BusinessPartnerUncheckedCreateWithoutServiceDealerForInput = {
+  id?: string
+  internalId?: string | null
+  vendorId?: string | null
+  bpId?: string | null
+  s4Id?: string | null
+  bydId?: string | null
+  c4cId?: string | null
+  bpName: string
+  bpShortName?: string | null
+  isKeyAccount?: boolean
+  gst?: string | null
+  panNumber?: string | null
+  legalTradeName?: string | null
+  officeType: $Enums.BusinessPartnerOfficeType
+  bpType?: string | null
+  entityType?: string | null
+  vendorCode?: string | null
+  isStub?: boolean
+  isActive?: boolean
+  joinedOn?: Date | string | null
+  parentId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  branches?: Prisma.BusinessPartnerUncheckedCreateNestedManyWithoutParentInput
+  dealerAuditInstances?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  addresses?: Prisma.BusinessPartnerAddressUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  contacts?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutSalesDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutPartsDealerInput
+}
+
+export type BusinessPartnerCreateOrConnectWithoutServiceDealerForInput = {
+  where: Prisma.BusinessPartnerWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusinessPartnerCreateWithoutServiceDealerForInput, Prisma.BusinessPartnerUncheckedCreateWithoutServiceDealerForInput>
+}
+
+export type BusinessPartnerCreateWithoutPartsDealerForInput = {
+  id?: string
+  internalId?: string | null
+  vendorId?: string | null
+  bpId?: string | null
+  s4Id?: string | null
+  bydId?: string | null
+  c4cId?: string | null
+  bpName: string
+  bpShortName?: string | null
+  isKeyAccount?: boolean
+  gst?: string | null
+  panNumber?: string | null
+  legalTradeName?: string | null
+  officeType: $Enums.BusinessPartnerOfficeType
+  bpType?: string | null
+  entityType?: string | null
+  vendorCode?: string | null
+  isStub?: boolean
+  isActive?: boolean
+  joinedOn?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parent?: Prisma.BusinessPartnerCreateNestedOneWithoutBranchesInput
+  branches?: Prisma.BusinessPartnerCreateNestedManyWithoutParentInput
+  dealerAuditInstances?: Prisma.DealerAuditInstanceCreateNestedManyWithoutBusinessPartnerInput
+  addresses?: Prisma.BusinessPartnerAddressCreateNestedManyWithoutBusinessPartnerInput
+  contacts?: Prisma.BusinessPartnerContactCreateNestedManyWithoutBusinessPartnerInput
+  users?: Prisma.UserCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutServiceDealerInput
+}
+
+export type BusinessPartnerUncheckedCreateWithoutPartsDealerForInput = {
+  id?: string
+  internalId?: string | null
+  vendorId?: string | null
+  bpId?: string | null
+  s4Id?: string | null
+  bydId?: string | null
+  c4cId?: string | null
+  bpName: string
+  bpShortName?: string | null
+  isKeyAccount?: boolean
+  gst?: string | null
+  panNumber?: string | null
+  legalTradeName?: string | null
+  officeType: $Enums.BusinessPartnerOfficeType
+  bpType?: string | null
+  entityType?: string | null
+  vendorCode?: string | null
+  isStub?: boolean
+  isActive?: boolean
+  joinedOn?: Date | string | null
+  parentId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  branches?: Prisma.BusinessPartnerUncheckedCreateNestedManyWithoutParentInput
+  dealerAuditInstances?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  addresses?: Prisma.BusinessPartnerAddressUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  contacts?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutServiceDealerInput
+}
+
+export type BusinessPartnerCreateOrConnectWithoutPartsDealerForInput = {
+  where: Prisma.BusinessPartnerWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusinessPartnerCreateWithoutPartsDealerForInput, Prisma.BusinessPartnerUncheckedCreateWithoutPartsDealerForInput>
+}
+
+export type BusinessPartnerUpsertWithoutSalesDealerForInput = {
+  update: Prisma.XOR<Prisma.BusinessPartnerUpdateWithoutSalesDealerForInput, Prisma.BusinessPartnerUncheckedUpdateWithoutSalesDealerForInput>
+  create: Prisma.XOR<Prisma.BusinessPartnerCreateWithoutSalesDealerForInput, Prisma.BusinessPartnerUncheckedCreateWithoutSalesDealerForInput>
+  where?: Prisma.BusinessPartnerWhereInput
+}
+
+export type BusinessPartnerUpdateToOneWithWhereWithoutSalesDealerForInput = {
+  where?: Prisma.BusinessPartnerWhereInput
+  data: Prisma.XOR<Prisma.BusinessPartnerUpdateWithoutSalesDealerForInput, Prisma.BusinessPartnerUncheckedUpdateWithoutSalesDealerForInput>
+}
+
+export type BusinessPartnerUpdateWithoutSalesDealerForInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  internalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bpId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  s4Id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bydId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  c4cId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bpName?: Prisma.StringFieldUpdateOperationsInput | string
+  bpShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isKeyAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalTradeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
+  bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parent?: Prisma.BusinessPartnerUpdateOneWithoutBranchesNestedInput
+  branches?: Prisma.BusinessPartnerUpdateManyWithoutParentNestedInput
+  dealerAuditInstances?: Prisma.DealerAuditInstanceUpdateManyWithoutBusinessPartnerNestedInput
+  addresses?: Prisma.BusinessPartnerAddressUpdateManyWithoutBusinessPartnerNestedInput
+  contacts?: Prisma.BusinessPartnerContactUpdateManyWithoutBusinessPartnerNestedInput
+  users?: Prisma.UserUpdateManyWithoutBusinessPartnerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutPartsDealerNestedInput
+}
+
+export type BusinessPartnerUncheckedUpdateWithoutSalesDealerForInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  internalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bpId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  s4Id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bydId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  c4cId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bpName?: Prisma.StringFieldUpdateOperationsInput | string
+  bpShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isKeyAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalTradeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
+  bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branches?: Prisma.BusinessPartnerUncheckedUpdateManyWithoutParentNestedInput
+  dealerAuditInstances?: Prisma.DealerAuditInstanceUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  addresses?: Prisma.BusinessPartnerAddressUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  contacts?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutPartsDealerNestedInput
+}
+
+export type BusinessPartnerUpsertWithoutServiceDealerForInput = {
+  update: Prisma.XOR<Prisma.BusinessPartnerUpdateWithoutServiceDealerForInput, Prisma.BusinessPartnerUncheckedUpdateWithoutServiceDealerForInput>
+  create: Prisma.XOR<Prisma.BusinessPartnerCreateWithoutServiceDealerForInput, Prisma.BusinessPartnerUncheckedCreateWithoutServiceDealerForInput>
+  where?: Prisma.BusinessPartnerWhereInput
+}
+
+export type BusinessPartnerUpdateToOneWithWhereWithoutServiceDealerForInput = {
+  where?: Prisma.BusinessPartnerWhereInput
+  data: Prisma.XOR<Prisma.BusinessPartnerUpdateWithoutServiceDealerForInput, Prisma.BusinessPartnerUncheckedUpdateWithoutServiceDealerForInput>
+}
+
+export type BusinessPartnerUpdateWithoutServiceDealerForInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  internalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bpId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  s4Id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bydId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  c4cId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bpName?: Prisma.StringFieldUpdateOperationsInput | string
+  bpShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isKeyAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalTradeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
+  bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parent?: Prisma.BusinessPartnerUpdateOneWithoutBranchesNestedInput
+  branches?: Prisma.BusinessPartnerUpdateManyWithoutParentNestedInput
+  dealerAuditInstances?: Prisma.DealerAuditInstanceUpdateManyWithoutBusinessPartnerNestedInput
+  addresses?: Prisma.BusinessPartnerAddressUpdateManyWithoutBusinessPartnerNestedInput
+  contacts?: Prisma.BusinessPartnerContactUpdateManyWithoutBusinessPartnerNestedInput
+  users?: Prisma.UserUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutSalesDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutPartsDealerNestedInput
+}
+
+export type BusinessPartnerUncheckedUpdateWithoutServiceDealerForInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  internalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bpId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  s4Id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bydId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  c4cId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bpName?: Prisma.StringFieldUpdateOperationsInput | string
+  bpShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isKeyAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalTradeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
+  bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branches?: Prisma.BusinessPartnerUncheckedUpdateManyWithoutParentNestedInput
+  dealerAuditInstances?: Prisma.DealerAuditInstanceUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  addresses?: Prisma.BusinessPartnerAddressUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  contacts?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutSalesDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutPartsDealerNestedInput
+}
+
+export type BusinessPartnerUpsertWithoutPartsDealerForInput = {
+  update: Prisma.XOR<Prisma.BusinessPartnerUpdateWithoutPartsDealerForInput, Prisma.BusinessPartnerUncheckedUpdateWithoutPartsDealerForInput>
+  create: Prisma.XOR<Prisma.BusinessPartnerCreateWithoutPartsDealerForInput, Prisma.BusinessPartnerUncheckedCreateWithoutPartsDealerForInput>
+  where?: Prisma.BusinessPartnerWhereInput
+}
+
+export type BusinessPartnerUpdateToOneWithWhereWithoutPartsDealerForInput = {
+  where?: Prisma.BusinessPartnerWhereInput
+  data: Prisma.XOR<Prisma.BusinessPartnerUpdateWithoutPartsDealerForInput, Prisma.BusinessPartnerUncheckedUpdateWithoutPartsDealerForInput>
+}
+
+export type BusinessPartnerUpdateWithoutPartsDealerForInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  internalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bpId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  s4Id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bydId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  c4cId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bpName?: Prisma.StringFieldUpdateOperationsInput | string
+  bpShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isKeyAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalTradeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
+  bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parent?: Prisma.BusinessPartnerUpdateOneWithoutBranchesNestedInput
+  branches?: Prisma.BusinessPartnerUpdateManyWithoutParentNestedInput
+  dealerAuditInstances?: Prisma.DealerAuditInstanceUpdateManyWithoutBusinessPartnerNestedInput
+  addresses?: Prisma.BusinessPartnerAddressUpdateManyWithoutBusinessPartnerNestedInput
+  contacts?: Prisma.BusinessPartnerContactUpdateManyWithoutBusinessPartnerNestedInput
+  users?: Prisma.UserUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutServiceDealerNestedInput
+}
+
+export type BusinessPartnerUncheckedUpdateWithoutPartsDealerForInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  internalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bpId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  s4Id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bydId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  c4cId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bpName?: Prisma.StringFieldUpdateOperationsInput | string
+  bpShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isKeyAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalTradeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officeType?: Prisma.EnumBusinessPartnerOfficeTypeFieldUpdateOperationsInput | $Enums.BusinessPartnerOfficeType
+  bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branches?: Prisma.BusinessPartnerUncheckedUpdateManyWithoutParentNestedInput
+  dealerAuditInstances?: Prisma.DealerAuditInstanceUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  addresses?: Prisma.BusinessPartnerAddressUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  contacts?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutServiceDealerNestedInput
 }
 
 export type BusinessPartnerCreateWithoutBranchesInput = {
@@ -1006,6 +1557,7 @@ export type BusinessPartnerCreateWithoutBranchesInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   createdAt?: Date | string
@@ -1015,6 +1567,9 @@ export type BusinessPartnerCreateWithoutBranchesInput = {
   addresses?: Prisma.BusinessPartnerAddressCreateNestedManyWithoutBusinessPartnerInput
   contacts?: Prisma.BusinessPartnerContactCreateNestedManyWithoutBusinessPartnerInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerUncheckedCreateWithoutBranchesInput = {
@@ -1035,6 +1590,7 @@ export type BusinessPartnerUncheckedCreateWithoutBranchesInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   parentId?: string | null
@@ -1044,6 +1600,9 @@ export type BusinessPartnerUncheckedCreateWithoutBranchesInput = {
   addresses?: Prisma.BusinessPartnerAddressUncheckedCreateNestedManyWithoutBusinessPartnerInput
   contacts?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutBusinessPartnerInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerCreateOrConnectWithoutBranchesInput = {
@@ -1069,6 +1628,7 @@ export type BusinessPartnerCreateWithoutParentInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   createdAt?: Date | string
@@ -1078,6 +1638,9 @@ export type BusinessPartnerCreateWithoutParentInput = {
   addresses?: Prisma.BusinessPartnerAddressCreateNestedManyWithoutBusinessPartnerInput
   contacts?: Prisma.BusinessPartnerContactCreateNestedManyWithoutBusinessPartnerInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerUncheckedCreateWithoutParentInput = {
@@ -1098,6 +1661,7 @@ export type BusinessPartnerUncheckedCreateWithoutParentInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   createdAt?: Date | string
@@ -1107,6 +1671,9 @@ export type BusinessPartnerUncheckedCreateWithoutParentInput = {
   addresses?: Prisma.BusinessPartnerAddressUncheckedCreateNestedManyWithoutBusinessPartnerInput
   contacts?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutBusinessPartnerInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerCreateOrConnectWithoutParentInput = {
@@ -1148,6 +1715,7 @@ export type BusinessPartnerUpdateWithoutBranchesInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1157,6 +1725,9 @@ export type BusinessPartnerUpdateWithoutBranchesInput = {
   addresses?: Prisma.BusinessPartnerAddressUpdateManyWithoutBusinessPartnerNestedInput
   contacts?: Prisma.BusinessPartnerContactUpdateManyWithoutBusinessPartnerNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutPartsDealerNestedInput
 }
 
 export type BusinessPartnerUncheckedUpdateWithoutBranchesInput = {
@@ -1177,6 +1748,7 @@ export type BusinessPartnerUncheckedUpdateWithoutBranchesInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1186,6 +1758,9 @@ export type BusinessPartnerUncheckedUpdateWithoutBranchesInput = {
   addresses?: Prisma.BusinessPartnerAddressUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   contacts?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutPartsDealerNestedInput
 }
 
 export type BusinessPartnerUpsertWithWhereUniqueWithoutParentInput = {
@@ -1225,6 +1800,7 @@ export type BusinessPartnerScalarWhereInput = {
   bpType?: Prisma.StringNullableFilter<"BusinessPartner"> | string | null
   entityType?: Prisma.StringNullableFilter<"BusinessPartner"> | string | null
   vendorCode?: Prisma.StringNullableFilter<"BusinessPartner"> | string | null
+  isStub?: Prisma.BoolFilter<"BusinessPartner"> | boolean
   isActive?: Prisma.BoolFilter<"BusinessPartner"> | boolean
   joinedOn?: Prisma.DateTimeNullableFilter<"BusinessPartner"> | Date | string | null
   parentId?: Prisma.StringNullableFilter<"BusinessPartner"> | string | null
@@ -1250,6 +1826,7 @@ export type BusinessPartnerCreateWithoutAddressesInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   createdAt?: Date | string
@@ -1259,6 +1836,9 @@ export type BusinessPartnerCreateWithoutAddressesInput = {
   dealerAuditInstances?: Prisma.DealerAuditInstanceCreateNestedManyWithoutBusinessPartnerInput
   contacts?: Prisma.BusinessPartnerContactCreateNestedManyWithoutBusinessPartnerInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerUncheckedCreateWithoutAddressesInput = {
@@ -1279,6 +1859,7 @@ export type BusinessPartnerUncheckedCreateWithoutAddressesInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   parentId?: string | null
@@ -1288,6 +1869,9 @@ export type BusinessPartnerUncheckedCreateWithoutAddressesInput = {
   dealerAuditInstances?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutBusinessPartnerInput
   contacts?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutBusinessPartnerInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerCreateOrConnectWithoutAddressesInput = {
@@ -1324,6 +1908,7 @@ export type BusinessPartnerUpdateWithoutAddressesInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1333,6 +1918,9 @@ export type BusinessPartnerUpdateWithoutAddressesInput = {
   dealerAuditInstances?: Prisma.DealerAuditInstanceUpdateManyWithoutBusinessPartnerNestedInput
   contacts?: Prisma.BusinessPartnerContactUpdateManyWithoutBusinessPartnerNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutPartsDealerNestedInput
 }
 
 export type BusinessPartnerUncheckedUpdateWithoutAddressesInput = {
@@ -1353,6 +1941,7 @@ export type BusinessPartnerUncheckedUpdateWithoutAddressesInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1362,6 +1951,9 @@ export type BusinessPartnerUncheckedUpdateWithoutAddressesInput = {
   dealerAuditInstances?: Prisma.DealerAuditInstanceUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   contacts?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutPartsDealerNestedInput
 }
 
 export type BusinessPartnerCreateWithoutContactsInput = {
@@ -1382,6 +1974,7 @@ export type BusinessPartnerCreateWithoutContactsInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   createdAt?: Date | string
@@ -1391,6 +1984,9 @@ export type BusinessPartnerCreateWithoutContactsInput = {
   dealerAuditInstances?: Prisma.DealerAuditInstanceCreateNestedManyWithoutBusinessPartnerInput
   addresses?: Prisma.BusinessPartnerAddressCreateNestedManyWithoutBusinessPartnerInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerUncheckedCreateWithoutContactsInput = {
@@ -1411,6 +2007,7 @@ export type BusinessPartnerUncheckedCreateWithoutContactsInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   parentId?: string | null
@@ -1420,6 +2017,9 @@ export type BusinessPartnerUncheckedCreateWithoutContactsInput = {
   dealerAuditInstances?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutBusinessPartnerInput
   addresses?: Prisma.BusinessPartnerAddressUncheckedCreateNestedManyWithoutBusinessPartnerInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerCreateOrConnectWithoutContactsInput = {
@@ -1456,6 +2056,7 @@ export type BusinessPartnerUpdateWithoutContactsInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1465,6 +2066,9 @@ export type BusinessPartnerUpdateWithoutContactsInput = {
   dealerAuditInstances?: Prisma.DealerAuditInstanceUpdateManyWithoutBusinessPartnerNestedInput
   addresses?: Prisma.BusinessPartnerAddressUpdateManyWithoutBusinessPartnerNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutPartsDealerNestedInput
 }
 
 export type BusinessPartnerUncheckedUpdateWithoutContactsInput = {
@@ -1485,6 +2089,7 @@ export type BusinessPartnerUncheckedUpdateWithoutContactsInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1494,6 +2099,9 @@ export type BusinessPartnerUncheckedUpdateWithoutContactsInput = {
   dealerAuditInstances?: Prisma.DealerAuditInstanceUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   addresses?: Prisma.BusinessPartnerAddressUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutPartsDealerNestedInput
 }
 
 export type BusinessPartnerCreateWithoutDealerAuditInstancesInput = {
@@ -1514,6 +2122,7 @@ export type BusinessPartnerCreateWithoutDealerAuditInstancesInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   createdAt?: Date | string
@@ -1523,6 +2132,9 @@ export type BusinessPartnerCreateWithoutDealerAuditInstancesInput = {
   addresses?: Prisma.BusinessPartnerAddressCreateNestedManyWithoutBusinessPartnerInput
   contacts?: Prisma.BusinessPartnerContactCreateNestedManyWithoutBusinessPartnerInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerUncheckedCreateWithoutDealerAuditInstancesInput = {
@@ -1543,6 +2155,7 @@ export type BusinessPartnerUncheckedCreateWithoutDealerAuditInstancesInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   parentId?: string | null
@@ -1552,6 +2165,9 @@ export type BusinessPartnerUncheckedCreateWithoutDealerAuditInstancesInput = {
   addresses?: Prisma.BusinessPartnerAddressUncheckedCreateNestedManyWithoutBusinessPartnerInput
   contacts?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutBusinessPartnerInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessPartnerInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutSalesDealerInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutServiceDealerInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedCreateNestedManyWithoutPartsDealerInput
 }
 
 export type BusinessPartnerCreateOrConnectWithoutDealerAuditInstancesInput = {
@@ -1588,6 +2204,7 @@ export type BusinessPartnerUpdateWithoutDealerAuditInstancesInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1597,6 +2214,9 @@ export type BusinessPartnerUpdateWithoutDealerAuditInstancesInput = {
   addresses?: Prisma.BusinessPartnerAddressUpdateManyWithoutBusinessPartnerNestedInput
   contacts?: Prisma.BusinessPartnerContactUpdateManyWithoutBusinessPartnerNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutPartsDealerNestedInput
 }
 
 export type BusinessPartnerUncheckedUpdateWithoutDealerAuditInstancesInput = {
@@ -1617,6 +2237,7 @@ export type BusinessPartnerUncheckedUpdateWithoutDealerAuditInstancesInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1626,6 +2247,9 @@ export type BusinessPartnerUncheckedUpdateWithoutDealerAuditInstancesInput = {
   addresses?: Prisma.BusinessPartnerAddressUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   contacts?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutPartsDealerNestedInput
 }
 
 export type BusinessPartnerCreateManyParentInput = {
@@ -1646,6 +2270,7 @@ export type BusinessPartnerCreateManyParentInput = {
   bpType?: string | null
   entityType?: string | null
   vendorCode?: string | null
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: Date | string | null
   createdAt?: Date | string
@@ -1670,6 +2295,7 @@ export type BusinessPartnerUpdateWithoutParentInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1679,6 +2305,9 @@ export type BusinessPartnerUpdateWithoutParentInput = {
   addresses?: Prisma.BusinessPartnerAddressUpdateManyWithoutBusinessPartnerNestedInput
   contacts?: Prisma.BusinessPartnerContactUpdateManyWithoutBusinessPartnerNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUpdateManyWithoutPartsDealerNestedInput
 }
 
 export type BusinessPartnerUncheckedUpdateWithoutParentInput = {
@@ -1699,6 +2328,7 @@ export type BusinessPartnerUncheckedUpdateWithoutParentInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1708,6 +2338,9 @@ export type BusinessPartnerUncheckedUpdateWithoutParentInput = {
   addresses?: Prisma.BusinessPartnerAddressUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   contacts?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutBusinessPartnerNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessPartnerNestedInput
+  salesDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutSalesDealerNestedInput
+  serviceDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutServiceDealerNestedInput
+  partsDealerFor?: Prisma.DealerPincodeMappingUncheckedUpdateManyWithoutPartsDealerNestedInput
 }
 
 export type BusinessPartnerUncheckedUpdateManyWithoutParentInput = {
@@ -1728,6 +2361,7 @@ export type BusinessPartnerUncheckedUpdateManyWithoutParentInput = {
   bpType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isStub?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1745,6 +2379,9 @@ export type BusinessPartnerCountOutputType = {
   addresses: number
   contacts: number
   users: number
+  salesDealerFor: number
+  serviceDealerFor: number
+  partsDealerFor: number
 }
 
 export type BusinessPartnerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1753,6 +2390,9 @@ export type BusinessPartnerCountOutputTypeSelect<ExtArgs extends runtime.Types.E
   addresses?: boolean | BusinessPartnerCountOutputTypeCountAddressesArgs
   contacts?: boolean | BusinessPartnerCountOutputTypeCountContactsArgs
   users?: boolean | BusinessPartnerCountOutputTypeCountUsersArgs
+  salesDealerFor?: boolean | BusinessPartnerCountOutputTypeCountSalesDealerForArgs
+  serviceDealerFor?: boolean | BusinessPartnerCountOutputTypeCountServiceDealerForArgs
+  partsDealerFor?: boolean | BusinessPartnerCountOutputTypeCountPartsDealerForArgs
 }
 
 /**
@@ -1800,6 +2440,27 @@ export type BusinessPartnerCountOutputTypeCountUsersArgs<ExtArgs extends runtime
   where?: Prisma.UserWhereInput
 }
 
+/**
+ * BusinessPartnerCountOutputType without action
+ */
+export type BusinessPartnerCountOutputTypeCountSalesDealerForArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DealerPincodeMappingWhereInput
+}
+
+/**
+ * BusinessPartnerCountOutputType without action
+ */
+export type BusinessPartnerCountOutputTypeCountServiceDealerForArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DealerPincodeMappingWhereInput
+}
+
+/**
+ * BusinessPartnerCountOutputType without action
+ */
+export type BusinessPartnerCountOutputTypeCountPartsDealerForArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DealerPincodeMappingWhereInput
+}
+
 
 export type BusinessPartnerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1819,6 +2480,7 @@ export type BusinessPartnerSelect<ExtArgs extends runtime.Types.Extensions.Inter
   bpType?: boolean
   entityType?: boolean
   vendorCode?: boolean
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: boolean
   parentId?: boolean
@@ -1830,6 +2492,9 @@ export type BusinessPartnerSelect<ExtArgs extends runtime.Types.Extensions.Inter
   addresses?: boolean | Prisma.BusinessPartner$addressesArgs<ExtArgs>
   contacts?: boolean | Prisma.BusinessPartner$contactsArgs<ExtArgs>
   users?: boolean | Prisma.BusinessPartner$usersArgs<ExtArgs>
+  salesDealerFor?: boolean | Prisma.BusinessPartner$salesDealerForArgs<ExtArgs>
+  serviceDealerFor?: boolean | Prisma.BusinessPartner$serviceDealerForArgs<ExtArgs>
+  partsDealerFor?: boolean | Prisma.BusinessPartner$partsDealerForArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessPartnerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["businessPartner"]>
 
@@ -1851,6 +2516,7 @@ export type BusinessPartnerSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   bpType?: boolean
   entityType?: boolean
   vendorCode?: boolean
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: boolean
   parentId?: boolean
@@ -1877,6 +2543,7 @@ export type BusinessPartnerSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   bpType?: boolean
   entityType?: boolean
   vendorCode?: boolean
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: boolean
   parentId?: boolean
@@ -1903,6 +2570,7 @@ export type BusinessPartnerSelectScalar = {
   bpType?: boolean
   entityType?: boolean
   vendorCode?: boolean
+  isStub?: boolean
   isActive?: boolean
   joinedOn?: boolean
   parentId?: boolean
@@ -1910,7 +2578,7 @@ export type BusinessPartnerSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BusinessPartnerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "internalId" | "vendorId" | "bpId" | "s4Id" | "bydId" | "c4cId" | "bpName" | "bpShortName" | "isKeyAccount" | "gst" | "panNumber" | "legalTradeName" | "officeType" | "bpType" | "entityType" | "vendorCode" | "isActive" | "joinedOn" | "parentId" | "createdAt" | "updatedAt", ExtArgs["result"]["businessPartner"]>
+export type BusinessPartnerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "internalId" | "vendorId" | "bpId" | "s4Id" | "bydId" | "c4cId" | "bpName" | "bpShortName" | "isKeyAccount" | "gst" | "panNumber" | "legalTradeName" | "officeType" | "bpType" | "entityType" | "vendorCode" | "isStub" | "isActive" | "joinedOn" | "parentId" | "createdAt" | "updatedAt", ExtArgs["result"]["businessPartner"]>
 export type BusinessPartnerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   parent?: boolean | Prisma.BusinessPartner$parentArgs<ExtArgs>
   branches?: boolean | Prisma.BusinessPartner$branchesArgs<ExtArgs>
@@ -1918,6 +2586,9 @@ export type BusinessPartnerInclude<ExtArgs extends runtime.Types.Extensions.Inte
   addresses?: boolean | Prisma.BusinessPartner$addressesArgs<ExtArgs>
   contacts?: boolean | Prisma.BusinessPartner$contactsArgs<ExtArgs>
   users?: boolean | Prisma.BusinessPartner$usersArgs<ExtArgs>
+  salesDealerFor?: boolean | Prisma.BusinessPartner$salesDealerForArgs<ExtArgs>
+  serviceDealerFor?: boolean | Prisma.BusinessPartner$serviceDealerForArgs<ExtArgs>
+  partsDealerFor?: boolean | Prisma.BusinessPartner$partsDealerForArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessPartnerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BusinessPartnerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1936,6 +2607,9 @@ export type $BusinessPartnerPayload<ExtArgs extends runtime.Types.Extensions.Int
     addresses: Prisma.$BusinessPartnerAddressPayload<ExtArgs>[]
     contacts: Prisma.$BusinessPartnerContactPayload<ExtArgs>[]
     users: Prisma.$UserPayload<ExtArgs>[]
+    salesDealerFor: Prisma.$DealerPincodeMappingPayload<ExtArgs>[]
+    serviceDealerFor: Prisma.$DealerPincodeMappingPayload<ExtArgs>[]
+    partsDealerFor: Prisma.$DealerPincodeMappingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1955,6 +2629,7 @@ export type $BusinessPartnerPayload<ExtArgs extends runtime.Types.Extensions.Int
     bpType: string | null
     entityType: string | null
     vendorCode: string | null
+    isStub: boolean
     isActive: boolean
     joinedOn: Date | null
     parentId: string | null
@@ -2360,6 +3035,9 @@ export interface Prisma__BusinessPartnerClient<T, Null = never, ExtArgs extends 
   addresses<T extends Prisma.BusinessPartner$addressesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessPartner$addressesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BusinessPartnerAddressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   contacts<T extends Prisma.BusinessPartner$contactsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessPartner$contactsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BusinessPartnerContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   users<T extends Prisma.BusinessPartner$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessPartner$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  salesDealerFor<T extends Prisma.BusinessPartner$salesDealerForArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessPartner$salesDealerForArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DealerPincodeMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  serviceDealerFor<T extends Prisma.BusinessPartner$serviceDealerForArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessPartner$serviceDealerForArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DealerPincodeMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  partsDealerFor<T extends Prisma.BusinessPartner$partsDealerForArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessPartner$partsDealerForArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DealerPincodeMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2406,6 +3084,7 @@ export interface BusinessPartnerFieldRefs {
   readonly bpType: Prisma.FieldRef<"BusinessPartner", 'String'>
   readonly entityType: Prisma.FieldRef<"BusinessPartner", 'String'>
   readonly vendorCode: Prisma.FieldRef<"BusinessPartner", 'String'>
+  readonly isStub: Prisma.FieldRef<"BusinessPartner", 'Boolean'>
   readonly isActive: Prisma.FieldRef<"BusinessPartner", 'Boolean'>
   readonly joinedOn: Prisma.FieldRef<"BusinessPartner", 'DateTime'>
   readonly parentId: Prisma.FieldRef<"BusinessPartner", 'String'>
@@ -2948,6 +3627,78 @@ export type BusinessPartner$usersArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
+}
+
+/**
+ * BusinessPartner.salesDealerFor
+ */
+export type BusinessPartner$salesDealerForArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DealerPincodeMapping
+   */
+  select?: Prisma.DealerPincodeMappingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DealerPincodeMapping
+   */
+  omit?: Prisma.DealerPincodeMappingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DealerPincodeMappingInclude<ExtArgs> | null
+  where?: Prisma.DealerPincodeMappingWhereInput
+  orderBy?: Prisma.DealerPincodeMappingOrderByWithRelationInput | Prisma.DealerPincodeMappingOrderByWithRelationInput[]
+  cursor?: Prisma.DealerPincodeMappingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DealerPincodeMappingScalarFieldEnum | Prisma.DealerPincodeMappingScalarFieldEnum[]
+}
+
+/**
+ * BusinessPartner.serviceDealerFor
+ */
+export type BusinessPartner$serviceDealerForArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DealerPincodeMapping
+   */
+  select?: Prisma.DealerPincodeMappingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DealerPincodeMapping
+   */
+  omit?: Prisma.DealerPincodeMappingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DealerPincodeMappingInclude<ExtArgs> | null
+  where?: Prisma.DealerPincodeMappingWhereInput
+  orderBy?: Prisma.DealerPincodeMappingOrderByWithRelationInput | Prisma.DealerPincodeMappingOrderByWithRelationInput[]
+  cursor?: Prisma.DealerPincodeMappingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DealerPincodeMappingScalarFieldEnum | Prisma.DealerPincodeMappingScalarFieldEnum[]
+}
+
+/**
+ * BusinessPartner.partsDealerFor
+ */
+export type BusinessPartner$partsDealerForArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DealerPincodeMapping
+   */
+  select?: Prisma.DealerPincodeMappingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DealerPincodeMapping
+   */
+  omit?: Prisma.DealerPincodeMappingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DealerPincodeMappingInclude<ExtArgs> | null
+  where?: Prisma.DealerPincodeMappingWhereInput
+  orderBy?: Prisma.DealerPincodeMappingOrderByWithRelationInput | Prisma.DealerPincodeMappingOrderByWithRelationInput[]
+  cursor?: Prisma.DealerPincodeMappingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DealerPincodeMappingScalarFieldEnum | Prisma.DealerPincodeMappingScalarFieldEnum[]
 }
 
 /**

@@ -381,6 +381,7 @@ model User {
   importExportLogs             ImportExportLog[]
   budgetTransactions           BudgetTransaction[]
   businessPartnerContact       BusinessPartnerContact[]
+  dealerPincodeMappingImportLogs DealerPincodeMappingImportLog[]
   uploadedEvidence              Evidence[]
   // Factory Audit — flat-instance design: "triggering" a reopen/sub-audit is
   // just creating another FactoryAuditInstance row, already covered by
@@ -1567,6 +1568,86 @@ model Pincode {
 }
 
 // ─────────────────────────────────────────────
+// DEALER PINCODE MAPPING
+//
+// Canonical geography → dealer-responsibility mapping, one row per
+// pincode (not per role). Keyed by the raw 6-digit pincode string that
+// modules/machine-telemetry/utils/pincodeResolver.ts already resolves a
+// machine's lat/long into — deliberately NOT Pincode.id, since Pincode
+// is office-level (several post offices can share one pincode value),
+// while this table needs exactly one row per pincode value.
+//
+// salesDealerId/serviceDealerId/partsDealerId are independently
+// nullable and independently upsertable: today's source sheet has one
+// vendor code per pincode, so an import sets all three to the same
+// BusinessPartner id; the day a differentiated sheet shows up, only the
+// differing role gets overwritten on re-import, the other two are left
+// alone. Current snapshot only (no effective-dated history, by design)
+// — re-importing upserts the rows it covers and leaves every other
+// pincode's row untouched.
+// ─────────────────────────────────────────────
+
+model DealerPincodeMapping {
+  id      String @id @default(uuid())
+  pincode String @unique
+
+  // Denormalized from the Pincode master at import time — avoids a join
+  // for the district-fallback lookup (majority dealer among this
+  // pincode's district, used when a resolved pincode has no row here)
+  // and for simple admin-screen display.
+  district  String?
+  stateName String?
+
+  salesDealerId   String?
+  salesDealer     BusinessPartner? @relation("PincodeSalesDealer", fields: [salesDealerId], references: [id])
+  serviceDealerId String?
+  serviceDealer   BusinessPartner? @relation("PincodeServiceDealer", fields: [serviceDealerId], references: [id])
+  partsDealerId   String?
+  partsDealer     BusinessPartner? @relation("PincodePartsDealer", fields: [partsDealerId], references: [id])
+
+  // Raw vendor/customer code + full dealership row as the sheet had it
+  // (vendorCode, customerCode, dealershipFullName, dealerShortName,
+  // region, zone, exclusiveCompactDealer) — kept even after a
+  // BusinessPartner match, so a mismatch is debuggable without
+  // re-opening the source file.
+  sourceRaw Json?
+
+  lastImportLogId String?
+  lastImportLog   DealerPincodeMappingImportLog? @relation(fields: [lastImportLogId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([district])
+}
+
+// One row per import run. Kept separate from ImportExportLog (not
+// reused): that model's `type` enum, workspaceId and epcId are all
+// EPC/workspace-domain concepts that don't fit a reference-data import —
+// different bounded context, so a dedicated model keeps each one's own
+// concerns single-responsibility rather than overloading one table.
+model DealerPincodeMappingImportLog {
+  id            String   @id @default(uuid())
+  triggeredById String
+  triggeredBy   User     @relation(fields: [triggeredById], references: [id])
+  fileS3Key     String
+  status        String   @default("PENDING") // PENDING | PROCESSING | COMPLETED | FAILED
+  totalRows      Int?
+  rowsUpserted   Int?
+  stubsCreated   Int?
+  failedRows     Int?
+  errorFileS3Key String? // XLSX of skipped rows (orphan vendor codes with no Summary-sheet match), same convention as ImportExportLog.errorFileS3Key
+  failureReason  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  mappings DealerPincodeMapping[]
+
+  @@index([triggeredById])
+}
+
+// ─────────────────────────────────────────────
 // POST-EVENT REPORT
 //
 // Submitted by the proposer after the event is CONDUCTED.
@@ -2026,6 +2107,7 @@ model BusinessPartner {
   entityType String? // e.g. Proprietary, Pvt Ltd — free text until the value set is confirmed
 
   vendorCode String?
+  isStub     Boolean @default(false) // true = auto-created from an unmatched vendor code during a DealerPincodeMapping import; existing dealer pickers (e.g. listDealerOptions) should add isStub: false to their where clause
   isActive   Boolean   @default(true)
   joinedOn   DateTime?
 
@@ -2038,6 +2120,9 @@ model BusinessPartner {
   addresses BusinessPartnerAddress[]
   contacts  BusinessPartnerContact[]
   users     User[]
+  salesDealerFor   DealerPincodeMapping[] @relation("PincodeSalesDealer")
+  serviceDealerFor DealerPincodeMapping[] @relation("PincodeServiceDealer")
+  partsDealerFor   DealerPincodeMapping[] @relation("PincodePartsDealer")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -430,6 +430,7 @@ export type UserWhereInput = {
   importExportLogs?: Prisma.ImportExportLogListRelationFilter
   budgetTransactions?: Prisma.BudgetTransactionListRelationFilter
   businessPartnerContact?: Prisma.BusinessPartnerContactListRelationFilter
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogListRelationFilter
   uploadedEvidence?: Prisma.EvidenceListRelationFilter
   factoryAuditAssignments?: Prisma.AuditAssignmentListRelationFilter
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultListRelationFilter
@@ -507,6 +508,7 @@ export type UserOrderByWithRelationInput = {
   importExportLogs?: Prisma.ImportExportLogOrderByRelationAggregateInput
   budgetTransactions?: Prisma.BudgetTransactionOrderByRelationAggregateInput
   businessPartnerContact?: Prisma.BusinessPartnerContactOrderByRelationAggregateInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogOrderByRelationAggregateInput
   uploadedEvidence?: Prisma.EvidenceOrderByRelationAggregateInput
   factoryAuditAssignments?: Prisma.AuditAssignmentOrderByRelationAggregateInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultOrderByRelationAggregateInput
@@ -587,6 +589,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   importExportLogs?: Prisma.ImportExportLogListRelationFilter
   budgetTransactions?: Prisma.BudgetTransactionListRelationFilter
   businessPartnerContact?: Prisma.BusinessPartnerContactListRelationFilter
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogListRelationFilter
   uploadedEvidence?: Prisma.EvidenceListRelationFilter
   factoryAuditAssignments?: Prisma.AuditAssignmentListRelationFilter
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultListRelationFilter
@@ -734,6 +737,7 @@ export type UserCreateInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -805,6 +809,7 @@ export type UserUncheckedCreateInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -876,6 +881,7 @@ export type UserUpdateInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -947,6 +953,7 @@ export type UserUncheckedUpdateInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -1755,6 +1762,20 @@ export type UserUpdateOneRequiredWithoutCommentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCommentsInput, Prisma.UserUpdateWithoutCommentsInput>, Prisma.UserUncheckedUpdateWithoutCommentsInput>
 }
 
+export type UserCreateNestedOneWithoutDealerPincodeMappingImportLogsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDealerPincodeMappingImportLogsInput, Prisma.UserUncheckedCreateWithoutDealerPincodeMappingImportLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDealerPincodeMappingImportLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDealerPincodeMappingImportLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDealerPincodeMappingImportLogsInput, Prisma.UserUncheckedCreateWithoutDealerPincodeMappingImportLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDealerPincodeMappingImportLogsInput
+  upsert?: Prisma.UserUpsertWithoutDealerPincodeMappingImportLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDealerPincodeMappingImportLogsInput, Prisma.UserUpdateWithoutDealerPincodeMappingImportLogsInput>, Prisma.UserUncheckedUpdateWithoutDealerPincodeMappingImportLogsInput>
+}
+
 export type UserCreateNestedOneWithoutReportValidationsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutReportValidationsInput, Prisma.UserUncheckedCreateWithoutReportValidationsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportValidationsInput
@@ -2059,6 +2080,7 @@ export type UserCreateWithoutPassword_reset_tokensInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -2129,6 +2151,7 @@ export type UserUncheckedCreateWithoutPassword_reset_tokensInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -2215,6 +2238,7 @@ export type UserUpdateWithoutPassword_reset_tokensInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -2285,6 +2309,7 @@ export type UserUncheckedUpdateWithoutPassword_reset_tokensInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -2355,6 +2380,7 @@ export type UserCreateWithoutRefresh_tokensInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -2425,6 +2451,7 @@ export type UserUncheckedCreateWithoutRefresh_tokensInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -2511,6 +2538,7 @@ export type UserUpdateWithoutRefresh_tokensInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -2581,6 +2609,7 @@ export type UserUncheckedUpdateWithoutRefresh_tokensInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -2651,6 +2680,7 @@ export type UserCreateWithoutWorkspaceUsersInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -2721,6 +2751,7 @@ export type UserUncheckedCreateWithoutWorkspaceUsersInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -2807,6 +2838,7 @@ export type UserUpdateWithoutWorkspaceUsersInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -2877,6 +2909,7 @@ export type UserUncheckedUpdateWithoutWorkspaceUsersInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -2947,6 +2980,7 @@ export type UserCreateWithoutAdministeredAppsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -3017,6 +3051,7 @@ export type UserUncheckedCreateWithoutAdministeredAppsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -3092,6 +3127,7 @@ export type UserCreateWithoutGrantedAppAdministratorsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -3162,6 +3198,7 @@ export type UserUncheckedCreateWithoutGrantedAppAdministratorsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -3248,6 +3285,7 @@ export type UserUpdateWithoutAdministeredAppsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -3318,6 +3356,7 @@ export type UserUncheckedUpdateWithoutAdministeredAppsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -3399,6 +3438,7 @@ export type UserUpdateWithoutGrantedAppAdministratorsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -3469,6 +3509,7 @@ export type UserUncheckedUpdateWithoutGrantedAppAdministratorsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -3539,6 +3580,7 @@ export type UserCreateWithoutUserProfilesInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -3609,6 +3651,7 @@ export type UserUncheckedCreateWithoutUserProfilesInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -3684,6 +3727,7 @@ export type UserCreateWithoutAssignedUserProfilesInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -3754,6 +3798,7 @@ export type UserUncheckedCreateWithoutAssignedUserProfilesInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -3840,6 +3885,7 @@ export type UserUpdateWithoutUserProfilesInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -3910,6 +3956,7 @@ export type UserUncheckedUpdateWithoutUserProfilesInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -3991,6 +4038,7 @@ export type UserUpdateWithoutAssignedUserProfilesInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -4061,6 +4109,7 @@ export type UserUncheckedUpdateWithoutAssignedUserProfilesInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -4131,6 +4180,7 @@ export type UserCreateWithoutCreated_event_proposalsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -4201,6 +4251,7 @@ export type UserUncheckedCreateWithoutCreated_event_proposalsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -4276,6 +4327,7 @@ export type UserCreateWithoutUpdated_event_proposalsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -4346,6 +4398,7 @@ export type UserUncheckedCreateWithoutUpdated_event_proposalsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -4432,6 +4485,7 @@ export type UserUpdateWithoutCreated_event_proposalsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -4502,6 +4556,7 @@ export type UserUncheckedUpdateWithoutCreated_event_proposalsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -4583,6 +4638,7 @@ export type UserUpdateWithoutUpdated_event_proposalsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -4653,6 +4709,7 @@ export type UserUncheckedUpdateWithoutUpdated_event_proposalsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -4723,6 +4780,7 @@ export type UserCreateWithoutCreated_workflowInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -4793,6 +4851,7 @@ export type UserUncheckedCreateWithoutCreated_workflowInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -4868,6 +4927,7 @@ export type UserCreateWithoutUpdated_workflowInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -4938,6 +4998,7 @@ export type UserUncheckedCreateWithoutUpdated_workflowInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -5024,6 +5085,7 @@ export type UserUpdateWithoutCreated_workflowInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -5094,6 +5156,7 @@ export type UserUncheckedUpdateWithoutCreated_workflowInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -5175,6 +5238,7 @@ export type UserUpdateWithoutUpdated_workflowInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -5245,6 +5309,7 @@ export type UserUncheckedUpdateWithoutUpdated_workflowInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -5315,6 +5380,7 @@ export type UserCreateWithoutTemplateApprovalsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -5385,6 +5451,7 @@ export type UserUncheckedCreateWithoutTemplateApprovalsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -5471,6 +5538,7 @@ export type UserUpdateWithoutTemplateApprovalsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -5541,6 +5609,7 @@ export type UserUncheckedUpdateWithoutTemplateApprovalsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -5611,6 +5680,7 @@ export type UserCreateWithoutApprovalsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -5681,6 +5751,7 @@ export type UserUncheckedCreateWithoutApprovalsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -5767,6 +5838,7 @@ export type UserUpdateWithoutApprovalsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -5837,6 +5909,7 @@ export type UserUncheckedUpdateWithoutApprovalsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -5907,6 +5980,7 @@ export type UserCreateWithoutWorkFlowUsersInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -5977,6 +6051,7 @@ export type UserUncheckedCreateWithoutWorkFlowUsersInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -6063,6 +6138,7 @@ export type UserUpdateWithoutWorkFlowUsersInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -6133,6 +6209,7 @@ export type UserUncheckedUpdateWithoutWorkFlowUsersInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -6203,6 +6280,7 @@ export type UserCreateWithoutActivityLogsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -6273,6 +6351,7 @@ export type UserUncheckedCreateWithoutActivityLogsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -6359,6 +6438,7 @@ export type UserUpdateWithoutActivityLogsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -6429,6 +6509,7 @@ export type UserUncheckedUpdateWithoutActivityLogsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -6499,6 +6580,7 @@ export type UserCreateWithoutAssignedVerticalInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -6569,6 +6651,7 @@ export type UserUncheckedCreateWithoutAssignedVerticalInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -6703,6 +6786,7 @@ export type UserCreateWithoutZonesInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -6773,6 +6857,7 @@ export type UserUncheckedCreateWithoutZonesInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -6864,6 +6949,7 @@ export type UserCreateWithoutBranchInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -6934,6 +7020,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -7030,6 +7117,7 @@ export type UserCreateWithoutBudgetTransactionsInput = {
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -7100,6 +7188,7 @@ export type UserUncheckedCreateWithoutBudgetTransactionsInput = {
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -7186,6 +7275,7 @@ export type UserUpdateWithoutBudgetTransactionsInput = {
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -7256,6 +7346,7 @@ export type UserUncheckedUpdateWithoutBudgetTransactionsInput = {
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -7326,6 +7417,7 @@ export type UserCreateWithoutDivisionInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -7396,6 +7488,7 @@ export type UserUncheckedCreateWithoutDivisionInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -7492,6 +7585,7 @@ export type UserCreateWithoutDesignationInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -7562,6 +7656,7 @@ export type UserUncheckedCreateWithoutDesignationInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -7658,6 +7753,7 @@ export type UserCreateWithoutCostCenterInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -7728,6 +7824,7 @@ export type UserUncheckedCreateWithoutCostCenterInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -7825,6 +7922,7 @@ export type UserCreateWithoutCrfsAsRecipientInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -7895,6 +7993,7 @@ export type UserUncheckedCreateWithoutCrfsAsRecipientInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -7970,6 +8069,7 @@ export type UserCreateWithoutCreatedCrfsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -8040,6 +8140,7 @@ export type UserUncheckedCreateWithoutCreatedCrfsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -8126,6 +8227,7 @@ export type UserUpdateWithoutCrfsAsRecipientInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -8196,6 +8298,7 @@ export type UserUncheckedUpdateWithoutCrfsAsRecipientInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -8277,6 +8380,7 @@ export type UserUpdateWithoutCreatedCrfsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -8347,6 +8451,7 @@ export type UserUncheckedUpdateWithoutCreatedCrfsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -8417,6 +8522,7 @@ export type UserCreateWithoutHandoutRequestsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -8487,6 +8593,7 @@ export type UserUncheckedCreateWithoutHandoutRequestsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -8562,6 +8669,7 @@ export type UserCreateWithoutHandoutsDeliveredInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -8632,6 +8740,7 @@ export type UserUncheckedCreateWithoutHandoutsDeliveredInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -8718,6 +8827,7 @@ export type UserUpdateWithoutHandoutRequestsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -8788,6 +8898,7 @@ export type UserUncheckedUpdateWithoutHandoutRequestsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -8869,6 +8980,7 @@ export type UserUpdateWithoutHandoutsDeliveredInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -8939,6 +9051,7 @@ export type UserUncheckedUpdateWithoutHandoutsDeliveredInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -9008,6 +9121,7 @@ export type UserCreateWithoutCommentsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -9078,6 +9192,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -9164,6 +9279,7 @@ export type UserUpdateWithoutCommentsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -9229,6 +9345,307 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   approvals?: Prisma.ApprovalUncheckedUpdateManyWithoutApproverNestedInput
   templateApprovals?: Prisma.TemplateApproverUncheckedUpdateManyWithoutUserNestedInput
   workFlowUsers?: Prisma.WorkFlowTemplateUserUncheckedUpdateManyWithoutUserNestedInput
+  reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+  importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
+  uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutCreatedByNestedInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleUncheckedUpdateManyWithoutCreatedByNestedInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceUncheckedUpdateManyWithoutReviewerNestedInput
+  createdCrfs?: Prisma.CRFUncheckedUpdateManyWithoutCreated_byNestedInput
+  crfsAsRecipient?: Prisma.CRFUncheckedUpdateManyWithoutRecipientUserNestedInput
+  handoutRequests?: Prisma.HandoutRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  handoutsDelivered?: Prisma.HandoutRequestUncheckedUpdateManyWithoutDeliveredByNestedInput
+}
+
+export type UserCreateWithoutDealerPincodeMappingImportLogsInput = {
+  id?: string
+  first_name: string
+  last_name: string
+  email?: string | null
+  phone_number?: string | null
+  password: string
+  is_active?: boolean
+  is_default_login?: boolean
+  employeeCode?: string | null
+  bydId?: string | null
+  s4Id?: string | null
+  tallyId?: string | null
+  c4cId?: string | null
+  address?: string | null
+  department?: string | null
+  role?: string | null
+  vertical?: string | null
+  managerCode1?: string | null
+  managerCode2?: string | null
+  location?: string | null
+  isDefaultContact?: boolean
+  userType?: string | null
+  joinedOn?: Date | string | null
+  grade?: string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
+  designation?: Prisma.DesignationCreateNestedOneWithoutUsersInput
+  division?: Prisma.DivisionCreateNestedOneWithoutUsersInput
+  costCenter?: Prisma.CostCenterCreateNestedOneWithoutUsersInput
+  zones?: Prisma.ZoneCreateNestedManyWithoutUsersInput
+  businessPartner?: Prisma.BusinessPartnerCreateNestedOneWithoutUsersInput
+  refresh_tokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  password_reset_tokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  workspaceUsers?: Prisma.WorkspaceUserCreateNestedManyWithoutUserInput
+  userProfiles?: Prisma.UserProfileCreateNestedManyWithoutUserInput
+  assignedUserProfiles?: Prisma.UserProfileCreateNestedManyWithoutAssignedByInput
+  administeredApps?: Prisma.AppAdministratorCreateNestedManyWithoutUserInput
+  grantedAppAdministrators?: Prisma.AppAdministratorCreateNestedManyWithoutGrantedByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  created_event_proposals?: Prisma.EventProposalCreateNestedManyWithoutCreated_byInput
+  updated_event_proposals?: Prisma.EventProposalCreateNestedManyWithoutUpdated_byInput
+  created_workflow?: Prisma.WorkflowTemplateCreateNestedManyWithoutCreated_byInput
+  updated_workflow?: Prisma.WorkflowTemplateCreateNestedManyWithoutUpdated_byInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingCreateNestedManyWithoutInitiatedByInput
+  initiated_medical_claims?: Prisma.MedicalClaimCreateNestedManyWithoutInitiatedByInput
+  dealerAuditResponses?: Prisma.AuditItemResponseCreateNestedManyWithoutRespondedByInput
+  approvals?: Prisma.ApprovalCreateNestedManyWithoutApproverInput
+  templateApprovals?: Prisma.TemplateApproverCreateNestedManyWithoutUserInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  reportValidations?: Prisma.EventReportCreateNestedManyWithoutValidatorInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
+  importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceCreateNestedManyWithoutCreatedByInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleCreateNestedManyWithoutCreatedByInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceCreateNestedManyWithoutReviewerInput
+  createdCrfs?: Prisma.CRFCreateNestedManyWithoutCreated_byInput
+  crfsAsRecipient?: Prisma.CRFCreateNestedManyWithoutRecipientUserInput
+  handoutRequests?: Prisma.HandoutRequestCreateNestedManyWithoutRequestedByInput
+  handoutsDelivered?: Prisma.HandoutRequestCreateNestedManyWithoutDeliveredByInput
+}
+
+export type UserUncheckedCreateWithoutDealerPincodeMappingImportLogsInput = {
+  id?: string
+  first_name: string
+  last_name: string
+  email?: string | null
+  phone_number?: string | null
+  password: string
+  is_active?: boolean
+  is_default_login?: boolean
+  employeeCode?: string | null
+  bydId?: string | null
+  s4Id?: string | null
+  tallyId?: string | null
+  c4cId?: string | null
+  address?: string | null
+  branchId?: string | null
+  department?: string | null
+  role?: string | null
+  vertical?: string | null
+  managerCode1?: string | null
+  managerCode2?: string | null
+  verticalId?: string | null
+  location?: string | null
+  designationId?: string | null
+  divisionId?: string | null
+  costCenterId?: string | null
+  isDefaultContact?: boolean
+  userType?: string | null
+  joinedOn?: Date | string | null
+  grade?: string | null
+  businessPartnerId?: string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  zones?: Prisma.ZoneUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  password_reset_tokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  workspaceUsers?: Prisma.WorkspaceUserUncheckedCreateNestedManyWithoutUserInput
+  userProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutUserInput
+  assignedUserProfiles?: Prisma.UserProfileUncheckedCreateNestedManyWithoutAssignedByInput
+  administeredApps?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutUserInput
+  grantedAppAdministrators?: Prisma.AppAdministratorUncheckedCreateNestedManyWithoutGrantedByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  created_event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutCreated_byInput
+  updated_event_proposals?: Prisma.EventProposalUncheckedCreateNestedManyWithoutUpdated_byInput
+  created_workflow?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutCreated_byInput
+  updated_workflow?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutUpdated_byInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingUncheckedCreateNestedManyWithoutInitiatedByInput
+  initiated_medical_claims?: Prisma.MedicalClaimUncheckedCreateNestedManyWithoutInitiatedByInput
+  dealerAuditResponses?: Prisma.AuditItemResponseUncheckedCreateNestedManyWithoutRespondedByInput
+  approvals?: Prisma.ApprovalUncheckedCreateNestedManyWithoutApproverInput
+  templateApprovals?: Prisma.TemplateApproverUncheckedCreateNestedManyWithoutUserInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  reportValidations?: Prisma.EventReportUncheckedCreateNestedManyWithoutValidatorInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
+  importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
+  budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutCreatedByInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleUncheckedCreateNestedManyWithoutCreatedByInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceUncheckedCreateNestedManyWithoutReviewerInput
+  createdCrfs?: Prisma.CRFUncheckedCreateNestedManyWithoutCreated_byInput
+  crfsAsRecipient?: Prisma.CRFUncheckedCreateNestedManyWithoutRecipientUserInput
+  handoutRequests?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  handoutsDelivered?: Prisma.HandoutRequestUncheckedCreateNestedManyWithoutDeliveredByInput
+}
+
+export type UserCreateOrConnectWithoutDealerPincodeMappingImportLogsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDealerPincodeMappingImportLogsInput, Prisma.UserUncheckedCreateWithoutDealerPincodeMappingImportLogsInput>
+}
+
+export type UserUpsertWithoutDealerPincodeMappingImportLogsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDealerPincodeMappingImportLogsInput, Prisma.UserUncheckedUpdateWithoutDealerPincodeMappingImportLogsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDealerPincodeMappingImportLogsInput, Prisma.UserUncheckedCreateWithoutDealerPincodeMappingImportLogsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDealerPincodeMappingImportLogsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDealerPincodeMappingImportLogsInput, Prisma.UserUncheckedUpdateWithoutDealerPincodeMappingImportLogsInput>
+}
+
+export type UserUpdateWithoutDealerPincodeMappingImportLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  first_name?: Prisma.StringFieldUpdateOperationsInput | string
+  last_name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone_number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_default_login?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bydId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  s4Id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tallyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  c4cId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefaultContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
+  designation?: Prisma.DesignationUpdateOneWithoutUsersNestedInput
+  division?: Prisma.DivisionUpdateOneWithoutUsersNestedInput
+  costCenter?: Prisma.CostCenterUpdateOneWithoutUsersNestedInput
+  zones?: Prisma.ZoneUpdateManyWithoutUsersNestedInput
+  businessPartner?: Prisma.BusinessPartnerUpdateOneWithoutUsersNestedInput
+  refresh_tokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  password_reset_tokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  workspaceUsers?: Prisma.WorkspaceUserUpdateManyWithoutUserNestedInput
+  userProfiles?: Prisma.UserProfileUpdateManyWithoutUserNestedInput
+  assignedUserProfiles?: Prisma.UserProfileUpdateManyWithoutAssignedByNestedInput
+  administeredApps?: Prisma.AppAdministratorUpdateManyWithoutUserNestedInput
+  grantedAppAdministrators?: Prisma.AppAdministratorUpdateManyWithoutGrantedByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  created_event_proposals?: Prisma.EventProposalUpdateManyWithoutCreated_byNestedInput
+  updated_event_proposals?: Prisma.EventProposalUpdateManyWithoutUpdated_byNestedInput
+  created_workflow?: Prisma.WorkflowTemplateUpdateManyWithoutCreated_byNestedInput
+  updated_workflow?: Prisma.WorkflowTemplateUpdateManyWithoutUpdated_byNestedInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingUpdateManyWithoutInitiatedByNestedInput
+  initiated_medical_claims?: Prisma.MedicalClaimUpdateManyWithoutInitiatedByNestedInput
+  dealerAuditResponses?: Prisma.AuditItemResponseUpdateManyWithoutRespondedByNestedInput
+  approvals?: Prisma.ApprovalUpdateManyWithoutApproverNestedInput
+  templateApprovals?: Prisma.TemplateApproverUpdateManyWithoutUserNestedInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  reportValidations?: Prisma.EventReportUpdateManyWithoutValidatorNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
+  importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
+  budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
+  businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
+  factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
+  factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
+  factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUpdateManyWithoutCreatedByNestedInput
+  dealerAuditCyclesCreated?: Prisma.DealerAuditCycleUpdateManyWithoutCreatedByNestedInput
+  dealerAuditsToReview?: Prisma.DealerAuditInstanceUpdateManyWithoutReviewerNestedInput
+  createdCrfs?: Prisma.CRFUpdateManyWithoutCreated_byNestedInput
+  crfsAsRecipient?: Prisma.CRFUpdateManyWithoutRecipientUserNestedInput
+  handoutRequests?: Prisma.HandoutRequestUpdateManyWithoutRequestedByNestedInput
+  handoutsDelivered?: Prisma.HandoutRequestUpdateManyWithoutDeliveredByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDealerPincodeMappingImportLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  first_name?: Prisma.StringFieldUpdateOperationsInput | string
+  last_name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone_number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_default_login?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bydId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  s4Id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tallyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  c4cId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vertical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerCode2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verticalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenterId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefaultContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  zones?: Prisma.ZoneUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  password_reset_tokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  workspaceUsers?: Prisma.WorkspaceUserUncheckedUpdateManyWithoutUserNestedInput
+  userProfiles?: Prisma.UserProfileUncheckedUpdateManyWithoutUserNestedInput
+  assignedUserProfiles?: Prisma.UserProfileUncheckedUpdateManyWithoutAssignedByNestedInput
+  administeredApps?: Prisma.AppAdministratorUncheckedUpdateManyWithoutUserNestedInput
+  grantedAppAdministrators?: Prisma.AppAdministratorUncheckedUpdateManyWithoutGrantedByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  created_event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutCreated_byNestedInput
+  updated_event_proposals?: Prisma.EventProposalUncheckedUpdateManyWithoutUpdated_byNestedInput
+  created_workflow?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutCreated_byNestedInput
+  updated_workflow?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutUpdated_byNestedInput
+  initiated_vendor_onboardings?: Prisma.VendorOnboardingUncheckedUpdateManyWithoutInitiatedByNestedInput
+  initiated_medical_claims?: Prisma.MedicalClaimUncheckedUpdateManyWithoutInitiatedByNestedInput
+  dealerAuditResponses?: Prisma.AuditItemResponseUncheckedUpdateManyWithoutRespondedByNestedInput
+  approvals?: Prisma.ApprovalUncheckedUpdateManyWithoutApproverNestedInput
+  templateApprovals?: Prisma.TemplateApproverUncheckedUpdateManyWithoutUserNestedInput
+  workFlowUsers?: Prisma.WorkFlowTemplateUserUncheckedUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
   reportValidations?: Prisma.EventReportUncheckedUpdateManyWithoutValidatorNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
@@ -9304,6 +9721,7 @@ export type UserCreateWithoutReportValidationsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -9374,6 +9792,7 @@ export type UserUncheckedCreateWithoutReportValidationsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -9460,6 +9879,7 @@ export type UserUpdateWithoutReportValidationsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -9530,6 +9950,7 @@ export type UserUncheckedUpdateWithoutReportValidationsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -9600,6 +10021,7 @@ export type UserCreateWithoutImportExportLogsInput = {
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -9670,6 +10092,7 @@ export type UserUncheckedCreateWithoutImportExportLogsInput = {
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -9756,6 +10179,7 @@ export type UserUpdateWithoutImportExportLogsInput = {
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -9826,6 +10250,7 @@ export type UserUncheckedUpdateWithoutImportExportLogsInput = {
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -9896,6 +10321,7 @@ export type UserCreateWithoutNotificationsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -9966,6 +10392,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -10052,6 +10479,7 @@ export type UserUpdateWithoutNotificationsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -10122,6 +10550,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -10192,6 +10621,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -10262,6 +10692,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -10348,6 +10779,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -10418,6 +10850,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -10488,6 +10921,7 @@ export type UserCreateWithoutInitiated_vendor_onboardingsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -10558,6 +10992,7 @@ export type UserUncheckedCreateWithoutInitiated_vendor_onboardingsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -10644,6 +11079,7 @@ export type UserUpdateWithoutInitiated_vendor_onboardingsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -10714,6 +11150,7 @@ export type UserUncheckedUpdateWithoutInitiated_vendor_onboardingsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -10784,6 +11221,7 @@ export type UserCreateWithoutInitiated_medical_claimsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -10854,6 +11292,7 @@ export type UserUncheckedCreateWithoutInitiated_medical_claimsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -10940,6 +11379,7 @@ export type UserUpdateWithoutInitiated_medical_claimsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -11010,6 +11450,7 @@ export type UserUncheckedUpdateWithoutInitiated_medical_claimsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -11080,6 +11521,7 @@ export type UserCreateWithoutBusinessPartnerInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -11150,6 +11592,7 @@ export type UserUncheckedCreateWithoutBusinessPartnerInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -11246,6 +11689,7 @@ export type UserCreateWithoutBusinessPartnerContactInput = {
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -11316,6 +11760,7 @@ export type UserUncheckedCreateWithoutBusinessPartnerContactInput = {
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -11402,6 +11847,7 @@ export type UserUpdateWithoutBusinessPartnerContactInput = {
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -11472,6 +11918,7 @@ export type UserUncheckedUpdateWithoutBusinessPartnerContactInput = {
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -11543,6 +11990,7 @@ export type UserCreateWithoutUploadedEvidenceInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
   factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceCreateNestedManyWithoutCreatedByInput
@@ -11613,6 +12061,7 @@ export type UserUncheckedCreateWithoutUploadedEvidenceInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
   factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutCreatedByInput
@@ -11699,6 +12148,7 @@ export type UserUpdateWithoutUploadedEvidenceInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
   factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUpdateManyWithoutCreatedByNestedInput
@@ -11769,6 +12219,7 @@ export type UserUncheckedUpdateWithoutUploadedEvidenceInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
   factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -11839,6 +12290,7 @@ export type UserCreateWithoutDealerAuditCyclesCreatedInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -11909,6 +12361,7 @@ export type UserUncheckedCreateWithoutDealerAuditCyclesCreatedInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -11995,6 +12448,7 @@ export type UserUpdateWithoutDealerAuditCyclesCreatedInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -12065,6 +12519,7 @@ export type UserUncheckedUpdateWithoutDealerAuditCyclesCreatedInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -12135,6 +12590,7 @@ export type UserCreateWithoutDealerAuditsToReviewInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -12205,6 +12661,7 @@ export type UserUncheckedCreateWithoutDealerAuditsToReviewInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -12291,6 +12748,7 @@ export type UserUpdateWithoutDealerAuditsToReviewInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -12361,6 +12819,7 @@ export type UserUncheckedUpdateWithoutDealerAuditsToReviewInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -12430,6 +12889,7 @@ export type UserCreateWithoutDealerAuditResponsesInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -12500,6 +12960,7 @@ export type UserUncheckedCreateWithoutDealerAuditResponsesInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -12586,6 +13047,7 @@ export type UserUpdateWithoutDealerAuditResponsesInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -12656,6 +13118,7 @@ export type UserUncheckedUpdateWithoutDealerAuditResponsesInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -12727,6 +13190,7 @@ export type UserCreateWithoutFactoryAuditInstancesCreatedInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
@@ -12797,6 +13261,7 @@ export type UserUncheckedCreateWithoutFactoryAuditInstancesCreatedInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
@@ -12883,6 +13348,7 @@ export type UserUpdateWithoutFactoryAuditInstancesCreatedInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -12953,6 +13419,7 @@ export type UserUncheckedUpdateWithoutFactoryAuditInstancesCreatedInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -13023,6 +13490,7 @@ export type UserCreateWithoutFactoryAuditAssignmentsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultCreateNestedManyWithoutReviewerInput
   factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceCreateNestedManyWithoutCreatedByInput
@@ -13093,6 +13561,7 @@ export type UserUncheckedCreateWithoutFactoryAuditAssignmentsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedCreateNestedManyWithoutReviewerInput
   factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutCreatedByInput
@@ -13179,6 +13648,7 @@ export type UserUpdateWithoutFactoryAuditAssignmentsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
   factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUpdateManyWithoutCreatedByNestedInput
@@ -13249,6 +13719,7 @@ export type UserUncheckedUpdateWithoutFactoryAuditAssignmentsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
   factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -13319,6 +13790,7 @@ export type UserCreateWithoutFactoryCheckpointReviewsInput = {
   importExportLogs?: Prisma.ImportExportLogCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentCreateNestedManyWithoutAuditorInput
   factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceCreateNestedManyWithoutCreatedByInput
@@ -13389,6 +13861,7 @@ export type UserUncheckedCreateWithoutFactoryCheckpointReviewsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedCreateNestedManyWithoutActorInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedCreateNestedManyWithoutUserInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedCreateNestedManyWithoutTriggeredByInput
   uploadedEvidence?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUploaderInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedCreateNestedManyWithoutAuditorInput
   factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedCreateNestedManyWithoutCreatedByInput
@@ -13475,6 +13948,7 @@ export type UserUpdateWithoutFactoryCheckpointReviewsInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUpdateManyWithoutCreatedByNestedInput
@@ -13545,6 +14019,7 @@ export type UserUncheckedUpdateWithoutFactoryCheckpointReviewsInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryAuditInstancesCreated?: Prisma.FactoryAuditInstanceUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -13648,6 +14123,7 @@ export type UserUpdateWithoutAssignedVerticalInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -13718,6 +14194,7 @@ export type UserUncheckedUpdateWithoutAssignedVerticalInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -13822,6 +14299,7 @@ export type UserUpdateWithoutZonesInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -13892,6 +14370,7 @@ export type UserUncheckedUpdateWithoutZonesInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -14031,6 +14510,7 @@ export type UserUpdateWithoutBranchInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -14101,6 +14581,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -14239,6 +14720,7 @@ export type UserUpdateWithoutDivisionInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -14309,6 +14791,7 @@ export type UserUncheckedUpdateWithoutDivisionInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -14447,6 +14930,7 @@ export type UserUpdateWithoutDesignationInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -14517,6 +15001,7 @@ export type UserUncheckedUpdateWithoutDesignationInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -14655,6 +15140,7 @@ export type UserUpdateWithoutCostCenterInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -14725,6 +15211,7 @@ export type UserUncheckedUpdateWithoutCostCenterInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -14863,6 +15350,7 @@ export type UserUpdateWithoutBusinessPartnerInput = {
   importExportLogs?: Prisma.ImportExportLogUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUpdateManyWithoutReviewerNestedInput
@@ -14933,6 +15421,7 @@ export type UserUncheckedUpdateWithoutBusinessPartnerInput = {
   importExportLogs?: Prisma.ImportExportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   budgetTransactions?: Prisma.BudgetTransactionUncheckedUpdateManyWithoutActorNestedInput
   businessPartnerContact?: Prisma.BusinessPartnerContactUncheckedUpdateManyWithoutUserNestedInput
+  dealerPincodeMappingImportLogs?: Prisma.DealerPincodeMappingImportLogUncheckedUpdateManyWithoutTriggeredByNestedInput
   uploadedEvidence?: Prisma.EvidenceUncheckedUpdateManyWithoutUploaderNestedInput
   factoryAuditAssignments?: Prisma.AuditAssignmentUncheckedUpdateManyWithoutAuditorNestedInput
   factoryCheckpointReviews?: Prisma.AuditCheckpointResultUncheckedUpdateManyWithoutReviewerNestedInput
@@ -15011,6 +15500,7 @@ export type UserCountOutputType = {
   importExportLogs: number
   budgetTransactions: number
   businessPartnerContact: number
+  dealerPincodeMappingImportLogs: number
   uploadedEvidence: number
   factoryAuditAssignments: number
   factoryCheckpointReviews: number
@@ -15050,6 +15540,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   importExportLogs?: boolean | UserCountOutputTypeCountImportExportLogsArgs
   budgetTransactions?: boolean | UserCountOutputTypeCountBudgetTransactionsArgs
   businessPartnerContact?: boolean | UserCountOutputTypeCountBusinessPartnerContactArgs
+  dealerPincodeMappingImportLogs?: boolean | UserCountOutputTypeCountDealerPincodeMappingImportLogsArgs
   uploadedEvidence?: boolean | UserCountOutputTypeCountUploadedEvidenceArgs
   factoryAuditAssignments?: boolean | UserCountOutputTypeCountFactoryAuditAssignmentsArgs
   factoryCheckpointReviews?: boolean | UserCountOutputTypeCountFactoryCheckpointReviewsArgs
@@ -15257,6 +15748,13 @@ export type UserCountOutputTypeCountBusinessPartnerContactArgs<ExtArgs extends r
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountDealerPincodeMappingImportLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DealerPincodeMappingImportLogWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountUploadedEvidenceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.EvidenceWhereInput
 }
@@ -15390,6 +15888,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   importExportLogs?: boolean | Prisma.User$importExportLogsArgs<ExtArgs>
   budgetTransactions?: boolean | Prisma.User$budgetTransactionsArgs<ExtArgs>
   businessPartnerContact?: boolean | Prisma.User$businessPartnerContactArgs<ExtArgs>
+  dealerPincodeMappingImportLogs?: boolean | Prisma.User$dealerPincodeMappingImportLogsArgs<ExtArgs>
   uploadedEvidence?: boolean | Prisma.User$uploadedEvidenceArgs<ExtArgs>
   factoryAuditAssignments?: boolean | Prisma.User$factoryAuditAssignmentsArgs<ExtArgs>
   factoryCheckpointReviews?: boolean | Prisma.User$factoryCheckpointReviewsArgs<ExtArgs>
@@ -15554,6 +16053,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   importExportLogs?: boolean | Prisma.User$importExportLogsArgs<ExtArgs>
   budgetTransactions?: boolean | Prisma.User$budgetTransactionsArgs<ExtArgs>
   businessPartnerContact?: boolean | Prisma.User$businessPartnerContactArgs<ExtArgs>
+  dealerPincodeMappingImportLogs?: boolean | Prisma.User$dealerPincodeMappingImportLogsArgs<ExtArgs>
   uploadedEvidence?: boolean | Prisma.User$uploadedEvidenceArgs<ExtArgs>
   factoryAuditAssignments?: boolean | Prisma.User$factoryAuditAssignmentsArgs<ExtArgs>
   factoryCheckpointReviews?: boolean | Prisma.User$factoryCheckpointReviewsArgs<ExtArgs>
@@ -15618,6 +16118,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     importExportLogs: Prisma.$ImportExportLogPayload<ExtArgs>[]
     budgetTransactions: Prisma.$BudgetTransactionPayload<ExtArgs>[]
     businessPartnerContact: Prisma.$BusinessPartnerContactPayload<ExtArgs>[]
+    dealerPincodeMappingImportLogs: Prisma.$DealerPincodeMappingImportLogPayload<ExtArgs>[]
     uploadedEvidence: Prisma.$EvidencePayload<ExtArgs>[]
     factoryAuditAssignments: Prisma.$AuditAssignmentPayload<ExtArgs>[]
     factoryCheckpointReviews: Prisma.$AuditCheckpointResultPayload<ExtArgs>[]
@@ -16088,6 +16589,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   importExportLogs<T extends Prisma.User$importExportLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$importExportLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImportExportLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   budgetTransactions<T extends Prisma.User$budgetTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$budgetTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BudgetTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   businessPartnerContact<T extends Prisma.User$businessPartnerContactArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$businessPartnerContactArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BusinessPartnerContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dealerPincodeMappingImportLogs<T extends Prisma.User$dealerPincodeMappingImportLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$dealerPincodeMappingImportLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DealerPincodeMappingImportLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   uploadedEvidence<T extends Prisma.User$uploadedEvidenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$uploadedEvidenceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvidencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   factoryAuditAssignments<T extends Prisma.User$factoryAuditAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$factoryAuditAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   factoryCheckpointReviews<T extends Prisma.User$factoryCheckpointReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$factoryCheckpointReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditCheckpointResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -17295,6 +17797,30 @@ export type User$businessPartnerContactArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.BusinessPartnerContactScalarFieldEnum | Prisma.BusinessPartnerContactScalarFieldEnum[]
+}
+
+/**
+ * User.dealerPincodeMappingImportLogs
+ */
+export type User$dealerPincodeMappingImportLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DealerPincodeMappingImportLog
+   */
+  select?: Prisma.DealerPincodeMappingImportLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DealerPincodeMappingImportLog
+   */
+  omit?: Prisma.DealerPincodeMappingImportLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DealerPincodeMappingImportLogInclude<ExtArgs> | null
+  where?: Prisma.DealerPincodeMappingImportLogWhereInput
+  orderBy?: Prisma.DealerPincodeMappingImportLogOrderByWithRelationInput | Prisma.DealerPincodeMappingImportLogOrderByWithRelationInput[]
+  cursor?: Prisma.DealerPincodeMappingImportLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DealerPincodeMappingImportLogScalarFieldEnum | Prisma.DealerPincodeMappingImportLogScalarFieldEnum[]
 }
 
 /**
