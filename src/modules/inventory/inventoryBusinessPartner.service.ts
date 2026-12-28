@@ -21,6 +21,13 @@ import { BusinessPartnerOfficeType } from "../../prisma/generated/prisma/client"
 // — not a new convention, just the existing one applied to auto-created rows.
 const PLANT_BP_TYPE = "PLANT";
 
+// SAP's plant codes coincidentally collide with some existing CUSTOMER s4Ids
+// (confirmed: not the same entity, just the same code reused across SAP
+// masters). s4Id has no @unique constraint on BusinessPartner, so a CUSTOMER
+// row owning a given code is never treated as "this plant already has a BP"
+// — a dedicated PLANT-type row is created alongside it instead.
+const IGNORED_MATCH_BP_TYPE = ["CUSTOMER", "DEALER"];
+
 export type PlantIdentity = {
   plantCode: string;
   plantName: string | null;
@@ -45,7 +52,10 @@ export async function ensurePlantBusinessPartnersExist(
   if (distinctPlants.length === 0) return;
 
   const existing = await prisma.businessPartner.findMany({
-    where: { s4Id: { in: distinctPlants.map((p) => p.plantCode) } },
+    where: {
+      s4Id: { in: distinctPlants.map((p) => p.plantCode) },
+      bpType: { notIn: IGNORED_MATCH_BP_TYPE },
+    },
     select: { s4Id: true },
   });
   const existingCodes = new Set(existing.map((bp) => bp.s4Id));

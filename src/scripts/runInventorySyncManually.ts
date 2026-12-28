@@ -8,7 +8,7 @@
 // scripts/classifyMachineTelematicsSource.ts / scripts/importKeyAccountMachines.ts.
 //
 // Run with:
-//   npx ts-node scripts/runInventorySyncManually.ts
+//  npx ts-node -r tsconfig-paths/register src/scripts/runInventorySyncManually.ts
 //
 // Needs the same env vars worker.ts does (DATABASE_URL, plus the new
 // SAP_TH_MM_INVENTORY_* / SAP_BYD_INVENTORY_BASE_URL vars) — dotenv.config()
