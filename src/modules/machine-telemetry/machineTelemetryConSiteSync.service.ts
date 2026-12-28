@@ -32,6 +32,7 @@ import {
 import { resolvePincodeFromBoundary } from "./utils/pincodeResolver";
 import { hasValidCoordinates } from "./utils/coordinates";
 import { parseConSiteOperationDate } from "./utils/reportedDate";
+import { syncMachineEquipmentDetailsBatch } from "../machine-equipment/machineEquipmentSync.service";
 
 const DB_WRITE_BATCH_SIZE = 500;
 
@@ -154,10 +155,14 @@ async function enrichRows(rows: RawTelemetryRow[]): Promise<TelemetryRow[]> {
 // script. The update is conditioned on isConsiteMachine not already being
 // true, so a machine that's already correctly flagged costs no write.
 
+// Returns the serial numbers actually created this call, so the caller
+// can run the (separate, best-effort) Equipment OData lookup only for
+// machines that are genuinely new — not re-check every machine on every
+// sync run.
 async function ensureMachinesClassifiedAsConsite(
   machineSerialNumbers: string[],
-): Promise<void> {
-  if (machineSerialNumbers.length === 0) return;
+): Promise<string[]> {
+  if (machineSerialNumbers.length === 0) return [];
 
   const existing = await prisma.machine.findMany({
     where: { machineSerialNumber: { in: machineSerialNumbers } },
@@ -198,6 +203,8 @@ async function ensureMachinesClassifiedAsConsite(
       `[MachineTelemetrySync] Marked ${reclassifiedCount} existing machine(s) as ConSite (isConsiteMachine) based on live ConSite data.`,
     );
   }
+
+  return missing;
 }
 
 // ── Orchestration ────────────────────────────────────────────────────────────
@@ -250,7 +257,21 @@ export async function runConSiteSync(
   // reading".
   const rows = await enrichRows(rawRows);
 
-  await ensureMachinesClassifiedAsConsite(identifiedSerialNumbers);
+  const newlyCreatedSerialNumbers = await ensureMachinesClassifiedAsConsite(
+    identifiedSerialNumbers,
+  );
+
+  // Best-effort, fire-and-log — a machine newly created from ConSite data
+  // still gets its MachineTelemetry rows written below regardless of
+  // whether SAP has an Equipment record for it or the lookup fails.
+  if (newlyCreatedSerialNumbers.length > 0) {
+    const equipmentSummary = await syncMachineEquipmentDetailsBatch(
+      newlyCreatedSerialNumbers,
+    );
+    logger.info(
+      `[MachineTelemetrySync] Equipment details for ${newlyCreatedSerialNumbers.length} new ConSite machine(s): ${JSON.stringify(equipmentSummary)}`,
+    );
+  }
 
   for (let offset = 0; offset < rows.length; offset += DB_WRITE_BATCH_SIZE) {
     await prisma.machineTelemetry.createMany({

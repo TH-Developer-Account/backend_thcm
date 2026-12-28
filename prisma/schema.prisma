@@ -2725,6 +2725,26 @@ model Machine {
   invoiceDate  DateTime?
   invoiceValue Int?
 
+    // ── Equipment OData (ZEQUIPMENT_ODATA_SRV, EquipmentSet) — new fields with
+  // no pre-existing column. Fields that already had one (ResponsiblePlant →
+  // plant, ServiceDealer → serviceDealerCode, MasterWarranty/WarrantyStart/
+  // EndDate → the warranty fields above, Status → mcStatus, MSNDesc →
+  // mcDescription) reuse those instead of duplicating them here — see
+  // modules/machine-equipment/machineEquipmentMapper.ts for the full
+  // field-by-field mapping. See
+  // modules/machine-equipment/machineEquipmentSync.service.ts and
+  // scripts/backfillMachineEquipmentDetails.ts for how these get populated.
+  material             String?
+  materialDesc         String?
+  warrantyText         String?
+  serviceDealerDesc    String?
+  costCenter           String?
+  costCenterDesc       String?
+  mainWorkCenter       String?
+  responsiblePlantDesc String?
+  endCustomer          String?
+  engineSerialNo       String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

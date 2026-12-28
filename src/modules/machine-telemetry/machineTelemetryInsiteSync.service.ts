@@ -45,6 +45,7 @@ import {
   toSafeNumber,
 } from "./utils/coordinates";
 import { parseInsiteLastReportedDate } from "./utils/reportedDate";
+import { syncMachineEquipmentDetailsBatch } from "../machine-equipment/machineEquipmentSync.service";
 
 const DB_WRITE_BATCH_SIZE = 500;
 
@@ -149,10 +150,14 @@ async function enrichRows(rows: RawTelemetryRow[]): Promise<TelemetryRow[]> {
 // Machine row for it first, same pattern as ConSite's ensureMachinesExist
 // and scripts/importMachines.ts.
 
+// Returns the serial numbers actually created this call, so the caller
+// can run the (separate, best-effort) Equipment OData lookup only for
+// machines that are genuinely new — not re-check every machine on every
+// sync run.
 async function ensureMachinesExist(
   machineSerialNumbers: string[],
-): Promise<void> {
-  if (machineSerialNumbers.length === 0) return;
+): Promise<string[]> {
+  if (machineSerialNumbers.length === 0) return [];
 
   const existing = await prisma.machine.findMany({
     where: { machineSerialNumber: { in: machineSerialNumbers } },
@@ -165,7 +170,7 @@ async function ensureMachinesExist(
   const missing = machineSerialNumbers.filter(
     (serialNumber) => !existingSet.has(serialNumber),
   );
-  if (missing.length === 0) return;
+  if (missing.length === 0) return [];
 
   await prisma.machine.createMany({
     data: missing.map((machineSerialNumber) => ({ machineSerialNumber })),
@@ -175,6 +180,8 @@ async function ensureMachinesExist(
   logger.info(
     `[MachineTelemetrySync] Created ${missing.length} new machine(s) from InSite data: ${missing.join(", ")}`,
   );
+
+  return missing;
 }
 
 // ── Orchestration ────────────────────────────────────────────────────────────
@@ -222,7 +229,21 @@ export async function runInsiteSync(
   // run's own rows can never be mistaken for "the previous reading".
   const rows = await enrichRows(rawRows);
 
-  await ensureMachinesExist(rows.map((row) => row.machineSerialNumber));
+  const newlyCreatedSerialNumbers = await ensureMachinesExist(
+    rows.map((row) => row.machineSerialNumber),
+  );
+
+  // Best-effort, fire-and-log — a machine newly created from InSite data
+  // still gets its MachineTelemetry rows written below regardless of
+  // whether SAP has an Equipment record for it or the lookup fails.
+  if (newlyCreatedSerialNumbers.length > 0) {
+    const equipmentSummary = await syncMachineEquipmentDetailsBatch(
+      newlyCreatedSerialNumbers,
+    );
+    logger.info(
+      `[MachineTelemetrySync] Equipment details for ${newlyCreatedSerialNumbers.length} new InSite machine(s): ${JSON.stringify(equipmentSummary)}`,
+    );
+  }
 
   for (let offset = 0; offset < rows.length; offset += DB_WRITE_BATCH_SIZE) {
     await prisma.machineTelemetry.createMany({

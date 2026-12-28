@@ -1609,6 +1609,16 @@ export const MachineScalarFieldEnum = {
   invoiceNo: 'invoiceNo',
   invoiceDate: 'invoiceDate',
   invoiceValue: 'invoiceValue',
+  material: 'material',
+  materialDesc: 'materialDesc',
+  warrantyText: 'warrantyText',
+  serviceDealerDesc: 'serviceDealerDesc',
+  costCenter: 'costCenter',
+  costCenterDesc: 'costCenterDesc',
+  mainWorkCenter: 'mainWorkCenter',
+  responsiblePlantDesc: 'responsiblePlantDesc',
+  endCustomer: 'endCustomer',
+  engineSerialNo: 'engineSerialNo',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

@@ -32,6 +32,8 @@ import {
   ensurePlantBusinessPartnersExist,
   PlantIdentity,
 } from "./inventoryBusinessPartner.service";
+import { ensureMachinesExistForInventory } from "./inventoryMachine.service";
+import { syncMachineEquipmentDetailsBatch } from "../machine-equipment/machineEquipmentSync.service";
 
 export type InventorySyncSummary = {
   plantRowsFetched: number;
@@ -126,6 +128,23 @@ export async function runInventorySync(): Promise<InventorySyncSummary> {
 
   const { rows: rowsToWrite, duplicatesDropped } =
     dedupeBySerialNumber(mappedRows);
+
+  // Best-effort, same reasoning as ensurePlantBusinessPartnersExist above:
+  // Machine is a different table with no FK from Inventory, so a problem
+  // here must never block the Inventory write below. Only for serial
+  // numbers genuinely new to Machine — not every row on every run — per
+  // the agreed "first time a serial number is seen" rule.
+  const newlyCreatedSerialNumbers = await ensureMachinesExistForInventory(
+    rowsToWrite.map((row) => row.serialNumber),
+  );
+  if (newlyCreatedSerialNumbers.length > 0) {
+    const equipmentSummary = await syncMachineEquipmentDetailsBatch(
+      newlyCreatedSerialNumbers,
+    );
+    logger.info(
+      `[InventorySync] Equipment details for ${newlyCreatedSerialNumbers.length} new machine(s): ${JSON.stringify(equipmentSummary)}`,
+    );
+  }
 
   const rowsWritten = await replaceAllRows(rowsToWrite, syncedAt);
 

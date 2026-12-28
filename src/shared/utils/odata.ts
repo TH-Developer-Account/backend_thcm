@@ -36,6 +36,16 @@ export function unwrapODataResults(data: unknown): unknown {
   return wrapped?.d?.results ?? data;
 }
 
+// SAP OData v2 wraps a single-entity GET (…Set('key')) as { d: {...fields} }
+// — no `results` array, just the entity's fields directly under `d`.
+// unwrapODataResults would fall through to its `?? data` branch here and
+// return the whole { d: {...} } envelope instead of the fields, so a
+// single-entity fetch needs this instead, not that one.
+export function unwrapODataEntity<T>(data: unknown): T {
+  const wrapped = data as { d?: T } | null;
+  return (wrapped?.d ?? data) as T;
+}
+
 // Generic OData v2 pager: follows $skip until a page returns fewer than
 // `pageSize` rows. The C4C/ConSite telemetry calls never needed this (one
 // machine, or one already-paginated bulk endpoint), but GR/Invoice pull a

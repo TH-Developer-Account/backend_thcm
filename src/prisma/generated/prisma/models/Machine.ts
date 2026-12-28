@@ -71,6 +71,16 @@ export type MachineMinAggregateOutputType = {
   invoiceNo: string | null
   invoiceDate: Date | null
   invoiceValue: number | null
+  material: string | null
+  materialDesc: string | null
+  warrantyText: string | null
+  serviceDealerDesc: string | null
+  costCenter: string | null
+  costCenterDesc: string | null
+  mainWorkCenter: string | null
+  responsiblePlantDesc: string | null
+  endCustomer: string | null
+  engineSerialNo: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -104,6 +114,16 @@ export type MachineMaxAggregateOutputType = {
   invoiceNo: string | null
   invoiceDate: Date | null
   invoiceValue: number | null
+  material: string | null
+  materialDesc: string | null
+  warrantyText: string | null
+  serviceDealerDesc: string | null
+  costCenter: string | null
+  costCenterDesc: string | null
+  mainWorkCenter: string | null
+  responsiblePlantDesc: string | null
+  endCustomer: string | null
+  engineSerialNo: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -137,6 +157,16 @@ export type MachineCountAggregateOutputType = {
   invoiceNo: number
   invoiceDate: number
   invoiceValue: number
+  material: number
+  materialDesc: number
+  warrantyText: number
+  serviceDealerDesc: number
+  costCenter: number
+  costCenterDesc: number
+  mainWorkCenter: number
+  responsiblePlantDesc: number
+  endCustomer: number
+  engineSerialNo: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -188,6 +218,16 @@ export type MachineMinAggregateInputType = {
   invoiceNo?: true
   invoiceDate?: true
   invoiceValue?: true
+  material?: true
+  materialDesc?: true
+  warrantyText?: true
+  serviceDealerDesc?: true
+  costCenter?: true
+  costCenterDesc?: true
+  mainWorkCenter?: true
+  responsiblePlantDesc?: true
+  endCustomer?: true
+  engineSerialNo?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -221,6 +261,16 @@ export type MachineMaxAggregateInputType = {
   invoiceNo?: true
   invoiceDate?: true
   invoiceValue?: true
+  material?: true
+  materialDesc?: true
+  warrantyText?: true
+  serviceDealerDesc?: true
+  costCenter?: true
+  costCenterDesc?: true
+  mainWorkCenter?: true
+  responsiblePlantDesc?: true
+  endCustomer?: true
+  engineSerialNo?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -254,6 +304,16 @@ export type MachineCountAggregateInputType = {
   invoiceNo?: true
   invoiceDate?: true
   invoiceValue?: true
+  material?: true
+  materialDesc?: true
+  warrantyText?: true
+  serviceDealerDesc?: true
+  costCenter?: true
+  costCenterDesc?: true
+  mainWorkCenter?: true
+  responsiblePlantDesc?: true
+  endCustomer?: true
+  engineSerialNo?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -374,6 +434,16 @@ export type MachineGroupByOutputType = {
   invoiceNo: string | null
   invoiceDate: Date | null
   invoiceValue: number | null
+  material: string | null
+  materialDesc: string | null
+  warrantyText: string | null
+  serviceDealerDesc: string | null
+  costCenter: string | null
+  costCenterDesc: string | null
+  mainWorkCenter: string | null
+  responsiblePlantDesc: string | null
+  endCustomer: string | null
+  engineSerialNo: string | null
   createdAt: Date
   updatedAt: Date
   _count: MachineCountAggregateOutputType | null
@@ -430,6 +500,16 @@ export type MachineWhereInput = {
   invoiceNo?: Prisma.StringNullableFilter<"Machine"> | string | null
   invoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
   invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  material?: Prisma.StringNullableFilter<"Machine"> | string | null
+  materialDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
+  warrantyText?: Prisma.StringNullableFilter<"Machine"> | string | null
+  serviceDealerDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
+  costCenter?: Prisma.StringNullableFilter<"Machine"> | string | null
+  costCenterDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
+  mainWorkCenter?: Prisma.StringNullableFilter<"Machine"> | string | null
+  responsiblePlantDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
+  endCustomer?: Prisma.StringNullableFilter<"Machine"> | string | null
+  engineSerialNo?: Prisma.StringNullableFilter<"Machine"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Machine"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Machine"> | Date | string
   model?: Prisma.XOR<Prisma.MachineModelNullableScalarRelationFilter, Prisma.MachineModelWhereInput> | null
@@ -465,6 +545,16 @@ export type MachineOrderByWithRelationInput = {
   invoiceNo?: Prisma.SortOrderInput | Prisma.SortOrder
   invoiceDate?: Prisma.SortOrderInput | Prisma.SortOrder
   invoiceValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  material?: Prisma.SortOrderInput | Prisma.SortOrder
+  materialDesc?: Prisma.SortOrderInput | Prisma.SortOrder
+  warrantyText?: Prisma.SortOrderInput | Prisma.SortOrder
+  serviceDealerDesc?: Prisma.SortOrderInput | Prisma.SortOrder
+  costCenter?: Prisma.SortOrderInput | Prisma.SortOrder
+  costCenterDesc?: Prisma.SortOrderInput | Prisma.SortOrder
+  mainWorkCenter?: Prisma.SortOrderInput | Prisma.SortOrder
+  responsiblePlantDesc?: Prisma.SortOrderInput | Prisma.SortOrder
+  endCustomer?: Prisma.SortOrderInput | Prisma.SortOrder
+  engineSerialNo?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   model?: Prisma.MachineModelOrderByWithRelationInput
@@ -503,6 +593,16 @@ export type MachineWhereUniqueInput = Prisma.AtLeast<{
   invoiceNo?: Prisma.StringNullableFilter<"Machine"> | string | null
   invoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
   invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  material?: Prisma.StringNullableFilter<"Machine"> | string | null
+  materialDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
+  warrantyText?: Prisma.StringNullableFilter<"Machine"> | string | null
+  serviceDealerDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
+  costCenter?: Prisma.StringNullableFilter<"Machine"> | string | null
+  costCenterDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
+  mainWorkCenter?: Prisma.StringNullableFilter<"Machine"> | string | null
+  responsiblePlantDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
+  endCustomer?: Prisma.StringNullableFilter<"Machine"> | string | null
+  engineSerialNo?: Prisma.StringNullableFilter<"Machine"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Machine"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Machine"> | Date | string
   model?: Prisma.XOR<Prisma.MachineModelNullableScalarRelationFilter, Prisma.MachineModelWhereInput> | null
@@ -538,6 +638,16 @@ export type MachineOrderByWithAggregationInput = {
   invoiceNo?: Prisma.SortOrderInput | Prisma.SortOrder
   invoiceDate?: Prisma.SortOrderInput | Prisma.SortOrder
   invoiceValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  material?: Prisma.SortOrderInput | Prisma.SortOrder
+  materialDesc?: Prisma.SortOrderInput | Prisma.SortOrder
+  warrantyText?: Prisma.SortOrderInput | Prisma.SortOrder
+  serviceDealerDesc?: Prisma.SortOrderInput | Prisma.SortOrder
+  costCenter?: Prisma.SortOrderInput | Prisma.SortOrder
+  costCenterDesc?: Prisma.SortOrderInput | Prisma.SortOrder
+  mainWorkCenter?: Prisma.SortOrderInput | Prisma.SortOrder
+  responsiblePlantDesc?: Prisma.SortOrderInput | Prisma.SortOrder
+  endCustomer?: Prisma.SortOrderInput | Prisma.SortOrder
+  engineSerialNo?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.MachineCountOrderByAggregateInput
@@ -579,6 +689,16 @@ export type MachineScalarWhereWithAggregatesInput = {
   invoiceNo?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
   invoiceDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Machine"> | Date | string | null
   invoiceValue?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
+  material?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  materialDesc?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  warrantyText?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  serviceDealerDesc?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  costCenter?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  costCenterDesc?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  mainWorkCenter?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  responsiblePlantDesc?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  endCustomer?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  engineSerialNo?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Machine"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Machine"> | Date | string
 }
@@ -611,6 +731,16 @@ export type MachineCreateInput = {
   invoiceNo?: string | null
   invoiceDate?: Date | string | null
   invoiceValue?: number | null
+  material?: string | null
+  materialDesc?: string | null
+  warrantyText?: string | null
+  serviceDealerDesc?: string | null
+  costCenter?: string | null
+  costCenterDesc?: string | null
+  mainWorkCenter?: string | null
+  responsiblePlantDesc?: string | null
+  endCustomer?: string | null
+  engineSerialNo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   model?: Prisma.MachineModelCreateNestedOneWithoutMachinesInput
@@ -646,6 +776,16 @@ export type MachineUncheckedCreateInput = {
   invoiceNo?: string | null
   invoiceDate?: Date | string | null
   invoiceValue?: number | null
+  material?: string | null
+  materialDesc?: string | null
+  warrantyText?: string | null
+  serviceDealerDesc?: string | null
+  costCenter?: string | null
+  costCenterDesc?: string | null
+  mainWorkCenter?: string | null
+  responsiblePlantDesc?: string | null
+  endCustomer?: string | null
+  engineSerialNo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   telemetry?: Prisma.MachineTelemetryUncheckedCreateNestedManyWithoutMachineInput
@@ -679,6 +819,16 @@ export type MachineUpdateInput = {
   invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceDealerDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenterDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainWorkCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsiblePlantDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endCustomer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineSerialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   model?: Prisma.MachineModelUpdateOneWithoutMachinesNestedInput
@@ -714,6 +864,16 @@ export type MachineUncheckedUpdateInput = {
   invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceDealerDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenterDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainWorkCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsiblePlantDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endCustomer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineSerialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   telemetry?: Prisma.MachineTelemetryUncheckedUpdateManyWithoutMachineNestedInput
@@ -748,6 +908,16 @@ export type MachineCreateManyInput = {
   invoiceNo?: string | null
   invoiceDate?: Date | string | null
   invoiceValue?: number | null
+  material?: string | null
+  materialDesc?: string | null
+  warrantyText?: string | null
+  serviceDealerDesc?: string | null
+  costCenter?: string | null
+  costCenterDesc?: string | null
+  mainWorkCenter?: string | null
+  responsiblePlantDesc?: string | null
+  endCustomer?: string | null
+  engineSerialNo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -780,6 +950,16 @@ export type MachineUpdateManyMutationInput = {
   invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceDealerDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenterDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainWorkCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsiblePlantDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endCustomer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineSerialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -813,6 +993,16 @@ export type MachineUncheckedUpdateManyInput = {
   invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceDealerDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenterDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainWorkCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsiblePlantDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endCustomer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineSerialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -856,6 +1046,16 @@ export type MachineCountOrderByAggregateInput = {
   invoiceNo?: Prisma.SortOrder
   invoiceDate?: Prisma.SortOrder
   invoiceValue?: Prisma.SortOrder
+  material?: Prisma.SortOrder
+  materialDesc?: Prisma.SortOrder
+  warrantyText?: Prisma.SortOrder
+  serviceDealerDesc?: Prisma.SortOrder
+  costCenter?: Prisma.SortOrder
+  costCenterDesc?: Prisma.SortOrder
+  mainWorkCenter?: Prisma.SortOrder
+  responsiblePlantDesc?: Prisma.SortOrder
+  endCustomer?: Prisma.SortOrder
+  engineSerialNo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -897,6 +1097,16 @@ export type MachineMaxOrderByAggregateInput = {
   invoiceNo?: Prisma.SortOrder
   invoiceDate?: Prisma.SortOrder
   invoiceValue?: Prisma.SortOrder
+  material?: Prisma.SortOrder
+  materialDesc?: Prisma.SortOrder
+  warrantyText?: Prisma.SortOrder
+  serviceDealerDesc?: Prisma.SortOrder
+  costCenter?: Prisma.SortOrder
+  costCenterDesc?: Prisma.SortOrder
+  mainWorkCenter?: Prisma.SortOrder
+  responsiblePlantDesc?: Prisma.SortOrder
+  endCustomer?: Prisma.SortOrder
+  engineSerialNo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -930,6 +1140,16 @@ export type MachineMinOrderByAggregateInput = {
   invoiceNo?: Prisma.SortOrder
   invoiceDate?: Prisma.SortOrder
   invoiceValue?: Prisma.SortOrder
+  material?: Prisma.SortOrder
+  materialDesc?: Prisma.SortOrder
+  warrantyText?: Prisma.SortOrder
+  serviceDealerDesc?: Prisma.SortOrder
+  costCenter?: Prisma.SortOrder
+  costCenterDesc?: Prisma.SortOrder
+  mainWorkCenter?: Prisma.SortOrder
+  responsiblePlantDesc?: Prisma.SortOrder
+  endCustomer?: Prisma.SortOrder
+  engineSerialNo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1031,6 +1251,16 @@ export type MachineCreateWithoutModelInput = {
   invoiceNo?: string | null
   invoiceDate?: Date | string | null
   invoiceValue?: number | null
+  material?: string | null
+  materialDesc?: string | null
+  warrantyText?: string | null
+  serviceDealerDesc?: string | null
+  costCenter?: string | null
+  costCenterDesc?: string | null
+  mainWorkCenter?: string | null
+  responsiblePlantDesc?: string | null
+  endCustomer?: string | null
+  engineSerialNo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   telemetry?: Prisma.MachineTelemetryCreateNestedManyWithoutMachineInput
@@ -1064,6 +1294,16 @@ export type MachineUncheckedCreateWithoutModelInput = {
   invoiceNo?: string | null
   invoiceDate?: Date | string | null
   invoiceValue?: number | null
+  material?: string | null
+  materialDesc?: string | null
+  warrantyText?: string | null
+  serviceDealerDesc?: string | null
+  costCenter?: string | null
+  costCenterDesc?: string | null
+  mainWorkCenter?: string | null
+  responsiblePlantDesc?: string | null
+  endCustomer?: string | null
+  engineSerialNo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   telemetry?: Prisma.MachineTelemetryUncheckedCreateNestedManyWithoutMachineInput
@@ -1127,6 +1367,16 @@ export type MachineScalarWhereInput = {
   invoiceNo?: Prisma.StringNullableFilter<"Machine"> | string | null
   invoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
   invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  material?: Prisma.StringNullableFilter<"Machine"> | string | null
+  materialDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
+  warrantyText?: Prisma.StringNullableFilter<"Machine"> | string | null
+  serviceDealerDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
+  costCenter?: Prisma.StringNullableFilter<"Machine"> | string | null
+  costCenterDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
+  mainWorkCenter?: Prisma.StringNullableFilter<"Machine"> | string | null
+  responsiblePlantDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
+  endCustomer?: Prisma.StringNullableFilter<"Machine"> | string | null
+  engineSerialNo?: Prisma.StringNullableFilter<"Machine"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Machine"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Machine"> | Date | string
 }
@@ -1159,6 +1409,16 @@ export type MachineCreateWithoutTelemetryInput = {
   invoiceNo?: string | null
   invoiceDate?: Date | string | null
   invoiceValue?: number | null
+  material?: string | null
+  materialDesc?: string | null
+  warrantyText?: string | null
+  serviceDealerDesc?: string | null
+  costCenter?: string | null
+  costCenterDesc?: string | null
+  mainWorkCenter?: string | null
+  responsiblePlantDesc?: string | null
+  endCustomer?: string | null
+  engineSerialNo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   model?: Prisma.MachineModelCreateNestedOneWithoutMachinesInput
@@ -1193,6 +1453,16 @@ export type MachineUncheckedCreateWithoutTelemetryInput = {
   invoiceNo?: string | null
   invoiceDate?: Date | string | null
   invoiceValue?: number | null
+  material?: string | null
+  materialDesc?: string | null
+  warrantyText?: string | null
+  serviceDealerDesc?: string | null
+  costCenter?: string | null
+  costCenterDesc?: string | null
+  mainWorkCenter?: string | null
+  responsiblePlantDesc?: string | null
+  endCustomer?: string | null
+  engineSerialNo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1241,6 +1511,16 @@ export type MachineUpdateWithoutTelemetryInput = {
   invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceDealerDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenterDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainWorkCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsiblePlantDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endCustomer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineSerialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   model?: Prisma.MachineModelUpdateOneWithoutMachinesNestedInput
@@ -1275,6 +1555,16 @@ export type MachineUncheckedUpdateWithoutTelemetryInput = {
   invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceDealerDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenterDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainWorkCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsiblePlantDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endCustomer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineSerialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1307,6 +1597,16 @@ export type MachineCreateManyModelInput = {
   invoiceNo?: string | null
   invoiceDate?: Date | string | null
   invoiceValue?: number | null
+  material?: string | null
+  materialDesc?: string | null
+  warrantyText?: string | null
+  serviceDealerDesc?: string | null
+  costCenter?: string | null
+  costCenterDesc?: string | null
+  mainWorkCenter?: string | null
+  responsiblePlantDesc?: string | null
+  endCustomer?: string | null
+  engineSerialNo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1339,6 +1639,16 @@ export type MachineUpdateWithoutModelInput = {
   invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceDealerDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenterDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainWorkCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsiblePlantDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endCustomer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineSerialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   telemetry?: Prisma.MachineTelemetryUpdateManyWithoutMachineNestedInput
@@ -1372,6 +1682,16 @@ export type MachineUncheckedUpdateWithoutModelInput = {
   invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceDealerDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenterDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainWorkCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsiblePlantDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endCustomer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineSerialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   telemetry?: Prisma.MachineTelemetryUncheckedUpdateManyWithoutMachineNestedInput
@@ -1405,6 +1725,16 @@ export type MachineUncheckedUpdateManyWithoutModelInput = {
   invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceDealerDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCenterDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mainWorkCenter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsiblePlantDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endCustomer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineSerialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1469,6 +1799,16 @@ export type MachineSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   invoiceNo?: boolean
   invoiceDate?: boolean
   invoiceValue?: boolean
+  material?: boolean
+  materialDesc?: boolean
+  warrantyText?: boolean
+  serviceDealerDesc?: boolean
+  costCenter?: boolean
+  costCenterDesc?: boolean
+  mainWorkCenter?: boolean
+  responsiblePlantDesc?: boolean
+  endCustomer?: boolean
+  engineSerialNo?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   model?: boolean | Prisma.Machine$modelArgs<ExtArgs>
@@ -1505,6 +1845,16 @@ export type MachineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   invoiceNo?: boolean
   invoiceDate?: boolean
   invoiceValue?: boolean
+  material?: boolean
+  materialDesc?: boolean
+  warrantyText?: boolean
+  serviceDealerDesc?: boolean
+  costCenter?: boolean
+  costCenterDesc?: boolean
+  mainWorkCenter?: boolean
+  responsiblePlantDesc?: boolean
+  endCustomer?: boolean
+  engineSerialNo?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   model?: boolean | Prisma.Machine$modelArgs<ExtArgs>
@@ -1539,6 +1889,16 @@ export type MachineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   invoiceNo?: boolean
   invoiceDate?: boolean
   invoiceValue?: boolean
+  material?: boolean
+  materialDesc?: boolean
+  warrantyText?: boolean
+  serviceDealerDesc?: boolean
+  costCenter?: boolean
+  costCenterDesc?: boolean
+  mainWorkCenter?: boolean
+  responsiblePlantDesc?: boolean
+  endCustomer?: boolean
+  engineSerialNo?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   model?: boolean | Prisma.Machine$modelArgs<ExtArgs>
@@ -1573,11 +1933,21 @@ export type MachineSelectScalar = {
   invoiceNo?: boolean
   invoiceDate?: boolean
   invoiceValue?: boolean
+  material?: boolean
+  materialDesc?: boolean
+  warrantyText?: boolean
+  serviceDealerDesc?: boolean
+  costCenter?: boolean
+  costCenterDesc?: boolean
+  mainWorkCenter?: boolean
+  responsiblePlantDesc?: boolean
+  endCustomer?: boolean
+  engineSerialNo?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type MachineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "machineSerialNumber" | "customerId" | "custCode" | "modelName" | "siteLocation" | "modelId" | "isConsiteMachine" | "isKeyAccount" | "mcDescription" | "mcStatus" | "warrantyStart" | "warrantyEnd" | "masterWarranty" | "serviceDealerCode" | "dealerCode" | "dealerName" | "purchaseOrderNo" | "purchaseOrderDate" | "purchaseOrderValue" | "purchaseOrderCurrency" | "purchaseOrderQty" | "goodsReceiptDate" | "goodsReceiptValue" | "plant" | "invoiceNo" | "invoiceDate" | "invoiceValue" | "createdAt" | "updatedAt", ExtArgs["result"]["machine"]>
+export type MachineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "machineSerialNumber" | "customerId" | "custCode" | "modelName" | "siteLocation" | "modelId" | "isConsiteMachine" | "isKeyAccount" | "mcDescription" | "mcStatus" | "warrantyStart" | "warrantyEnd" | "masterWarranty" | "serviceDealerCode" | "dealerCode" | "dealerName" | "purchaseOrderNo" | "purchaseOrderDate" | "purchaseOrderValue" | "purchaseOrderCurrency" | "purchaseOrderQty" | "goodsReceiptDate" | "goodsReceiptValue" | "plant" | "invoiceNo" | "invoiceDate" | "invoiceValue" | "material" | "materialDesc" | "warrantyText" | "serviceDealerDesc" | "costCenter" | "costCenterDesc" | "mainWorkCenter" | "responsiblePlantDesc" | "endCustomer" | "engineSerialNo" | "createdAt" | "updatedAt", ExtArgs["result"]["machine"]>
 export type MachineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   model?: boolean | Prisma.Machine$modelArgs<ExtArgs>
   telemetry?: boolean | Prisma.Machine$telemetryArgs<ExtArgs>
@@ -1625,6 +1995,16 @@ export type $MachinePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     invoiceNo: string | null
     invoiceDate: Date | null
     invoiceValue: number | null
+    material: string | null
+    materialDesc: string | null
+    warrantyText: string | null
+    serviceDealerDesc: string | null
+    costCenter: string | null
+    costCenterDesc: string | null
+    mainWorkCenter: string | null
+    responsiblePlantDesc: string | null
+    endCustomer: string | null
+    engineSerialNo: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["machine"]>
@@ -2080,6 +2460,16 @@ export interface MachineFieldRefs {
   readonly invoiceNo: Prisma.FieldRef<"Machine", 'String'>
   readonly invoiceDate: Prisma.FieldRef<"Machine", 'DateTime'>
   readonly invoiceValue: Prisma.FieldRef<"Machine", 'Int'>
+  readonly material: Prisma.FieldRef<"Machine", 'String'>
+  readonly materialDesc: Prisma.FieldRef<"Machine", 'String'>
+  readonly warrantyText: Prisma.FieldRef<"Machine", 'String'>
+  readonly serviceDealerDesc: Prisma.FieldRef<"Machine", 'String'>
+  readonly costCenter: Prisma.FieldRef<"Machine", 'String'>
+  readonly costCenterDesc: Prisma.FieldRef<"Machine", 'String'>
+  readonly mainWorkCenter: Prisma.FieldRef<"Machine", 'String'>
+  readonly responsiblePlantDesc: Prisma.FieldRef<"Machine", 'String'>
+  readonly endCustomer: Prisma.FieldRef<"Machine", 'String'>
+  readonly engineSerialNo: Prisma.FieldRef<"Machine", 'String'>
   readonly createdAt: Prisma.FieldRef<"Machine", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Machine", 'DateTime'>
 }
