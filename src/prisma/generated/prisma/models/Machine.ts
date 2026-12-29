@@ -28,18 +28,22 @@ export type AggregateMachine = {
 
 export type MachineAvgAggregateOutputType = {
   masterWarranty: number | null
-  purchaseOrderValue: number | null
-  purchaseOrderQty: number | null
-  goodsReceiptValue: number | null
-  invoiceValue: number | null
+  gr_quantity: number | null
+  gr_goodsReceiptValue: number | null
+  in_invoiceQty: number | null
+  in_invoiceValue: number | null
+  byd_invoiceValue: number | null
+  byd_invoiceQty: number | null
 }
 
 export type MachineSumAggregateOutputType = {
   masterWarranty: number | null
-  purchaseOrderValue: number | null
-  purchaseOrderQty: number | null
-  goodsReceiptValue: number | null
-  invoiceValue: number | null
+  gr_quantity: number | null
+  gr_goodsReceiptValue: number | null
+  in_invoiceQty: number | null
+  in_invoiceValue: number | null
+  byd_invoiceValue: number | null
+  byd_invoiceQty: number | null
 }
 
 export type MachineMinAggregateOutputType = {
@@ -58,19 +62,44 @@ export type MachineMinAggregateOutputType = {
   warrantyEnd: Date | null
   masterWarranty: number | null
   serviceDealerCode: string | null
-  dealerCode: string | null
-  dealerName: string | null
-  purchaseOrderNo: string | null
-  purchaseOrderDate: Date | null
-  purchaseOrderValue: number | null
-  purchaseOrderCurrency: string | null
-  purchaseOrderQty: number | null
-  goodsReceiptDate: Date | null
-  goodsReceiptValue: number | null
+  gr_materialDocument: string | null
+  gr_materialDocumentYear: string | null
+  gr_materialDocumentItem: string | null
+  gr_goodsReceiptDate: Date | null
+  gr_msnDescription: string | null
+  gr_productionOrderNo: string | null
+  gr_orderDate: Date | null
+  gr_quantity: number | null
+  gr_uom: string | null
+  gr_goodsReceiptValue: number | null
+  gr_currency: string | null
+  gr_plant: string | null
+  gr_plantName: string | null
+  in_invoiceNo: string | null
+  in_invoiceItemNo: string | null
+  in_invoiceDate: Date | null
+  in_msnDescription: string | null
+  in_invoiceQty: number | null
+  in_uom: string | null
+  in_plant: string | null
+  in_invoiceValue: number | null
+  in_invoiceCurrency: string | null
+  in_shipTo: string | null
+  in_billTo: string | null
+  byd_invoiceNo: string | null
+  byd_invoiceDate: Date | null
+  byd_invoiceValue: number | null
+  byd_invoiceCurrency: string | null
+  byd_invoiceQty: number | null
+  byd_dealerCode: string | null
+  byd_dealerName: string | null
+  byd_buyerAccountId: string | null
+  byd_model: string | null
+  byd_machineDescription: string | null
+  byd_reversalInvoiceDate: Date | null
+  byd_reversalInvoiceId: string | null
+  byd_reversalMsnNumber: string | null
   plant: string | null
-  invoiceNo: string | null
-  invoiceDate: Date | null
-  invoiceValue: number | null
   material: string | null
   materialDesc: string | null
   warrantyText: string | null
@@ -101,19 +130,44 @@ export type MachineMaxAggregateOutputType = {
   warrantyEnd: Date | null
   masterWarranty: number | null
   serviceDealerCode: string | null
-  dealerCode: string | null
-  dealerName: string | null
-  purchaseOrderNo: string | null
-  purchaseOrderDate: Date | null
-  purchaseOrderValue: number | null
-  purchaseOrderCurrency: string | null
-  purchaseOrderQty: number | null
-  goodsReceiptDate: Date | null
-  goodsReceiptValue: number | null
+  gr_materialDocument: string | null
+  gr_materialDocumentYear: string | null
+  gr_materialDocumentItem: string | null
+  gr_goodsReceiptDate: Date | null
+  gr_msnDescription: string | null
+  gr_productionOrderNo: string | null
+  gr_orderDate: Date | null
+  gr_quantity: number | null
+  gr_uom: string | null
+  gr_goodsReceiptValue: number | null
+  gr_currency: string | null
+  gr_plant: string | null
+  gr_plantName: string | null
+  in_invoiceNo: string | null
+  in_invoiceItemNo: string | null
+  in_invoiceDate: Date | null
+  in_msnDescription: string | null
+  in_invoiceQty: number | null
+  in_uom: string | null
+  in_plant: string | null
+  in_invoiceValue: number | null
+  in_invoiceCurrency: string | null
+  in_shipTo: string | null
+  in_billTo: string | null
+  byd_invoiceNo: string | null
+  byd_invoiceDate: Date | null
+  byd_invoiceValue: number | null
+  byd_invoiceCurrency: string | null
+  byd_invoiceQty: number | null
+  byd_dealerCode: string | null
+  byd_dealerName: string | null
+  byd_buyerAccountId: string | null
+  byd_model: string | null
+  byd_machineDescription: string | null
+  byd_reversalInvoiceDate: Date | null
+  byd_reversalInvoiceId: string | null
+  byd_reversalMsnNumber: string | null
   plant: string | null
-  invoiceNo: string | null
-  invoiceDate: Date | null
-  invoiceValue: number | null
   material: string | null
   materialDesc: string | null
   warrantyText: string | null
@@ -144,19 +198,44 @@ export type MachineCountAggregateOutputType = {
   warrantyEnd: number
   masterWarranty: number
   serviceDealerCode: number
-  dealerCode: number
-  dealerName: number
-  purchaseOrderNo: number
-  purchaseOrderDate: number
-  purchaseOrderValue: number
-  purchaseOrderCurrency: number
-  purchaseOrderQty: number
-  goodsReceiptDate: number
-  goodsReceiptValue: number
+  gr_materialDocument: number
+  gr_materialDocumentYear: number
+  gr_materialDocumentItem: number
+  gr_goodsReceiptDate: number
+  gr_msnDescription: number
+  gr_productionOrderNo: number
+  gr_orderDate: number
+  gr_quantity: number
+  gr_uom: number
+  gr_goodsReceiptValue: number
+  gr_currency: number
+  gr_plant: number
+  gr_plantName: number
+  in_invoiceNo: number
+  in_invoiceItemNo: number
+  in_invoiceDate: number
+  in_msnDescription: number
+  in_invoiceQty: number
+  in_uom: number
+  in_plant: number
+  in_invoiceValue: number
+  in_invoiceCurrency: number
+  in_shipTo: number
+  in_billTo: number
+  byd_invoiceNo: number
+  byd_invoiceDate: number
+  byd_invoiceValue: number
+  byd_invoiceCurrency: number
+  byd_invoiceQty: number
+  byd_dealerCode: number
+  byd_dealerName: number
+  byd_buyerAccountId: number
+  byd_model: number
+  byd_machineDescription: number
+  byd_reversalInvoiceDate: number
+  byd_reversalInvoiceId: number
+  byd_reversalMsnNumber: number
   plant: number
-  invoiceNo: number
-  invoiceDate: number
-  invoiceValue: number
   material: number
   materialDesc: number
   warrantyText: number
@@ -175,18 +254,22 @@ export type MachineCountAggregateOutputType = {
 
 export type MachineAvgAggregateInputType = {
   masterWarranty?: true
-  purchaseOrderValue?: true
-  purchaseOrderQty?: true
-  goodsReceiptValue?: true
-  invoiceValue?: true
+  gr_quantity?: true
+  gr_goodsReceiptValue?: true
+  in_invoiceQty?: true
+  in_invoiceValue?: true
+  byd_invoiceValue?: true
+  byd_invoiceQty?: true
 }
 
 export type MachineSumAggregateInputType = {
   masterWarranty?: true
-  purchaseOrderValue?: true
-  purchaseOrderQty?: true
-  goodsReceiptValue?: true
-  invoiceValue?: true
+  gr_quantity?: true
+  gr_goodsReceiptValue?: true
+  in_invoiceQty?: true
+  in_invoiceValue?: true
+  byd_invoiceValue?: true
+  byd_invoiceQty?: true
 }
 
 export type MachineMinAggregateInputType = {
@@ -205,19 +288,44 @@ export type MachineMinAggregateInputType = {
   warrantyEnd?: true
   masterWarranty?: true
   serviceDealerCode?: true
-  dealerCode?: true
-  dealerName?: true
-  purchaseOrderNo?: true
-  purchaseOrderDate?: true
-  purchaseOrderValue?: true
-  purchaseOrderCurrency?: true
-  purchaseOrderQty?: true
-  goodsReceiptDate?: true
-  goodsReceiptValue?: true
+  gr_materialDocument?: true
+  gr_materialDocumentYear?: true
+  gr_materialDocumentItem?: true
+  gr_goodsReceiptDate?: true
+  gr_msnDescription?: true
+  gr_productionOrderNo?: true
+  gr_orderDate?: true
+  gr_quantity?: true
+  gr_uom?: true
+  gr_goodsReceiptValue?: true
+  gr_currency?: true
+  gr_plant?: true
+  gr_plantName?: true
+  in_invoiceNo?: true
+  in_invoiceItemNo?: true
+  in_invoiceDate?: true
+  in_msnDescription?: true
+  in_invoiceQty?: true
+  in_uom?: true
+  in_plant?: true
+  in_invoiceValue?: true
+  in_invoiceCurrency?: true
+  in_shipTo?: true
+  in_billTo?: true
+  byd_invoiceNo?: true
+  byd_invoiceDate?: true
+  byd_invoiceValue?: true
+  byd_invoiceCurrency?: true
+  byd_invoiceQty?: true
+  byd_dealerCode?: true
+  byd_dealerName?: true
+  byd_buyerAccountId?: true
+  byd_model?: true
+  byd_machineDescription?: true
+  byd_reversalInvoiceDate?: true
+  byd_reversalInvoiceId?: true
+  byd_reversalMsnNumber?: true
   plant?: true
-  invoiceNo?: true
-  invoiceDate?: true
-  invoiceValue?: true
   material?: true
   materialDesc?: true
   warrantyText?: true
@@ -248,19 +356,44 @@ export type MachineMaxAggregateInputType = {
   warrantyEnd?: true
   masterWarranty?: true
   serviceDealerCode?: true
-  dealerCode?: true
-  dealerName?: true
-  purchaseOrderNo?: true
-  purchaseOrderDate?: true
-  purchaseOrderValue?: true
-  purchaseOrderCurrency?: true
-  purchaseOrderQty?: true
-  goodsReceiptDate?: true
-  goodsReceiptValue?: true
+  gr_materialDocument?: true
+  gr_materialDocumentYear?: true
+  gr_materialDocumentItem?: true
+  gr_goodsReceiptDate?: true
+  gr_msnDescription?: true
+  gr_productionOrderNo?: true
+  gr_orderDate?: true
+  gr_quantity?: true
+  gr_uom?: true
+  gr_goodsReceiptValue?: true
+  gr_currency?: true
+  gr_plant?: true
+  gr_plantName?: true
+  in_invoiceNo?: true
+  in_invoiceItemNo?: true
+  in_invoiceDate?: true
+  in_msnDescription?: true
+  in_invoiceQty?: true
+  in_uom?: true
+  in_plant?: true
+  in_invoiceValue?: true
+  in_invoiceCurrency?: true
+  in_shipTo?: true
+  in_billTo?: true
+  byd_invoiceNo?: true
+  byd_invoiceDate?: true
+  byd_invoiceValue?: true
+  byd_invoiceCurrency?: true
+  byd_invoiceQty?: true
+  byd_dealerCode?: true
+  byd_dealerName?: true
+  byd_buyerAccountId?: true
+  byd_model?: true
+  byd_machineDescription?: true
+  byd_reversalInvoiceDate?: true
+  byd_reversalInvoiceId?: true
+  byd_reversalMsnNumber?: true
   plant?: true
-  invoiceNo?: true
-  invoiceDate?: true
-  invoiceValue?: true
   material?: true
   materialDesc?: true
   warrantyText?: true
@@ -291,19 +424,44 @@ export type MachineCountAggregateInputType = {
   warrantyEnd?: true
   masterWarranty?: true
   serviceDealerCode?: true
-  dealerCode?: true
-  dealerName?: true
-  purchaseOrderNo?: true
-  purchaseOrderDate?: true
-  purchaseOrderValue?: true
-  purchaseOrderCurrency?: true
-  purchaseOrderQty?: true
-  goodsReceiptDate?: true
-  goodsReceiptValue?: true
+  gr_materialDocument?: true
+  gr_materialDocumentYear?: true
+  gr_materialDocumentItem?: true
+  gr_goodsReceiptDate?: true
+  gr_msnDescription?: true
+  gr_productionOrderNo?: true
+  gr_orderDate?: true
+  gr_quantity?: true
+  gr_uom?: true
+  gr_goodsReceiptValue?: true
+  gr_currency?: true
+  gr_plant?: true
+  gr_plantName?: true
+  in_invoiceNo?: true
+  in_invoiceItemNo?: true
+  in_invoiceDate?: true
+  in_msnDescription?: true
+  in_invoiceQty?: true
+  in_uom?: true
+  in_plant?: true
+  in_invoiceValue?: true
+  in_invoiceCurrency?: true
+  in_shipTo?: true
+  in_billTo?: true
+  byd_invoiceNo?: true
+  byd_invoiceDate?: true
+  byd_invoiceValue?: true
+  byd_invoiceCurrency?: true
+  byd_invoiceQty?: true
+  byd_dealerCode?: true
+  byd_dealerName?: true
+  byd_buyerAccountId?: true
+  byd_model?: true
+  byd_machineDescription?: true
+  byd_reversalInvoiceDate?: true
+  byd_reversalInvoiceId?: true
+  byd_reversalMsnNumber?: true
   plant?: true
-  invoiceNo?: true
-  invoiceDate?: true
-  invoiceValue?: true
   material?: true
   materialDesc?: true
   warrantyText?: true
@@ -421,19 +579,44 @@ export type MachineGroupByOutputType = {
   warrantyEnd: Date | null
   masterWarranty: number | null
   serviceDealerCode: string | null
-  dealerCode: string | null
-  dealerName: string | null
-  purchaseOrderNo: string | null
-  purchaseOrderDate: Date | null
-  purchaseOrderValue: number | null
-  purchaseOrderCurrency: string | null
-  purchaseOrderQty: number | null
-  goodsReceiptDate: Date | null
-  goodsReceiptValue: number | null
+  gr_materialDocument: string | null
+  gr_materialDocumentYear: string | null
+  gr_materialDocumentItem: string | null
+  gr_goodsReceiptDate: Date | null
+  gr_msnDescription: string | null
+  gr_productionOrderNo: string | null
+  gr_orderDate: Date | null
+  gr_quantity: number | null
+  gr_uom: string | null
+  gr_goodsReceiptValue: number | null
+  gr_currency: string | null
+  gr_plant: string | null
+  gr_plantName: string | null
+  in_invoiceNo: string | null
+  in_invoiceItemNo: string | null
+  in_invoiceDate: Date | null
+  in_msnDescription: string | null
+  in_invoiceQty: number | null
+  in_uom: string | null
+  in_plant: string | null
+  in_invoiceValue: number | null
+  in_invoiceCurrency: string | null
+  in_shipTo: string | null
+  in_billTo: string | null
+  byd_invoiceNo: string | null
+  byd_invoiceDate: Date | null
+  byd_invoiceValue: number | null
+  byd_invoiceCurrency: string | null
+  byd_invoiceQty: number | null
+  byd_dealerCode: string | null
+  byd_dealerName: string | null
+  byd_buyerAccountId: string | null
+  byd_model: string | null
+  byd_machineDescription: string | null
+  byd_reversalInvoiceDate: Date | null
+  byd_reversalInvoiceId: string | null
+  byd_reversalMsnNumber: string | null
   plant: string | null
-  invoiceNo: string | null
-  invoiceDate: Date | null
-  invoiceValue: number | null
   material: string | null
   materialDesc: string | null
   warrantyText: string | null
@@ -487,19 +670,44 @@ export type MachineWhereInput = {
   warrantyEnd?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
   masterWarranty?: Prisma.IntNullableFilter<"Machine"> | number | null
   serviceDealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
-  dealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
-  dealerName?: Prisma.StringNullableFilter<"Machine"> | string | null
-  purchaseOrderNo?: Prisma.StringNullableFilter<"Machine"> | string | null
-  purchaseOrderDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
-  purchaseOrderValue?: Prisma.IntNullableFilter<"Machine"> | number | null
-  purchaseOrderCurrency?: Prisma.StringNullableFilter<"Machine"> | string | null
-  purchaseOrderQty?: Prisma.IntNullableFilter<"Machine"> | number | null
-  goodsReceiptDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
-  goodsReceiptValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  gr_materialDocument?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_materialDocumentYear?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_materialDocumentItem?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_goodsReceiptDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  gr_msnDescription?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_productionOrderNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_orderDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  gr_quantity?: Prisma.IntNullableFilter<"Machine"> | number | null
+  gr_uom?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_goodsReceiptValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  gr_currency?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_plant?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_plantName?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceItemNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  in_msnDescription?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceQty?: Prisma.IntNullableFilter<"Machine"> | number | null
+  in_uom?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_plant?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  in_invoiceCurrency?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_shipTo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_billTo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_invoiceNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_invoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  byd_invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  byd_invoiceCurrency?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_invoiceQty?: Prisma.IntNullableFilter<"Machine"> | number | null
+  byd_dealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_dealerName?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_buyerAccountId?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_model?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_machineDescription?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_reversalInvoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  byd_reversalInvoiceId?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_reversalMsnNumber?: Prisma.StringNullableFilter<"Machine"> | string | null
   plant?: Prisma.StringNullableFilter<"Machine"> | string | null
-  invoiceNo?: Prisma.StringNullableFilter<"Machine"> | string | null
-  invoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
-  invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
   material?: Prisma.StringNullableFilter<"Machine"> | string | null
   materialDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
   warrantyText?: Prisma.StringNullableFilter<"Machine"> | string | null
@@ -532,19 +740,44 @@ export type MachineOrderByWithRelationInput = {
   warrantyEnd?: Prisma.SortOrderInput | Prisma.SortOrder
   masterWarranty?: Prisma.SortOrderInput | Prisma.SortOrder
   serviceDealerCode?: Prisma.SortOrderInput | Prisma.SortOrder
-  dealerCode?: Prisma.SortOrderInput | Prisma.SortOrder
-  dealerName?: Prisma.SortOrderInput | Prisma.SortOrder
-  purchaseOrderNo?: Prisma.SortOrderInput | Prisma.SortOrder
-  purchaseOrderDate?: Prisma.SortOrderInput | Prisma.SortOrder
-  purchaseOrderValue?: Prisma.SortOrderInput | Prisma.SortOrder
-  purchaseOrderCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
-  purchaseOrderQty?: Prisma.SortOrderInput | Prisma.SortOrder
-  goodsReceiptDate?: Prisma.SortOrderInput | Prisma.SortOrder
-  goodsReceiptValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_materialDocument?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_materialDocumentYear?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_materialDocumentItem?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_goodsReceiptDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_msnDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_productionOrderNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_orderDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_quantity?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_uom?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_goodsReceiptValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_currency?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_plant?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_plantName?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_invoiceNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_invoiceItemNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_invoiceDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_msnDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_invoiceQty?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_uom?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_plant?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_invoiceValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_invoiceCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_shipTo?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_billTo?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_invoiceNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_invoiceDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_invoiceValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_invoiceCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_invoiceQty?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_dealerCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_dealerName?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_buyerAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_model?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_machineDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_reversalInvoiceDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_reversalInvoiceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_reversalMsnNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   plant?: Prisma.SortOrderInput | Prisma.SortOrder
-  invoiceNo?: Prisma.SortOrderInput | Prisma.SortOrder
-  invoiceDate?: Prisma.SortOrderInput | Prisma.SortOrder
-  invoiceValue?: Prisma.SortOrderInput | Prisma.SortOrder
   material?: Prisma.SortOrderInput | Prisma.SortOrder
   materialDesc?: Prisma.SortOrderInput | Prisma.SortOrder
   warrantyText?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -580,19 +813,44 @@ export type MachineWhereUniqueInput = Prisma.AtLeast<{
   warrantyEnd?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
   masterWarranty?: Prisma.IntNullableFilter<"Machine"> | number | null
   serviceDealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
-  dealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
-  dealerName?: Prisma.StringNullableFilter<"Machine"> | string | null
-  purchaseOrderNo?: Prisma.StringNullableFilter<"Machine"> | string | null
-  purchaseOrderDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
-  purchaseOrderValue?: Prisma.IntNullableFilter<"Machine"> | number | null
-  purchaseOrderCurrency?: Prisma.StringNullableFilter<"Machine"> | string | null
-  purchaseOrderQty?: Prisma.IntNullableFilter<"Machine"> | number | null
-  goodsReceiptDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
-  goodsReceiptValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  gr_materialDocument?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_materialDocumentYear?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_materialDocumentItem?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_goodsReceiptDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  gr_msnDescription?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_productionOrderNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_orderDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  gr_quantity?: Prisma.IntNullableFilter<"Machine"> | number | null
+  gr_uom?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_goodsReceiptValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  gr_currency?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_plant?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_plantName?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceItemNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  in_msnDescription?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceQty?: Prisma.IntNullableFilter<"Machine"> | number | null
+  in_uom?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_plant?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  in_invoiceCurrency?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_shipTo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_billTo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_invoiceNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_invoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  byd_invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  byd_invoiceCurrency?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_invoiceQty?: Prisma.IntNullableFilter<"Machine"> | number | null
+  byd_dealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_dealerName?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_buyerAccountId?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_model?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_machineDescription?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_reversalInvoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  byd_reversalInvoiceId?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_reversalMsnNumber?: Prisma.StringNullableFilter<"Machine"> | string | null
   plant?: Prisma.StringNullableFilter<"Machine"> | string | null
-  invoiceNo?: Prisma.StringNullableFilter<"Machine"> | string | null
-  invoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
-  invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
   material?: Prisma.StringNullableFilter<"Machine"> | string | null
   materialDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
   warrantyText?: Prisma.StringNullableFilter<"Machine"> | string | null
@@ -625,19 +883,44 @@ export type MachineOrderByWithAggregationInput = {
   warrantyEnd?: Prisma.SortOrderInput | Prisma.SortOrder
   masterWarranty?: Prisma.SortOrderInput | Prisma.SortOrder
   serviceDealerCode?: Prisma.SortOrderInput | Prisma.SortOrder
-  dealerCode?: Prisma.SortOrderInput | Prisma.SortOrder
-  dealerName?: Prisma.SortOrderInput | Prisma.SortOrder
-  purchaseOrderNo?: Prisma.SortOrderInput | Prisma.SortOrder
-  purchaseOrderDate?: Prisma.SortOrderInput | Prisma.SortOrder
-  purchaseOrderValue?: Prisma.SortOrderInput | Prisma.SortOrder
-  purchaseOrderCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
-  purchaseOrderQty?: Prisma.SortOrderInput | Prisma.SortOrder
-  goodsReceiptDate?: Prisma.SortOrderInput | Prisma.SortOrder
-  goodsReceiptValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_materialDocument?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_materialDocumentYear?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_materialDocumentItem?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_goodsReceiptDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_msnDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_productionOrderNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_orderDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_quantity?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_uom?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_goodsReceiptValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_currency?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_plant?: Prisma.SortOrderInput | Prisma.SortOrder
+  gr_plantName?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_invoiceNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_invoiceItemNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_invoiceDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_msnDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_invoiceQty?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_uom?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_plant?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_invoiceValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_invoiceCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_shipTo?: Prisma.SortOrderInput | Prisma.SortOrder
+  in_billTo?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_invoiceNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_invoiceDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_invoiceValue?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_invoiceCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_invoiceQty?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_dealerCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_dealerName?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_buyerAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_model?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_machineDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_reversalInvoiceDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_reversalInvoiceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  byd_reversalMsnNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   plant?: Prisma.SortOrderInput | Prisma.SortOrder
-  invoiceNo?: Prisma.SortOrderInput | Prisma.SortOrder
-  invoiceDate?: Prisma.SortOrderInput | Prisma.SortOrder
-  invoiceValue?: Prisma.SortOrderInput | Prisma.SortOrder
   material?: Prisma.SortOrderInput | Prisma.SortOrder
   materialDesc?: Prisma.SortOrderInput | Prisma.SortOrder
   warrantyText?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -676,19 +959,44 @@ export type MachineScalarWhereWithAggregatesInput = {
   warrantyEnd?: Prisma.DateTimeNullableWithAggregatesFilter<"Machine"> | Date | string | null
   masterWarranty?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
   serviceDealerCode?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
-  dealerCode?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
-  dealerName?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
-  purchaseOrderNo?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
-  purchaseOrderDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Machine"> | Date | string | null
-  purchaseOrderValue?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
-  purchaseOrderCurrency?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
-  purchaseOrderQty?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
-  goodsReceiptDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Machine"> | Date | string | null
-  goodsReceiptValue?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
+  gr_materialDocument?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  gr_materialDocumentYear?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  gr_materialDocumentItem?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  gr_goodsReceiptDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Machine"> | Date | string | null
+  gr_msnDescription?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  gr_productionOrderNo?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  gr_orderDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Machine"> | Date | string | null
+  gr_quantity?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
+  gr_uom?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  gr_goodsReceiptValue?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
+  gr_currency?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  gr_plant?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  gr_plantName?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  in_invoiceNo?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  in_invoiceItemNo?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  in_invoiceDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Machine"> | Date | string | null
+  in_msnDescription?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  in_invoiceQty?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
+  in_uom?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  in_plant?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  in_invoiceValue?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
+  in_invoiceCurrency?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  in_shipTo?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  in_billTo?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  byd_invoiceNo?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  byd_invoiceDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Machine"> | Date | string | null
+  byd_invoiceValue?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
+  byd_invoiceCurrency?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  byd_invoiceQty?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
+  byd_dealerCode?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  byd_dealerName?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  byd_buyerAccountId?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  byd_model?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  byd_machineDescription?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  byd_reversalInvoiceDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Machine"> | Date | string | null
+  byd_reversalInvoiceId?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
+  byd_reversalMsnNumber?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
   plant?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
-  invoiceNo?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
-  invoiceDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Machine"> | Date | string | null
-  invoiceValue?: Prisma.IntNullableWithAggregatesFilter<"Machine"> | number | null
   material?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
   materialDesc?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
   warrantyText?: Prisma.StringNullableWithAggregatesFilter<"Machine"> | string | null
@@ -718,19 +1026,44 @@ export type MachineCreateInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
-  dealerCode?: string | null
-  dealerName?: string | null
-  purchaseOrderNo?: string | null
-  purchaseOrderDate?: Date | string | null
-  purchaseOrderValue?: number | null
-  purchaseOrderCurrency?: string | null
-  purchaseOrderQty?: number | null
-  goodsReceiptDate?: Date | string | null
-  goodsReceiptValue?: number | null
+  gr_materialDocument?: string | null
+  gr_materialDocumentYear?: string | null
+  gr_materialDocumentItem?: string | null
+  gr_goodsReceiptDate?: Date | string | null
+  gr_msnDescription?: string | null
+  gr_productionOrderNo?: string | null
+  gr_orderDate?: Date | string | null
+  gr_quantity?: number | null
+  gr_uom?: string | null
+  gr_goodsReceiptValue?: number | null
+  gr_currency?: string | null
+  gr_plant?: string | null
+  gr_plantName?: string | null
+  in_invoiceNo?: string | null
+  in_invoiceItemNo?: string | null
+  in_invoiceDate?: Date | string | null
+  in_msnDescription?: string | null
+  in_invoiceQty?: number | null
+  in_uom?: string | null
+  in_plant?: string | null
+  in_invoiceValue?: number | null
+  in_invoiceCurrency?: string | null
+  in_shipTo?: string | null
+  in_billTo?: string | null
+  byd_invoiceNo?: string | null
+  byd_invoiceDate?: Date | string | null
+  byd_invoiceValue?: number | null
+  byd_invoiceCurrency?: string | null
+  byd_invoiceQty?: number | null
+  byd_dealerCode?: string | null
+  byd_dealerName?: string | null
+  byd_buyerAccountId?: string | null
+  byd_model?: string | null
+  byd_machineDescription?: string | null
+  byd_reversalInvoiceDate?: Date | string | null
+  byd_reversalInvoiceId?: string | null
+  byd_reversalMsnNumber?: string | null
   plant?: string | null
-  invoiceNo?: string | null
-  invoiceDate?: Date | string | null
-  invoiceValue?: number | null
   material?: string | null
   materialDesc?: string | null
   warrantyText?: string | null
@@ -763,19 +1096,44 @@ export type MachineUncheckedCreateInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
-  dealerCode?: string | null
-  dealerName?: string | null
-  purchaseOrderNo?: string | null
-  purchaseOrderDate?: Date | string | null
-  purchaseOrderValue?: number | null
-  purchaseOrderCurrency?: string | null
-  purchaseOrderQty?: number | null
-  goodsReceiptDate?: Date | string | null
-  goodsReceiptValue?: number | null
+  gr_materialDocument?: string | null
+  gr_materialDocumentYear?: string | null
+  gr_materialDocumentItem?: string | null
+  gr_goodsReceiptDate?: Date | string | null
+  gr_msnDescription?: string | null
+  gr_productionOrderNo?: string | null
+  gr_orderDate?: Date | string | null
+  gr_quantity?: number | null
+  gr_uom?: string | null
+  gr_goodsReceiptValue?: number | null
+  gr_currency?: string | null
+  gr_plant?: string | null
+  gr_plantName?: string | null
+  in_invoiceNo?: string | null
+  in_invoiceItemNo?: string | null
+  in_invoiceDate?: Date | string | null
+  in_msnDescription?: string | null
+  in_invoiceQty?: number | null
+  in_uom?: string | null
+  in_plant?: string | null
+  in_invoiceValue?: number | null
+  in_invoiceCurrency?: string | null
+  in_shipTo?: string | null
+  in_billTo?: string | null
+  byd_invoiceNo?: string | null
+  byd_invoiceDate?: Date | string | null
+  byd_invoiceValue?: number | null
+  byd_invoiceCurrency?: string | null
+  byd_invoiceQty?: number | null
+  byd_dealerCode?: string | null
+  byd_dealerName?: string | null
+  byd_buyerAccountId?: string | null
+  byd_model?: string | null
+  byd_machineDescription?: string | null
+  byd_reversalInvoiceDate?: Date | string | null
+  byd_reversalInvoiceId?: string | null
+  byd_reversalMsnNumber?: string | null
   plant?: string | null
-  invoiceNo?: string | null
-  invoiceDate?: Date | string | null
-  invoiceValue?: number | null
   material?: string | null
   materialDesc?: string | null
   warrantyText?: string | null
@@ -806,19 +1164,44 @@ export type MachineUpdateInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_materialDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_productionOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_orderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_quantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plantName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceItemNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  in_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_shipTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_billTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_buyerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_machineDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalInvoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_reversalInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalMsnNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -851,19 +1234,44 @@ export type MachineUncheckedUpdateInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_materialDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_productionOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_orderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_quantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plantName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceItemNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  in_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_shipTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_billTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_buyerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_machineDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalInvoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_reversalInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalMsnNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -895,19 +1303,44 @@ export type MachineCreateManyInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
-  dealerCode?: string | null
-  dealerName?: string | null
-  purchaseOrderNo?: string | null
-  purchaseOrderDate?: Date | string | null
-  purchaseOrderValue?: number | null
-  purchaseOrderCurrency?: string | null
-  purchaseOrderQty?: number | null
-  goodsReceiptDate?: Date | string | null
-  goodsReceiptValue?: number | null
+  gr_materialDocument?: string | null
+  gr_materialDocumentYear?: string | null
+  gr_materialDocumentItem?: string | null
+  gr_goodsReceiptDate?: Date | string | null
+  gr_msnDescription?: string | null
+  gr_productionOrderNo?: string | null
+  gr_orderDate?: Date | string | null
+  gr_quantity?: number | null
+  gr_uom?: string | null
+  gr_goodsReceiptValue?: number | null
+  gr_currency?: string | null
+  gr_plant?: string | null
+  gr_plantName?: string | null
+  in_invoiceNo?: string | null
+  in_invoiceItemNo?: string | null
+  in_invoiceDate?: Date | string | null
+  in_msnDescription?: string | null
+  in_invoiceQty?: number | null
+  in_uom?: string | null
+  in_plant?: string | null
+  in_invoiceValue?: number | null
+  in_invoiceCurrency?: string | null
+  in_shipTo?: string | null
+  in_billTo?: string | null
+  byd_invoiceNo?: string | null
+  byd_invoiceDate?: Date | string | null
+  byd_invoiceValue?: number | null
+  byd_invoiceCurrency?: string | null
+  byd_invoiceQty?: number | null
+  byd_dealerCode?: string | null
+  byd_dealerName?: string | null
+  byd_buyerAccountId?: string | null
+  byd_model?: string | null
+  byd_machineDescription?: string | null
+  byd_reversalInvoiceDate?: Date | string | null
+  byd_reversalInvoiceId?: string | null
+  byd_reversalMsnNumber?: string | null
   plant?: string | null
-  invoiceNo?: string | null
-  invoiceDate?: Date | string | null
-  invoiceValue?: number | null
   material?: string | null
   materialDesc?: string | null
   warrantyText?: string | null
@@ -937,19 +1370,44 @@ export type MachineUpdateManyMutationInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_materialDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_productionOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_orderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_quantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plantName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceItemNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  in_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_shipTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_billTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_buyerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_machineDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalInvoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_reversalInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalMsnNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -980,19 +1438,44 @@ export type MachineUncheckedUpdateManyInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_materialDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_productionOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_orderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_quantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plantName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceItemNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  in_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_shipTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_billTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_buyerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_machineDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalInvoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_reversalInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalMsnNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1033,19 +1516,44 @@ export type MachineCountOrderByAggregateInput = {
   warrantyEnd?: Prisma.SortOrder
   masterWarranty?: Prisma.SortOrder
   serviceDealerCode?: Prisma.SortOrder
-  dealerCode?: Prisma.SortOrder
-  dealerName?: Prisma.SortOrder
-  purchaseOrderNo?: Prisma.SortOrder
-  purchaseOrderDate?: Prisma.SortOrder
-  purchaseOrderValue?: Prisma.SortOrder
-  purchaseOrderCurrency?: Prisma.SortOrder
-  purchaseOrderQty?: Prisma.SortOrder
-  goodsReceiptDate?: Prisma.SortOrder
-  goodsReceiptValue?: Prisma.SortOrder
+  gr_materialDocument?: Prisma.SortOrder
+  gr_materialDocumentYear?: Prisma.SortOrder
+  gr_materialDocumentItem?: Prisma.SortOrder
+  gr_goodsReceiptDate?: Prisma.SortOrder
+  gr_msnDescription?: Prisma.SortOrder
+  gr_productionOrderNo?: Prisma.SortOrder
+  gr_orderDate?: Prisma.SortOrder
+  gr_quantity?: Prisma.SortOrder
+  gr_uom?: Prisma.SortOrder
+  gr_goodsReceiptValue?: Prisma.SortOrder
+  gr_currency?: Prisma.SortOrder
+  gr_plant?: Prisma.SortOrder
+  gr_plantName?: Prisma.SortOrder
+  in_invoiceNo?: Prisma.SortOrder
+  in_invoiceItemNo?: Prisma.SortOrder
+  in_invoiceDate?: Prisma.SortOrder
+  in_msnDescription?: Prisma.SortOrder
+  in_invoiceQty?: Prisma.SortOrder
+  in_uom?: Prisma.SortOrder
+  in_plant?: Prisma.SortOrder
+  in_invoiceValue?: Prisma.SortOrder
+  in_invoiceCurrency?: Prisma.SortOrder
+  in_shipTo?: Prisma.SortOrder
+  in_billTo?: Prisma.SortOrder
+  byd_invoiceNo?: Prisma.SortOrder
+  byd_invoiceDate?: Prisma.SortOrder
+  byd_invoiceValue?: Prisma.SortOrder
+  byd_invoiceCurrency?: Prisma.SortOrder
+  byd_invoiceQty?: Prisma.SortOrder
+  byd_dealerCode?: Prisma.SortOrder
+  byd_dealerName?: Prisma.SortOrder
+  byd_buyerAccountId?: Prisma.SortOrder
+  byd_model?: Prisma.SortOrder
+  byd_machineDescription?: Prisma.SortOrder
+  byd_reversalInvoiceDate?: Prisma.SortOrder
+  byd_reversalInvoiceId?: Prisma.SortOrder
+  byd_reversalMsnNumber?: Prisma.SortOrder
   plant?: Prisma.SortOrder
-  invoiceNo?: Prisma.SortOrder
-  invoiceDate?: Prisma.SortOrder
-  invoiceValue?: Prisma.SortOrder
   material?: Prisma.SortOrder
   materialDesc?: Prisma.SortOrder
   warrantyText?: Prisma.SortOrder
@@ -1062,10 +1570,12 @@ export type MachineCountOrderByAggregateInput = {
 
 export type MachineAvgOrderByAggregateInput = {
   masterWarranty?: Prisma.SortOrder
-  purchaseOrderValue?: Prisma.SortOrder
-  purchaseOrderQty?: Prisma.SortOrder
-  goodsReceiptValue?: Prisma.SortOrder
-  invoiceValue?: Prisma.SortOrder
+  gr_quantity?: Prisma.SortOrder
+  gr_goodsReceiptValue?: Prisma.SortOrder
+  in_invoiceQty?: Prisma.SortOrder
+  in_invoiceValue?: Prisma.SortOrder
+  byd_invoiceValue?: Prisma.SortOrder
+  byd_invoiceQty?: Prisma.SortOrder
 }
 
 export type MachineMaxOrderByAggregateInput = {
@@ -1084,19 +1594,44 @@ export type MachineMaxOrderByAggregateInput = {
   warrantyEnd?: Prisma.SortOrder
   masterWarranty?: Prisma.SortOrder
   serviceDealerCode?: Prisma.SortOrder
-  dealerCode?: Prisma.SortOrder
-  dealerName?: Prisma.SortOrder
-  purchaseOrderNo?: Prisma.SortOrder
-  purchaseOrderDate?: Prisma.SortOrder
-  purchaseOrderValue?: Prisma.SortOrder
-  purchaseOrderCurrency?: Prisma.SortOrder
-  purchaseOrderQty?: Prisma.SortOrder
-  goodsReceiptDate?: Prisma.SortOrder
-  goodsReceiptValue?: Prisma.SortOrder
+  gr_materialDocument?: Prisma.SortOrder
+  gr_materialDocumentYear?: Prisma.SortOrder
+  gr_materialDocumentItem?: Prisma.SortOrder
+  gr_goodsReceiptDate?: Prisma.SortOrder
+  gr_msnDescription?: Prisma.SortOrder
+  gr_productionOrderNo?: Prisma.SortOrder
+  gr_orderDate?: Prisma.SortOrder
+  gr_quantity?: Prisma.SortOrder
+  gr_uom?: Prisma.SortOrder
+  gr_goodsReceiptValue?: Prisma.SortOrder
+  gr_currency?: Prisma.SortOrder
+  gr_plant?: Prisma.SortOrder
+  gr_plantName?: Prisma.SortOrder
+  in_invoiceNo?: Prisma.SortOrder
+  in_invoiceItemNo?: Prisma.SortOrder
+  in_invoiceDate?: Prisma.SortOrder
+  in_msnDescription?: Prisma.SortOrder
+  in_invoiceQty?: Prisma.SortOrder
+  in_uom?: Prisma.SortOrder
+  in_plant?: Prisma.SortOrder
+  in_invoiceValue?: Prisma.SortOrder
+  in_invoiceCurrency?: Prisma.SortOrder
+  in_shipTo?: Prisma.SortOrder
+  in_billTo?: Prisma.SortOrder
+  byd_invoiceNo?: Prisma.SortOrder
+  byd_invoiceDate?: Prisma.SortOrder
+  byd_invoiceValue?: Prisma.SortOrder
+  byd_invoiceCurrency?: Prisma.SortOrder
+  byd_invoiceQty?: Prisma.SortOrder
+  byd_dealerCode?: Prisma.SortOrder
+  byd_dealerName?: Prisma.SortOrder
+  byd_buyerAccountId?: Prisma.SortOrder
+  byd_model?: Prisma.SortOrder
+  byd_machineDescription?: Prisma.SortOrder
+  byd_reversalInvoiceDate?: Prisma.SortOrder
+  byd_reversalInvoiceId?: Prisma.SortOrder
+  byd_reversalMsnNumber?: Prisma.SortOrder
   plant?: Prisma.SortOrder
-  invoiceNo?: Prisma.SortOrder
-  invoiceDate?: Prisma.SortOrder
-  invoiceValue?: Prisma.SortOrder
   material?: Prisma.SortOrder
   materialDesc?: Prisma.SortOrder
   warrantyText?: Prisma.SortOrder
@@ -1127,19 +1662,44 @@ export type MachineMinOrderByAggregateInput = {
   warrantyEnd?: Prisma.SortOrder
   masterWarranty?: Prisma.SortOrder
   serviceDealerCode?: Prisma.SortOrder
-  dealerCode?: Prisma.SortOrder
-  dealerName?: Prisma.SortOrder
-  purchaseOrderNo?: Prisma.SortOrder
-  purchaseOrderDate?: Prisma.SortOrder
-  purchaseOrderValue?: Prisma.SortOrder
-  purchaseOrderCurrency?: Prisma.SortOrder
-  purchaseOrderQty?: Prisma.SortOrder
-  goodsReceiptDate?: Prisma.SortOrder
-  goodsReceiptValue?: Prisma.SortOrder
+  gr_materialDocument?: Prisma.SortOrder
+  gr_materialDocumentYear?: Prisma.SortOrder
+  gr_materialDocumentItem?: Prisma.SortOrder
+  gr_goodsReceiptDate?: Prisma.SortOrder
+  gr_msnDescription?: Prisma.SortOrder
+  gr_productionOrderNo?: Prisma.SortOrder
+  gr_orderDate?: Prisma.SortOrder
+  gr_quantity?: Prisma.SortOrder
+  gr_uom?: Prisma.SortOrder
+  gr_goodsReceiptValue?: Prisma.SortOrder
+  gr_currency?: Prisma.SortOrder
+  gr_plant?: Prisma.SortOrder
+  gr_plantName?: Prisma.SortOrder
+  in_invoiceNo?: Prisma.SortOrder
+  in_invoiceItemNo?: Prisma.SortOrder
+  in_invoiceDate?: Prisma.SortOrder
+  in_msnDescription?: Prisma.SortOrder
+  in_invoiceQty?: Prisma.SortOrder
+  in_uom?: Prisma.SortOrder
+  in_plant?: Prisma.SortOrder
+  in_invoiceValue?: Prisma.SortOrder
+  in_invoiceCurrency?: Prisma.SortOrder
+  in_shipTo?: Prisma.SortOrder
+  in_billTo?: Prisma.SortOrder
+  byd_invoiceNo?: Prisma.SortOrder
+  byd_invoiceDate?: Prisma.SortOrder
+  byd_invoiceValue?: Prisma.SortOrder
+  byd_invoiceCurrency?: Prisma.SortOrder
+  byd_invoiceQty?: Prisma.SortOrder
+  byd_dealerCode?: Prisma.SortOrder
+  byd_dealerName?: Prisma.SortOrder
+  byd_buyerAccountId?: Prisma.SortOrder
+  byd_model?: Prisma.SortOrder
+  byd_machineDescription?: Prisma.SortOrder
+  byd_reversalInvoiceDate?: Prisma.SortOrder
+  byd_reversalInvoiceId?: Prisma.SortOrder
+  byd_reversalMsnNumber?: Prisma.SortOrder
   plant?: Prisma.SortOrder
-  invoiceNo?: Prisma.SortOrder
-  invoiceDate?: Prisma.SortOrder
-  invoiceValue?: Prisma.SortOrder
   material?: Prisma.SortOrder
   materialDesc?: Prisma.SortOrder
   warrantyText?: Prisma.SortOrder
@@ -1156,10 +1716,12 @@ export type MachineMinOrderByAggregateInput = {
 
 export type MachineSumOrderByAggregateInput = {
   masterWarranty?: Prisma.SortOrder
-  purchaseOrderValue?: Prisma.SortOrder
-  purchaseOrderQty?: Prisma.SortOrder
-  goodsReceiptValue?: Prisma.SortOrder
-  invoiceValue?: Prisma.SortOrder
+  gr_quantity?: Prisma.SortOrder
+  gr_goodsReceiptValue?: Prisma.SortOrder
+  in_invoiceQty?: Prisma.SortOrder
+  in_invoiceValue?: Prisma.SortOrder
+  byd_invoiceValue?: Prisma.SortOrder
+  byd_invoiceQty?: Prisma.SortOrder
 }
 
 export type MachineScalarRelationFilter = {
@@ -1238,19 +1800,44 @@ export type MachineCreateWithoutModelInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
-  dealerCode?: string | null
-  dealerName?: string | null
-  purchaseOrderNo?: string | null
-  purchaseOrderDate?: Date | string | null
-  purchaseOrderValue?: number | null
-  purchaseOrderCurrency?: string | null
-  purchaseOrderQty?: number | null
-  goodsReceiptDate?: Date | string | null
-  goodsReceiptValue?: number | null
+  gr_materialDocument?: string | null
+  gr_materialDocumentYear?: string | null
+  gr_materialDocumentItem?: string | null
+  gr_goodsReceiptDate?: Date | string | null
+  gr_msnDescription?: string | null
+  gr_productionOrderNo?: string | null
+  gr_orderDate?: Date | string | null
+  gr_quantity?: number | null
+  gr_uom?: string | null
+  gr_goodsReceiptValue?: number | null
+  gr_currency?: string | null
+  gr_plant?: string | null
+  gr_plantName?: string | null
+  in_invoiceNo?: string | null
+  in_invoiceItemNo?: string | null
+  in_invoiceDate?: Date | string | null
+  in_msnDescription?: string | null
+  in_invoiceQty?: number | null
+  in_uom?: string | null
+  in_plant?: string | null
+  in_invoiceValue?: number | null
+  in_invoiceCurrency?: string | null
+  in_shipTo?: string | null
+  in_billTo?: string | null
+  byd_invoiceNo?: string | null
+  byd_invoiceDate?: Date | string | null
+  byd_invoiceValue?: number | null
+  byd_invoiceCurrency?: string | null
+  byd_invoiceQty?: number | null
+  byd_dealerCode?: string | null
+  byd_dealerName?: string | null
+  byd_buyerAccountId?: string | null
+  byd_model?: string | null
+  byd_machineDescription?: string | null
+  byd_reversalInvoiceDate?: Date | string | null
+  byd_reversalInvoiceId?: string | null
+  byd_reversalMsnNumber?: string | null
   plant?: string | null
-  invoiceNo?: string | null
-  invoiceDate?: Date | string | null
-  invoiceValue?: number | null
   material?: string | null
   materialDesc?: string | null
   warrantyText?: string | null
@@ -1281,19 +1868,44 @@ export type MachineUncheckedCreateWithoutModelInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
-  dealerCode?: string | null
-  dealerName?: string | null
-  purchaseOrderNo?: string | null
-  purchaseOrderDate?: Date | string | null
-  purchaseOrderValue?: number | null
-  purchaseOrderCurrency?: string | null
-  purchaseOrderQty?: number | null
-  goodsReceiptDate?: Date | string | null
-  goodsReceiptValue?: number | null
+  gr_materialDocument?: string | null
+  gr_materialDocumentYear?: string | null
+  gr_materialDocumentItem?: string | null
+  gr_goodsReceiptDate?: Date | string | null
+  gr_msnDescription?: string | null
+  gr_productionOrderNo?: string | null
+  gr_orderDate?: Date | string | null
+  gr_quantity?: number | null
+  gr_uom?: string | null
+  gr_goodsReceiptValue?: number | null
+  gr_currency?: string | null
+  gr_plant?: string | null
+  gr_plantName?: string | null
+  in_invoiceNo?: string | null
+  in_invoiceItemNo?: string | null
+  in_invoiceDate?: Date | string | null
+  in_msnDescription?: string | null
+  in_invoiceQty?: number | null
+  in_uom?: string | null
+  in_plant?: string | null
+  in_invoiceValue?: number | null
+  in_invoiceCurrency?: string | null
+  in_shipTo?: string | null
+  in_billTo?: string | null
+  byd_invoiceNo?: string | null
+  byd_invoiceDate?: Date | string | null
+  byd_invoiceValue?: number | null
+  byd_invoiceCurrency?: string | null
+  byd_invoiceQty?: number | null
+  byd_dealerCode?: string | null
+  byd_dealerName?: string | null
+  byd_buyerAccountId?: string | null
+  byd_model?: string | null
+  byd_machineDescription?: string | null
+  byd_reversalInvoiceDate?: Date | string | null
+  byd_reversalInvoiceId?: string | null
+  byd_reversalMsnNumber?: string | null
   plant?: string | null
-  invoiceNo?: string | null
-  invoiceDate?: Date | string | null
-  invoiceValue?: number | null
   material?: string | null
   materialDesc?: string | null
   warrantyText?: string | null
@@ -1354,19 +1966,44 @@ export type MachineScalarWhereInput = {
   warrantyEnd?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
   masterWarranty?: Prisma.IntNullableFilter<"Machine"> | number | null
   serviceDealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
-  dealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
-  dealerName?: Prisma.StringNullableFilter<"Machine"> | string | null
-  purchaseOrderNo?: Prisma.StringNullableFilter<"Machine"> | string | null
-  purchaseOrderDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
-  purchaseOrderValue?: Prisma.IntNullableFilter<"Machine"> | number | null
-  purchaseOrderCurrency?: Prisma.StringNullableFilter<"Machine"> | string | null
-  purchaseOrderQty?: Prisma.IntNullableFilter<"Machine"> | number | null
-  goodsReceiptDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
-  goodsReceiptValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  gr_materialDocument?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_materialDocumentYear?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_materialDocumentItem?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_goodsReceiptDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  gr_msnDescription?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_productionOrderNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_orderDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  gr_quantity?: Prisma.IntNullableFilter<"Machine"> | number | null
+  gr_uom?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_goodsReceiptValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  gr_currency?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_plant?: Prisma.StringNullableFilter<"Machine"> | string | null
+  gr_plantName?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceItemNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  in_msnDescription?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceQty?: Prisma.IntNullableFilter<"Machine"> | number | null
+  in_uom?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_plant?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  in_invoiceCurrency?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_shipTo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  in_billTo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_invoiceNo?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_invoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  byd_invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
+  byd_invoiceCurrency?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_invoiceQty?: Prisma.IntNullableFilter<"Machine"> | number | null
+  byd_dealerCode?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_dealerName?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_buyerAccountId?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_model?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_machineDescription?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_reversalInvoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
+  byd_reversalInvoiceId?: Prisma.StringNullableFilter<"Machine"> | string | null
+  byd_reversalMsnNumber?: Prisma.StringNullableFilter<"Machine"> | string | null
   plant?: Prisma.StringNullableFilter<"Machine"> | string | null
-  invoiceNo?: Prisma.StringNullableFilter<"Machine"> | string | null
-  invoiceDate?: Prisma.DateTimeNullableFilter<"Machine"> | Date | string | null
-  invoiceValue?: Prisma.IntNullableFilter<"Machine"> | number | null
   material?: Prisma.StringNullableFilter<"Machine"> | string | null
   materialDesc?: Prisma.StringNullableFilter<"Machine"> | string | null
   warrantyText?: Prisma.StringNullableFilter<"Machine"> | string | null
@@ -1396,19 +2033,44 @@ export type MachineCreateWithoutTelemetryInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
-  dealerCode?: string | null
-  dealerName?: string | null
-  purchaseOrderNo?: string | null
-  purchaseOrderDate?: Date | string | null
-  purchaseOrderValue?: number | null
-  purchaseOrderCurrency?: string | null
-  purchaseOrderQty?: number | null
-  goodsReceiptDate?: Date | string | null
-  goodsReceiptValue?: number | null
+  gr_materialDocument?: string | null
+  gr_materialDocumentYear?: string | null
+  gr_materialDocumentItem?: string | null
+  gr_goodsReceiptDate?: Date | string | null
+  gr_msnDescription?: string | null
+  gr_productionOrderNo?: string | null
+  gr_orderDate?: Date | string | null
+  gr_quantity?: number | null
+  gr_uom?: string | null
+  gr_goodsReceiptValue?: number | null
+  gr_currency?: string | null
+  gr_plant?: string | null
+  gr_plantName?: string | null
+  in_invoiceNo?: string | null
+  in_invoiceItemNo?: string | null
+  in_invoiceDate?: Date | string | null
+  in_msnDescription?: string | null
+  in_invoiceQty?: number | null
+  in_uom?: string | null
+  in_plant?: string | null
+  in_invoiceValue?: number | null
+  in_invoiceCurrency?: string | null
+  in_shipTo?: string | null
+  in_billTo?: string | null
+  byd_invoiceNo?: string | null
+  byd_invoiceDate?: Date | string | null
+  byd_invoiceValue?: number | null
+  byd_invoiceCurrency?: string | null
+  byd_invoiceQty?: number | null
+  byd_dealerCode?: string | null
+  byd_dealerName?: string | null
+  byd_buyerAccountId?: string | null
+  byd_model?: string | null
+  byd_machineDescription?: string | null
+  byd_reversalInvoiceDate?: Date | string | null
+  byd_reversalInvoiceId?: string | null
+  byd_reversalMsnNumber?: string | null
   plant?: string | null
-  invoiceNo?: string | null
-  invoiceDate?: Date | string | null
-  invoiceValue?: number | null
   material?: string | null
   materialDesc?: string | null
   warrantyText?: string | null
@@ -1440,19 +2102,44 @@ export type MachineUncheckedCreateWithoutTelemetryInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
-  dealerCode?: string | null
-  dealerName?: string | null
-  purchaseOrderNo?: string | null
-  purchaseOrderDate?: Date | string | null
-  purchaseOrderValue?: number | null
-  purchaseOrderCurrency?: string | null
-  purchaseOrderQty?: number | null
-  goodsReceiptDate?: Date | string | null
-  goodsReceiptValue?: number | null
+  gr_materialDocument?: string | null
+  gr_materialDocumentYear?: string | null
+  gr_materialDocumentItem?: string | null
+  gr_goodsReceiptDate?: Date | string | null
+  gr_msnDescription?: string | null
+  gr_productionOrderNo?: string | null
+  gr_orderDate?: Date | string | null
+  gr_quantity?: number | null
+  gr_uom?: string | null
+  gr_goodsReceiptValue?: number | null
+  gr_currency?: string | null
+  gr_plant?: string | null
+  gr_plantName?: string | null
+  in_invoiceNo?: string | null
+  in_invoiceItemNo?: string | null
+  in_invoiceDate?: Date | string | null
+  in_msnDescription?: string | null
+  in_invoiceQty?: number | null
+  in_uom?: string | null
+  in_plant?: string | null
+  in_invoiceValue?: number | null
+  in_invoiceCurrency?: string | null
+  in_shipTo?: string | null
+  in_billTo?: string | null
+  byd_invoiceNo?: string | null
+  byd_invoiceDate?: Date | string | null
+  byd_invoiceValue?: number | null
+  byd_invoiceCurrency?: string | null
+  byd_invoiceQty?: number | null
+  byd_dealerCode?: string | null
+  byd_dealerName?: string | null
+  byd_buyerAccountId?: string | null
+  byd_model?: string | null
+  byd_machineDescription?: string | null
+  byd_reversalInvoiceDate?: Date | string | null
+  byd_reversalInvoiceId?: string | null
+  byd_reversalMsnNumber?: string | null
   plant?: string | null
-  invoiceNo?: string | null
-  invoiceDate?: Date | string | null
-  invoiceValue?: number | null
   material?: string | null
   materialDesc?: string | null
   warrantyText?: string | null
@@ -1498,19 +2185,44 @@ export type MachineUpdateWithoutTelemetryInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_materialDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_productionOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_orderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_quantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plantName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceItemNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  in_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_shipTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_billTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_buyerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_machineDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalInvoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_reversalInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalMsnNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1542,19 +2254,44 @@ export type MachineUncheckedUpdateWithoutTelemetryInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_materialDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_productionOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_orderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_quantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plantName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceItemNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  in_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_shipTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_billTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_buyerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_machineDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalInvoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_reversalInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalMsnNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1584,19 +2321,44 @@ export type MachineCreateManyModelInput = {
   warrantyEnd?: Date | string | null
   masterWarranty?: number | null
   serviceDealerCode?: string | null
-  dealerCode?: string | null
-  dealerName?: string | null
-  purchaseOrderNo?: string | null
-  purchaseOrderDate?: Date | string | null
-  purchaseOrderValue?: number | null
-  purchaseOrderCurrency?: string | null
-  purchaseOrderQty?: number | null
-  goodsReceiptDate?: Date | string | null
-  goodsReceiptValue?: number | null
+  gr_materialDocument?: string | null
+  gr_materialDocumentYear?: string | null
+  gr_materialDocumentItem?: string | null
+  gr_goodsReceiptDate?: Date | string | null
+  gr_msnDescription?: string | null
+  gr_productionOrderNo?: string | null
+  gr_orderDate?: Date | string | null
+  gr_quantity?: number | null
+  gr_uom?: string | null
+  gr_goodsReceiptValue?: number | null
+  gr_currency?: string | null
+  gr_plant?: string | null
+  gr_plantName?: string | null
+  in_invoiceNo?: string | null
+  in_invoiceItemNo?: string | null
+  in_invoiceDate?: Date | string | null
+  in_msnDescription?: string | null
+  in_invoiceQty?: number | null
+  in_uom?: string | null
+  in_plant?: string | null
+  in_invoiceValue?: number | null
+  in_invoiceCurrency?: string | null
+  in_shipTo?: string | null
+  in_billTo?: string | null
+  byd_invoiceNo?: string | null
+  byd_invoiceDate?: Date | string | null
+  byd_invoiceValue?: number | null
+  byd_invoiceCurrency?: string | null
+  byd_invoiceQty?: number | null
+  byd_dealerCode?: string | null
+  byd_dealerName?: string | null
+  byd_buyerAccountId?: string | null
+  byd_model?: string | null
+  byd_machineDescription?: string | null
+  byd_reversalInvoiceDate?: Date | string | null
+  byd_reversalInvoiceId?: string | null
+  byd_reversalMsnNumber?: string | null
   plant?: string | null
-  invoiceNo?: string | null
-  invoiceDate?: Date | string | null
-  invoiceValue?: number | null
   material?: string | null
   materialDesc?: string | null
   warrantyText?: string | null
@@ -1626,19 +2388,44 @@ export type MachineUpdateWithoutModelInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_materialDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_productionOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_orderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_quantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plantName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceItemNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  in_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_shipTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_billTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_buyerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_machineDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalInvoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_reversalInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalMsnNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1669,19 +2456,44 @@ export type MachineUncheckedUpdateWithoutModelInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_materialDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_productionOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_orderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_quantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plantName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceItemNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  in_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_shipTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_billTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_buyerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_machineDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalInvoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_reversalInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalMsnNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1712,19 +2524,44 @@ export type MachineUncheckedUpdateManyWithoutModelInput = {
   warrantyEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   masterWarranty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serviceDealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  purchaseOrderValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  purchaseOrderCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  purchaseOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_materialDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_materialDocumentItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_productionOrderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_orderDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gr_quantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_goodsReceiptValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gr_currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gr_plantName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceItemNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  in_msnDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_uom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  in_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_shipTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  in_billTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_invoiceCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_invoiceQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  byd_dealerCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_dealerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_buyerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_machineDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalInvoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  byd_reversalInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  byd_reversalMsnNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  invoiceDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  invoiceValue?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   material?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   materialDesc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warrantyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1786,19 +2623,44 @@ export type MachineSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   warrantyEnd?: boolean
   masterWarranty?: boolean
   serviceDealerCode?: boolean
-  dealerCode?: boolean
-  dealerName?: boolean
-  purchaseOrderNo?: boolean
-  purchaseOrderDate?: boolean
-  purchaseOrderValue?: boolean
-  purchaseOrderCurrency?: boolean
-  purchaseOrderQty?: boolean
-  goodsReceiptDate?: boolean
-  goodsReceiptValue?: boolean
+  gr_materialDocument?: boolean
+  gr_materialDocumentYear?: boolean
+  gr_materialDocumentItem?: boolean
+  gr_goodsReceiptDate?: boolean
+  gr_msnDescription?: boolean
+  gr_productionOrderNo?: boolean
+  gr_orderDate?: boolean
+  gr_quantity?: boolean
+  gr_uom?: boolean
+  gr_goodsReceiptValue?: boolean
+  gr_currency?: boolean
+  gr_plant?: boolean
+  gr_plantName?: boolean
+  in_invoiceNo?: boolean
+  in_invoiceItemNo?: boolean
+  in_invoiceDate?: boolean
+  in_msnDescription?: boolean
+  in_invoiceQty?: boolean
+  in_uom?: boolean
+  in_plant?: boolean
+  in_invoiceValue?: boolean
+  in_invoiceCurrency?: boolean
+  in_shipTo?: boolean
+  in_billTo?: boolean
+  byd_invoiceNo?: boolean
+  byd_invoiceDate?: boolean
+  byd_invoiceValue?: boolean
+  byd_invoiceCurrency?: boolean
+  byd_invoiceQty?: boolean
+  byd_dealerCode?: boolean
+  byd_dealerName?: boolean
+  byd_buyerAccountId?: boolean
+  byd_model?: boolean
+  byd_machineDescription?: boolean
+  byd_reversalInvoiceDate?: boolean
+  byd_reversalInvoiceId?: boolean
+  byd_reversalMsnNumber?: boolean
   plant?: boolean
-  invoiceNo?: boolean
-  invoiceDate?: boolean
-  invoiceValue?: boolean
   material?: boolean
   materialDesc?: boolean
   warrantyText?: boolean
@@ -1832,19 +2694,44 @@ export type MachineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   warrantyEnd?: boolean
   masterWarranty?: boolean
   serviceDealerCode?: boolean
-  dealerCode?: boolean
-  dealerName?: boolean
-  purchaseOrderNo?: boolean
-  purchaseOrderDate?: boolean
-  purchaseOrderValue?: boolean
-  purchaseOrderCurrency?: boolean
-  purchaseOrderQty?: boolean
-  goodsReceiptDate?: boolean
-  goodsReceiptValue?: boolean
+  gr_materialDocument?: boolean
+  gr_materialDocumentYear?: boolean
+  gr_materialDocumentItem?: boolean
+  gr_goodsReceiptDate?: boolean
+  gr_msnDescription?: boolean
+  gr_productionOrderNo?: boolean
+  gr_orderDate?: boolean
+  gr_quantity?: boolean
+  gr_uom?: boolean
+  gr_goodsReceiptValue?: boolean
+  gr_currency?: boolean
+  gr_plant?: boolean
+  gr_plantName?: boolean
+  in_invoiceNo?: boolean
+  in_invoiceItemNo?: boolean
+  in_invoiceDate?: boolean
+  in_msnDescription?: boolean
+  in_invoiceQty?: boolean
+  in_uom?: boolean
+  in_plant?: boolean
+  in_invoiceValue?: boolean
+  in_invoiceCurrency?: boolean
+  in_shipTo?: boolean
+  in_billTo?: boolean
+  byd_invoiceNo?: boolean
+  byd_invoiceDate?: boolean
+  byd_invoiceValue?: boolean
+  byd_invoiceCurrency?: boolean
+  byd_invoiceQty?: boolean
+  byd_dealerCode?: boolean
+  byd_dealerName?: boolean
+  byd_buyerAccountId?: boolean
+  byd_model?: boolean
+  byd_machineDescription?: boolean
+  byd_reversalInvoiceDate?: boolean
+  byd_reversalInvoiceId?: boolean
+  byd_reversalMsnNumber?: boolean
   plant?: boolean
-  invoiceNo?: boolean
-  invoiceDate?: boolean
-  invoiceValue?: boolean
   material?: boolean
   materialDesc?: boolean
   warrantyText?: boolean
@@ -1876,19 +2763,44 @@ export type MachineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   warrantyEnd?: boolean
   masterWarranty?: boolean
   serviceDealerCode?: boolean
-  dealerCode?: boolean
-  dealerName?: boolean
-  purchaseOrderNo?: boolean
-  purchaseOrderDate?: boolean
-  purchaseOrderValue?: boolean
-  purchaseOrderCurrency?: boolean
-  purchaseOrderQty?: boolean
-  goodsReceiptDate?: boolean
-  goodsReceiptValue?: boolean
+  gr_materialDocument?: boolean
+  gr_materialDocumentYear?: boolean
+  gr_materialDocumentItem?: boolean
+  gr_goodsReceiptDate?: boolean
+  gr_msnDescription?: boolean
+  gr_productionOrderNo?: boolean
+  gr_orderDate?: boolean
+  gr_quantity?: boolean
+  gr_uom?: boolean
+  gr_goodsReceiptValue?: boolean
+  gr_currency?: boolean
+  gr_plant?: boolean
+  gr_plantName?: boolean
+  in_invoiceNo?: boolean
+  in_invoiceItemNo?: boolean
+  in_invoiceDate?: boolean
+  in_msnDescription?: boolean
+  in_invoiceQty?: boolean
+  in_uom?: boolean
+  in_plant?: boolean
+  in_invoiceValue?: boolean
+  in_invoiceCurrency?: boolean
+  in_shipTo?: boolean
+  in_billTo?: boolean
+  byd_invoiceNo?: boolean
+  byd_invoiceDate?: boolean
+  byd_invoiceValue?: boolean
+  byd_invoiceCurrency?: boolean
+  byd_invoiceQty?: boolean
+  byd_dealerCode?: boolean
+  byd_dealerName?: boolean
+  byd_buyerAccountId?: boolean
+  byd_model?: boolean
+  byd_machineDescription?: boolean
+  byd_reversalInvoiceDate?: boolean
+  byd_reversalInvoiceId?: boolean
+  byd_reversalMsnNumber?: boolean
   plant?: boolean
-  invoiceNo?: boolean
-  invoiceDate?: boolean
-  invoiceValue?: boolean
   material?: boolean
   materialDesc?: boolean
   warrantyText?: boolean
@@ -1920,19 +2832,44 @@ export type MachineSelectScalar = {
   warrantyEnd?: boolean
   masterWarranty?: boolean
   serviceDealerCode?: boolean
-  dealerCode?: boolean
-  dealerName?: boolean
-  purchaseOrderNo?: boolean
-  purchaseOrderDate?: boolean
-  purchaseOrderValue?: boolean
-  purchaseOrderCurrency?: boolean
-  purchaseOrderQty?: boolean
-  goodsReceiptDate?: boolean
-  goodsReceiptValue?: boolean
+  gr_materialDocument?: boolean
+  gr_materialDocumentYear?: boolean
+  gr_materialDocumentItem?: boolean
+  gr_goodsReceiptDate?: boolean
+  gr_msnDescription?: boolean
+  gr_productionOrderNo?: boolean
+  gr_orderDate?: boolean
+  gr_quantity?: boolean
+  gr_uom?: boolean
+  gr_goodsReceiptValue?: boolean
+  gr_currency?: boolean
+  gr_plant?: boolean
+  gr_plantName?: boolean
+  in_invoiceNo?: boolean
+  in_invoiceItemNo?: boolean
+  in_invoiceDate?: boolean
+  in_msnDescription?: boolean
+  in_invoiceQty?: boolean
+  in_uom?: boolean
+  in_plant?: boolean
+  in_invoiceValue?: boolean
+  in_invoiceCurrency?: boolean
+  in_shipTo?: boolean
+  in_billTo?: boolean
+  byd_invoiceNo?: boolean
+  byd_invoiceDate?: boolean
+  byd_invoiceValue?: boolean
+  byd_invoiceCurrency?: boolean
+  byd_invoiceQty?: boolean
+  byd_dealerCode?: boolean
+  byd_dealerName?: boolean
+  byd_buyerAccountId?: boolean
+  byd_model?: boolean
+  byd_machineDescription?: boolean
+  byd_reversalInvoiceDate?: boolean
+  byd_reversalInvoiceId?: boolean
+  byd_reversalMsnNumber?: boolean
   plant?: boolean
-  invoiceNo?: boolean
-  invoiceDate?: boolean
-  invoiceValue?: boolean
   material?: boolean
   materialDesc?: boolean
   warrantyText?: boolean
@@ -1947,7 +2884,7 @@ export type MachineSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MachineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "machineSerialNumber" | "customerId" | "custCode" | "modelName" | "siteLocation" | "modelId" | "isConsiteMachine" | "isKeyAccount" | "mcDescription" | "mcStatus" | "warrantyStart" | "warrantyEnd" | "masterWarranty" | "serviceDealerCode" | "dealerCode" | "dealerName" | "purchaseOrderNo" | "purchaseOrderDate" | "purchaseOrderValue" | "purchaseOrderCurrency" | "purchaseOrderQty" | "goodsReceiptDate" | "goodsReceiptValue" | "plant" | "invoiceNo" | "invoiceDate" | "invoiceValue" | "material" | "materialDesc" | "warrantyText" | "serviceDealerDesc" | "costCenter" | "costCenterDesc" | "mainWorkCenter" | "responsiblePlantDesc" | "endCustomer" | "engineSerialNo" | "createdAt" | "updatedAt", ExtArgs["result"]["machine"]>
+export type MachineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "machineSerialNumber" | "customerId" | "custCode" | "modelName" | "siteLocation" | "modelId" | "isConsiteMachine" | "isKeyAccount" | "mcDescription" | "mcStatus" | "warrantyStart" | "warrantyEnd" | "masterWarranty" | "serviceDealerCode" | "gr_materialDocument" | "gr_materialDocumentYear" | "gr_materialDocumentItem" | "gr_goodsReceiptDate" | "gr_msnDescription" | "gr_productionOrderNo" | "gr_orderDate" | "gr_quantity" | "gr_uom" | "gr_goodsReceiptValue" | "gr_currency" | "gr_plant" | "gr_plantName" | "in_invoiceNo" | "in_invoiceItemNo" | "in_invoiceDate" | "in_msnDescription" | "in_invoiceQty" | "in_uom" | "in_plant" | "in_invoiceValue" | "in_invoiceCurrency" | "in_shipTo" | "in_billTo" | "byd_invoiceNo" | "byd_invoiceDate" | "byd_invoiceValue" | "byd_invoiceCurrency" | "byd_invoiceQty" | "byd_dealerCode" | "byd_dealerName" | "byd_buyerAccountId" | "byd_model" | "byd_machineDescription" | "byd_reversalInvoiceDate" | "byd_reversalInvoiceId" | "byd_reversalMsnNumber" | "plant" | "material" | "materialDesc" | "warrantyText" | "serviceDealerDesc" | "costCenter" | "costCenterDesc" | "mainWorkCenter" | "responsiblePlantDesc" | "endCustomer" | "engineSerialNo" | "createdAt" | "updatedAt", ExtArgs["result"]["machine"]>
 export type MachineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   model?: boolean | Prisma.Machine$modelArgs<ExtArgs>
   telemetry?: boolean | Prisma.Machine$telemetryArgs<ExtArgs>
@@ -1982,19 +2919,44 @@ export type $MachinePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     warrantyEnd: Date | null
     masterWarranty: number | null
     serviceDealerCode: string | null
-    dealerCode: string | null
-    dealerName: string | null
-    purchaseOrderNo: string | null
-    purchaseOrderDate: Date | null
-    purchaseOrderValue: number | null
-    purchaseOrderCurrency: string | null
-    purchaseOrderQty: number | null
-    goodsReceiptDate: Date | null
-    goodsReceiptValue: number | null
+    gr_materialDocument: string | null
+    gr_materialDocumentYear: string | null
+    gr_materialDocumentItem: string | null
+    gr_goodsReceiptDate: Date | null
+    gr_msnDescription: string | null
+    gr_productionOrderNo: string | null
+    gr_orderDate: Date | null
+    gr_quantity: number | null
+    gr_uom: string | null
+    gr_goodsReceiptValue: number | null
+    gr_currency: string | null
+    gr_plant: string | null
+    gr_plantName: string | null
+    in_invoiceNo: string | null
+    in_invoiceItemNo: string | null
+    in_invoiceDate: Date | null
+    in_msnDescription: string | null
+    in_invoiceQty: number | null
+    in_uom: string | null
+    in_plant: string | null
+    in_invoiceValue: number | null
+    in_invoiceCurrency: string | null
+    in_shipTo: string | null
+    in_billTo: string | null
+    byd_invoiceNo: string | null
+    byd_invoiceDate: Date | null
+    byd_invoiceValue: number | null
+    byd_invoiceCurrency: string | null
+    byd_invoiceQty: number | null
+    byd_dealerCode: string | null
+    byd_dealerName: string | null
+    byd_buyerAccountId: string | null
+    byd_model: string | null
+    byd_machineDescription: string | null
+    byd_reversalInvoiceDate: Date | null
+    byd_reversalInvoiceId: string | null
+    byd_reversalMsnNumber: string | null
     plant: string | null
-    invoiceNo: string | null
-    invoiceDate: Date | null
-    invoiceValue: number | null
     material: string | null
     materialDesc: string | null
     warrantyText: string | null
@@ -2447,19 +3409,44 @@ export interface MachineFieldRefs {
   readonly warrantyEnd: Prisma.FieldRef<"Machine", 'DateTime'>
   readonly masterWarranty: Prisma.FieldRef<"Machine", 'Int'>
   readonly serviceDealerCode: Prisma.FieldRef<"Machine", 'String'>
-  readonly dealerCode: Prisma.FieldRef<"Machine", 'String'>
-  readonly dealerName: Prisma.FieldRef<"Machine", 'String'>
-  readonly purchaseOrderNo: Prisma.FieldRef<"Machine", 'String'>
-  readonly purchaseOrderDate: Prisma.FieldRef<"Machine", 'DateTime'>
-  readonly purchaseOrderValue: Prisma.FieldRef<"Machine", 'Int'>
-  readonly purchaseOrderCurrency: Prisma.FieldRef<"Machine", 'String'>
-  readonly purchaseOrderQty: Prisma.FieldRef<"Machine", 'Int'>
-  readonly goodsReceiptDate: Prisma.FieldRef<"Machine", 'DateTime'>
-  readonly goodsReceiptValue: Prisma.FieldRef<"Machine", 'Int'>
+  readonly gr_materialDocument: Prisma.FieldRef<"Machine", 'String'>
+  readonly gr_materialDocumentYear: Prisma.FieldRef<"Machine", 'String'>
+  readonly gr_materialDocumentItem: Prisma.FieldRef<"Machine", 'String'>
+  readonly gr_goodsReceiptDate: Prisma.FieldRef<"Machine", 'DateTime'>
+  readonly gr_msnDescription: Prisma.FieldRef<"Machine", 'String'>
+  readonly gr_productionOrderNo: Prisma.FieldRef<"Machine", 'String'>
+  readonly gr_orderDate: Prisma.FieldRef<"Machine", 'DateTime'>
+  readonly gr_quantity: Prisma.FieldRef<"Machine", 'Int'>
+  readonly gr_uom: Prisma.FieldRef<"Machine", 'String'>
+  readonly gr_goodsReceiptValue: Prisma.FieldRef<"Machine", 'Int'>
+  readonly gr_currency: Prisma.FieldRef<"Machine", 'String'>
+  readonly gr_plant: Prisma.FieldRef<"Machine", 'String'>
+  readonly gr_plantName: Prisma.FieldRef<"Machine", 'String'>
+  readonly in_invoiceNo: Prisma.FieldRef<"Machine", 'String'>
+  readonly in_invoiceItemNo: Prisma.FieldRef<"Machine", 'String'>
+  readonly in_invoiceDate: Prisma.FieldRef<"Machine", 'DateTime'>
+  readonly in_msnDescription: Prisma.FieldRef<"Machine", 'String'>
+  readonly in_invoiceQty: Prisma.FieldRef<"Machine", 'Int'>
+  readonly in_uom: Prisma.FieldRef<"Machine", 'String'>
+  readonly in_plant: Prisma.FieldRef<"Machine", 'String'>
+  readonly in_invoiceValue: Prisma.FieldRef<"Machine", 'Int'>
+  readonly in_invoiceCurrency: Prisma.FieldRef<"Machine", 'String'>
+  readonly in_shipTo: Prisma.FieldRef<"Machine", 'String'>
+  readonly in_billTo: Prisma.FieldRef<"Machine", 'String'>
+  readonly byd_invoiceNo: Prisma.FieldRef<"Machine", 'String'>
+  readonly byd_invoiceDate: Prisma.FieldRef<"Machine", 'DateTime'>
+  readonly byd_invoiceValue: Prisma.FieldRef<"Machine", 'Int'>
+  readonly byd_invoiceCurrency: Prisma.FieldRef<"Machine", 'String'>
+  readonly byd_invoiceQty: Prisma.FieldRef<"Machine", 'Int'>
+  readonly byd_dealerCode: Prisma.FieldRef<"Machine", 'String'>
+  readonly byd_dealerName: Prisma.FieldRef<"Machine", 'String'>
+  readonly byd_buyerAccountId: Prisma.FieldRef<"Machine", 'String'>
+  readonly byd_model: Prisma.FieldRef<"Machine", 'String'>
+  readonly byd_machineDescription: Prisma.FieldRef<"Machine", 'String'>
+  readonly byd_reversalInvoiceDate: Prisma.FieldRef<"Machine", 'DateTime'>
+  readonly byd_reversalInvoiceId: Prisma.FieldRef<"Machine", 'String'>
+  readonly byd_reversalMsnNumber: Prisma.FieldRef<"Machine", 'String'>
   readonly plant: Prisma.FieldRef<"Machine", 'String'>
-  readonly invoiceNo: Prisma.FieldRef<"Machine", 'String'>
-  readonly invoiceDate: Prisma.FieldRef<"Machine", 'DateTime'>
-  readonly invoiceValue: Prisma.FieldRef<"Machine", 'Int'>
   readonly material: Prisma.FieldRef<"Machine", 'String'>
   readonly materialDesc: Prisma.FieldRef<"Machine", 'String'>
   readonly warrantyText: Prisma.FieldRef<"Machine", 'String'>

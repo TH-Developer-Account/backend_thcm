@@ -2665,6 +2665,21 @@ model MachineModel {
 // ─────────────────────────────────────────────────────────────────────────────
 // Machine — master record for one physical machine. serialNumber is both
 // the business key and the primary key — no separate surrogate id.
+//
+// Billing fields below are strictly source-prefixed: gr_* (GR OData,
+// ZGR_ODATA_SRV/GRItemSet), in_* (Invoice OData, ZINV_ODATA_SRV/
+// InvoiceItemSet), byd_* (ByD billing analytics feed). Each source writes
+// only its own prefixed columns -- there is no merging/"newer wins"
+// between sources any more (that used to happen between GR's
+// ProductionOrderNo/OrderDate and ByD's CDOC_UUID/CDOC_INV_DATE under the
+// old shared purchaseOrderNo/purchaseOrderDate columns; those are now
+// gr_productionOrderNo/gr_orderDate and byd_invoiceNo/byd_invoiceDate,
+// written independently). ModelNo/ModelNoText (GR) and CIPR_PROD_UUID/
+// TIPR_PROD_UUID (ByD) are the one exception to "every field gets a raw
+// column": GR's pair still resolves to modelId/MachineModel above instead
+// of a raw passthrough, same as before; ByD's pair is new and has no such
+// master-table concept yet, so byd_model/byd_machineDescription are kept
+// as plain raw columns.
 // ─────────────────────────────────────────────────────────────────────────────
 model Machine {
   id                  String  @default(uuid())
@@ -2702,38 +2717,75 @@ model Machine {
   masterWarranty    Int? // assumed: years
   serviceDealerCode String? // assumed name for the truncated "Service_Dealer_"
 
-  // Dealer named on the ByD billing document (new) -- distinct from
-  // serviceDealerCode above, which is a different concept (the servicing
-  // dealer, not necessarily who's invoiced on this purchase).
-  dealerCode String?
-  dealerName String?
+  // ── GR (ZGR_ODATA_SRV / GRItemSet) -- one column per OData field, all
+  // prefixed gr_. ModelNo/ModelNoText are the exception: they resolve to
+  // modelId/MachineModel above, so there's no gr_modelNo/gr_modelNoText.
+  gr_materialDocument     String?
+  gr_materialDocumentYear String?
+  gr_materialDocumentItem String?
+  gr_goodsReceiptDate     DateTime?
+  gr_msnDescription       String?
+  gr_productionOrderNo    String?
+  gr_orderDate            DateTime?
+  gr_quantity             Int?
+  gr_uom                  String?
+  gr_goodsReceiptValue    Int?
+  gr_currency             String?
+  gr_plant                String?
+  gr_plantName            String?
 
-  purchaseOrderNo   String?
-  purchaseOrderDate DateTime?
-  // ByD-only -- all three describe the same ByD document as
-  // purchaseOrderNo/purchaseOrderDate (CDOC_UUID/CDOC_INV_DATE).
-  // Deliberately separate from invoiceValue below, which is owned by the
-  // Z-service Invoice feed and describes a different document.
-  purchaseOrderValue    Int?
-  purchaseOrderCurrency String?
-  purchaseOrderQty      Int?
-  goodsReceiptDate  DateTime?
-  goodsReceiptValue Int?
-  plant             String?
+  // ── Invoice (ZINV_ODATA_SRV / InvoiceItemSet) -- one column per OData
+  // field, all prefixed in_.
+  in_invoiceNo       String?
+  in_invoiceItemNo   String?
+  in_invoiceDate     DateTime?
+  in_msnDescription  String?
+  in_invoiceQty      Int?
+  in_uom             String?
+  in_plant           String?
+  in_invoiceValue    Int?
+  in_invoiceCurrency String?
+  in_shipTo          String?
+  in_billTo          String?
 
-  invoiceNo    String?
-  invoiceDate  DateTime?
-  invoiceValue Int?
+  // ── ByD billing analytics feed -- one column per OData field, all
+  // prefixed byd_. CDOC_UUID/CDOC_INV_DATE are labeled "Invoice No"/
+  // "Invoice Date" in ByD's own API doc -- a document distinct from
+  // in_invoiceNo/in_invoiceDate above (different source, different
+  // document), not the same one restated.
+  byd_invoiceNo           String?
+  byd_invoiceDate         DateTime?
+  byd_invoiceValue        Int?
+  byd_invoiceCurrency     String?
+  byd_invoiceQty          Int?
+  byd_dealerCode          String?
+  byd_dealerName          String?
+  // Raw buyer Account ID -- kept as a real column (not just a resolution
+  // carrier) so an unmatched BusinessPartner is still visible here rather
+  // than silently dropped. Also used by the writer to resolve customerId
+  // above via BusinessPartner.bydId.
+  byd_buyerAccountId      String?
+  byd_model               String?
+  byd_machineDescription  String?
+  byd_reversalInvoiceDate DateTime?
+  byd_reversalInvoiceId   String?
+  // Not FK'd to another Machine row -- just the raw value ByD reports; a
+  // reversal's MSN may not be this row's own serial number.
+  byd_reversalMsnNumber   String?
 
-    // ── Equipment OData (ZEQUIPMENT_ODATA_SRV, EquipmentSet) — new fields with
+  // ── Equipment OData (ZEQUIPMENT_ODATA_SRV, EquipmentSet) — new fields with
   // no pre-existing column. Fields that already had one (ResponsiblePlant →
   // plant, ServiceDealer → serviceDealerCode, MasterWarranty/WarrantyStart/
   // EndDate → the warranty fields above, Status → mcStatus, MSNDesc →
-  // mcDescription) reuse those instead of duplicating them here — see
+  // mcDescription) reuse those instead of duplicating them here -- see
   // modules/machine-equipment/machineEquipmentMapper.ts for the full
   // field-by-field mapping. See
   // modules/machine-equipment/machineEquipmentSync.service.ts and
   // scripts/backfillMachineEquipmentDetails.ts for how these get populated.
+  // `plant` below is this sync's own column (ResponsiblePlant) only -- GR's
+  // own Plant field now goes to gr_plant above instead of sharing this one,
+  // so the two syncs no longer race to overwrite a single shared column.
+  plant                String?
   material             String?
   materialDesc         String?
   warrantyText         String?

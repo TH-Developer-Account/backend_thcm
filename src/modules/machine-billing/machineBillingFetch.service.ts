@@ -87,7 +87,7 @@ export function fetchGRItems(
   return fetchODataDateRange<GRItemRaw>(
     "SAP_TH_GR_BASE_URL",
     GR_ENTITY_SET,
-    "OrderDate",
+    "MaterialDocumentDate",
     "SAP_TH_GR",
     dateFrom,
     dateTo,
@@ -136,6 +136,14 @@ const BYD_DEALER_NAME_FIELD = "TIP_SALES_UNIT";
 const BYD_QTY_FIELD = "KCITM_BA_QTY";
 const BYD_BILLING_VALUE_FIELD = "KCITM_NET_AM_RC";
 const BYD_BILLING_CURRENCY_FIELD = "RCITM_NET_AM_RC";
+// Added once the response shape grew to include Model/Machine Description
+// and the three reversal fields -- see machineBilling.types.ts's
+// ByDBillingItemRaw for what each one means.
+const BYD_MODEL_FIELD = "CIPR_PROD_UUID";
+const BYD_MACHINE_DESCRIPTION_FIELD = "TIPR_PROD_UUID";
+const BYD_REVERSAL_INVOICE_DATE_FIELD = "Cs1ANsBE68D24F9C9F553";
+const BYD_REVERSAL_INVOICE_ID_FIELD = "Cs1ANsFB5957D22991D2B";
+const BYD_REVERSAL_MSN_FIELD = "Cs1ANs4DAB33F6FE67218";
 const BYD_SELECT_FIELDS = [
   BYD_SERIAL_FIELD,
   BYD_INVOICE_DATE_FIELD,
@@ -146,6 +154,11 @@ const BYD_SELECT_FIELDS = [
   BYD_QTY_FIELD,
   BYD_BILLING_VALUE_FIELD,
   BYD_BILLING_CURRENCY_FIELD,
+  BYD_MODEL_FIELD,
+  BYD_MACHINE_DESCRIPTION_FIELD,
+  BYD_REVERSAL_INVOICE_DATE_FIELD,
+  BYD_REVERSAL_INVOICE_ID_FIELD,
+  BYD_REVERSAL_MSN_FIELD,
 ];
 
 function buildByDDivisionFilter(): string {

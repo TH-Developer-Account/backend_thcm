@@ -34,12 +34,11 @@ export async function writeMachineBillingUpdates(
     await prisma.$transaction(
       async (tx) => {
         for (const [machineSerialNumber, update] of batch) {
-          const {
-            modelName,
-            modelDescription,
-            bydBuyerAccountId,
-            ...machineFields
-          } = update;
+          // modelName/modelDescription are resolved into MachineModel below,
+          // not written as raw columns -- everything else (including
+          // byd_buyerAccountId, which is ALSO used below to resolve
+          // customerId) stays in machineFields and is written as-is.
+          const { modelName, modelDescription, ...machineFields } = update;
 
           let modelId: string | undefined;
           if (modelName) {
@@ -67,16 +66,20 @@ export async function writeMachineBillingUpdates(
           // Resolve ByD's buyer Account ID to a BusinessPartner, if one
           // exists. No match -> customerId simply isn't included in this
           // write, leaving whatever the machine already had untouched.
+          // byd_buyerAccountId itself is still written to Machine as a raw
+          // column (it's in machineFields, not destructured out above), so
+          // an unmatched id remains visible instead of silently vanishing.
           let customerId: string | undefined;
-          if (bydBuyerAccountId) {
-            let resolved = customerIdByBydBuyerId.get(bydBuyerAccountId);
+          const buyerAccountId = update.byd_buyerAccountId;
+          if (buyerAccountId) {
+            let resolved = customerIdByBydBuyerId.get(buyerAccountId);
             if (resolved === undefined) {
               const businessPartner = await tx.businessPartner.findFirst({
-                where: { bydId: bydBuyerAccountId },
+                where: { bydId: buyerAccountId },
                 select: { id: true },
               });
               resolved = businessPartner?.id ?? null;
-              customerIdByBydBuyerId.set(bydBuyerAccountId, resolved);
+              customerIdByBydBuyerId.set(buyerAccountId, resolved);
             }
             customerId = resolved ?? undefined;
           }
