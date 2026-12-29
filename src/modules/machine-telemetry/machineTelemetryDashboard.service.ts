@@ -761,14 +761,28 @@ export type MachineDetail = {
   status: MachineStatus;
   lastReportedAt: Date | null;
   readingGapDays: number | null;
+  // Split by source (gr_/in_/byd_ on Machine itself) rather than the old
+  // single merged purchaseOrderNo/Date pair -- GR and ByD are now
+  // genuinely separate documents on the Machine model, not one
+  // "newer wins" value, so collapsing them back into one field here would
+  // just reintroduce that ambiguity one layer up.
   billing: {
-    purchaseOrderNo: string | null;
-    purchaseOrderDate: Date | null;
-    goodsReceiptDate: Date | null;
-    goodsReceiptValue: number | null;
-    invoiceNo: string | null;
-    invoiceDate: Date | null;
-    invoiceValue: number | null;
+    gr: {
+      productionOrderNo: string | null;
+      orderDate: Date | null;
+      goodsReceiptDate: Date | null;
+      goodsReceiptValue: number | null;
+    };
+    in: {
+      invoiceNo: string | null;
+      invoiceDate: Date | null;
+      invoiceValue: number | null;
+    };
+    byd: {
+      invoiceNo: string | null;
+      invoiceDate: Date | null;
+      invoiceValue: number | null;
+    };
   };
   // latitude/longitude/pincode come from the latest MachineTelemetry row,
   // not Machine itself — Machine only has the free-text siteLocation.
@@ -797,13 +811,16 @@ export async function getMachineDetail(
       isKeyAccount: true,
       plant: true,
       siteLocation: true,
-      purchaseOrderNo: true,
-      purchaseOrderDate: true,
-      goodsReceiptDate: true,
-      goodsReceiptValue: true,
-      invoiceNo: true,
-      invoiceDate: true,
-      invoiceValue: true,
+      gr_productionOrderNo: true,
+      gr_orderDate: true,
+      gr_goodsReceiptDate: true,
+      gr_goodsReceiptValue: true,
+      in_invoiceNo: true,
+      in_invoiceDate: true,
+      in_invoiceValue: true,
+      byd_invoiceNo: true,
+      byd_invoiceDate: true,
+      byd_invoiceValue: true,
     },
   });
   if (!machine) return null;
@@ -845,13 +862,22 @@ export async function getMachineDetail(
     lastReportedAt: latest ? (latest.lastReportedAt ?? latest.syncedAt) : null,
     readingGapDays: latest?.readingGapDays ?? null,
     billing: {
-      purchaseOrderNo: machine.purchaseOrderNo,
-      purchaseOrderDate: machine.purchaseOrderDate,
-      goodsReceiptDate: machine.goodsReceiptDate,
-      goodsReceiptValue: machine.goodsReceiptValue,
-      invoiceNo: machine.invoiceNo,
-      invoiceDate: machine.invoiceDate,
-      invoiceValue: machine.invoiceValue,
+      gr: {
+        productionOrderNo: machine.gr_productionOrderNo,
+        orderDate: machine.gr_orderDate,
+        goodsReceiptDate: machine.gr_goodsReceiptDate,
+        goodsReceiptValue: machine.gr_goodsReceiptValue,
+      },
+      in: {
+        invoiceNo: machine.in_invoiceNo,
+        invoiceDate: machine.in_invoiceDate,
+        invoiceValue: machine.in_invoiceValue,
+      },
+      byd: {
+        invoiceNo: machine.byd_invoiceNo,
+        invoiceDate: machine.byd_invoiceDate,
+        invoiceValue: machine.byd_invoiceValue,
+      },
     },
     location: {
       siteLocation: machine.siteLocation,
