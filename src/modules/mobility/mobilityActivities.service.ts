@@ -67,7 +67,8 @@ export async function fetchActivitiesForBPCode(
         params: {
           CreatedOnFromDate: options.fromDate,
           CreatedOnToDate: options.toDate,
-          BPCode: bpCode,
+          // BPCode: bpCode,
+          BPCode: "95902",
           PageNumber: options.pageNumber,
           PageSize: options.pageSize,
         },
