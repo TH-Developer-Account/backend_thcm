@@ -17,6 +17,12 @@
 
 import { prisma } from "@shared/config/prisma";
 import ApiError from "@shared/utils/apiError";
+// ASSUMPTION — unverified: mirrors machineTelemetryDashboard.service.ts's
+// own import of this same Prisma namespace (needed for the Decimal type
+// on hmr below), assuming kernel/business-partner/ sits at the same depth
+// from repo root as modules/machine-telemetry/ does. Adjust the relative
+// path if this doesn't resolve.
+import { Prisma } from "../../prisma/generated/prisma/client";
 import {
   fetchActivitiesForBPCode,
   type MobilityActivitiesResponse,
@@ -46,6 +52,16 @@ export type BusinessPartnerMachine = {
   // the same health signal the BP Analytics page's KPI tiles already
   // summarize as counts.
   status: MachineStatus;
+  // Latest cumulative hour-meter reading (MachineTelemetry.hmr), from the
+  // same latest-telemetry row `status` is derived from. Null only when
+  // never_reported (no telemetry row for the LEFT JOIN LATERAL to find).
+  hmr: number | null;
+  // Machine.warrantyEnd — plain master data, independent of telemetry.
+  warrantyEnd: Date | null;
+  // Same lastReportedAt `status` is derived from (falling back to
+  // syncedAt happens inside resolveMachineStatus, not here) — returned
+  // as-is so the listing can show it without a second lookup.
+  lastReportedAt: Date | null;
 };
 
 export type GetBusinessPartnerMachinesOptions = {
@@ -70,8 +86,13 @@ type RawBusinessPartnerMachineRow = {
   plant: string | null;
   siteLocation: string | null;
   mcStatus: string | null;
+  warrantyEnd: Date | null;
   syncedAt: Date | null;
   lastReportedAt: Date | null;
+  // Null whenever the LEFT JOIN LATERAL finds no MachineTelemetry row
+  // (never_reported) — never defaulted to 0 here, same reasoning
+  // dailyOperation.ts gives for never guessing a reading.
+  hmr: Prisma.Decimal | null;
 };
 
 export async function getMachinesForBusinessPartner(
@@ -99,8 +120,10 @@ export async function getMachinesForBusinessPartner(
         m."plant",
         m."siteLocation",
         m."mcStatus",
+        m."warrantyEnd",
         latest."syncedAt",
-        latest."lastReportedAt"
+        latest."lastReportedAt",
+        latest."hmr"
       ${MACHINE_WITH_LATEST_TELEMETRY_FROM}
       WHERE m."customerId" = ${businessPartnerId}
       ORDER BY m."machineSerialNumber" ASC
@@ -121,6 +144,9 @@ export async function getMachinesForBusinessPartner(
       siteLocation: row.siteLocation,
       mcStatus: row.mcStatus,
       status: resolveMachineStatus(row, staleCutoff),
+      hmr: row.hmr !== null ? row.hmr.toNumber() : null,
+      warrantyEnd: row.warrantyEnd,
+      lastReportedAt: row.lastReportedAt,
     })),
     totalCount: Number(countRows[0]?.total ?? 0),
   };
