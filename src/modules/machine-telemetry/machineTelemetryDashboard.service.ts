@@ -28,6 +28,21 @@ import { prisma } from "@shared/config/prisma";
 // "../../../kernel/business-partner/businessPartnerDashboard.service"
 // instead.
 import { getActivitiesForBusinessPartner } from "@kernel/business-partner/businessPartnerDashboard.service";
+// MachineStatus/resolveMachineStatus/MACHINE_WITH_LATEST_TELEMETRY_FROM/
+// DEFAULT_STALE_THRESHOLD_DAYS used to be defined locally in this file
+// (section 4 below). Moved to shared/utils/machineStatus.ts so
+// kernel/business-partner's getMachinesForBusinessPartner can use the same
+// classification rule without this module depending on kernel for it, or
+// kernel depending back on this module (see that file's own header
+// comment). Nothing in this file's own behavior changes — every call site
+// below is unchanged, only the import source moved.
+import {
+  DEFAULT_STALE_THRESHOLD_DAYS,
+  MACHINE_STATUSES,
+  MACHINE_WITH_LATEST_TELEMETRY_FROM,
+  resolveMachineStatus,
+  type MachineStatus,
+} from "@shared/utils/machineStatus";
 
 // ── Shared: latest MachineTelemetry row per machine ─────────────────────────
 //
@@ -485,8 +500,6 @@ export type DataHealthResult = {
   classificationCoverage: ClassificationCoverage;
 };
 
-const DEFAULT_STALE_THRESHOLD_DAYS = 7;
-
 export async function getDataHealth(
   now: Date = new Date(),
   staleThresholdDays: number = DEFAULT_STALE_THRESHOLD_DAYS,
@@ -574,23 +587,14 @@ async function getClassificationCoverage(): Promise<ClassificationCoverage> {
 // never_reported) that replaces DataHealthSummary's old separate
 // Stale-machines/Never-reported tables — one filterable column instead of
 // two disconnected lists covering the same underlying population.
-
-export const MACHINE_STATUSES = ["healthy", "stale", "never_reported"] as const;
-export type MachineStatus = (typeof MACHINE_STATUSES)[number];
-
-// Single place that decides healthy vs. stale vs. never_reported, shared
-// by the directory listing (one row per machine, computed in bulk),
-// getMachineDetail, and getBusinessPartnerAnalytics below (section 5) —
-// same reasoning as resolveActiveClassifications being shared rather than
-// reimplemented.
-function resolveMachineStatus(
-  latest: { syncedAt: Date | null; lastReportedAt: Date | null },
-  staleCutoff: Date,
-): MachineStatus {
-  if (!latest.syncedAt) return "never_reported";
-  const effectiveLastReported = latest.lastReportedAt ?? latest.syncedAt;
-  return effectiveLastReported < staleCutoff ? "stale" : "healthy";
-}
+//
+// MACHINE_STATUSES/MachineStatus/resolveMachineStatus/
+// MACHINE_WITH_LATEST_TELEMETRY_FROM now come from
+// @shared/utils/machineStatus (see this file's top-of-file import comment)
+// — re-exported here too so existing importers of this module
+// (MachineDirectoryFilters consumers, etc.) don't all need updating to a
+// new import path in the same change.
+export { MACHINE_STATUSES, type MachineStatus };
 
 export type MachineDirectoryFilters = {
   custCodes?: string[];
@@ -661,28 +665,6 @@ function buildStatusCondition(
 
   return Prisma.sql`(${Prisma.join(branches, " OR ")})`;
 }
-
-// Shared FROM/JOIN fragment between the page query and the count query
-// below, so the LATERAL join (and the "latest row per machine" logic
-// inside it) exists in exactly one place rather than being copy-pasted
-// into both raw queries. Reused a third time by getBusinessPartnerAnalytics
-// (section 5) — same reasoning, one definition of "latest row per
-// machine," not a parallel copy for the BP-scoped case.
-//
-// LEFT JOIN LATERAL, not getLatestTelemetryRows' DISTINCT ON + INNER JOIN
-// — a never-reported machine has zero MachineTelemetry rows and must
-// still appear here with status="never_reported", which an inner join
-// would silently exclude.
-const MACHINE_WITH_LATEST_TELEMETRY_FROM = Prisma.sql`
-  FROM "Machine" m
-  LEFT JOIN LATERAL (
-    SELECT mt."lastReportedAt", mt."syncedAt", mt."readingGapDays"
-    FROM "MachineTelemetry" mt
-    WHERE mt."machineSerialNumber" = m."machineSerialNumber"
-    ORDER BY mt."syncedAt" DESC, mt."id" DESC
-    LIMIT 1
-  ) latest ON true
-`;
 
 export async function getMachineDirectory(
   filters: MachineDirectoryFilters = {},
@@ -909,9 +891,10 @@ export async function getMachineDetail(
 // breakdown + usage trend + activity-status breakdown for a single
 // BusinessPartner's machines. Deliberately composes existing primitives
 // rather than duplicating their logic:
-//   - MACHINE_WITH_LATEST_TELEMETRY_FROM + resolveMachineStatus (section 4)
-//     for the KPI/model-breakdown side — same healthy/stale/never_reported
-//     definition the directory and detail endpoints already use.
+//   - MACHINE_WITH_LATEST_TELEMETRY_FROM + resolveMachineStatus (now from
+//     @shared/utils/machineStatus) for the KPI/model-breakdown side —
+//     same healthy/stale/never_reported definition the directory and
+//     detail endpoints already use.
 //   - getActivitiesForBusinessPartner (kernel/business-partner) for the
 //     activity-status side — same Mobility call + resolvable:false
 //     semantics BPActivities already uses, just paginated through in full

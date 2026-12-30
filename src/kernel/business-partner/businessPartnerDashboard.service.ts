@@ -21,6 +21,18 @@ import {
   fetchActivitiesForBPCode,
   type MobilityActivitiesResponse,
 } from "@modules/mobility/mobilityActivities.service";
+// Health classification (healthy/stale/never_reported) — same rule the
+// machine-telemetry module's directory/detail/BP-analytics endpoints use,
+// shared from here rather than duplicated or imported from machine-telemetry
+// directly (that would make this kernel file depend on a feature module;
+// see shared/utils/machineStatus.ts's own header comment for why it was
+// extracted there instead).
+import {
+  DEFAULT_STALE_THRESHOLD_DAYS,
+  MACHINE_WITH_LATEST_TELEMETRY_FROM,
+  resolveMachineStatus,
+  type MachineStatus,
+} from "@shared/utils/machineStatus";
 
 export type BusinessPartnerMachine = {
   machineSerialNumber: string;
@@ -28,6 +40,12 @@ export type BusinessPartnerMachine = {
   plant: string | null;
   siteLocation: string | null;
   mcStatus: string | null;
+  // Derived healthy/stale/never_reported classification — distinct from
+  // mcStatus above (an unrelated, free-text BP-level machine-control
+  // status already on Machine). Added so the Machines listing can show
+  // the same health signal the BP Analytics page's KPI tiles already
+  // summarize as counts.
+  status: MachineStatus;
 };
 
 export type GetBusinessPartnerMachinesOptions = {
@@ -40,33 +58,72 @@ export type BusinessPartnerMachinesResult = {
   totalCount: number;
 };
 
+// Raw shape $queryRaw returns for this query specifically — the existing
+// four Machine columns plus the LATERAL-joined latest-telemetry columns
+// resolveMachineStatus needs. syncedAt is selected (even though nothing
+// here displays it) for the same reason getMachineDirectory selects it:
+// it's the only way to distinguish "no telemetry row at all"
+// (never_reported) from "has a row but lastReportedAt is null on it".
+type RawBusinessPartnerMachineRow = {
+  machineSerialNumber: string;
+  modelName: string | null;
+  plant: string | null;
+  siteLocation: string | null;
+  mcStatus: string | null;
+  syncedAt: Date | null;
+  lastReportedAt: Date | null;
+};
+
 export async function getMachinesForBusinessPartner(
   businessPartnerId: string,
   { pageNumber, pageSize }: GetBusinessPartnerMachinesOptions,
+  now: Date = new Date(),
+  staleThresholdDays: number = DEFAULT_STALE_THRESHOLD_DAYS,
 ): Promise<BusinessPartnerMachinesResult> {
-  const where = { customerId: businessPartnerId };
+  const staleCutoff = new Date(now);
+  staleCutoff.setDate(staleCutoff.getDate() - staleThresholdDays);
 
-  // Count + page fetched together: a stable page of a potentially large
-  // machine list, not "load everything and slice in the browser" like the
-  // first version of this did.
-  const [rows, totalCount] = await Promise.all([
-    prisma.machine.findMany({
-      where,
-      select: {
-        machineSerialNumber: true,
-        modelName: true,
-        plant: true,
-        siteLocation: true,
-        mcStatus: true,
-      },
-      orderBy: { machineSerialNumber: "asc" },
-      skip: (pageNumber - 1) * pageSize,
-      take: pageSize,
-    }),
-    prisma.machine.count({ where }),
+  // Switched from a plain prisma.machine.findMany/count pair to raw SQL
+  // here: the health status needs each machine's latest MachineTelemetry
+  // row, which is exactly what MACHINE_WITH_LATEST_TELEMETRY_FROM's
+  // LEFT JOIN LATERAL already resolves (one row per machine, no
+  // per-machine branching) — same page+count split
+  // machine-telemetry's getMachineDirectory already uses, reused here
+  // rather than inventing a second "join telemetry for a known list of
+  // machines" shape alongside it.
+  const [rows, countRows] = await Promise.all([
+    prisma.$queryRaw<RawBusinessPartnerMachineRow[]>`
+      SELECT
+        m."machineSerialNumber",
+        m."modelName",
+        m."plant",
+        m."siteLocation",
+        m."mcStatus",
+        latest."syncedAt",
+        latest."lastReportedAt"
+      ${MACHINE_WITH_LATEST_TELEMETRY_FROM}
+      WHERE m."customerId" = ${businessPartnerId}
+      ORDER BY m."machineSerialNumber" ASC
+      LIMIT ${pageSize} OFFSET ${(pageNumber - 1) * pageSize}
+    `,
+    prisma.$queryRaw<{ total: bigint }[]>`
+      SELECT COUNT(*) AS total
+      ${MACHINE_WITH_LATEST_TELEMETRY_FROM}
+      WHERE m."customerId" = ${businessPartnerId}
+    `,
   ]);
 
-  return { rows, totalCount };
+  return {
+    rows: rows.map((row) => ({
+      machineSerialNumber: row.machineSerialNumber,
+      modelName: row.modelName,
+      plant: row.plant,
+      siteLocation: row.siteLocation,
+      mcStatus: row.mcStatus,
+      status: resolveMachineStatus(row, staleCutoff),
+    })),
+    totalCount: Number(countRows[0]?.total ?? 0),
+  };
 }
 
 export type GetBusinessPartnerActivitiesOptions = {
