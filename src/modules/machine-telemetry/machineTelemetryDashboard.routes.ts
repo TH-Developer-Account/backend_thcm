@@ -23,7 +23,8 @@ import {
   getDataHealthHandler,
   getMachineDirectoryHandler,
   getMachineDetailHandler,
-  getBusinessPartnerAnalyticsHandler,
+  getBusinessPartnerMachineAnalyticsHandler,
+  getBusinessPartnerActivityAnalyticsHandler,
 } from "./machineTelemetryDashboard.controller";
 
 const router = Router();
@@ -42,9 +43,17 @@ router.get(
   "/machines/:machineSerialNumber",
   asyncHandler(getMachineDetailHandler),
 );
+// Two independent routes replacing the old single combined
+// "/business-partner/:businessPartnerId/analytics" — see
+// machineTelemetryDashboard.service.ts section 5's header comment for why
+// the BP Analytics page now reads from two endpoints instead of one.
 router.get(
-  "/business-partner/:businessPartnerId/analytics",
-  asyncHandler(getBusinessPartnerAnalyticsHandler),
+  "/business-partner/:businessPartnerId/analytics/machines",
+  asyncHandler(getBusinessPartnerMachineAnalyticsHandler),
+);
+router.get(
+  "/business-partner/:businessPartnerId/analytics/activities",
+  asyncHandler(getBusinessPartnerActivityAnalyticsHandler),
 );
 
 export default router;

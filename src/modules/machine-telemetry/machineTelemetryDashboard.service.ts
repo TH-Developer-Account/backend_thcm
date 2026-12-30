@@ -13,8 +13,8 @@
 // simply has no MachineTelemetry rows to find. getDataHealth's
 // neverReported/classificationCoverage queries make this explicit since
 // they query Machine directly rather than via MachineTelemetry. The one
-// exception is getBusinessPartnerAnalytics (section 5) — see its own
-// comment for why it's deliberately NOT isKeyAccount-scoped.
+// exception is the Business Partner analytics functions (section 5) —
+// see their own comment for why they're deliberately NOT isKeyAccount-scoped.
 
 import { Prisma } from "../../prisma/generated/prisma/client";
 import { prisma } from "@shared/config/prisma";
@@ -887,19 +887,27 @@ export async function getMachineDetail(
 
 // ── 5. Business Partner analytics ───────────────────────────────────────
 //
-// One aggregate read for the new BP Analytics page: KPIs + model
-// breakdown + usage trend + activity-status breakdown for a single
-// BusinessPartner's machines. Deliberately composes existing primitives
-// rather than duplicating their logic:
-//   - MACHINE_WITH_LATEST_TELEMETRY_FROM + resolveMachineStatus (now from
-//     @shared/utils/machineStatus) for the KPI/model-breakdown side —
-//     same healthy/stale/never_reported definition the directory and
-//     detail endpoints already use.
-//   - getActivitiesForBusinessPartner (kernel/business-partner) for the
-//     activity-status side — same Mobility call + resolvable:false
-//     semantics BPActivities already uses, just paginated through in full
-//     here (that function returns one page; a status breakdown needs every
-//     page in the window, not whichever one a caller happened to ask for).
+// Two independent reads for the BP Analytics page, deliberately NOT one
+// combined endpoint anymore:
+//   - getBusinessPartnerMachineAnalytics: KPIs + model breakdown + usage
+//     trend. Pure DB reads (MACHINE_WITH_LATEST_TELEMETRY_FROM +
+//     resolveMachineStatus, now from @shared/utils/machineStatus — same
+//     healthy/stale/never_reported definition the directory and detail
+//     endpoints already use), so this resolves quickly.
+//   - getBusinessPartnerActivityAnalytics: activity-status breakdown via
+//     getActivitiesForBusinessPartner (kernel/business-partner) — a live
+//     call to Mobility, paginated through in full (that function returns
+//     one page; a status breakdown needs every page in the window). This
+//     can take noticeably longer than the DB-only side above.
+//
+// These used to be one getBusinessPartnerAnalytics() that Promise.all'd
+// both sides and returned once everything resolved — meaning the KPI
+// tiles and model-breakdown donut were held up by however long Mobility
+// took, even though neither depends on it. Split so the BP Analytics
+// page's Machines accordion can render as soon as the DB side responds,
+// independent of the Activities accordion/donut waiting on Mobility —
+// same reasoning DataHealthPage's own header comment gives for not
+// gating its tiles and listing behind one combined query.
 //
 // Machine -> BusinessPartner scoping: m."customerId" = businessPartnerId,
 // a plain string match (confirmed in businessPartnerDashboard.service.ts's
@@ -935,10 +943,13 @@ export type BPActivityStatusBreakdownItem = {
   count: number;
 };
 
-export type BusinessPartnerAnalytics = {
+export type BusinessPartnerMachineAnalytics = {
   kpis: BPAnalyticsKpis;
   modelBreakdown: BPModelBreakdownItem[];
   usageTrend: BPUsageTrendPoint[];
+};
+
+export type BusinessPartnerActivityAnalytics = {
   activities: {
     resolvable: boolean;
     statusBreakdown: BPActivityStatusBreakdownItem[];
@@ -1099,37 +1110,50 @@ async function getActivityStatusBreakdown(
   return { resolvable: true, statusBreakdown };
 }
 
-export async function getBusinessPartnerAnalytics(
+// Fast, DB-only half of what used to be getBusinessPartnerAnalytics — no
+// Mobility call, so this resolves quickly regardless of how long
+// getBusinessPartnerActivityAnalytics (below) takes. See this section's
+// header comment for why it's now its own function/endpoint.
+export async function getBusinessPartnerMachineAnalytics(
   businessPartnerId: string,
   dateFrom?: Date,
   dateTo?: Date,
   now: Date = new Date(),
   staleThresholdDays: number = DEFAULT_STALE_THRESHOLD_DAYS,
-): Promise<BusinessPartnerAnalytics> {
+): Promise<BusinessPartnerMachineAnalytics> {
   const staleCutoff = new Date(now);
   staleCutoff.setDate(staleCutoff.getDate() - staleThresholdDays);
 
-  // A single optional dateFrom/dateTo pair overrides both windows when
-  // given; each keeps its own sensible default (30d usage trend, matching
-  // Utilization; 90d activities, matching BPActivities) when it isn't.
   const usageTrendTo = dateTo ?? now;
   const usageTrendFrom =
     dateFrom ??
     defaultWindowStart(usageTrendTo, DEFAULT_USAGE_TREND_WINDOW_DAYS);
 
+  const [{ kpis, modelBreakdown }, usageTrend] = await Promise.all([
+    getKpisAndModelBreakdown(businessPartnerId, staleCutoff),
+    getUsageTrend(businessPartnerId, usageTrendFrom, usageTrendTo),
+  ]);
+
+  return { kpis, modelBreakdown, usageTrend };
+}
+
+// Slow, Mobility-backed half — see this section's header comment for why
+// it's now split from getBusinessPartnerMachineAnalytics above.
+export async function getBusinessPartnerActivityAnalytics(
+  businessPartnerId: string,
+  dateFrom?: Date,
+  dateTo?: Date,
+  now: Date = new Date(),
+): Promise<BusinessPartnerActivityAnalytics> {
   const activitiesTo = dateTo ?? now;
   const activitiesFrom =
     dateFrom ?? defaultWindowStart(activitiesTo, DEFAULT_ACTIVITY_WINDOW_DAYS);
 
-  const [{ kpis, modelBreakdown }, usageTrend, activities] = await Promise.all([
-    getKpisAndModelBreakdown(businessPartnerId, staleCutoff),
-    getUsageTrend(businessPartnerId, usageTrendFrom, usageTrendTo),
-    getActivityStatusBreakdown(
-      businessPartnerId,
-      formatDateOnly(activitiesFrom),
-      formatDateOnly(activitiesTo),
-    ),
-  ]);
+  const activities = await getActivityStatusBreakdown(
+    businessPartnerId,
+    formatDateOnly(activitiesFrom),
+    formatDateOnly(activitiesTo),
+  );
 
-  return { kpis, modelBreakdown, usageTrend, activities };
+  return { activities };
 }

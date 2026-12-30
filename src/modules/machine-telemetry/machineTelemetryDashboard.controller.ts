@@ -15,7 +15,8 @@ import {
   getDataHealth,
   getMachineDirectory,
   getMachineDetail,
-  getBusinessPartnerAnalytics,
+  getBusinessPartnerMachineAnalytics,
+  getBusinessPartnerActivityAnalytics,
 } from "./machineTelemetryDashboard.service";
 import {
   parseFleetLocationsQuery,
@@ -142,7 +143,15 @@ export const getMachineDetailHandler = async (
   }
 };
 
-export const getBusinessPartnerAnalyticsHandler = async (
+// Two independent handlers replacing the old single
+// getBusinessPartnerAnalyticsHandler — see
+// machineTelemetryDashboard.service.ts section 5's header comment for why.
+// Both parse the same dateFrom/dateTo filters via the existing
+// parseBusinessPartnerAnalyticsQuery (the query shape didn't change, only
+// which service function each handler calls), so there's no new
+// validation function to add.
+
+export const getBusinessPartnerMachineAnalyticsHandler = async (
   req: Request,
   res: Response,
   next: NextFunction,
@@ -153,7 +162,26 @@ export const getBusinessPartnerAnalyticsHandler = async (
     // only ever yields one string, but Express types it as string | string[].
     const businessPartnerId = req.params.businessPartnerId as string;
     const { dateFrom, dateTo } = parseBusinessPartnerAnalyticsQuery(req.query);
-    const data = await getBusinessPartnerAnalytics(
+    const data = await getBusinessPartnerMachineAnalytics(
+      businessPartnerId,
+      dateFrom,
+      dateTo,
+    );
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getBusinessPartnerActivityAnalyticsHandler = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const businessPartnerId = req.params.businessPartnerId as string;
+    const { dateFrom, dateTo } = parseBusinessPartnerAnalyticsQuery(req.query);
+    const data = await getBusinessPartnerActivityAnalytics(
       businessPartnerId,
       dateFrom,
       dateTo,
