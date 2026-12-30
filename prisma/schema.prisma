@@ -1647,6 +1647,58 @@ model DealerPincodeMappingImportLog {
   @@index([triggeredById])
 }
 
+// -----------------------------------------------
+// MACHINE SERVICE DEALER ASSIGNMENT
+//
+// One row per machine -- the currently COMMITTED sales/service/parts
+// dealer for wherever this machine is stationed right now, resolved via
+// dealerResolver.service.ts's resolveDealerForPincode() off the
+// machine's latest MachineTelemetry.pincode. Mirrors ResolvedDealerRoles's
+// shape (salesDealerId/serviceDealerId/partsDealerId/resolutionSource)
+// plus assignedAt, the moment this state was last (re)committed.
+//
+// A machine's resolved pincode can legitimately bounce around day to day
+// (in transit between sites, working across a pincode boundary), so a
+// pincode DIFFERENT from the committed one is never committed immediately
+// -- it first has to show up as the machine's latest pincode for several
+// consecutive daily syncs in a row (7, by current design). The candidate*
+// fields below track that in-progress streak; see
+// machineServiceDealerStability.service.ts for the debounce logic. All
+// three are null whenever nothing is currently being watched (freshly
+// committed, or the machine's latest pincode matches the committed one
+// again). A brand-new machine's first-ever resolution commits immediately
+// -- there's nothing to protect against yet -- so candidate* is only ever
+// populated once a committed assignment already exists.
+//
+// Current snapshot only (no effective-dated history), same choice as
+// DealerPincodeMapping itself -- add a history table later if/when a
+// reassignment needs to trigger a notification (mail/SMS), which isn't
+// built yet.
+// -----------------------------------------------
+
+model MachineServiceDealerAssignment {
+  id                  String  @id @default(uuid())
+  machineSerialNumber String  @unique
+  machine             Machine @relation(fields: [machineSerialNumber], references: [machineSerialNumber])
+
+  // ── Committed state -- authoritative right now ──────────────────────────
+  pincode          String?
+  salesDealerId    String?
+  serviceDealerId  String?
+  partsDealerId    String?
+  resolutionSource String? // DealerResolutionSource: "EXACT_PINCODE" | "DISTRICT_FALLBACK" | "UNRESOLVED"
+  assignedAt       DateTime?
+
+  // ── Candidate state -- a newly observed pincode, not yet trusted ────────
+  candidatePincode         String?
+  candidateFirstSeenAt     DateTime?
+  candidateConsecutiveDays Int?
+
+  updatedAt DateTime @updatedAt
+
+  @@index([serviceDealerId])
+}
+
 // ─────────────────────────────────────────────
 // POST-EVENT REPORT
 //
@@ -2801,6 +2853,9 @@ model Machine {
   updatedAt DateTime @updatedAt
 
   telemetry MachineTelemetry[]
+  // Opposite side of MachineServiceDealerAssignment's FK -- no columns of
+  // its own here, just the Prisma-required back-reference.
+  serviceDealerAssignment MachineServiceDealerAssignment?
 
   @@index([custCode])
   @@index([isKeyAccount])

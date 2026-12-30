@@ -430,6 +430,7 @@ export const ModelName = {
   Pincode: 'Pincode',
   DealerPincodeMapping: 'DealerPincodeMapping',
   DealerPincodeMappingImportLog: 'DealerPincodeMappingImportLog',
+  MachineServiceDealerAssignment: 'MachineServiceDealerAssignment',
   EventReport: 'EventReport',
   EventReportImage: 'EventReportImage',
   ImportExportLog: 'ImportExportLog',
@@ -485,7 +486,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "passwordResetToken" | "refreshToken" | "dailyVisitors" | "workspace" | "workspaceUser" | "app" | "workspaceApp" | "module" | "appAdministrator" | "profile" | "profilePermission" | "userProfile" | "eventProposal" | "workflowTemplate" | "templateStage" | "templateApprover" | "workflowInstance" | "stageInstance" | "approval" | "workFlowTemplateUser" | "activityLog" | "vertical" | "zone" | "branch" | "budgetMaster" | "budgetTransaction" | "eventName" | "division" | "designation" | "costCenter" | "productMaster" | "ePF" | "cRF" | "crfItem" | "crfOrder" | "handoutRequest" | "handoutItem" | "handoutOrder" | "lineItem" | "comment" | "operator" | "lead" | "pincode" | "dealerPincodeMapping" | "dealerPincodeMappingImportLog" | "eventReport" | "eventReportImage" | "importExportLog" | "notification" | "pushSubscription" | "vendorOnboarding" | "vendorOnboardingDocument" | "accessToken" | "medicalClaim" | "medicalClaimBill" | "medicalInsuranceEnrollment" | "gradeEligibility" | "guest" | "businessPartner" | "businessPartnerAddress" | "businessPartnerContact" | "evidence" | "supplier" | "checklistTemplate" | "checklistItem" | "dealerAuditCycle" | "dealerAuditInstance" | "auditItemResponse" | "factoryAuditTemplate" | "factoryAuditSection" | "factoryAuditCheckpoint" | "factoryAuditInstance" | "auditAssignment" | "factoryAuditResponse" | "auditCheckpointResult" | "vendorClassificationHistory" | "machineStudy" | "machineStudyCycle" | "machineModel" | "machine" | "machineTelemetry" | "cppRequest" | "cppAttachment" | "cppSlotAssignment" | "inventory"
+    modelProps: "user" | "passwordResetToken" | "refreshToken" | "dailyVisitors" | "workspace" | "workspaceUser" | "app" | "workspaceApp" | "module" | "appAdministrator" | "profile" | "profilePermission" | "userProfile" | "eventProposal" | "workflowTemplate" | "templateStage" | "templateApprover" | "workflowInstance" | "stageInstance" | "approval" | "workFlowTemplateUser" | "activityLog" | "vertical" | "zone" | "branch" | "budgetMaster" | "budgetTransaction" | "eventName" | "division" | "designation" | "costCenter" | "productMaster" | "ePF" | "cRF" | "crfItem" | "crfOrder" | "handoutRequest" | "handoutItem" | "handoutOrder" | "lineItem" | "comment" | "operator" | "lead" | "pincode" | "dealerPincodeMapping" | "dealerPincodeMappingImportLog" | "machineServiceDealerAssignment" | "eventReport" | "eventReportImage" | "importExportLog" | "notification" | "pushSubscription" | "vendorOnboarding" | "vendorOnboardingDocument" | "accessToken" | "medicalClaim" | "medicalClaimBill" | "medicalInsuranceEnrollment" | "gradeEligibility" | "guest" | "businessPartner" | "businessPartnerAddress" | "businessPartnerContact" | "evidence" | "supplier" | "checklistTemplate" | "checklistItem" | "dealerAuditCycle" | "dealerAuditInstance" | "auditItemResponse" | "factoryAuditTemplate" | "factoryAuditSection" | "factoryAuditCheckpoint" | "factoryAuditInstance" | "auditAssignment" | "factoryAuditResponse" | "auditCheckpointResult" | "vendorClassificationHistory" | "machineStudy" | "machineStudyCycle" | "machineModel" | "machine" | "machineTelemetry" | "cppRequest" | "cppAttachment" | "cppSlotAssignment" | "inventory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3890,6 +3891,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.DealerPincodeMappingImportLogCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.DealerPincodeMappingImportLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    MachineServiceDealerAssignment: {
+      payload: Prisma.$MachineServiceDealerAssignmentPayload<ExtArgs>
+      fields: Prisma.MachineServiceDealerAssignmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MachineServiceDealerAssignmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineServiceDealerAssignmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MachineServiceDealerAssignmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineServiceDealerAssignmentPayload>
+        }
+        findFirst: {
+          args: Prisma.MachineServiceDealerAssignmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineServiceDealerAssignmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MachineServiceDealerAssignmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineServiceDealerAssignmentPayload>
+        }
+        findMany: {
+          args: Prisma.MachineServiceDealerAssignmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineServiceDealerAssignmentPayload>[]
+        }
+        create: {
+          args: Prisma.MachineServiceDealerAssignmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineServiceDealerAssignmentPayload>
+        }
+        createMany: {
+          args: Prisma.MachineServiceDealerAssignmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MachineServiceDealerAssignmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineServiceDealerAssignmentPayload>[]
+        }
+        delete: {
+          args: Prisma.MachineServiceDealerAssignmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineServiceDealerAssignmentPayload>
+        }
+        update: {
+          args: Prisma.MachineServiceDealerAssignmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineServiceDealerAssignmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.MachineServiceDealerAssignmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MachineServiceDealerAssignmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MachineServiceDealerAssignmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineServiceDealerAssignmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.MachineServiceDealerAssignmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MachineServiceDealerAssignmentPayload>
+        }
+        aggregate: {
+          args: Prisma.MachineServiceDealerAssignmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMachineServiceDealerAssignment>
+        }
+        groupBy: {
+          args: Prisma.MachineServiceDealerAssignmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MachineServiceDealerAssignmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MachineServiceDealerAssignmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MachineServiceDealerAssignmentCountAggregateOutputType> | number
         }
       }
     }
@@ -7669,6 +7744,24 @@ export const DealerPincodeMappingImportLogScalarFieldEnum = {
 export type DealerPincodeMappingImportLogScalarFieldEnum = (typeof DealerPincodeMappingImportLogScalarFieldEnum)[keyof typeof DealerPincodeMappingImportLogScalarFieldEnum]
 
 
+export const MachineServiceDealerAssignmentScalarFieldEnum = {
+  id: 'id',
+  machineSerialNumber: 'machineSerialNumber',
+  pincode: 'pincode',
+  salesDealerId: 'salesDealerId',
+  serviceDealerId: 'serviceDealerId',
+  partsDealerId: 'partsDealerId',
+  resolutionSource: 'resolutionSource',
+  assignedAt: 'assignedAt',
+  candidatePincode: 'candidatePincode',
+  candidateFirstSeenAt: 'candidateFirstSeenAt',
+  candidateConsecutiveDays: 'candidateConsecutiveDays',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MachineServiceDealerAssignmentScalarFieldEnum = (typeof MachineServiceDealerAssignmentScalarFieldEnum)[keyof typeof MachineServiceDealerAssignmentScalarFieldEnum]
+
+
 export const EventReportScalarFieldEnum = {
   id: 'id',
   epcId: 'epcId',
@@ -9257,6 +9350,7 @@ export type GlobalOmitConfig = {
   pincode?: Prisma.PincodeOmit
   dealerPincodeMapping?: Prisma.DealerPincodeMappingOmit
   dealerPincodeMappingImportLog?: Prisma.DealerPincodeMappingImportLogOmit
+  machineServiceDealerAssignment?: Prisma.MachineServiceDealerAssignmentOmit
   eventReport?: Prisma.EventReportOmit
   eventReportImage?: Prisma.EventReportImageOmit
   importExportLog?: Prisma.ImportExportLogOmit

@@ -97,6 +97,7 @@ export const ModelName = {
   Pincode: 'Pincode',
   DealerPincodeMapping: 'DealerPincodeMapping',
   DealerPincodeMappingImportLog: 'DealerPincodeMappingImportLog',
+  MachineServiceDealerAssignment: 'MachineServiceDealerAssignment',
   EventReport: 'EventReport',
   EventReportImage: 'EventReportImage',
   ImportExportLog: 'ImportExportLog',
@@ -930,6 +931,24 @@ export const DealerPincodeMappingImportLogScalarFieldEnum = {
 } as const
 
 export type DealerPincodeMappingImportLogScalarFieldEnum = (typeof DealerPincodeMappingImportLogScalarFieldEnum)[keyof typeof DealerPincodeMappingImportLogScalarFieldEnum]
+
+
+export const MachineServiceDealerAssignmentScalarFieldEnum = {
+  id: 'id',
+  machineSerialNumber: 'machineSerialNumber',
+  pincode: 'pincode',
+  salesDealerId: 'salesDealerId',
+  serviceDealerId: 'serviceDealerId',
+  partsDealerId: 'partsDealerId',
+  resolutionSource: 'resolutionSource',
+  assignedAt: 'assignedAt',
+  candidatePincode: 'candidatePincode',
+  candidateFirstSeenAt: 'candidateFirstSeenAt',
+  candidateConsecutiveDays: 'candidateConsecutiveDays',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MachineServiceDealerAssignmentScalarFieldEnum = (typeof MachineServiceDealerAssignmentScalarFieldEnum)[keyof typeof MachineServiceDealerAssignmentScalarFieldEnum]
 
 
 export const EventReportScalarFieldEnum = {

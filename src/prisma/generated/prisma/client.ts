@@ -270,6 +270,11 @@ export type DealerPincodeMapping = Prisma.DealerPincodeMappingModel
  */
 export type DealerPincodeMappingImportLog = Prisma.DealerPincodeMappingImportLogModel
 /**
+ * Model MachineServiceDealerAssignment
+ * 
+ */
+export type MachineServiceDealerAssignment = Prisma.MachineServiceDealerAssignmentModel
+/**
  * Model EventReport
  * 
  */

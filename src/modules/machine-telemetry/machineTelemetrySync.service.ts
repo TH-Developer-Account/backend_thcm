@@ -28,6 +28,7 @@ import {
   runInsiteSync,
   SyncSummary as InsiteSyncSummary,
 } from "./machineTelemetryInsiteSync.service";
+import { evaluateServiceDealerStability } from "../dealer-pincode-mapping/machineServiceDealerStability.service";
 
 export type CombinedSyncSummary = {
   total: number;
@@ -132,6 +133,33 @@ export async function runMachineTelemetrySync(
     `[MachineTelemetrySync] Combined: ${combined.succeeded}/${combined.total} synced ` +
       `(ConSite ${consite.succeeded}/${consite.total}, InSite ${insite.succeeded}/${insite.total}).`,
   );
+
+  // Machines that actually got a fresh MachineTelemetry row this run — the
+  // full candidate lists minus whichever serials their own side reported as
+  // failed. Feeds the service-dealer stability check below, scoped to only
+  // what just changed rather than the whole key-account fleet.
+  const succeededSerialNumbers = [
+    ...consiteSerialNumbers.filter(
+      (serialNumber) => !consite.failedSerialNumbers.includes(serialNumber),
+    ),
+    ...insiteSerialNumbers.filter(
+      (serialNumber) => !insite.failedSerialNumbers.includes(serialNumber),
+    ),
+  ];
+
+  // Best-effort and deliberately swallowed here, not folded into the
+  // consiteOutcome/insiteOutcome failure handling below: a bug in dealer-
+  // assignment stability must never fail this job and trigger a retry of
+  // the (expensive) ConSite/InSite fetch just to re-run an unrelated step.
+  try {
+    await evaluateServiceDealerStability(succeededSerialNumbers);
+  } catch (error) {
+    logger.error(
+      `[MachineTelemetrySync] Service-dealer stability evaluation failed: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    );
+  }
 
   if (consiteOutcome.error) {
     logger.error(
