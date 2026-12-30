@@ -35,9 +35,13 @@ export type UpdateBusinessPartnerInput = Partial<CreateBusinessPartnerInput>;
 
 export interface ListBusinessPartnersFilters {
   search?: string;
-  officeType?: BusinessPartnerOfficeType;
-  bpType?: string;
+  // officeType/bpType were single-value filters; the BP listing filter bar
+  // needs multi-select (several office types or BP types at once), so both
+  // are now arrays — same shape zone/status already use on the frontend.
+  officeType?: BusinessPartnerOfficeType[];
+  bpType?: string[];
   isActive?: boolean;
+  isKeyAccount?: boolean;
   parentId?: string | null;
   page?: number;
   limit?: number;
@@ -127,9 +131,14 @@ export async function listBusinessPartners(
   const limit = filters.limit && filters.limit > 0 ? filters.limit : 20;
 
   const where: Prisma.BusinessPartnerWhereInput = {
-    ...(filters.officeType && { officeType: filters.officeType }),
-    ...(filters.bpType && { bpType: filters.bpType }),
+    ...(filters.officeType?.length && {
+      officeType: { in: filters.officeType },
+    }),
+    ...(filters.bpType?.length && { bpType: { in: filters.bpType } }),
     ...(filters.isActive !== undefined && { isActive: filters.isActive }),
+    ...(filters.isKeyAccount !== undefined && {
+      isKeyAccount: filters.isKeyAccount,
+    }),
     ...(filters.parentId !== undefined && { parentId: filters.parentId }),
     ...(filters.search && {
       OR: [

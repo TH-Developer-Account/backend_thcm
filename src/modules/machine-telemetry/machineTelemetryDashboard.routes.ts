@@ -23,6 +23,7 @@ import {
   getDataHealthHandler,
   getMachineDirectoryHandler,
   getMachineDetailHandler,
+  getBusinessPartnerAnalyticsHandler,
 } from "./machineTelemetryDashboard.controller";
 
 const router = Router();
@@ -40,6 +41,10 @@ router.get("/health/machines", asyncHandler(getMachineDirectoryHandler));
 router.get(
   "/machines/:machineSerialNumber",
   asyncHandler(getMachineDetailHandler),
+);
+router.get(
+  "/business-partner/:businessPartnerId/analytics",
+  asyncHandler(getBusinessPartnerAnalyticsHandler),
 );
 
 export default router;

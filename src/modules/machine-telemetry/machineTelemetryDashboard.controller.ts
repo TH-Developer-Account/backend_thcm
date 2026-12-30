@@ -15,13 +15,15 @@ import {
   getDataHealth,
   getMachineDirectory,
   getMachineDetail,
+  getBusinessPartnerAnalytics,
 } from "./machineTelemetryDashboard.service";
 import {
   parseFleetLocationsQuery,
   parseUtilizationQuery,
   parseDataHealthQuery,
   parseMachineDirectoryQuery,
-} from "./machineTelemetryDashboard.validation";
+  parseBusinessPartnerAnalyticsQuery,
+} from "./utils/machineTelemetryDashboard.validation";
 
 export const getFleetLocationsHandler = async (
   req: Request,
@@ -134,6 +136,28 @@ export const getMachineDetailHandler = async (
       res.status(404).json({ success: false, message: "Machine not found" });
       return;
     }
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getBusinessPartnerAnalyticsHandler = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    // Same req.params cast as getMachineDetailHandler's machineSerialNumber
+    // above, for the same reason — a single :businessPartnerId segment
+    // only ever yields one string, but Express types it as string | string[].
+    const businessPartnerId = req.params.businessPartnerId as string;
+    const { dateFrom, dateTo } = parseBusinessPartnerAnalyticsQuery(req.query);
+    const data = await getBusinessPartnerAnalytics(
+      businessPartnerId,
+      dateFrom,
+      dateTo,
+    );
     res.status(200).json({ success: true, data });
   } catch (error) {
     next(error);

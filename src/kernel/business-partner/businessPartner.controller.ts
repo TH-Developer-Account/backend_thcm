@@ -2,10 +2,41 @@ import { Request, Response, NextFunction } from "express";
 import ApiError from "@shared/utils/apiError";
 import { BusinessPartnerOfficeType } from "../../prisma/generated/prisma/client";
 import * as businessPartnerService from "./businessPartner.services";
+import * as businessPartnerDashboardService from "./businessPartnerDashboard.service";
 
 // All handlers here just call the service and hand any error to next(err) —
 // status-code mapping (ApiError.statusCode -> HTTP response) already lives
 // once, centrally, in error.middleware.ts. No reason to repeat it per handler.
+
+// -----------------------------------------------------------------------------
+// listBusinessPartners query parsing helpers
+//
+// Express only gives you an array for a query key when it's repeated
+// (?bpType=DEALER&bpType=CUSTOMER) or bracketed (?bpType[]=DEALER) — a single
+// occurrence comes through as a plain string. The filter bar always wants
+// "the selected values", so normalize both shapes to one array here instead
+// of repeating this ternary at every call site below.
+// -----------------------------------------------------------------------------
+
+const toStringArray = (value: unknown): string[] | undefined => {
+  if (value === undefined) return undefined;
+  const values = Array.isArray(value) ? value : [value];
+  return values.map(String).filter(Boolean);
+};
+
+// "status" on the listing filter bar is really Active/Inactive, and that's
+// exactly what the isActive column already is — so it's translated here
+// rather than becoming a second, parallel column. Both selected (or neither)
+// means "no opinion", same as leaving the filter untouched.
+const resolveIsActiveFromStatus = (
+  status: string[] | undefined,
+): boolean | undefined => {
+  if (!status || status.length === 0) return undefined;
+  const hasActive = status.includes("Active");
+  const hasInactive = status.includes("Inactive");
+  if (hasActive === hasInactive) return undefined;
+  return hasActive;
+};
 
 // -----------------------------------------------------------------------------
 // POST /business-partners
@@ -63,7 +94,9 @@ export const getBusinessPartnerById = async (
 // -----------------------------------------------------------------------------
 // GET /business-partners
 //
-// Query params: search, officeType, bpType, isActive, parentId, page, limit
+// Query params: search, officeType (repeatable), bpType (repeatable),
+// status (repeatable: "Active" | "Inactive" -> isActive), isKeyAccount,
+// parentId, page, limit
 // -----------------------------------------------------------------------------
 
 export const listBusinessPartners = async (
@@ -72,14 +105,26 @@ export const listBusinessPartners = async (
   next: NextFunction,
 ) => {
   try {
-    const { search, officeType, bpType, isActive, parentId, page, limit } =
-      req.query;
+    const {
+      search,
+      officeType,
+      bpType,
+      status,
+      isKeyAccount,
+      parentId,
+      page,
+      limit,
+    } = req.query;
 
     const result = await businessPartnerService.listBusinessPartners({
       search: search as string | undefined,
-      officeType: officeType as BusinessPartnerOfficeType | undefined,
-      bpType: bpType as string | undefined,
-      isActive: isActive === undefined ? undefined : isActive === "true",
+      officeType: toStringArray(officeType) as
+        | BusinessPartnerOfficeType[]
+        | undefined,
+      bpType: toStringArray(bpType),
+      isActive: resolveIsActiveFromStatus(toStringArray(status)),
+      isKeyAccount:
+        isKeyAccount === undefined ? undefined : isKeyAccount === "true",
       parentId:
         parentId === undefined ? undefined : (parentId as string) || null,
       page: page ? Number(page) : undefined,
@@ -331,6 +376,89 @@ export const deleteBusinessPartnerAddress = async (
       req.params.id as string,
     );
     res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+};
+
+// -----------------------------------------------------------------------------
+// GET /business-partner/:businessPartnerId/machines
+//
+// Query params: pageNumber, pageSize (defaults: 1, 25)
+// -----------------------------------------------------------------------------
+
+export const getBusinessPartnerMachines = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { pageNumber, pageSize } = req.query;
+
+    const result =
+      await businessPartnerDashboardService.getMachinesForBusinessPartner(
+        req.params.businessPartnerId as string,
+        {
+          pageNumber: pageNumber ? Number(pageNumber) : 1,
+          pageSize: pageSize ? Number(pageSize) : 25,
+        },
+      );
+
+    res.status(200).json({
+      success: true,
+      data: result.rows,
+      totalCount: result.totalCount,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// -----------------------------------------------------------------------------
+// GET /business-partner/:businessPartnerId/activities
+//
+// Query params: fromDate, toDate (yyyy-MM-dd), pageNumber, pageSize
+// -----------------------------------------------------------------------------
+
+export const getBusinessPartnerActivities = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { fromDate, toDate, pageNumber, pageSize } = req.query;
+
+    if (!fromDate || !toDate) {
+      throw new ApiError(400, "fromDate and toDate are required");
+    }
+
+    const result =
+      await businessPartnerDashboardService.getActivitiesForBusinessPartner(
+        req.params.businessPartnerId as string,
+        {
+          fromDate: fromDate as string,
+          toDate: toDate as string,
+          pageNumber: pageNumber ? Number(pageNumber) : 1,
+          pageSize: pageSize ? Number(pageSize) : 20,
+        },
+      );
+
+    if (!result.resolvable) {
+      res.status(200).json({
+        success: true,
+        resolvable: false,
+        data: [],
+        totalCount: 0,
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      resolvable: true,
+      data: result.response.data,
+      totalCount: result.response.totalCount,
+    });
   } catch (err) {
     next(err);
   }

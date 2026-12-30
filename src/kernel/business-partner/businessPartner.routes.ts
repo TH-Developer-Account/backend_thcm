@@ -23,6 +23,8 @@ import {
 	getBusinessPartnerAddressById,
 	updateBusinessPartnerAddress,
 	deleteBusinessPartnerAddress,
+	getBusinessPartnerMachines,
+	getBusinessPartnerActivities,
 } from "./businessPartner.controller";
 
 const router = Router();
@@ -90,6 +92,19 @@ router.delete(
 	"/:businessPartnerId/addresses/:id",
 	canWrite,
 	asyncHandler(deleteBusinessPartnerAddress),
+);
+
+// BP dashboard — Machines + Activities tabs. Read-only, so same canRead
+// gate as contacts/addresses above.
+router.get(
+	"/:businessPartnerId/machines",
+	canRead,
+	asyncHandler(getBusinessPartnerMachines),
+);
+router.get(
+	"/:businessPartnerId/activities",
+	canRead,
+	asyncHandler(getBusinessPartnerActivities),
 );
 
 export default router;

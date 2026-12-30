@@ -1,7 +1,7 @@
 // modules/machine-telemetry/machineTelemetryDashboard.service.ts
 //
 // Read-only query layer for the FE dashboards (fleet map, utilization
-// trends, data health). Deliberately separate from the
+// trends, data health, BP analytics). Deliberately separate from the
 // machineTelemetry*Sync.service.ts files — those own WRITING rows during
 // the daily sync; this module only ever READS what's already there. Same
 // split in spirit as machineBillingSync.service.ts (write) vs a future
@@ -12,10 +12,22 @@
 // scoped to that population already, since a non-key-account machine
 // simply has no MachineTelemetry rows to find. getDataHealth's
 // neverReported/classificationCoverage queries make this explicit since
-// they query Machine directly rather than via MachineTelemetry.
+// they query Machine directly rather than via MachineTelemetry. The one
+// exception is getBusinessPartnerAnalytics (section 5) — see its own
+// comment for why it's deliberately NOT isKeyAccount-scoped.
 
 import { Prisma } from "../../prisma/generated/prisma/client";
 import { prisma } from "@shared/config/prisma";
+// ASSUMPTION — unverified: this repo's other cross-module imports use
+// @shared/@auth/@modules aliases (e.g. mobilityActivities.service.ts is
+// imported elsewhere as "@modules/mobility/mobilityActivities.service"),
+// but businessPartnerDashboard.service.ts lives under kernel/, not
+// modules/, and I haven't seen a confirmed "@kernel" alias anywhere in
+// the files I've read. Check this path against your tsconfig
+// paths/baseUrl before this compiles — it may need to be a relative
+// "../../../kernel/business-partner/businessPartnerDashboard.service"
+// instead.
+import { getActivitiesForBusinessPartner } from "@kernel/business-partner/businessPartnerDashboard.service";
 
 // ── Shared: latest MachineTelemetry row per machine ─────────────────────────
 //
@@ -567,9 +579,10 @@ export const MACHINE_STATUSES = ["healthy", "stale", "never_reported"] as const;
 export type MachineStatus = (typeof MACHINE_STATUSES)[number];
 
 // Single place that decides healthy vs. stale vs. never_reported, shared
-// by the directory listing (one row per machine, computed in bulk) and
-// getMachineDetail below (one machine) — same reasoning as
-// resolveActiveClassifications being shared rather than reimplemented.
+// by the directory listing (one row per machine, computed in bulk),
+// getMachineDetail, and getBusinessPartnerAnalytics below (section 5) —
+// same reasoning as resolveActiveClassifications being shared rather than
+// reimplemented.
 function resolveMachineStatus(
   latest: { syncedAt: Date | null; lastReportedAt: Date | null },
   staleCutoff: Date,
@@ -652,7 +665,9 @@ function buildStatusCondition(
 // Shared FROM/JOIN fragment between the page query and the count query
 // below, so the LATERAL join (and the "latest row per machine" logic
 // inside it) exists in exactly one place rather than being copy-pasted
-// into both raw queries.
+// into both raw queries. Reused a third time by getBusinessPartnerAnalytics
+// (section 5) — same reasoning, one definition of "latest row per
+// machine," not a parallel copy for the BP-scoped case.
 //
 // LEFT JOIN LATERAL, not getLatestTelemetryRows' DISTINCT ON + INNER JOIN
 // — a never-reported machine has zero MachineTelemetry rows and must
@@ -886,4 +901,252 @@ export async function getMachineDetail(
       longitude: latest?.longitude?.toNumber() ?? null,
     },
   };
+}
+
+// ── 5. Business Partner analytics ───────────────────────────────────────
+//
+// One aggregate read for the new BP Analytics page: KPIs + model
+// breakdown + usage trend + activity-status breakdown for a single
+// BusinessPartner's machines. Deliberately composes existing primitives
+// rather than duplicating their logic:
+//   - MACHINE_WITH_LATEST_TELEMETRY_FROM + resolveMachineStatus (section 4)
+//     for the KPI/model-breakdown side — same healthy/stale/never_reported
+//     definition the directory and detail endpoints already use.
+//   - getActivitiesForBusinessPartner (kernel/business-partner) for the
+//     activity-status side — same Mobility call + resolvable:false
+//     semantics BPActivities already uses, just paginated through in full
+//     here (that function returns one page; a status breakdown needs every
+//     page in the window, not whichever one a caller happened to ask for).
+//
+// Machine -> BusinessPartner scoping: m."customerId" = businessPartnerId,
+// a plain string match (confirmed in businessPartnerDashboard.service.ts's
+// own header comment — not a code to resolve, no join table).
+//
+// Deliberately NOT isKeyAccount-scoped, unlike every other query in this
+// file: getMachinesForBusinessPartner (the existing BPMachines table this
+// page sits above) shows ALL of a BP's machines regardless of
+// isKeyAccount, and this page's "Total machines" KPI should match that
+// count, not a narrower one. A non-key-account machine simply has no
+// telemetry row, so it falls out as never_reported — the same semantics
+// never_reported already has elsewhere, just not pre-filtered away here.
+
+export type BPAnalyticsKpis = {
+  totalMachines: number;
+  healthy: number;
+  stale: number;
+  neverReported: number;
+};
+
+export type BPModelBreakdownItem = {
+  modelName: string | null;
+  machineCount: number;
+};
+
+export type BPUsageTrendPoint = {
+  date: string; // "YYYY-MM-DD"
+  totalDailyOperationHrs: number;
+};
+
+export type BPActivityStatusBreakdownItem = {
+  activityStatusName: string;
+  count: number;
+};
+
+export type BusinessPartnerAnalytics = {
+  kpis: BPAnalyticsKpis;
+  modelBreakdown: BPModelBreakdownItem[];
+  usageTrend: BPUsageTrendPoint[];
+  activities: {
+    resolvable: boolean;
+    statusBreakdown: BPActivityStatusBreakdownItem[];
+  };
+};
+
+const DEFAULT_USAGE_TREND_WINDOW_DAYS = 30; // same default as getUtilizationTrends' caller
+const DEFAULT_ACTIVITY_WINDOW_DAYS = 90; // matches BPActivities' own ACTIVITY_WINDOW_DAYS default
+
+// One page comfortably covers a single BP's activity volume in a 90-day
+// window; the pagination loop below still walks every page regardless, so
+// this only needs raising if that assumption stops holding — not
+// load-bearing for correctness, same reasoning as consiteMachineInfo's
+// PAGE_SIZE comment.
+const ACTIVITIES_PAGE_SIZE = 200;
+
+function defaultWindowStart(to: Date, windowDays: number): Date {
+  const from = new Date(to);
+  from.setDate(from.getDate() - windowDays);
+  return from;
+}
+
+function formatDateOnly(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+type BPMachineStatusRow = {
+  modelName: string | null;
+  syncedAt: Date | null;
+  lastReportedAt: Date | null;
+};
+
+async function getKpisAndModelBreakdown(
+  businessPartnerId: string,
+  staleCutoff: Date,
+): Promise<{ kpis: BPAnalyticsKpis; modelBreakdown: BPModelBreakdownItem[] }> {
+  const rows = await prisma.$queryRaw<BPMachineStatusRow[]>`
+    SELECT m."modelName", latest."syncedAt", latest."lastReportedAt"
+    ${MACHINE_WITH_LATEST_TELEMETRY_FROM}
+    WHERE m."customerId" = ${businessPartnerId}
+  `;
+
+  const kpis: BPAnalyticsKpis = {
+    totalMachines: rows.length,
+    healthy: 0,
+    stale: 0,
+    neverReported: 0,
+  };
+  const modelCounts = new Map<string | null, number>();
+
+  for (const row of rows) {
+    const status = resolveMachineStatus(row, staleCutoff);
+    if (status === "healthy") kpis.healthy += 1;
+    else if (status === "stale") kpis.stale += 1;
+    else kpis.neverReported += 1;
+
+    modelCounts.set(row.modelName, (modelCounts.get(row.modelName) ?? 0) + 1);
+  }
+
+  const modelBreakdown = [...modelCounts.entries()]
+    .map(([modelName, machineCount]) => ({ modelName, machineCount }))
+    .sort((a, b) => b.machineCount - a.machineCount);
+
+  return { kpis, modelBreakdown };
+}
+
+async function getUsageTrend(
+  businessPartnerId: string,
+  dateFrom: Date,
+  dateTo: Date,
+): Promise<BPUsageTrendPoint[]> {
+  // Same lastReportedAt-falls-back-to-syncedAt date resolution as
+  // getUtilizationTrends — not a new convention invented for this query.
+  const rows = await prisma.machineTelemetry.findMany({
+    where: {
+      machine: { customerId: businessPartnerId },
+      OR: [
+        { lastReportedAt: { gte: dateFrom, lte: dateTo } },
+        { lastReportedAt: null, syncedAt: { gte: dateFrom, lte: dateTo } },
+      ],
+    },
+    select: { dailyOperationHrs: true, lastReportedAt: true, syncedAt: true },
+  });
+
+  const totalsByDate = new Map<string, number>();
+  for (const row of rows) {
+    // No reliable delta for this reading (first sync, meter reset/
+    // reassignment) — excluded from the sum, not silently treated as 0.
+    if (row.dailyOperationHrs === null) continue;
+
+    const date = (row.lastReportedAt ?? row.syncedAt)
+      .toISOString()
+      .slice(0, 10);
+    totalsByDate.set(
+      date,
+      (totalsByDate.get(date) ?? 0) + row.dailyOperationHrs.toNumber(),
+    );
+  }
+
+  return [...totalsByDate.entries()]
+    .map(([date, totalDailyOperationHrs]) => ({ date, totalDailyOperationHrs }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+async function getActivityStatusBreakdown(
+  businessPartnerId: string,
+  fromDate: string,
+  toDate: string,
+): Promise<{
+  resolvable: boolean;
+  statusBreakdown: BPActivityStatusBreakdownItem[];
+}> {
+  const countsByStatus = new Map<string, number>();
+  let pageNumber = 1;
+  let totalFetched = 0;
+
+  // Walks every page in the window via the existing, already-proven
+  // getActivitiesForBusinessPartner — same accumulate-until-covered loop
+  // shape as fetchAllConSiteMachines/fetchAllInsiteMachines (stop on
+  // totalCount reached OR a short/empty page, whichever comes first, so a
+  // count/data mismatch can't spin this into an infinite loop).
+  // eslint-disable-next-line no-constant-condition
+  while (true) {
+    const result = await getActivitiesForBusinessPartner(businessPartnerId, {
+      fromDate,
+      toDate,
+      pageNumber,
+      pageSize: ACTIVITIES_PAGE_SIZE,
+    });
+
+    if (!result.resolvable) {
+      return { resolvable: false, statusBreakdown: [] };
+    }
+
+    const { data, totalCount } = result.response;
+    for (const activity of data) {
+      countsByStatus.set(
+        activity.activityStatusName,
+        (countsByStatus.get(activity.activityStatusName) ?? 0) + 1,
+      );
+    }
+    totalFetched += data.length;
+
+    if (
+      data.length === 0 ||
+      data.length < ACTIVITIES_PAGE_SIZE ||
+      totalFetched >= totalCount
+    ) {
+      break;
+    }
+    pageNumber += 1;
+  }
+
+  const statusBreakdown = [...countsByStatus.entries()].map(
+    ([activityStatusName, count]) => ({ activityStatusName, count }),
+  );
+
+  return { resolvable: true, statusBreakdown };
+}
+
+export async function getBusinessPartnerAnalytics(
+  businessPartnerId: string,
+  dateFrom?: Date,
+  dateTo?: Date,
+  now: Date = new Date(),
+  staleThresholdDays: number = DEFAULT_STALE_THRESHOLD_DAYS,
+): Promise<BusinessPartnerAnalytics> {
+  const staleCutoff = new Date(now);
+  staleCutoff.setDate(staleCutoff.getDate() - staleThresholdDays);
+
+  // A single optional dateFrom/dateTo pair overrides both windows when
+  // given; each keeps its own sensible default (30d usage trend, matching
+  // Utilization; 90d activities, matching BPActivities) when it isn't.
+  const usageTrendTo = dateTo ?? now;
+  const usageTrendFrom =
+    dateFrom ??
+    defaultWindowStart(usageTrendTo, DEFAULT_USAGE_TREND_WINDOW_DAYS);
+
+  const activitiesTo = dateTo ?? now;
+  const activitiesFrom =
+    dateFrom ?? defaultWindowStart(activitiesTo, DEFAULT_ACTIVITY_WINDOW_DAYS);
+
+  const [{ kpis, modelBreakdown }, usageTrend, activities] = await Promise.all([
+    getKpisAndModelBreakdown(businessPartnerId, staleCutoff),
+    getUsageTrend(businessPartnerId, usageTrendFrom, usageTrendTo),
+    getActivityStatusBreakdown(
+      businessPartnerId,
+      formatDateOnly(activitiesFrom),
+      formatDateOnly(activitiesTo),
+    ),
+  ]);
+
+  return { kpis, modelBreakdown, usageTrend, activities };
 }
