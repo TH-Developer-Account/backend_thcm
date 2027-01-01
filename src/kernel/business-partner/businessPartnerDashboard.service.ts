@@ -62,6 +62,18 @@ export type BusinessPartnerMachine = {
   // syncedAt happens inside resolveMachineStatus, not here) — returned
   // as-is so the listing can show it without a second lookup.
   lastReportedAt: Date | null;
+  // Machine.warrantyStart/warrantyText/serviceDealerDesc — plain master
+  // data from the Equipment OData sync (modules/machine-equipment), same
+  // independence from telemetry/status as warrantyEnd above.
+  warrantyStart: Date | null;
+  warrantyText: string | null;
+  serviceDealerDesc: string | null;
+  // Resolved from the same latest-telemetry row `hmr`/`status`/
+  // `lastReportedAt` already come from (MachineTelemetry.pincode, via
+  // MACHINE_WITH_LATEST_TELEMETRY_FROM) — independent of Machine's own
+  // siteLocation free text. Null whenever that row's lat/long fell
+  // outside every pincode boundary, or the machine has never reported.
+  pincode: string | null;
 };
 
 export type GetBusinessPartnerMachinesOptions = {
@@ -87,12 +99,16 @@ type RawBusinessPartnerMachineRow = {
   siteLocation: string | null;
   mcStatus: string | null;
   warrantyEnd: Date | null;
+  warrantyStart: Date | null;
+  warrantyText: string | null;
+  serviceDealerDesc: string | null;
   syncedAt: Date | null;
   lastReportedAt: Date | null;
   // Null whenever the LEFT JOIN LATERAL finds no MachineTelemetry row
   // (never_reported) — never defaulted to 0 here, same reasoning
   // dailyOperation.ts gives for never guessing a reading.
   hmr: Prisma.Decimal | null;
+  pincode: string | null;
 };
 
 export async function getMachinesForBusinessPartner(
@@ -121,9 +137,13 @@ export async function getMachinesForBusinessPartner(
         m."siteLocation",
         m."mcStatus",
         m."warrantyEnd",
+        m."warrantyStart",
+        m."warrantyText",
+        m."serviceDealerDesc",
         latest."syncedAt",
         latest."lastReportedAt",
-        latest."hmr"
+        latest."hmr",
+        latest."pincode"
       ${MACHINE_WITH_LATEST_TELEMETRY_FROM}
       WHERE m."customerId" = ${businessPartnerId}
       ORDER BY m."machineSerialNumber" ASC
@@ -147,6 +167,10 @@ export async function getMachinesForBusinessPartner(
       hmr: row.hmr !== null ? row.hmr.toNumber() : null,
       warrantyEnd: row.warrantyEnd,
       lastReportedAt: row.lastReportedAt,
+      warrantyStart: row.warrantyStart,
+      warrantyText: row.warrantyText,
+      serviceDealerDesc: row.serviceDealerDesc,
+      pincode: row.pincode,
     })),
     totalCount: Number(countRows[0]?.total ?? 0),
   };

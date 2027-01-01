@@ -14,15 +14,16 @@ export function resolveMachineStatus(
   return effectiveLastReported < staleCutoff ? "stale" : "healthy";
 }
 
-// `hmr` added to this LATERAL subquery's SELECT list so callers that need
-// the latest hour-meter reading (e.g. the BP machines listing) can read
-// `latest."hmr"` directly — additive only: every existing caller selects
-// specific columns off `latest` (never `latest.*`), so none of them break
-// by this subquery now returning one more column than before.
+// `hmr` and `pincode` added to this LATERAL subquery's SELECT list so
+// callers that need the latest hour-meter reading or resolved pincode
+// (e.g. the BP machines listing) can read `latest."hmr"`/`latest."pincode"`
+// directly — additive only: every existing caller selects specific columns
+// off `latest` (never `latest.*`), so none of them break by this subquery
+// now returning more columns than before.
 export const MACHINE_WITH_LATEST_TELEMETRY_FROM = Prisma.sql`
   FROM "Machine" m
   LEFT JOIN LATERAL (
-    SELECT mt."lastReportedAt", mt."syncedAt", mt."readingGapDays", mt."hmr"
+    SELECT mt."lastReportedAt", mt."syncedAt", mt."readingGapDays", mt."hmr", mt."pincode"
     FROM "MachineTelemetry" mt
     WHERE mt."machineSerialNumber" = m."machineSerialNumber"
     ORDER BY mt."syncedAt" DESC, mt."id" DESC
