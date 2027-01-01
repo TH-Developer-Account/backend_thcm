@@ -186,6 +186,7 @@ export const UserScalarFieldEnum = {
   userType: 'userType',
   joinedOn: 'joinedOn',
   grade: 'grade',
+  keyInformation: 'keyInformation',
   businessPartnerId: 'businessPartnerId',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -1278,6 +1279,7 @@ export const BusinessPartnerContactScalarFieldEnum = {
   panNumber: 'panNumber',
   isOwner: 'isOwner',
   isMainContact: 'isMainContact',
+  keyInformation: 'keyInformation',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

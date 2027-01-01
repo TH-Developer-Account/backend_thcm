@@ -350,6 +350,13 @@ model User {
   joinedOn         DateTime?
   grade            String?
 
+  // Free-text note an admin can record against this user (e.g. access
+  // quirks, escalation contacts) — shown on the admin user screen and,
+  // for a dealer user who is also a BP Contact, alongside their
+  // BusinessPartnerContact.keyInformation below. The two are independent
+  // fields on independent models; nothing keeps them in sync.
+  keyInformation String? @db.VarChar(500)
+
   // Dealer users only — links to the Company code on the source row,
   // matched against BusinessPartner.internalId. Null for THCM/other users.
   businessPartnerId String?
@@ -2230,6 +2237,11 @@ model BusinessPartnerContact {
   panNumber     String?
   isOwner       Boolean @default(false)
   isMainContact Boolean @default(false)
+
+  // Free-text note about this contact (e.g. best time to reach them, who
+  // they report to) — shown truncated in the Contacts table with the full
+  // text on hover. Independent of User.keyInformation above.
+  keyInformation String? @db.VarChar(500)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

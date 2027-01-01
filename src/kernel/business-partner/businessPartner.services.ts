@@ -146,6 +146,11 @@ export async function listBusinessPartners(
         { bpShortName: { contains: filters.search, mode: "insensitive" } },
         { gst: { contains: filters.search, mode: "insensitive" } },
         { vendorCode: { contains: filters.search, mode: "insensitive" } },
+        // s4Id (the BP code) — added so a user who only knows/remembers
+        // the code, not the name, can still find the BP from this same
+        // search box (BusinessPartnerAsyncSelect and anything else
+        // hitting this endpoint), not just see it once found by name.
+        { s4Id: { contains: filters.search, mode: "insensitive" } },
       ],
     }),
   };
@@ -165,6 +170,9 @@ export async function listBusinessPartners(
         gst: true,
         isActive: true,
         parentId: true,
+        // BP code — surfaced so callers like BusinessPartnerAsyncSelect
+        // can show it alongside bpName to disambiguate same-named BPs.
+        s4Id: true,
       },
     }),
     prisma.businessPartner.count({ where }),
@@ -237,6 +245,7 @@ export interface CreateBusinessPartnerContactInput {
   isOwner?: boolean;
   isMainContact?: boolean;
   userId?: string;
+  keyInformation?: string;
 }
 export type UpdateBusinessPartnerContactInput =
   Partial<CreateBusinessPartnerContactInput>;

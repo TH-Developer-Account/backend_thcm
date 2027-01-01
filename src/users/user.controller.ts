@@ -65,6 +65,7 @@ const EDITABLE_USER_FIELDS = [
   "grade",
   "businessPartnerId",
   "is_active",
+  "keyInformation",
 ] as const;
 
 // branch/designation/division/costCenter/zones are selected as their
@@ -118,6 +119,7 @@ const USER_FIELDS_SELECT = {
   joinedOn: true,
   grade: true,
   businessPartnerId: true,
+  keyInformation: true,
   created_at: true,
   updated_at: true,
 } satisfies Prisma.UserSelect;

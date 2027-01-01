@@ -926,6 +926,11 @@ export type BPAnalyticsKpis = {
   healthy: number;
   stale: number;
   neverReported: number;
+  /** Sum of Machine.in_invoiceValue across every machine belonging to
+   * this business partner (not just the current page of the Machines
+   * listing). Plain integer total, currency-agnostic — formatting is the
+   * frontend's job, same as every other KPI here. */
+  totalRevenue: number;
 };
 
 export type BPModelBreakdownItem = {
@@ -980,6 +985,12 @@ type BPMachineStatusRow = {
   modelName: string | null;
   syncedAt: Date | null;
   lastReportedAt: Date | null;
+  // Machine.in_invoiceValue (the "IN" billing source — see
+  // BusinessPartnerMachine's header comment in this file for why gr_/in_/
+  // byd_ are kept as separate document sources rather than merged into one
+  // "purchase value"). Aliased to camelCase here only because raw SQL
+  // returns column names verbatim; the underlying column stays snake_cased.
+  inInvoiceValue: number | null;
 };
 
 async function getKpisAndModelBreakdown(
@@ -987,7 +998,11 @@ async function getKpisAndModelBreakdown(
   staleCutoff: Date,
 ): Promise<{ kpis: BPAnalyticsKpis; modelBreakdown: BPModelBreakdownItem[] }> {
   const rows = await prisma.$queryRaw<BPMachineStatusRow[]>`
-    SELECT m."modelName", latest."syncedAt", latest."lastReportedAt"
+    SELECT
+      m."modelName",
+      m."in_invoiceValue" AS "inInvoiceValue",
+      latest."syncedAt",
+      latest."lastReportedAt"
     ${MACHINE_WITH_LATEST_TELEMETRY_FROM}
     WHERE m."customerId" = ${businessPartnerId}
   `;
@@ -997,6 +1012,11 @@ async function getKpisAndModelBreakdown(
     healthy: 0,
     stale: 0,
     neverReported: 0,
+    // Sum of every one of this BP's machines' in_invoiceValue, not just
+    // the current page — same "all machines for this BP" scope
+    // totalMachines/modelBreakdown already use, not the paginated
+    // BPMachines listing's page size.
+    totalRevenue: 0,
   };
   const modelCounts = new Map<string | null, number>();
 
@@ -1005,6 +1025,8 @@ async function getKpisAndModelBreakdown(
     if (status === "healthy") kpis.healthy += 1;
     else if (status === "stale") kpis.stale += 1;
     else kpis.neverReported += 1;
+
+    kpis.totalRevenue += row.inInvoiceValue ?? 0;
 
     modelCounts.set(row.modelName, (modelCounts.get(row.modelName) ?? 0) + 1);
   }

@@ -54,6 +54,7 @@ export type UserMinAggregateOutputType = {
   userType: string | null
   joinedOn: Date | null
   grade: string | null
+  keyInformation: string | null
   businessPartnerId: string | null
   created_at: Date | null
   updated_at: Date | null
@@ -89,6 +90,7 @@ export type UserMaxAggregateOutputType = {
   userType: string | null
   joinedOn: Date | null
   grade: string | null
+  keyInformation: string | null
   businessPartnerId: string | null
   created_at: Date | null
   updated_at: Date | null
@@ -124,6 +126,7 @@ export type UserCountAggregateOutputType = {
   userType: number
   joinedOn: number
   grade: number
+  keyInformation: number
   businessPartnerId: number
   created_at: number
   updated_at: number
@@ -161,6 +164,7 @@ export type UserMinAggregateInputType = {
   userType?: true
   joinedOn?: true
   grade?: true
+  keyInformation?: true
   businessPartnerId?: true
   created_at?: true
   updated_at?: true
@@ -196,6 +200,7 @@ export type UserMaxAggregateInputType = {
   userType?: true
   joinedOn?: true
   grade?: true
+  keyInformation?: true
   businessPartnerId?: true
   created_at?: true
   updated_at?: true
@@ -231,6 +236,7 @@ export type UserCountAggregateInputType = {
   userType?: true
   joinedOn?: true
   grade?: true
+  keyInformation?: true
   businessPartnerId?: true
   created_at?: true
   updated_at?: true
@@ -339,6 +345,7 @@ export type UserGroupByOutputType = {
   userType: string | null
   joinedOn: Date | null
   grade: string | null
+  keyInformation: string | null
   businessPartnerId: string | null
   created_at: Date
   updated_at: Date
@@ -395,6 +402,7 @@ export type UserWhereInput = {
   userType?: Prisma.StringNullableFilter<"User"> | string | null
   joinedOn?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   grade?: Prisma.StringNullableFilter<"User"> | string | null
+  keyInformation?: Prisma.StringNullableFilter<"User"> | string | null
   businessPartnerId?: Prisma.StringNullableFilter<"User"> | string | null
   created_at?: Prisma.DateTimeFilter<"User"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -473,6 +481,7 @@ export type UserOrderByWithRelationInput = {
   userType?: Prisma.SortOrderInput | Prisma.SortOrder
   joinedOn?: Prisma.SortOrderInput | Prisma.SortOrder
   grade?: Prisma.SortOrderInput | Prisma.SortOrder
+  keyInformation?: Prisma.SortOrderInput | Prisma.SortOrder
   businessPartnerId?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -554,6 +563,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   userType?: Prisma.StringNullableFilter<"User"> | string | null
   joinedOn?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   grade?: Prisma.StringNullableFilter<"User"> | string | null
+  keyInformation?: Prisma.StringNullableFilter<"User"> | string | null
   businessPartnerId?: Prisma.StringNullableFilter<"User"> | string | null
   created_at?: Prisma.DateTimeFilter<"User"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -632,6 +642,7 @@ export type UserOrderByWithAggregationInput = {
   userType?: Prisma.SortOrderInput | Prisma.SortOrder
   joinedOn?: Prisma.SortOrderInput | Prisma.SortOrder
   grade?: Prisma.SortOrderInput | Prisma.SortOrder
+  keyInformation?: Prisma.SortOrderInput | Prisma.SortOrder
   businessPartnerId?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -673,6 +684,7 @@ export type UserScalarWhereWithAggregatesInput = {
   userType?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   joinedOn?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   grade?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  keyInformation?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   businessPartnerId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -703,6 +715,7 @@ export type UserCreateInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -780,6 +793,7 @@ export type UserUncheckedCreateInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -847,6 +861,7 @@ export type UserUpdateInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -924,6 +939,7 @@ export type UserUncheckedUpdateInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -996,6 +1012,7 @@ export type UserCreateManyInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -1026,6 +1043,7 @@ export type UserUpdateManyMutationInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1060,6 +1078,7 @@ export type UserUncheckedUpdateManyInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1095,6 +1114,7 @@ export type UserCountOrderByAggregateInput = {
   userType?: Prisma.SortOrder
   joinedOn?: Prisma.SortOrder
   grade?: Prisma.SortOrder
+  keyInformation?: Prisma.SortOrder
   businessPartnerId?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -1130,6 +1150,7 @@ export type UserMaxOrderByAggregateInput = {
   userType?: Prisma.SortOrder
   joinedOn?: Prisma.SortOrder
   grade?: Prisma.SortOrder
+  keyInformation?: Prisma.SortOrder
   businessPartnerId?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -1165,6 +1186,7 @@ export type UserMinOrderByAggregateInput = {
   userType?: Prisma.SortOrder
   joinedOn?: Prisma.SortOrder
   grade?: Prisma.SortOrder
+  keyInformation?: Prisma.SortOrder
   businessPartnerId?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -2047,6 +2069,7 @@ export type UserCreateWithoutPassword_reset_tokensInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -2123,6 +2146,7 @@ export type UserUncheckedCreateWithoutPassword_reset_tokensInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -2205,6 +2229,7 @@ export type UserUpdateWithoutPassword_reset_tokensInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -2281,6 +2306,7 @@ export type UserUncheckedUpdateWithoutPassword_reset_tokensInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2347,6 +2373,7 @@ export type UserCreateWithoutRefresh_tokensInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -2423,6 +2450,7 @@ export type UserUncheckedCreateWithoutRefresh_tokensInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -2505,6 +2533,7 @@ export type UserUpdateWithoutRefresh_tokensInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -2581,6 +2610,7 @@ export type UserUncheckedUpdateWithoutRefresh_tokensInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2647,6 +2677,7 @@ export type UserCreateWithoutWorkspaceUsersInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -2723,6 +2754,7 @@ export type UserUncheckedCreateWithoutWorkspaceUsersInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -2805,6 +2837,7 @@ export type UserUpdateWithoutWorkspaceUsersInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -2881,6 +2914,7 @@ export type UserUncheckedUpdateWithoutWorkspaceUsersInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2947,6 +2981,7 @@ export type UserCreateWithoutAdministeredAppsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -3023,6 +3058,7 @@ export type UserUncheckedCreateWithoutAdministeredAppsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -3094,6 +3130,7 @@ export type UserCreateWithoutGrantedAppAdministratorsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -3170,6 +3207,7 @@ export type UserUncheckedCreateWithoutGrantedAppAdministratorsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -3252,6 +3290,7 @@ export type UserUpdateWithoutAdministeredAppsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -3328,6 +3367,7 @@ export type UserUncheckedUpdateWithoutAdministeredAppsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3405,6 +3445,7 @@ export type UserUpdateWithoutGrantedAppAdministratorsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -3481,6 +3522,7 @@ export type UserUncheckedUpdateWithoutGrantedAppAdministratorsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3547,6 +3589,7 @@ export type UserCreateWithoutUserProfilesInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -3623,6 +3666,7 @@ export type UserUncheckedCreateWithoutUserProfilesInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -3694,6 +3738,7 @@ export type UserCreateWithoutAssignedUserProfilesInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -3770,6 +3815,7 @@ export type UserUncheckedCreateWithoutAssignedUserProfilesInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -3852,6 +3898,7 @@ export type UserUpdateWithoutUserProfilesInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -3928,6 +3975,7 @@ export type UserUncheckedUpdateWithoutUserProfilesInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4005,6 +4053,7 @@ export type UserUpdateWithoutAssignedUserProfilesInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -4081,6 +4130,7 @@ export type UserUncheckedUpdateWithoutAssignedUserProfilesInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4147,6 +4197,7 @@ export type UserCreateWithoutCreated_event_proposalsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -4223,6 +4274,7 @@ export type UserUncheckedCreateWithoutCreated_event_proposalsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -4294,6 +4346,7 @@ export type UserCreateWithoutUpdated_event_proposalsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -4370,6 +4423,7 @@ export type UserUncheckedCreateWithoutUpdated_event_proposalsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -4452,6 +4506,7 @@ export type UserUpdateWithoutCreated_event_proposalsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -4528,6 +4583,7 @@ export type UserUncheckedUpdateWithoutCreated_event_proposalsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4605,6 +4661,7 @@ export type UserUpdateWithoutUpdated_event_proposalsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -4681,6 +4738,7 @@ export type UserUncheckedUpdateWithoutUpdated_event_proposalsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4747,6 +4805,7 @@ export type UserCreateWithoutCreated_workflowInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -4823,6 +4882,7 @@ export type UserUncheckedCreateWithoutCreated_workflowInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -4894,6 +4954,7 @@ export type UserCreateWithoutUpdated_workflowInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -4970,6 +5031,7 @@ export type UserUncheckedCreateWithoutUpdated_workflowInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -5052,6 +5114,7 @@ export type UserUpdateWithoutCreated_workflowInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -5128,6 +5191,7 @@ export type UserUncheckedUpdateWithoutCreated_workflowInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5205,6 +5269,7 @@ export type UserUpdateWithoutUpdated_workflowInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -5281,6 +5346,7 @@ export type UserUncheckedUpdateWithoutUpdated_workflowInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5347,6 +5413,7 @@ export type UserCreateWithoutTemplateApprovalsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -5423,6 +5490,7 @@ export type UserUncheckedCreateWithoutTemplateApprovalsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -5505,6 +5573,7 @@ export type UserUpdateWithoutTemplateApprovalsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -5581,6 +5650,7 @@ export type UserUncheckedUpdateWithoutTemplateApprovalsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5647,6 +5717,7 @@ export type UserCreateWithoutApprovalsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -5723,6 +5794,7 @@ export type UserUncheckedCreateWithoutApprovalsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -5805,6 +5877,7 @@ export type UserUpdateWithoutApprovalsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -5881,6 +5954,7 @@ export type UserUncheckedUpdateWithoutApprovalsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5947,6 +6021,7 @@ export type UserCreateWithoutWorkFlowUsersInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -6023,6 +6098,7 @@ export type UserUncheckedCreateWithoutWorkFlowUsersInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -6105,6 +6181,7 @@ export type UserUpdateWithoutWorkFlowUsersInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -6181,6 +6258,7 @@ export type UserUncheckedUpdateWithoutWorkFlowUsersInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6247,6 +6325,7 @@ export type UserCreateWithoutActivityLogsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -6323,6 +6402,7 @@ export type UserUncheckedCreateWithoutActivityLogsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -6405,6 +6485,7 @@ export type UserUpdateWithoutActivityLogsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -6481,6 +6562,7 @@ export type UserUncheckedUpdateWithoutActivityLogsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6547,6 +6629,7 @@ export type UserCreateWithoutAssignedVerticalInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -6622,6 +6705,7 @@ export type UserUncheckedCreateWithoutAssignedVerticalInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -6723,6 +6807,7 @@ export type UserScalarWhereInput = {
   userType?: Prisma.StringNullableFilter<"User"> | string | null
   joinedOn?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   grade?: Prisma.StringNullableFilter<"User"> | string | null
+  keyInformation?: Prisma.StringNullableFilter<"User"> | string | null
   businessPartnerId?: Prisma.StringNullableFilter<"User"> | string | null
   created_at?: Prisma.DateTimeFilter<"User"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -6753,6 +6838,7 @@ export type UserCreateWithoutZonesInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -6829,6 +6915,7 @@ export type UserUncheckedCreateWithoutZonesInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -6916,6 +7003,7 @@ export type UserCreateWithoutBranchInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   assignedVertical?: Prisma.VerticalCreateNestedOneWithoutAssignedUsersInput
@@ -6991,6 +7079,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -7084,6 +7173,7 @@ export type UserCreateWithoutBudgetTransactionsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -7160,6 +7250,7 @@ export type UserUncheckedCreateWithoutBudgetTransactionsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -7242,6 +7333,7 @@ export type UserUpdateWithoutBudgetTransactionsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -7318,6 +7410,7 @@ export type UserUncheckedUpdateWithoutBudgetTransactionsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7384,6 +7477,7 @@ export type UserCreateWithoutDivisionInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -7459,6 +7553,7 @@ export type UserUncheckedCreateWithoutDivisionInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -7552,6 +7647,7 @@ export type UserCreateWithoutDesignationInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -7627,6 +7723,7 @@ export type UserUncheckedCreateWithoutDesignationInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -7720,6 +7817,7 @@ export type UserCreateWithoutCostCenterInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -7795,6 +7893,7 @@ export type UserUncheckedCreateWithoutCostCenterInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -7888,6 +7987,7 @@ export type UserCreateWithoutCrfsAsRecipientInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -7964,6 +8064,7 @@ export type UserUncheckedCreateWithoutCrfsAsRecipientInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -8035,6 +8136,7 @@ export type UserCreateWithoutCreatedCrfsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -8111,6 +8213,7 @@ export type UserUncheckedCreateWithoutCreatedCrfsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -8193,6 +8296,7 @@ export type UserUpdateWithoutCrfsAsRecipientInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -8269,6 +8373,7 @@ export type UserUncheckedUpdateWithoutCrfsAsRecipientInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8346,6 +8451,7 @@ export type UserUpdateWithoutCreatedCrfsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -8422,6 +8528,7 @@ export type UserUncheckedUpdateWithoutCreatedCrfsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8488,6 +8595,7 @@ export type UserCreateWithoutHandoutRequestsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -8564,6 +8672,7 @@ export type UserUncheckedCreateWithoutHandoutRequestsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -8635,6 +8744,7 @@ export type UserCreateWithoutHandoutsDeliveredInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -8711,6 +8821,7 @@ export type UserUncheckedCreateWithoutHandoutsDeliveredInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -8793,6 +8904,7 @@ export type UserUpdateWithoutHandoutRequestsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -8869,6 +8981,7 @@ export type UserUncheckedUpdateWithoutHandoutRequestsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8946,6 +9059,7 @@ export type UserUpdateWithoutHandoutsDeliveredInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -9022,6 +9136,7 @@ export type UserUncheckedUpdateWithoutHandoutsDeliveredInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9088,6 +9203,7 @@ export type UserCreateWithoutCommentsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -9164,6 +9280,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -9246,6 +9363,7 @@ export type UserUpdateWithoutCommentsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -9322,6 +9440,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9388,6 +9507,7 @@ export type UserCreateWithoutDealerPincodeMappingImportLogsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -9464,6 +9584,7 @@ export type UserUncheckedCreateWithoutDealerPincodeMappingImportLogsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -9546,6 +9667,7 @@ export type UserUpdateWithoutDealerPincodeMappingImportLogsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -9622,6 +9744,7 @@ export type UserUncheckedUpdateWithoutDealerPincodeMappingImportLogsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9688,6 +9811,7 @@ export type UserCreateWithoutReportValidationsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -9764,6 +9888,7 @@ export type UserUncheckedCreateWithoutReportValidationsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -9846,6 +9971,7 @@ export type UserUpdateWithoutReportValidationsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -9922,6 +10048,7 @@ export type UserUncheckedUpdateWithoutReportValidationsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9988,6 +10115,7 @@ export type UserCreateWithoutImportExportLogsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -10064,6 +10192,7 @@ export type UserUncheckedCreateWithoutImportExportLogsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -10146,6 +10275,7 @@ export type UserUpdateWithoutImportExportLogsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -10222,6 +10352,7 @@ export type UserUncheckedUpdateWithoutImportExportLogsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10288,6 +10419,7 @@ export type UserCreateWithoutNotificationsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -10364,6 +10496,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -10446,6 +10579,7 @@ export type UserUpdateWithoutNotificationsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -10522,6 +10656,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10588,6 +10723,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -10664,6 +10800,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -10746,6 +10883,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -10822,6 +10960,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10888,6 +11027,7 @@ export type UserCreateWithoutInitiated_vendor_onboardingsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -10964,6 +11104,7 @@ export type UserUncheckedCreateWithoutInitiated_vendor_onboardingsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -11046,6 +11187,7 @@ export type UserUpdateWithoutInitiated_vendor_onboardingsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -11122,6 +11264,7 @@ export type UserUncheckedUpdateWithoutInitiated_vendor_onboardingsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11188,6 +11331,7 @@ export type UserCreateWithoutInitiated_medical_claimsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -11264,6 +11408,7 @@ export type UserUncheckedCreateWithoutInitiated_medical_claimsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -11346,6 +11491,7 @@ export type UserUpdateWithoutInitiated_medical_claimsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -11422,6 +11568,7 @@ export type UserUncheckedUpdateWithoutInitiated_medical_claimsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11488,6 +11635,7 @@ export type UserCreateWithoutBusinessPartnerInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -11564,6 +11712,7 @@ export type UserUncheckedCreateWithoutBusinessPartnerInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   zones?: Prisma.ZoneUncheckedCreateNestedManyWithoutUsersInput
@@ -11656,6 +11805,7 @@ export type UserCreateWithoutBusinessPartnerContactInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -11732,6 +11882,7 @@ export type UserUncheckedCreateWithoutBusinessPartnerContactInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -11814,6 +11965,7 @@ export type UserUpdateWithoutBusinessPartnerContactInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -11890,6 +12042,7 @@ export type UserUncheckedUpdateWithoutBusinessPartnerContactInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11956,6 +12109,7 @@ export type UserCreateWithoutUploadedEvidenceInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -12032,6 +12186,7 @@ export type UserUncheckedCreateWithoutUploadedEvidenceInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -12114,6 +12269,7 @@ export type UserUpdateWithoutUploadedEvidenceInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -12190,6 +12346,7 @@ export type UserUncheckedUpdateWithoutUploadedEvidenceInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12256,6 +12413,7 @@ export type UserCreateWithoutDealerAuditCyclesCreatedInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -12332,6 +12490,7 @@ export type UserUncheckedCreateWithoutDealerAuditCyclesCreatedInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -12414,6 +12573,7 @@ export type UserUpdateWithoutDealerAuditCyclesCreatedInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -12490,6 +12650,7 @@ export type UserUncheckedUpdateWithoutDealerAuditCyclesCreatedInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12556,6 +12717,7 @@ export type UserCreateWithoutDealerAuditsToReviewInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -12632,6 +12794,7 @@ export type UserUncheckedCreateWithoutDealerAuditsToReviewInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -12714,6 +12877,7 @@ export type UserUpdateWithoutDealerAuditsToReviewInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -12790,6 +12954,7 @@ export type UserUncheckedUpdateWithoutDealerAuditsToReviewInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12856,6 +13021,7 @@ export type UserCreateWithoutDealerAuditResponsesInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -12932,6 +13098,7 @@ export type UserUncheckedCreateWithoutDealerAuditResponsesInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -13014,6 +13181,7 @@ export type UserUpdateWithoutDealerAuditResponsesInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -13090,6 +13258,7 @@ export type UserUncheckedUpdateWithoutDealerAuditResponsesInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13156,6 +13325,7 @@ export type UserCreateWithoutFactoryAuditInstancesCreatedInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -13232,6 +13402,7 @@ export type UserUncheckedCreateWithoutFactoryAuditInstancesCreatedInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -13314,6 +13485,7 @@ export type UserUpdateWithoutFactoryAuditInstancesCreatedInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -13390,6 +13562,7 @@ export type UserUncheckedUpdateWithoutFactoryAuditInstancesCreatedInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13456,6 +13629,7 @@ export type UserCreateWithoutFactoryAuditAssignmentsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -13532,6 +13706,7 @@ export type UserUncheckedCreateWithoutFactoryAuditAssignmentsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -13614,6 +13789,7 @@ export type UserUpdateWithoutFactoryAuditAssignmentsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -13690,6 +13866,7 @@ export type UserUncheckedUpdateWithoutFactoryAuditAssignmentsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13756,6 +13933,7 @@ export type UserCreateWithoutFactoryCheckpointReviewsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -13832,6 +14010,7 @@ export type UserUncheckedCreateWithoutFactoryCheckpointReviewsInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -13914,6 +14093,7 @@ export type UserUpdateWithoutFactoryCheckpointReviewsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -13990,6 +14170,7 @@ export type UserUncheckedUpdateWithoutFactoryCheckpointReviewsInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14060,6 +14241,7 @@ export type UserCreateManyAssignedVerticalInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -14090,6 +14272,7 @@ export type UserUpdateWithoutAssignedVerticalInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -14165,6 +14348,7 @@ export type UserUncheckedUpdateWithoutAssignedVerticalInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14236,6 +14420,7 @@ export type UserUncheckedUpdateManyWithoutAssignedVerticalInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14266,6 +14451,7 @@ export type UserUpdateWithoutZonesInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -14342,6 +14528,7 @@ export type UserUncheckedUpdateWithoutZonesInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14413,6 +14600,7 @@ export type UserUncheckedUpdateManyWithoutZonesInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14447,6 +14635,7 @@ export type UserCreateManyBranchInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -14477,6 +14666,7 @@ export type UserUpdateWithoutBranchInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedVertical?: Prisma.VerticalUpdateOneWithoutAssignedUsersNestedInput
@@ -14552,6 +14742,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14623,6 +14814,7 @@ export type UserUncheckedUpdateManyWithoutBranchInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14657,6 +14849,7 @@ export type UserCreateManyDivisionInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -14687,6 +14880,7 @@ export type UserUpdateWithoutDivisionInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -14762,6 +14956,7 @@ export type UserUncheckedUpdateWithoutDivisionInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14833,6 +15028,7 @@ export type UserUncheckedUpdateManyWithoutDivisionInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14867,6 +15063,7 @@ export type UserCreateManyDesignationInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -14897,6 +15094,7 @@ export type UserUpdateWithoutDesignationInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -14972,6 +15170,7 @@ export type UserUncheckedUpdateWithoutDesignationInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15043,6 +15242,7 @@ export type UserUncheckedUpdateManyWithoutDesignationInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15077,6 +15277,7 @@ export type UserCreateManyCostCenterInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   businessPartnerId?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -15107,6 +15308,7 @@ export type UserUpdateWithoutCostCenterInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -15182,6 +15384,7 @@ export type UserUncheckedUpdateWithoutCostCenterInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15253,6 +15456,7 @@ export type UserUncheckedUpdateManyWithoutCostCenterInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessPartnerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15288,6 +15492,7 @@ export type UserCreateManyBusinessPartnerInput = {
   userType?: string | null
   joinedOn?: Date | string | null
   grade?: string | null
+  keyInformation?: string | null
   created_at?: Date | string
   updated_at?: Date | string
 }
@@ -15317,6 +15522,7 @@ export type UserUpdateWithoutBusinessPartnerInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
@@ -15393,6 +15599,7 @@ export type UserUncheckedUpdateWithoutBusinessPartnerInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   zones?: Prisma.ZoneUncheckedUpdateManyWithoutUsersNestedInput
@@ -15464,6 +15671,7 @@ export type UserUncheckedUpdateManyWithoutBusinessPartnerInput = {
   userType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   joinedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -15853,6 +16061,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   userType?: boolean
   joinedOn?: boolean
   grade?: boolean
+  keyInformation?: boolean
   businessPartnerId?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -15932,6 +16141,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   userType?: boolean
   joinedOn?: boolean
   grade?: boolean
+  keyInformation?: boolean
   businessPartnerId?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -15973,6 +16183,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   userType?: boolean
   joinedOn?: boolean
   grade?: boolean
+  keyInformation?: boolean
   businessPartnerId?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -16014,12 +16225,13 @@ export type UserSelectScalar = {
   userType?: boolean
   joinedOn?: boolean
   grade?: boolean
+  keyInformation?: boolean
   businessPartnerId?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "first_name" | "last_name" | "email" | "phone_number" | "password" | "is_active" | "is_default_login" | "employeeCode" | "bydId" | "s4Id" | "tallyId" | "c4cId" | "address" | "branchId" | "department" | "role" | "vertical" | "managerCode1" | "managerCode2" | "verticalId" | "location" | "designationId" | "divisionId" | "costCenterId" | "isDefaultContact" | "userType" | "joinedOn" | "grade" | "businessPartnerId" | "created_at" | "updated_at", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "first_name" | "last_name" | "email" | "phone_number" | "password" | "is_active" | "is_default_login" | "employeeCode" | "bydId" | "s4Id" | "tallyId" | "c4cId" | "address" | "branchId" | "department" | "role" | "vertical" | "managerCode1" | "managerCode2" | "verticalId" | "location" | "designationId" | "divisionId" | "costCenterId" | "isDefaultContact" | "userType" | "joinedOn" | "grade" | "keyInformation" | "businessPartnerId" | "created_at" | "updated_at", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.User$branchArgs<ExtArgs>
   assignedVertical?: boolean | Prisma.User$assignedVerticalArgs<ExtArgs>
@@ -16160,6 +16372,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     userType: string | null
     joinedOn: Date | null
     grade: string | null
+    keyInformation: string | null
     businessPartnerId: string | null
     created_at: Date
     updated_at: Date
@@ -16658,6 +16871,7 @@ export interface UserFieldRefs {
   readonly userType: Prisma.FieldRef<"User", 'String'>
   readonly joinedOn: Prisma.FieldRef<"User", 'DateTime'>
   readonly grade: Prisma.FieldRef<"User", 'String'>
+  readonly keyInformation: Prisma.FieldRef<"User", 'String'>
   readonly businessPartnerId: Prisma.FieldRef<"User", 'String'>
   readonly created_at: Prisma.FieldRef<"User", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"User", 'DateTime'>

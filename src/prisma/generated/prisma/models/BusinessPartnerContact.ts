@@ -34,6 +34,7 @@ export type BusinessPartnerContactMinAggregateOutputType = {
   panNumber: string | null
   isOwner: boolean | null
   isMainContact: boolean | null
+  keyInformation: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -48,6 +49,7 @@ export type BusinessPartnerContactMaxAggregateOutputType = {
   panNumber: string | null
   isOwner: boolean | null
   isMainContact: boolean | null
+  keyInformation: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -62,6 +64,7 @@ export type BusinessPartnerContactCountAggregateOutputType = {
   panNumber: number
   isOwner: number
   isMainContact: number
+  keyInformation: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -78,6 +81,7 @@ export type BusinessPartnerContactMinAggregateInputType = {
   panNumber?: true
   isOwner?: true
   isMainContact?: true
+  keyInformation?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -92,6 +96,7 @@ export type BusinessPartnerContactMaxAggregateInputType = {
   panNumber?: true
   isOwner?: true
   isMainContact?: true
+  keyInformation?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,6 +111,7 @@ export type BusinessPartnerContactCountAggregateInputType = {
   panNumber?: true
   isOwner?: true
   isMainContact?: true
+  keyInformation?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -193,6 +199,7 @@ export type BusinessPartnerContactGroupByOutputType = {
   panNumber: string | null
   isOwner: boolean
   isMainContact: boolean
+  keyInformation: string | null
   createdAt: Date
   updatedAt: Date
   _count: BusinessPartnerContactCountAggregateOutputType | null
@@ -228,6 +235,7 @@ export type BusinessPartnerContactWhereInput = {
   panNumber?: Prisma.StringNullableFilter<"BusinessPartnerContact"> | string | null
   isOwner?: Prisma.BoolFilter<"BusinessPartnerContact"> | boolean
   isMainContact?: Prisma.BoolFilter<"BusinessPartnerContact"> | boolean
+  keyInformation?: Prisma.StringNullableFilter<"BusinessPartnerContact"> | string | null
   createdAt?: Prisma.DateTimeFilter<"BusinessPartnerContact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BusinessPartnerContact"> | Date | string
   businessPartner?: Prisma.XOR<Prisma.BusinessPartnerScalarRelationFilter, Prisma.BusinessPartnerWhereInput>
@@ -245,6 +253,7 @@ export type BusinessPartnerContactOrderByWithRelationInput = {
   panNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   isOwner?: Prisma.SortOrder
   isMainContact?: Prisma.SortOrder
+  keyInformation?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessPartner?: Prisma.BusinessPartnerOrderByWithRelationInput
@@ -265,6 +274,7 @@ export type BusinessPartnerContactWhereUniqueInput = Prisma.AtLeast<{
   panNumber?: Prisma.StringNullableFilter<"BusinessPartnerContact"> | string | null
   isOwner?: Prisma.BoolFilter<"BusinessPartnerContact"> | boolean
   isMainContact?: Prisma.BoolFilter<"BusinessPartnerContact"> | boolean
+  keyInformation?: Prisma.StringNullableFilter<"BusinessPartnerContact"> | string | null
   createdAt?: Prisma.DateTimeFilter<"BusinessPartnerContact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BusinessPartnerContact"> | Date | string
   businessPartner?: Prisma.XOR<Prisma.BusinessPartnerScalarRelationFilter, Prisma.BusinessPartnerWhereInput>
@@ -282,6 +292,7 @@ export type BusinessPartnerContactOrderByWithAggregationInput = {
   panNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   isOwner?: Prisma.SortOrder
   isMainContact?: Prisma.SortOrder
+  keyInformation?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.BusinessPartnerContactCountOrderByAggregateInput
@@ -302,6 +313,7 @@ export type BusinessPartnerContactScalarWhereWithAggregatesInput = {
   panNumber?: Prisma.StringNullableWithAggregatesFilter<"BusinessPartnerContact"> | string | null
   isOwner?: Prisma.BoolWithAggregatesFilter<"BusinessPartnerContact"> | boolean
   isMainContact?: Prisma.BoolWithAggregatesFilter<"BusinessPartnerContact"> | boolean
+  keyInformation?: Prisma.StringNullableWithAggregatesFilter<"BusinessPartnerContact"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"BusinessPartnerContact"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"BusinessPartnerContact"> | Date | string
 }
@@ -314,6 +326,7 @@ export type BusinessPartnerContactCreateInput = {
   panNumber?: string | null
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   businessPartner: Prisma.BusinessPartnerCreateNestedOneWithoutContactsInput
@@ -331,6 +344,7 @@ export type BusinessPartnerContactUncheckedCreateInput = {
   panNumber?: string | null
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crfsAsRecipient?: Prisma.CRFUncheckedCreateNestedManyWithoutRecipientContactInput
@@ -344,6 +358,7 @@ export type BusinessPartnerContactUpdateInput = {
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMainContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessPartner?: Prisma.BusinessPartnerUpdateOneRequiredWithoutContactsNestedInput
@@ -361,6 +376,7 @@ export type BusinessPartnerContactUncheckedUpdateInput = {
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMainContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crfsAsRecipient?: Prisma.CRFUncheckedUpdateManyWithoutRecipientContactNestedInput
@@ -376,6 +392,7 @@ export type BusinessPartnerContactCreateManyInput = {
   panNumber?: string | null
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -388,6 +405,7 @@ export type BusinessPartnerContactUpdateManyMutationInput = {
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMainContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -402,6 +420,7 @@ export type BusinessPartnerContactUncheckedUpdateManyInput = {
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMainContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -431,6 +450,7 @@ export type BusinessPartnerContactCountOrderByAggregateInput = {
   panNumber?: Prisma.SortOrder
   isOwner?: Prisma.SortOrder
   isMainContact?: Prisma.SortOrder
+  keyInformation?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -445,6 +465,7 @@ export type BusinessPartnerContactMaxOrderByAggregateInput = {
   panNumber?: Prisma.SortOrder
   isOwner?: Prisma.SortOrder
   isMainContact?: Prisma.SortOrder
+  keyInformation?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -459,6 +480,7 @@ export type BusinessPartnerContactMinOrderByAggregateInput = {
   panNumber?: Prisma.SortOrder
   isOwner?: Prisma.SortOrder
   isMainContact?: Prisma.SortOrder
+  keyInformation?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -571,6 +593,7 @@ export type BusinessPartnerContactCreateWithoutUserInput = {
   panNumber?: string | null
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   businessPartner: Prisma.BusinessPartnerCreateNestedOneWithoutContactsInput
@@ -586,6 +609,7 @@ export type BusinessPartnerContactUncheckedCreateWithoutUserInput = {
   panNumber?: string | null
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crfsAsRecipient?: Prisma.CRFUncheckedCreateNestedManyWithoutRecipientContactInput
@@ -630,6 +654,7 @@ export type BusinessPartnerContactScalarWhereInput = {
   panNumber?: Prisma.StringNullableFilter<"BusinessPartnerContact"> | string | null
   isOwner?: Prisma.BoolFilter<"BusinessPartnerContact"> | boolean
   isMainContact?: Prisma.BoolFilter<"BusinessPartnerContact"> | boolean
+  keyInformation?: Prisma.StringNullableFilter<"BusinessPartnerContact"> | string | null
   createdAt?: Prisma.DateTimeFilter<"BusinessPartnerContact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BusinessPartnerContact"> | Date | string
 }
@@ -642,6 +667,7 @@ export type BusinessPartnerContactCreateWithoutCrfsAsRecipientInput = {
   panNumber?: string | null
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   businessPartner: Prisma.BusinessPartnerCreateNestedOneWithoutContactsInput
@@ -658,6 +684,7 @@ export type BusinessPartnerContactUncheckedCreateWithoutCrfsAsRecipientInput = {
   panNumber?: string | null
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -686,6 +713,7 @@ export type BusinessPartnerContactUpdateWithoutCrfsAsRecipientInput = {
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMainContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessPartner?: Prisma.BusinessPartnerUpdateOneRequiredWithoutContactsNestedInput
@@ -702,6 +730,7 @@ export type BusinessPartnerContactUncheckedUpdateWithoutCrfsAsRecipientInput = {
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMainContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -714,6 +743,7 @@ export type BusinessPartnerContactCreateWithoutBusinessPartnerInput = {
   panNumber?: string | null
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutBusinessPartnerContactInput
@@ -729,6 +759,7 @@ export type BusinessPartnerContactUncheckedCreateWithoutBusinessPartnerInput = {
   panNumber?: string | null
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crfsAsRecipient?: Prisma.CRFUncheckedCreateNestedManyWithoutRecipientContactInput
@@ -769,6 +800,7 @@ export type BusinessPartnerContactCreateManyUserInput = {
   panNumber?: string | null
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -781,6 +813,7 @@ export type BusinessPartnerContactUpdateWithoutUserInput = {
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMainContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessPartner?: Prisma.BusinessPartnerUpdateOneRequiredWithoutContactsNestedInput
@@ -796,6 +829,7 @@ export type BusinessPartnerContactUncheckedUpdateWithoutUserInput = {
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMainContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crfsAsRecipient?: Prisma.CRFUncheckedUpdateManyWithoutRecipientContactNestedInput
@@ -810,6 +844,7 @@ export type BusinessPartnerContactUncheckedUpdateManyWithoutUserInput = {
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMainContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -823,6 +858,7 @@ export type BusinessPartnerContactCreateManyBusinessPartnerInput = {
   panNumber?: string | null
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -835,6 +871,7 @@ export type BusinessPartnerContactUpdateWithoutBusinessPartnerInput = {
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMainContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutBusinessPartnerContactNestedInput
@@ -850,6 +887,7 @@ export type BusinessPartnerContactUncheckedUpdateWithoutBusinessPartnerInput = {
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMainContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crfsAsRecipient?: Prisma.CRFUncheckedUpdateManyWithoutRecipientContactNestedInput
@@ -864,6 +902,7 @@ export type BusinessPartnerContactUncheckedUpdateManyWithoutBusinessPartnerInput
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMainContact?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keyInformation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -909,6 +948,7 @@ export type BusinessPartnerContactSelect<ExtArgs extends runtime.Types.Extension
   panNumber?: boolean
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   businessPartner?: boolean | Prisma.BusinessPartnerDefaultArgs<ExtArgs>
@@ -927,6 +967,7 @@ export type BusinessPartnerContactSelectCreateManyAndReturn<ExtArgs extends runt
   panNumber?: boolean
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   businessPartner?: boolean | Prisma.BusinessPartnerDefaultArgs<ExtArgs>
@@ -943,6 +984,7 @@ export type BusinessPartnerContactSelectUpdateManyAndReturn<ExtArgs extends runt
   panNumber?: boolean
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   businessPartner?: boolean | Prisma.BusinessPartnerDefaultArgs<ExtArgs>
@@ -959,11 +1001,12 @@ export type BusinessPartnerContactSelectScalar = {
   panNumber?: boolean
   isOwner?: boolean
   isMainContact?: boolean
+  keyInformation?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BusinessPartnerContactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "businessPartnerId" | "userId" | "name" | "phoneNumber" | "email" | "panNumber" | "isOwner" | "isMainContact" | "createdAt" | "updatedAt", ExtArgs["result"]["businessPartnerContact"]>
+export type BusinessPartnerContactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "businessPartnerId" | "userId" | "name" | "phoneNumber" | "email" | "panNumber" | "isOwner" | "isMainContact" | "keyInformation" | "createdAt" | "updatedAt", ExtArgs["result"]["businessPartnerContact"]>
 export type BusinessPartnerContactInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   businessPartner?: boolean | Prisma.BusinessPartnerDefaultArgs<ExtArgs>
   user?: boolean | Prisma.BusinessPartnerContact$userArgs<ExtArgs>
@@ -996,6 +1039,7 @@ export type $BusinessPartnerContactPayload<ExtArgs extends runtime.Types.Extensi
     panNumber: string | null
     isOwner: boolean
     isMainContact: boolean
+    keyInformation: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["businessPartnerContact"]>
@@ -1433,6 +1477,7 @@ export interface BusinessPartnerContactFieldRefs {
   readonly panNumber: Prisma.FieldRef<"BusinessPartnerContact", 'String'>
   readonly isOwner: Prisma.FieldRef<"BusinessPartnerContact", 'Boolean'>
   readonly isMainContact: Prisma.FieldRef<"BusinessPartnerContact", 'Boolean'>
+  readonly keyInformation: Prisma.FieldRef<"BusinessPartnerContact", 'String'>
   readonly createdAt: Prisma.FieldRef<"BusinessPartnerContact", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"BusinessPartnerContact", 'DateTime'>
 }
