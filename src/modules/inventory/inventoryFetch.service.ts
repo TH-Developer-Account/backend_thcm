@@ -66,6 +66,7 @@ function buildDealerInventoryPageUrl(
   return (
     `${baseUrl}/${DEALER_INVENTORY_ENTITY_SET}` +
     `?$inlinecount=allpages&$select=${DEALER_INVENTORY_SELECT_FIELDS.join(",")}` +
+    `&$filter=(C1M0N5KGLDVSJGC1DDMMLU8HIXP ge '11' and C1M0N5KGLDVSJGC1DDMMLU8HIXP le '13')` +
     `&$top=${top}&$skip=${skip}&$format=json`
   );
 }
